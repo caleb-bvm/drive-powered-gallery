@@ -9,6 +9,7 @@ import { Rail } from '@/components/site/Rail';
 import { currentGallery } from '@/lib/session';
 import { env } from '@/lib/env';
 import './site.css';
+import './quote.css';
 
 export const dynamic = 'force-dynamic';
 

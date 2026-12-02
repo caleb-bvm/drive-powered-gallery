@@ -15,6 +15,13 @@
       "when": 1795835767279,
       "tag": "0001_categories",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796188063027,
+      "tag": "0002_services_quotes",
+      "breakpoints": true
     }
   ]
 }

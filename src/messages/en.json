@@ -3,7 +3,8 @@
     "title": "Michael's Gallery",
     "description": "Portrait, wedding and landscape photography in El Salvador.",
     "accessTitle": "Client access",
-    "galleryTitle": "Your gallery"
+    "galleryTitle": "Your gallery",
+    "termsTitle": "Terms and conditions"
   },
   "nav": {
     "label": "Main navigation",
@@ -19,7 +20,9 @@
     "galleryHint": "{name}, {count} photos",
     "key": "Client access",
     "keyHint": "Open your private gallery",
-    "language": "Language"
+    "language": "Language",
+    "services": "Services",
+    "servicesHint": "Packages and prices"
   },
   "home": {
     "heroLabel": "Featured photographs",
@@ -104,5 +107,72 @@
     "favSelDone": "{count, plural, one {# added to favourites} other {# added to favourites}}",
     "unfavSelDone": "{count, plural, one {# removed from favourites} other {# removed from favourites}}",
     "saveFailed": "Couldn't save that. Please try again."
+  },
+  "services": {
+    "title": "Services and prices",
+    "lede": "Prices in US dollars, before IVA. Every quote lists what is included and the hours of work behind each part.",
+    "from": "from {price}",
+    "popular": "Most chosen",
+    "launch": "Launch price",
+    "cta": "Ask for a quote",
+    "ctaText": "Hi Michael, I'd like a quote.",
+    "photos": "No cap on photos: on average about 100 per hour of coverage. An average, not a guaranteed number.",
+    "terms": "Terms and conditions"
+  },
+  "units": {
+    "flat": "",
+    "month": "a month",
+    "each": "each",
+    "hour": "per hour"
+  },
+  "quote": {
+    "metaTitle": "Quote {number}",
+    "eyebrow": "Quote {number}",
+    "version": "version {n}",
+    "fallbackTitle": "Your quote",
+    "for": "For {name}",
+    "validUntil": "Valid until {date}.",
+    "expired": "This quote expired on {date}. Write to me and I'll prepare an updated one.",
+    "accepted": "Accepted. Thank you! I'll write to you about the deposit that holds your date.",
+    "declined": "This quote is closed. Write to me if you'd like to pick it up again.",
+    "seeMe": "You see me for {onCamera} hours; this job takes {total}.",
+    "seeMeLede": "The hours you don't see are work too: planning, choosing the best photos, editing, backing up and delivering them.",
+    "moneyTitle": "Where your money goes",
+    "moneyLede": "Each part of the work, as a share of the whole.",
+    "items": "What you get",
+    "includes": "Includes",
+    "work": "The work behind it",
+    "hours": "{h} h",
+    "workTotal": "Hours of work",
+    "why": "Why",
+    "qty": "{qty} × {price}",
+    "subtotal": "Subtotal",
+    "discount": "Discounts",
+    "total": "Total",
+    "deposit": "Deposit to hold your date ({pct}%)",
+    "balance": "Balance",
+    "taxNote": "Prices in US dollars (USD), before IVA.",
+    "terms": "Terms and conditions",
+    "accept": "Accept quote",
+    "accepting": "One moment…",
+    "acceptNote": "Your date is held once I receive the {pct}% deposit.",
+    "acceptFailed": "It couldn't be accepted. Write to me on WhatsApp.",
+    "question": "I have a question",
+    "questionText": "Hi Michael, I have a question about quote {number}.",
+    "print": "Print or save as PDF"
+  },
+  "terms": {
+    "title": "Terms and conditions",
+    "draft": "Preliminary version. The full terms are being written and this page will be updated.",
+    "items": [
+      "Prices are in US dollars (USD) and do not include IVA.",
+      "Each quote is valid for 15 days from when you receive it, unless it states another date.",
+      "Your date is held once I receive a deposit of 25% of the quote total. The balance is paid before delivery.",
+      "You get every good photo, on average about 100 per hour of coverage. An average, not a guaranteed number.",
+      "Photos are delivered in a private online gallery within 5 days. If my calendar is full, I confirm the exact date when you book.",
+      "No travel charge within El Salvador.",
+      "No express delivery. Reels are made only on request and quoted separately."
+    ],
+    "contact": "Questions? Write to me before you accept."
   }
 }
