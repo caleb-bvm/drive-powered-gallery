@@ -4,6 +4,7 @@ import { getAdmin } from '@/lib/admin';
 import { StudioRail } from '@/components/studio/StudioRail';
 import { logout } from './actions';
 import './studio.css';
+import './sales.css';
 
 export const dynamic = 'force-dynamic';
 

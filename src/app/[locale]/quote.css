@@ -1,0 +1,404 @@
+/*
+ * Services on the main page, the client's quote and the terms page.
+ * Same darkroom: black and white, Bodoni for display, Archivo for text.
+ */
+
+/* ---- services and prices (main page) ------------------------------------ */
+.svgrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.svgroup {
+  border-top: 1px solid var(--ink);
+  padding-top: 16px;
+}
+.svhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.svhead h3 {
+  font-size: 30px;
+}
+.svhead span {
+  color: var(--mute);
+  font-size: 14px;
+}
+.svhead em,
+.svgroup em.pop {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid #555;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-left: 8px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.svgroup ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.svgroup li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.svgroup li b {
+  font-weight: 500;
+}
+.svgroup li small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+  margin-top: 2px;
+}
+.svprice {
+  font: 500 22px/1.1 var(--display);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.svprice small {
+  font: 13px/1 var(--text);
+  color: var(--mute);
+}
+.svnote {
+  margin: 24px 0 0;
+  max-width: 70ch;
+  color: var(--mute);
+  font-size: 14px;
+}
+.svcta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+/* ---- quote (the client's private page) ---------------------------------- */
+.quote {
+  max-width: 1040px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 12vw, 140px));
+  padding-bottom: 120px;
+}
+.quote .eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 0 0 14px;
+}
+.qhero h1 {
+  font-size: clamp(40px, 6vw, 80px);
+}
+.qmeta {
+  color: var(--mute);
+  margin: 14px 0 0;
+}
+.qstate {
+  margin: 20px 0 0;
+  padding: 12px 16px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  max-width: 60ch;
+}
+.qmsg {
+  margin: 24px 0 0;
+  max-width: 62ch;
+  font-size: 17px;
+  white-space: pre-line;
+}
+.qwork {
+  margin-top: clamp(40px, 6vw, 72px);
+  padding: clamp(24px, 4vw, 40px);
+  background: var(--paper);
+  color: var(--paperink);
+}
+.qwork h2 {
+  font-size: clamp(28px, 3.6vw, 44px);
+  max-width: 22ch;
+}
+.qwork .lede {
+  margin: 14px 0 28px;
+  max-width: 60ch;
+}
+.qwork h3 {
+  font-size: 22px;
+}
+.qwork .small {
+  color: #6a6a6a;
+  font-size: 14px;
+  margin: 4px 0 14px;
+}
+/* On white paper the greys run from black to light, so the swatches are inverted */
+.qbar {
+  display: flex;
+  height: 18px;
+  border: 1px solid #fff;
+  overflow: hidden;
+  filter: invert(1);
+}
+.qbar span {
+  flex-basis: 0;
+  min-width: 2px;
+}
+.qlegend {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: 8px 24px;
+  font-size: 14px;
+}
+.qlegend li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  align-items: baseline;
+}
+.qlegend i {
+  width: 14px;
+  height: 14px;
+  border: 1px solid #fff;
+  filter: invert(1);
+  align-self: center;
+}
+.qlegend small {
+  grid-column: 2 / -1;
+  color: #6a6a6a;
+}
+.qitems {
+  margin-top: clamp(40px, 6vw, 72px);
+}
+.qitems > h2 {
+  font-size: clamp(30px, 4vw, 48px);
+  margin-bottom: 20px;
+}
+.qitem {
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+}
+.qtop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+}
+.qtop h3 {
+  font-size: clamp(24px, 3vw, 34px);
+}
+.qprice {
+  text-align: right;
+  white-space: nowrap;
+}
+.qprice b {
+  font: 500 26px/1.1 var(--display);
+  font-variant-numeric: tabular-nums;
+}
+.qprice small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
+.qdesc {
+  color: var(--mute);
+  margin: 8px 0 0;
+  max-width: 62ch;
+  white-space: pre-line;
+}
+.qcols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px 40px;
+  margin-top: 16px;
+}
+.qcols h4 {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--mute);
+  margin: 0 0 8px;
+}
+.qinc {
+  margin: 0;
+  padding-left: 18px;
+}
+.qinc li {
+  margin: 3px 0;
+}
+.qhours {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.qhours td {
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+.qhours td + td {
+  text-align: right;
+  white-space: nowrap;
+  padding-left: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.qhours tr.sum td {
+  border-bottom: 0;
+  font-weight: 600;
+}
+.qwhy {
+  list-style: none;
+  margin: 16px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--mute);
+}
+.qwhy b {
+  color: var(--ink);
+  font-weight: 500;
+}
+.qtotals {
+  border-top: 1px solid var(--ink);
+  padding-top: 20px;
+}
+.qtotals dl {
+  margin: 0 0 0 auto;
+  max-width: 560px;
+}
+.qtotals dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 0;
+}
+.qtotals dt small {
+  display: block;
+  color: var(--mute);
+  font-size: 13px;
+}
+.qtotals dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.qtotals .big {
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  align-items: baseline;
+}
+.qtotals .big dt {
+  font: 500 28px/1.1 var(--display);
+}
+.qtotals .big dd {
+  font: 500 clamp(34px, 5vw, 48px) / 1 var(--display);
+}
+.qtotals > .small {
+  text-align: right;
+  margin: 14px 0 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+.qtotals > .small a {
+  color: var(--ink);
+  text-underline-offset: 3px;
+}
+.qacts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 40px;
+}
+.qaccept {
+  flex-basis: 100%;
+  display: grid;
+  gap: 6px;
+  justify-items: start;
+}
+.qaccept .small {
+  margin: 0;
+  color: var(--mute);
+  font-size: 13px;
+}
+
+/* ---- terms ---------------------------------------------------------------- */
+.terms {
+  max-width: 760px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 12vw, 140px));
+  padding-bottom: 120px;
+}
+.terms h1 {
+  font-size: clamp(40px, 6vw, 72px);
+  margin-bottom: 16px;
+}
+.terms .small {
+  color: var(--mute);
+  font-size: 14px;
+}
+.terms ol {
+  padding-left: 22px;
+  margin: 28px 0;
+}
+.terms li {
+  margin: 10px 0;
+}
+
+/* ---- printing the quote (Print or save as PDF) ---------------------------- */
+@media print {
+  .rail,
+  .top,
+  .qacts {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .quote {
+    padding: 0;
+    max-width: none;
+  }
+  .qwork {
+    padding: 0;
+  }
+  .qitem,
+  .qwork,
+  .qtotals {
+    break-inside: avoid;
+  }
+  .qmeta,
+  .qdesc,
+  .qprice small,
+  .qwhy,
+  .qcols h4,
+  .quote .eyebrow,
+  .qtotals > .small {
+    color: #444 !important;
+  }
+  .qwhy b,
+  .qtotals > .small a {
+    color: #000 !important;
+  }
+  .qhours td,
+  .qitem,
+  .qtotals .big {
+    border-color: #ccc;
+  }
+  .qtotals,
+  .qstate {
+    border-color: #000;
+  }
+}

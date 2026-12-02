@@ -7,6 +7,8 @@ import { coverScale } from '@/lib/site-images';
 import type { Img } from '@/lib/content-types';
 import { Develop } from '@/components/site/Develop';
 import { IconCamera } from '@/components/icons';
+import { Services } from '@/components/site/Services';
+import { getCosts, listServices } from '@/lib/catalog';
 
 /* Frame shape and share of the 12-column spread for .p1 to .p7 (site.css). */
 const PIECES = [
@@ -35,7 +37,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('home');
-  const c = await getContent();
+  const [c, services, costs] = await Promise.all([getContent(), listServices({ publicOnly: true }), getCosts()]);
   const p = (b: Parameters<typeof pick>[0]) => pick(b, locale);
   const phoneDigits = c.contact.phone.replace(/[^\d]/g, '');
   const ig = c.contact.instagram.replace(/^@/, '');
@@ -90,6 +92,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           </div>
         </div>
       </section>
+
+      <Services services={services} lang={locale === 'en' ? 'en' : 'es'} phone={c.contact.phone} launchLabel={costs.launchLabel} />
 
       <footer className="sec gut foot" id="contact">
         <h2>{p(c.contact.heading)}</h2>

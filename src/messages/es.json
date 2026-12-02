@@ -3,7 +3,8 @@
     "title": "Michael's Gallery",
     "description": "Fotografía de retratos, bodas y paisajes en El Salvador.",
     "accessTitle": "Acceso clientes",
-    "galleryTitle": "Tu galería"
+    "galleryTitle": "Tu galería",
+    "termsTitle": "Términos y condiciones"
   },
   "nav": {
     "label": "Navegación principal",
@@ -19,7 +20,9 @@
     "galleryHint": "{name}, {count} fotografías",
     "key": "Acceso clientes",
     "keyHint": "Abre tu galería privada",
-    "language": "Idioma"
+    "language": "Idioma",
+    "services": "Servicios",
+    "servicesHint": "Paquetes y precios"
   },
   "home": {
     "heroLabel": "Fotografías destacadas",
@@ -108,5 +111,72 @@
     "favSelDone": "{count, plural, one {# añadida a favoritas} other {# añadidas a favoritas}}",
     "unfavSelDone": "{count, plural, one {# quitada de favoritas} other {# quitadas de favoritas}}",
     "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+  },
+  "services": {
+    "title": "Servicios y precios",
+    "lede": "Precios en dólares, sin IVA. Cada cotización detalla lo que incluye y las horas de trabajo detrás de cada parte.",
+    "from": "desde {price}",
+    "popular": "Más elegido",
+    "launch": "Precio de lanzamiento",
+    "cta": "Pide tu cotización",
+    "ctaText": "Hola Michael, quiero una cotización.",
+    "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
+    "terms": "Términos y condiciones"
+  },
+  "units": {
+    "flat": "",
+    "month": "al mes",
+    "each": "c/u",
+    "hour": "por hora"
+  },
+  "quote": {
+    "metaTitle": "Cotización {number}",
+    "eyebrow": "Cotización {number}",
+    "version": "versión {n}",
+    "fallbackTitle": "Tu cotización",
+    "for": "Para {name}",
+    "validUntil": "Válida hasta el {date}.",
+    "expired": "Esta cotización venció el {date}. Escríbeme y te preparo una actualizada.",
+    "accepted": "Aceptada. ¡Gracias! Te escribo para el anticipo que aparta tu fecha.",
+    "declined": "Esta cotización quedó cerrada. Escríbeme si quieres retomarla.",
+    "seeMe": "Me ves {onCamera} horas; este trabajo toma {total}.",
+    "seeMeLede": "Las horas que no ves también son trabajo: planificar, escoger las mejores fotos, editarlas, respaldarlas y entregarlas.",
+    "moneyTitle": "A dónde va tu dinero",
+    "moneyLede": "Cada parte del trabajo, como proporción del total.",
+    "items": "Lo que recibes",
+    "includes": "Incluye",
+    "work": "El trabajo detrás",
+    "hours": "{h} h",
+    "workTotal": "Horas de trabajo",
+    "why": "Por qué",
+    "qty": "{qty} × {price}",
+    "subtotal": "Subtotal",
+    "discount": "Descuentos",
+    "total": "Total",
+    "deposit": "Anticipo para apartar tu fecha ({pct}%)",
+    "balance": "Saldo",
+    "taxNote": "Precios en dólares (USD), sin IVA.",
+    "terms": "Términos y condiciones",
+    "accept": "Aceptar cotización",
+    "accepting": "Un momento…",
+    "acceptNote": "Tu fecha queda apartada cuando recibo el anticipo del {pct}%.",
+    "acceptFailed": "No se pudo aceptar. Escríbeme por WhatsApp.",
+    "question": "Tengo una pregunta",
+    "questionText": "Hola Michael, tengo una pregunta sobre la cotización {number}.",
+    "print": "Imprimir o guardar PDF"
+  },
+  "terms": {
+    "title": "Términos y condiciones",
+    "draft": "Versión preliminar. Los términos completos se están redactando y esta página se actualizará.",
+    "items": [
+      "Los precios están en dólares estadounidenses (USD) y no incluyen IVA.",
+      "Cada cotización es válida por 15 días desde que la recibes, salvo que indique otra fecha.",
+      "Tu fecha queda apartada cuando recibo un anticipo del 25% del total de la cotización. El saldo se paga antes de la entrega.",
+      "Entrego todas las fotos buenas, en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
+      "Las fotos se entregan en una galería privada en línea en un máximo de 5 días. Si mi agenda está llena, te confirmo la fecha exacta al reservar.",
+      "No hay costo de traslado dentro de El Salvador.",
+      "No ofrezco entrega exprés. Los reels se hacen solo bajo pedido y se cotizan aparte."
+    ],
+    "contact": "¿Dudas? Escríbeme antes de aceptar."
   }
 }

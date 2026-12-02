@@ -24,7 +24,7 @@ export function stopGlide() {
   cancelAnimationFrame(frame);
 }
 
-export const SECTIONS = { home: '', series: 'series', about: 'about', contact: 'contact' } as const;
+export const SECTIONS = { home: '', series: 'series', about: 'about', services: 'services', contact: 'contact' } as const;
 export type Section = keyof typeof SECTIONS;
 
 export function glideToSection(s: Section) {

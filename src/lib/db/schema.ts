@@ -10,6 +10,8 @@ import {
   serial,
   primaryKey,
   index,
+  doublePrecision,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 /** One client gallery. Photos live in Drive; previews in the preview store. */
@@ -163,3 +165,136 @@ export const categories = pgTable('categories', {
   en: text('en').notNull().default(''),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
+
+/* ---- services and quotes (phase 1) ------------------------------------ */
+
+/** Michael's private cost basis: value of the hour, editing time... (single row, id = 1). */
+export const costSettings = pgTable('cost_settings', {
+  id: integer('id').primaryKey(),
+  data: jsonb('data').notNull(),
+  /** Set once the default catalog has been written, so deleting every service doesn't bring it back. */
+  seededAt: timestamp('seeded_at', { withTimezone: true }),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Everything Michael sells: packages, add-ons, prints. Bilingual, with the work behind each one. */
+export const services = pgTable('services', {
+  id: text('id').primaryKey(),
+  group: text('group').notNull(),
+  /** package | addon | print | other */
+  kind: text('kind').notNull().default('package'),
+  nameEs: text('name_es').notNull(),
+  nameEn: text('name_en').notNull().default(''),
+  descEs: text('desc_es').notNull().default(''),
+  descEn: text('desc_en').notNull().default(''),
+  /** One inclusion per line. */
+  includesEs: text('includes_es').notNull().default(''),
+  includesEn: text('includes_en').notNull().default(''),
+  priceCents: integer('price_cents').notNull().default(0),
+  /** fixed | from (the price is typed per quote, e.g. photobook) */
+  priceMode: text('price_mode').notNull().default('fixed'),
+  /** flat | month | each | hour */
+  unit: text('unit').notNull().default('flat'),
+  fixedHours: doublePrecision('fixed_hours').notNull().default(0),
+  coverageHours: doublePrecision('coverage_hours').notNull().default(0),
+  sessionHours: doublePrecision('session_hours').notNull().default(0),
+  /** Null = photos per hour × coverage hours. */
+  editedPhotos: integer('edited_photos'),
+  retouchedPhotos: integer('retouched_photos').notNull().default(0),
+  extraHours: doublePrecision('extra_hours').notNull().default(0),
+  /** value_notes ids shown with this service on a quote. */
+  noteIds: jsonb('note_ids').$type<string[]>().notNull().default([]),
+  popular: boolean('popular').notNull().default(false),
+  /** Shown with its price on the public site. */
+  isPublic: boolean('is_public').notNull().default(true),
+  active: boolean('active').notNull().default(true),
+  sort: integer('sort').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Reusable bilingual "why" blocks attached to services and pulled into quotes. */
+export const valueNotes = pgTable('value_notes', {
+  id: text('id').primaryKey(),
+  titleEs: text('title_es').notNull(),
+  titleEn: text('title_en').notNull().default(''),
+  textEs: text('text_es').notNull().default(''),
+  textEn: text('text_en').notNull().default(''),
+  sort: integer('sort').notNull().default(0),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const clients = pgTable('clients', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  phone: text('phone').notNull().default(''),
+  email: text('email').notNull().default(''),
+  lang: text('lang').notNull().default('es'),
+  notes: text('notes').notNull().default(''),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const quotes = pgTable(
+  'quotes',
+  {
+    id: text('id').primaryKey(),
+    /** Q-2026-001 */
+    number: text('number').notNull(),
+    /** Unguessable token for the client's private link. */
+    token: text('token').notNull(),
+    clientId: text('client_id').references(() => clients.id, { onDelete: 'set null' }),
+    lang: text('lang').notNull().default('es'),
+    /** draft | sent | accepted | declined (expired is derived from valid_until) */
+    status: text('status').notNull().default('draft'),
+    version: integer('version').notNull().default(1),
+    title: text('title').notNull().default(''),
+    eventDate: date('event_date'),
+    place: text('place').notNull().default(''),
+    /** Personal note to the client, in the quote's language. */
+    message: text('message').notNull().default(''),
+    validUntil: date('valid_until'),
+    depositPercent: integer('deposit_percent').notNull().default(25),
+    totalCents: integer('total_cents').notNull().default(0),
+    sentAt: timestamp('sent_at', { withTimezone: true }),
+    openedAt: timestamp('opened_at', { withTimezone: true }),
+    openCount: integer('open_count').notNull().default(0),
+    acceptedAt: timestamp('accepted_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex('quotes_number_idx').on(t.number), uniqueIndex('quotes_token_idx').on(t.token)],
+);
+
+/**
+ * One line of a quote. Keeps a snapshot of the service text, price, hours and
+ * notes at the time it was added, so editing the catalog later never changes a
+ * quote a client already has.
+ */
+export const quoteLines = pgTable(
+  'quote_lines',
+  {
+    id: serial('id').primaryKey(),
+    quoteId: text('quote_id')
+      .notNull()
+      .references(() => quotes.id, { onDelete: 'cascade' }),
+    /** item | discount */
+    kind: text('kind').notNull().default('item'),
+    serviceId: text('service_id'),
+    nameEs: text('name_es').notNull(),
+    nameEn: text('name_en').notNull().default(''),
+    descEs: text('desc_es').notNull().default(''),
+    descEn: text('desc_en').notNull().default(''),
+    includesEs: text('includes_es').notNull().default(''),
+    includesEn: text('includes_en').notNull().default(''),
+    qty: doublePrecision('qty').notNull().default(1),
+    unitCents: integer('unit_cents').notNull().default(0),
+    unit: text('unit').notNull().default('flat'),
+    /** Hours of work for one unit, part by part (HoursPart[]). */
+    parts: jsonb('parts').notNull().default([]),
+    /** Snapshot of the attached "why" notes. */
+    notes: jsonb('notes').notNull().default([]),
+    sort: integer('sort').notNull().default(0),
+  },
+  (t) => [index('quote_lines_quote_idx').on(t.quoteId)],
+);

@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
-import { IconGrid, IconHome, IconKey, IconMail, IconPerson, IconPhoto } from '@/components/icons';
+import { IconGrid, IconHome, IconKey, IconMail, IconPerson, IconPhoto, IconTag } from '@/components/icons';
 import { glideToSection, stopGlide, type Section } from './glide';
 
 const ITEMS: { k: Section; icon: () => React.ReactElement; label: string; hint: string }[] = [
   { k: 'home', icon: IconHome, label: 'home', hint: 'homeHint' },
   { k: 'series', icon: IconGrid, label: 'work', hint: 'workHint' },
   { k: 'about', icon: IconPerson, label: 'about', hint: 'aboutHint' },
+  { k: 'services', icon: IconTag, label: 'services', hint: 'servicesHint' },
   { k: 'contact', icon: IconMail, label: 'contact', hint: 'contactHint' },
 ];
 
@@ -22,7 +23,7 @@ export function Rail({ gallery }: { gallery: { name: string; count: number } | n
   const spy = useCallback(() => {
     if (!onHome) return;
     let k: Section = 'home';
-    for (const [name, id] of [['series', 'series'], ['about', 'about'], ['contact', 'contact']] as const) {
+    for (const [name, id] of [['series', 'series'], ['about', 'about'], ['services', 'services'], ['contact', 'contact']] as const) {
       const el = document.getElementById(id);
       if (el && el.getBoundingClientRect().top < window.innerHeight * 0.45) k = name;
     }
@@ -46,7 +47,7 @@ export function Rail({ gallery }: { gallery: { name: string; count: number } | n
   useEffect(() => {
     if (!onHome) return;
     const h = window.location.hash.slice(1) as Section;
-    if (h && ['series', 'about', 'contact'].includes(h)) {
+    if (h && ['series', 'about', 'services', 'contact'].includes(h)) {
       history.replaceState(null, '', window.location.pathname);
       setTimeout(() => glideToSection(h), 150);
     }

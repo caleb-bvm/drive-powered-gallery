@@ -12,6 +12,13 @@ client access key.
   ~2 GB parts).
 - **Studio** (`/studio`, English): albums from Drive folders, codes, expiry, activity,
   photography categories, and editing the main page in both languages.
+- **Services and quotes** (`/studio/services`, `/studio/quotes`): the services catalog with
+  public prices (USD, without IVA), a private cost basis (value of the hour, editing time per
+  photo) that turns each package into hours of work, reusable "why" notes, and a quote builder.
+  Each quote gets a private link (`/cotizacion/…`, `/en/quote/…`) that itemizes every line, what
+  it includes and the hours behind it, never the hourly rate. Sent by WhatsApp or email, valid 15
+  days, 25% deposit to hold the date, Accept button, print to PDF. Prices also show on the main
+  page, with a terms page at `/terminos` (`/en/terms`).
 
 Photos stay in Michael's Google Drive. The site makes web previews once, and pulls
 originals from Drive only when someone downloads.
