@@ -6,13 +6,14 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import { unlock, type UnlockResult } from '@/app/[locale]/access/actions';
 import { CODE_LENGTH, normalizeCode } from '@/lib/codes';
+import { whatsappLink } from '@/lib/pricing';
 
 type Msg = { key: 'hint' | 'checking' | 'welcome' | 'wrong' | 'blocked' | 'preparing' | 'error' | 'expired'; date?: string; err?: boolean };
 type Reveal = Extract<UnlockResult, { status: 'ok' }>['reveal'];
 
 export const FLASH_FLAG = 'mg-flash';
 
-export function AccessView() {
+export function AccessView({ phone }: { phone: string }) {
   const t = useTranslations('access');
   const format = useFormatter();
   const router = useRouter();
@@ -191,6 +192,11 @@ export function AccessView() {
           <button className="pill solid go" type="submit" disabled={code.length < CODE_LENGTH || pending}>
             {t('go')}
           </button>
+          {phone && (
+            <a className="help" href={whatsappLink(phone, t('helpText'))} target="_blank" rel="noopener noreferrer">
+              {t('help')}
+            </a>
+          )}
         </form>
       </div>
 

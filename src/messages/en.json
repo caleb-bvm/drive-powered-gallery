@@ -22,7 +22,11 @@
     "keyHint": "Open your private gallery",
     "language": "Language",
     "services": "Services",
-    "servicesHint": "Packages and prices"
+    "servicesHint": "Packages and prices",
+    "sections": "Sections",
+    "workShort": "Work",
+    "galleryShort": "Gallery",
+    "keyShort": "Access"
   },
   "home": {
     "heroLabel": "Featured photographs",
@@ -31,8 +35,13 @@
     "email": "Email",
     "phone": "Phone and WhatsApp",
     "basedIn": "Based in",
-    "contactCta": "Contact",
-    "rights": "© {year} Michael's Gallery. All photographs belong to their author."
+    "contactCta": "Message me on WhatsApp",
+    "rights": "© {year} Michael's Gallery. All photographs belong to their author.",
+    "seeWork": "See the work",
+    "seeSeries": "See the series",
+    "pause": "Pause the slideshow",
+    "play": "Play the slideshow",
+    "contactText": "Hi Michael, I'm writing from your website."
   },
   "access": {
     "title": "Your photographs are ready.",
@@ -51,7 +60,9 @@
     "enter": "Enter your gallery",
     "revealSub": "{count} photographs, developed for you.",
     "revealLabel": "Gallery reveal",
-    "preparing": "Your gallery is still being prepared. Try again in a few minutes."
+    "preparing": "Your gallery is still being prepared. Try again in a few minutes.",
+    "help": "Can't find your code? Message me on WhatsApp",
+    "helpText": "Hi Michael, I can't find the code for my gallery."
   },
   "gallery": {
     "metaPlace": "{event} at {place}, {date}.",
@@ -65,7 +76,7 @@
     "downloadAll": "Download all",
     "downloadFavs": "Download favourites ({count})",
     "empty": "No favourites yet. Tap the heart on any photograph to keep it here.",
-    "note": "Previews are web-sized copies. Downloads are the untouched originals, pulled from storage when you ask for them.",
+    "note": "Downloads are the original files, at full quality.",
     "favourite": "Favourite",
     "addFav": "Add to favourites",
     "removeFav": "Remove favourite",
@@ -73,8 +84,6 @@
     "removed": "Removed from favourites",
     "downloadOriginal": "Download original",
     "of": "{n} of {total}",
-    "photoMeta": "{name}, {chapter}, original {mb} MB",
-    "photoMetaNoChapter": "{name}, original {mb} MB",
     "close": "Close",
     "prev": "Previous",
     "next": "Next",
@@ -87,7 +96,7 @@
     "started": "Download started",
     "singleStarted": "Your original is downloading.",
     "leave": "Leave gallery",
-    "keys": "Arrows to move, scroll, click or double-tap to zoom, F to favourite, S to select, Esc to close.",
+    "keys": "Arrow keys to move, wheel, click or double-tap to zoom, F to favourite, Esc to close.",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
@@ -97,7 +106,6 @@
     "sortTaken": "Date taken",
     "sortName": "Name",
     "select": "Select",
-    "selected": "Selected",
     "selectDone": "Done",
     "selectPhoto": "Select {name}",
     "selection": "Selection",
@@ -110,7 +118,14 @@
     "zipSelTitle": "Download your selection",
     "favSelDone": "{count, plural, one {# added to favourites} other {# added to favourites}}",
     "unfavSelDone": "{count, plural, one {# removed from favourites} other {# removed from favourites}}",
-    "saveFailed": "Couldn't save that. Please try again."
+    "saveFailed": "Couldn't save that. Please try again.",
+    "barLabel": "Gallery actions",
+    "leaveShort": "Leave",
+    "zipWhich": "What to download",
+    "zipAll": "All ({count})",
+    "zipFavs": "Favourites ({count})",
+    "downloadOriginalSize": "Download original · {size}",
+    "keysPlain": "Arrow keys to move, wheel, click or double-tap to zoom, Esc to close."
   },
   "services": {
     "title": "Services and prices",
@@ -121,7 +136,8 @@
     "cta": "Ask for a quote",
     "ctaText": "Hi Michael, I'd like a quote.",
     "photos": "No cap on photos: on average about 100 per hour of coverage. An average, not a guaranteed number.",
-    "terms": "Terms and conditions"
+    "terms": "Terms and conditions",
+    "allPrices": "See all prices"
   },
   "units": {
     "flat": "",
@@ -178,5 +194,12 @@
       "No express delivery. Reels are made only on request and quoted separately."
     ],
     "contact": "Questions? Write to me before you accept."
+  },
+  "series": {
+    "back": "Back to the work",
+    "photo": "View photo",
+    "count": "{count, plural, one {# photo} other {# photos}}",
+    "ctaTitle": "Want photos like these?",
+    "ctaText": "Hi Michael, I saw the series “{title}” and I’d like a quote."
   }
 }
