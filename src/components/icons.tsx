@@ -42,6 +42,24 @@ export const IconClose = () => (
 export const IconCheck = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5.5 12.5l4 4 9-9" /></svg>
 );
+export const IconSelect = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" /><path d="M8.5 12.2l2.4 2.4 4.6-4.8" /></svg>
+);
+export const IconLeave = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M14 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H14" /><path d="M11 12h9m-3.5-3.5L20 12l-3.5 3.5" /></svg>
+);
+export const IconSort = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M17 5v14m-3-3l3 3 3-3" /></svg>
+);
+export const IconWhatsApp = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4.5 19.5l1.1-3.6A8 8 0 1 1 8.6 19z" /><path d="M9.2 8.6c.2-.5.6-.6.9-.6h.4l.8 1.9-.6.8c.4.9 1.3 1.8 2.3 2.3l.8-.6 1.9.8v.4c0 .3-.1.7-.6.9-.9.5-2.6.1-4.1-1.4S8.7 9.5 9.2 8.6z" /></svg>
+);
+export const IconPause = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="6" width="3.2" height="12" rx="1" /><rect x="13.8" y="6" width="3.2" height="12" rx="1" /></svg>
+);
+export const IconPlay = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.8v12.4a.8.8 0 0 0 1.2.7l9.6-6.2a.8.8 0 0 0 0-1.4L9.2 5.1A.8.8 0 0 0 8 5.8z" /></svg>
+);
 export const IconPlus = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
 );

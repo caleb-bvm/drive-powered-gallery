@@ -22,7 +22,11 @@
     "keyHint": "Open your private gallery",
     "language": "Language",
     "services": "Services",
-    "servicesHint": "Packages and prices"
+    "servicesHint": "Packages and prices",
+    "sections": "Sections",
+    "workShort": "Work",
+    "galleryShort": "Gallery",
+    "keyShort": "Access"
   },
   "home": {
     "heroLabel": "Featured photographs",
@@ -65,7 +69,7 @@
     "downloadAll": "Download all",
     "downloadFavs": "Download favourites ({count})",
     "empty": "No favourites yet. Tap the heart on any photograph to keep it here.",
-    "note": "Previews are web-sized copies. Downloads are the untouched originals, pulled from storage when you ask for them.",
+    "note": "Downloads are the original files, at full quality.",
     "favourite": "Favourite",
     "addFav": "Add to favourites",
     "removeFav": "Remove favourite",
@@ -73,8 +77,6 @@
     "removed": "Removed from favourites",
     "downloadOriginal": "Download original",
     "of": "{n} of {total}",
-    "photoMeta": "{name}, {chapter}, original {mb} MB",
-    "photoMetaNoChapter": "{name}, original {mb} MB",
     "close": "Close",
     "prev": "Previous",
     "next": "Next",
@@ -87,7 +89,7 @@
     "started": "Download started",
     "singleStarted": "Your original is downloading.",
     "leave": "Leave gallery",
-    "keys": "Arrows to move, scroll, click or double-tap to zoom, F to favourite, S to select, Esc to close.",
+    "keys": "Arrow keys to move, wheel, click or double-tap to zoom, F to favourite, Esc to close.",
     "zoom": "Zoom",
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
@@ -97,7 +99,6 @@
     "sortTaken": "Date taken",
     "sortName": "Name",
     "select": "Select",
-    "selected": "Selected",
     "selectDone": "Done",
     "selectPhoto": "Select {name}",
     "selection": "Selection",
@@ -110,7 +111,14 @@
     "zipSelTitle": "Download your selection",
     "favSelDone": "{count, plural, one {# added to favourites} other {# added to favourites}}",
     "unfavSelDone": "{count, plural, one {# removed from favourites} other {# removed from favourites}}",
-    "saveFailed": "Couldn't save that. Please try again."
+    "saveFailed": "Couldn't save that. Please try again.",
+    "barLabel": "Gallery actions",
+    "leaveShort": "Leave",
+    "zipWhich": "What to download",
+    "zipAll": "All ({count})",
+    "zipFavs": "Favourites ({count})",
+    "downloadOriginalSize": "Download original · {size}",
+    "keysPlain": "Arrow keys to move, wheel, click or double-tap to zoom, Esc to close."
   },
   "services": {
     "title": "Services and prices",

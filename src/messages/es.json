@@ -22,7 +22,11 @@
     "keyHint": "Abre tu galería privada",
     "language": "Idioma",
     "services": "Servicios",
-    "servicesHint": "Paquetes y precios"
+    "servicesHint": "Paquetes y precios",
+    "sections": "Secciones",
+    "workShort": "Obra",
+    "galleryShort": "Galería",
+    "keyShort": "Acceso"
   },
   "home": {
     "heroLabel": "Fotografías destacadas",
@@ -65,7 +69,7 @@
     "downloadAll": "Descargar todo",
     "downloadFavs": "Descargar favoritas ({count})",
     "empty": "Aún no tienes favoritas. Toca el corazón en cualquier fotografía para guardarla aquí.",
-    "note": "Las vistas previas son copias para web. Las descargas son los originales intactos, traídos del almacenamiento cuando los pides.",
+    "note": "Las descargas son los archivos originales, en máxima calidad.",
     "favourite": "Favorita",
     "addFav": "Añadir a favoritas",
     "removeFav": "Quitar de favoritas",
@@ -73,8 +77,6 @@
     "removed": "Quitada de favoritas",
     "downloadOriginal": "Descargar original",
     "of": "{n} de {total}",
-    "photoMeta": "{name}, {chapter}, original de {mb} MB",
-    "photoMetaNoChapter": "{name}, original de {mb} MB",
     "close": "Cerrar",
     "prev": "Anterior",
     "next": "Siguiente",
@@ -87,7 +89,7 @@
     "started": "Descarga iniciada",
     "singleStarted": "Tu original se está descargando.",
     "leave": "Salir de la galería",
-    "keys": "Flechas para navegar, rueda, clic o doble toque para acercar, F para favorita, S para seleccionar, Esc para cerrar.",
+    "keys": "Flechas para navegar, rueda, clic o doble toque para acercar, F para favorita, Esc para cerrar.",
     "zoom": "Zoom",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
@@ -97,7 +99,6 @@
     "sortTaken": "Fecha de captura",
     "sortName": "Nombre",
     "select": "Seleccionar",
-    "selected": "Seleccionada",
     "selectDone": "Listo",
     "selectPhoto": "Seleccionar {name}",
     "selection": "Selección",
@@ -110,7 +111,14 @@
     "zipSelTitle": "Descargar tu selección",
     "favSelDone": "{count, plural, one {# añadida a favoritas} other {# añadidas a favoritas}}",
     "unfavSelDone": "{count, plural, one {# quitada de favoritas} other {# quitadas de favoritas}}",
-    "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "barLabel": "Acciones de la galería",
+    "leaveShort": "Salir",
+    "zipWhich": "Qué descargar",
+    "zipAll": "Todas ({count})",
+    "zipFavs": "Favoritas ({count})",
+    "downloadOriginalSize": "Descargar original · {size}",
+    "keysPlain": "Flechas para navegar, rueda, clic o doble toque para acercar, Esc para cerrar."
   },
   "services": {
     "title": "Servicios y precios",
