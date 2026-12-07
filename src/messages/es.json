@@ -35,8 +35,13 @@
     "email": "Correo",
     "phone": "Teléfono y WhatsApp",
     "basedIn": "Ubicado en",
-    "contactCta": "Contacto",
-    "rights": "© {year} Michael's Gallery. Todas las fotografías son propiedad de su autor."
+    "contactCta": "Escríbeme por WhatsApp",
+    "rights": "© {year} Michael's Gallery. Todas las fotografías son propiedad de su autor.",
+    "seeWork": "Ver obra",
+    "seeSeries": "Ver serie",
+    "pause": "Pausar la presentación",
+    "play": "Reproducir la presentación",
+    "contactText": "Hola Michael, te escribo desde tu sitio."
   },
   "access": {
     "title": "Tus fotografías están listas.",
@@ -55,7 +60,9 @@
     "enter": "Entra a tu galería",
     "revealSub": "{count} fotografías, reveladas para ti.",
     "revealLabel": "Presentación de la galería",
-    "preparing": "Tu galería se está preparando. Vuelve a intentarlo en unos minutos."
+    "preparing": "Tu galería se está preparando. Vuelve a intentarlo en unos minutos.",
+    "help": "¿No encuentras tu código? Escríbeme por WhatsApp",
+    "helpText": "Hola Michael, no encuentro el código de mi galería."
   },
   "gallery": {
     "metaPlace": "{event} en {place}, {date}.",
@@ -129,7 +136,8 @@
     "cta": "Pide tu cotización",
     "ctaText": "Hola Michael, quiero una cotización.",
     "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
-    "terms": "Términos y condiciones"
+    "terms": "Términos y condiciones",
+    "allPrices": "Ver todos los precios"
   },
   "units": {
     "flat": "",
@@ -186,5 +194,12 @@
       "No ofrezco entrega exprés. Los reels se hacen solo bajo pedido y se cotizan aparte."
     ],
     "contact": "¿Dudas? Escríbeme antes de aceptar."
+  },
+  "series": {
+    "back": "Volver a la obra",
+    "photo": "Ver fotografía",
+    "count": "{count, plural, one {# fotografía} other {# fotografías}}",
+    "ctaTitle": "¿Quieres fotos así?",
+    "ctaText": "Hola Michael, vi la serie «{title}» y quiero una cotización."
   }
 }

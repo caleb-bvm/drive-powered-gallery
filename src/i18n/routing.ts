@@ -12,6 +12,8 @@ export const routing = defineRouting({
     '/gallery': { es: '/galeria', en: '/gallery' },
     '/quote/[token]': { es: '/cotizacion/[token]', en: '/quote/[token]' },
     '/terms': { es: '/terminos', en: '/terms' },
+    '/services': { es: '/servicios', en: '/services' },
+    '/work/[slug]': { es: '/obra/[slug]', en: '/work/[slug]' },
   },
 });
 

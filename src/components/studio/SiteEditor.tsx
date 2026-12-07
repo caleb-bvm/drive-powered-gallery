@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState, useTransition } from 'react';
 import { saveSite, uploadImage } from '@/app/studio/actions';
-import type { Bi, Focus, Img, SiteContent } from '@/lib/content-types';
+import { slugify, type Bi, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
 import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
 import type { Category } from '@/lib/categories';
 import { useToast } from './Toast';
@@ -64,7 +64,10 @@ export function SiteEditor({ initial, categories }: { initial: SiteContent; cate
       setError('');
       const r = await saveSite(c);
       if (!r.ok) return setError(r.error);
-      setSaved(clone(c));
+      // the server fills in series slugs
+      const next = r.content ?? c;
+      setSaved(clone(next));
+      setC(clone(next));
       toast('Published. The site is updated');
     });
 
@@ -129,6 +132,14 @@ export function SiteEditor({ initial, categories }: { initial: SiteContent; cate
                 <div style={{ display: 'grid', gap: 12 }}>
                   <Pair label="Title" v={w.title} on={(v) => set((d) => (d.work.pieces[i].title = v))} />
                   <Pair label="Type and year" v={w.meta} list={listId} on={(v) => set((d) => (d.work.pieces[i].meta = v))} />
+                  <SeriesFields
+                    piece={w}
+                    busy={uploading === `series${i}`}
+                    onChange={(fn) => set((d) => fn(d.work.pieces[i]))}
+                    onFiles={async (files) => {
+                      for (const f of files) await upload(`series${i}`, f, (img) => set((d) => (d.work.pieces[i].photos = [...(d.work.pieces[i].photos ?? []), img])));
+                    }}
+                  />
                 </div>
                 <Order i={i} n={c.work.pieces.length} onMove={(dd) => set((d) => (d.work.pieces = move(d.work.pieces, i, dd)))} onRemove={c.work.pieces.length > 1 ? () => set((d) => d.work.pieces.splice(i, 1)) : undefined} />
               </div>
@@ -303,6 +314,65 @@ function ImageSlot({
         {replace}
       </label>
     </div>
+  );
+}
+
+/** The piece's own page: address, one-line intro and the series photos. Without photos the piece stays a plain picture. */
+function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy: boolean; onChange: (fn: (p: Piece) => void) => void; onFiles: (files: File[]) => Promise<void> }) {
+  const uid = useId();
+  const photos = piece.photos ?? [];
+  const auto = slugify(piece.title.es || piece.title.en);
+  return (
+    <details className="series" open={photos.length > 0 || undefined}>
+      <summary>
+        Series page <span className="small">{photos.length ? `${photos.length} photo${photos.length === 1 ? '' : 's'}, opens at /obra/${piece.slug || auto}` : 'add photos to make this piece clickable'}</span>
+      </summary>
+      <div className="f">
+        <label htmlFor={`${uid}-slug`}>Address</label>
+        <input
+          id={`${uid}-slug`}
+          value={piece.slug ?? ''}
+          placeholder={auto || 'from the title'}
+          onChange={(e) => onChange((p) => (p.slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-')))}
+        />
+      </div>
+      <Pair label="One line under the title" v={piece.intro ?? { es: '', en: '' }} on={(v) => onChange((p) => (p.intro = v))} />
+      {photos.length > 0 && (
+        <ul className="sphotos">
+          {photos.map((img, j) => (
+            <li key={img.src + j}>
+              <img src={isMediaSrc(img.src) ? mediaUrl(img.src, 640) : img.src} alt="" />
+              <span className="ord">
+                <button className="ib" disabled={j === 0} aria-label="Move earlier" onClick={() => onChange((p) => (p.photos = move(p.photos ?? [], j, -1)))}>
+                  {up}
+                </button>
+                <button className="ib" disabled={j === photos.length - 1} aria-label="Move later" onClick={() => onChange((p) => (p.photos = move(p.photos ?? [], j, 1)))}>
+                  {dn}
+                </button>
+                <button className="ib" aria-label="Remove photo" onClick={() => onChange((p) => p.photos?.splice(j, 1))}>
+                  {rm}
+                </button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+      <label className="pill tiny" style={{ cursor: 'pointer' }}>
+        {busy ? 'Uploading…' : 'Add series photos'}
+        <input
+          type="file"
+          accept="image/*"
+          multiple
+          hidden
+          onChange={(e) => {
+            const files = [...(e.target.files ?? [])];
+            e.target.value = '';
+            void onFiles(files);
+          }}
+        />
+      </label>
+      <p className="small" style={{ margin: 0 }}>Shown whole, in this order, one under the other or in pairs. 3:2 camera photos and portraits both work.</p>
+    </details>
   );
 }
 

@@ -372,6 +372,11 @@ img {
   background: var(--ink);
   color: var(--bg);
 }
+.pill > svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
 
 /* ---- hero --------------------------------------------------------------- */
 .hero {
@@ -434,6 +439,46 @@ img {
   white-space: nowrap;
   transition: opacity 0.6s;
 }
+.seework {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 6px 0 3px;
+  font-size: 15px;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid #ffffff59;
+  transition: border-color 0.2s;
+}
+.seework:hover {
+  border-color: var(--ink);
+}
+.capline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.hplay {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #ffffff38;
+  background: #0a0a0a66;
+  color: #d9d9d9;
+  display: grid;
+  place-items: center;
+  transition: border-color 0.2s, color 0.2s;
+}
+.hplay:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.hplay svg {
+  width: 13px;
+  height: 13px;
+}
 
 /* ---- selected work ------------------------------------------------------ */
 .sec {
@@ -475,6 +520,21 @@ img {
 .piece:hover .frame img {
   transform: scale(1.03);
 }
+.plink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.piece .more {
+  font-style: normal;
+  color: var(--ink);
+  margin-left: 12px;
+  white-space: nowrap;
+  border-bottom: 1px solid #ffffff40;
+}
+.plink:hover .more {
+  border-color: var(--ink);
+}
 .piece figcaption {
   display: flex;
   justify-content: space-between;
@@ -502,15 +562,15 @@ img {
 .p7 { grid-column: 7 / 13; }
 .p7 .frame { aspect-ratio: 4 / 3; }
 
-/* develop on scroll */
-.develop {
+/* develop on scroll; only with JS (the html.js class), so photos never stay dark without it */
+.js .develop {
   opacity: 0;
   filter: brightness(0.15) grayscale(1);
   transition:
     opacity 1s ease,
     filter 1.6s ease;
 }
-.develop.in {
+.js .develop.in {
   opacity: 1;
   filter: none;
 }
@@ -542,20 +602,25 @@ img {
 .me img {
   object-fit: cover;
 }
-.me.empty {
-  border: 1px dashed #bdbdbd;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  color: #7a7a7a;
-  font-size: 14px;
+.about .in.solo {
+  grid-template-columns: minmax(0, 1fr);
 }
-.me.empty svg {
-  width: 34px;
-  height: 34px;
-  display: block;
-  margin: 0 auto 10px;
-  stroke: #9a9a9a;
+.about .in.solo > div {
+  max-width: 860px;
+}
+.about .acta {
+  margin-top: 14px;
+}
+.about .pill {
+  border-color: var(--paperink);
+}
+.about .pill.solid {
+  background: var(--paperink);
+  color: var(--paper);
+}
+.about .pill.solid:hover {
+  background: #333;
+  border-color: #333;
 }
 .about p {
   font-size: 17px;
@@ -687,6 +752,17 @@ img {
   height: 52px;
   font-size: 16px;
 }
+.card .help {
+  display: block;
+  margin-top: 16px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--mute);
+  text-underline-offset: 3px;
+}
+.card .help:hover {
+  color: var(--ink);
+}
 
 /* ---- reveal ------------------------------------------------------------- */
 .reveal {
@@ -756,7 +832,9 @@ img {
   border: 0;
   color: #ccc;
   font-size: 14px;
-  padding: 8px;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
 }
 
 /* ---- camera flash ------------------------------------------------------- */
@@ -1480,6 +1558,8 @@ img {
   .herotext { grid-template-columns: minmax(0, 1fr); padding-bottom: 100px; }
   .cap { text-align: left; }
   .cinfo { grid-template-columns: minmax(0, 1fr); }
+  .piece figcaption { font-size: 15px; flex-wrap: wrap; }
+  .capline { justify-content: space-between; }
   .acc { padding-top: 88px; }
   .boxes input { height: 54px; font-size: 24px; }
   .grid { gap: 6px; padding-top: 12px; }
@@ -1532,4 +1612,130 @@ img {
     transition-duration: 0.01s !important;
     animation: none !important;
   }
+}
+
+/* ---- series page -------------------------------------------------------- */
+.seriespage {
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 12vw, 140px));
+  padding-bottom: 40px;
+}
+.shead {
+  max-width: 900px;
+  margin-bottom: clamp(32px, 5vw, 64px);
+}
+.shead .back {
+  display: inline-block;
+  margin-bottom: 18px;
+  text-decoration: none;
+}
+.shead .back::before {
+  content: '← ';
+}
+.shead .back:hover {
+  color: var(--ink);
+}
+.shead h1 {
+  font-size: clamp(44px, 7vw, 96px);
+}
+.sintro {
+  font-size: clamp(18px, 1.6vw, 21px);
+  max-width: 48ch;
+  margin: 18px 0 10px;
+}
+.sgrid {
+  display: grid;
+  gap: clamp(16px, 3vw, 48px);
+}
+.srow {
+  display: grid;
+  gap: clamp(12px, 2vw, 24px);
+  width: min(100%, 1400px);
+}
+.srow.pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(100%, 1200px);
+  align-items: start;
+}
+.srow.tall {
+  width: min(100%, 720px);
+}
+/* alternate sides so the page breathes */
+.srow:nth-child(4n + 2) {
+  justify-self: end;
+}
+.srow.tall:nth-child(odd) {
+  margin-left: clamp(0px, 8vw, 140px);
+}
+.sph {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: zoom-in;
+}
+.sph .frame {
+  background: #181818;
+}
+.sph .ratio {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+.send {
+  margin-top: clamp(56px, 8vw, 120px);
+  padding-top: clamp(32px, 5vw, 56px);
+  border-top: 1px solid var(--line);
+}
+.send h2 {
+  font-size: clamp(32px, 4.4vw, 56px);
+}
+
+/* ---- services: summary on the main page, full list on /servicios -------- */
+.svsum {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: clamp(20px, 3vw, 40px);
+}
+.svsum li {
+  border-top: 1px solid var(--ink);
+  padding-top: 16px;
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.svsum h3 {
+  font-size: 30px;
+}
+.svsum .svprice em {
+  font: 600 11px/1.6 var(--text);
+  font-style: normal;
+  border: 1px solid #555;
+  border-radius: 999px;
+  padding: 1px 8px;
+  margin-left: 10px;
+  vertical-align: middle;
+}
+.svsum p {
+  margin: 0;
+  color: var(--mute);
+  font-size: 14px;
+}
+.svsum + .svcta {
+  margin-top: 28px;
+}
+.svpage {
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 12vw, 140px));
+  padding-bottom: 96px;
+}
+.svpage h1 {
+  font-size: clamp(40px, 6vw, 72px);
+}
+@media (max-width: 600px) {
+  .srow.pair { grid-template-columns: minmax(0, 1fr); }
+  .srow.tall:nth-child(odd) { margin-left: 0; }
+  .srow:nth-child(4n + 2) { justify-self: stretch; }
 }
