@@ -41,7 +41,9 @@
     "seeSeries": "See the series",
     "pause": "Pause the slideshow",
     "play": "Play the slideshow",
-    "contactText": "Hi Caleb, I'm writing from your website."
+    "contactText": "Hi Caleb, I'm writing from your website.",
+    "seeAllWork": "See the whole portfolio",
+    "aboutMore": "About me"
   },
   "access": {
     "title": "Your photographs are ready.",
@@ -144,7 +146,47 @@
       "gallery": "A private online gallery with the originals, within 5 days.",
       "travel": "No travel charge within El Salvador.",
       "deposit": "A refundable 25% deposit holds your date."
-    }
+    },
+    "seePackages": "See packages and prices",
+    "alsoText": "There is also social media content, add-ons, prints and albums.",
+    "alsoLink": "See add-ons",
+    "addonsTitle": "Add-ons",
+    "addonsLede": "Extras for your coverage, prints and monthly social media content.",
+    "closeText": "Not sure which one? Tell me the date, the place and how many hours you have in mind, and I'll put together a quote with every line spelled out.",
+    "ask": "Ask for {name}",
+    "askText": "Hi Caleb, I'm interested in the {name} package for {group}.",
+    "hoursLine": "{hours} hours of coverage",
+    "lines": {
+      "xv": "Session, party or both"
+    },
+    "figures": {
+      "photos": {
+        "n": "≈100",
+        "b": "photos per hour",
+        "t": "of coverage, no cap."
+      },
+      "days": {
+        "n": "5 days",
+        "b": "at most",
+        "t": "for your private gallery with the originals."
+      },
+      "travel": {
+        "n": "$0",
+        "b": "travel charge",
+        "t": "within El Salvador."
+      },
+      "deposit": {
+        "n": "25%",
+        "b": "refundable deposit",
+        "t": "to hold your date."
+      }
+    },
+    "packages": "Packages",
+    "howTitle": "How I work",
+    "otherCoverages": "Other coverages",
+    "allServices": "All services",
+    "photoAlt": "{group}, photograph {n}",
+    "coverageTitle": "Photography for {group} in El Salvador"
   },
   "units": {
     "flat": "",
@@ -214,5 +256,13 @@
     "text": "The link may be incomplete. If you were looking for your photos, enter your code.",
     "home": "Back to the home page",
     "access": "Client access"
+  },
+  "footer": {
+    "lede": "Tell me the date, the place and what you have in mind, and I'll prepare a quote.",
+    "nav": "Footer links",
+    "signature": "BVM, Caleb's signature"
+  },
+  "aboutPage": {
+    "title": "About me"
   }
 }

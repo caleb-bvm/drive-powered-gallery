@@ -114,8 +114,8 @@ export const SEED_NOTES: SeedNote[] = [
 const W = (w: Partial<WorkSpec>): WorkSpec => ({ fixedHours: 0, coverageHours: 0, sessionHours: 0, editedPhotos: null, retouchedPhotos: 0, extraHours: 0, ...w });
 const EVENT_NOTES = ['sin-limite', 'a-mano', 'lo-que-no-ves', 'traslado', 'entrega', 'galeria'];
 const SESSION_NOTES = ['a-mano', 'lo-que-no-ves', 'traslado', 'entrega', 'galeria'];
-const DELIVERY_ES = 'Galería privada en línea, descarga en resolución completa\nEntrega en máximo 5 días';
-const DELIVERY_EN = 'Private online gallery, full-resolution downloads\nDelivered within 5 days';
+export const DELIVERY_ES = 'Galería privada en línea, descarga en resolución completa\nEntrega en máximo 5 días';
+export const DELIVERY_EN = 'Private online gallery, full-resolution downloads\nDelivered within 5 days';
 
 const base = { descEs: '', descEn: '', priceMode: 'fixed' as PriceMode, unit: 'flat' as PriceUnit, popular: false, isPublic: true, active: true };
 

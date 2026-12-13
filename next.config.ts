@@ -9,7 +9,7 @@ const config: NextConfig = {
   outputFileTracingIncludes: { '/**': ['./drizzle/**/*'] },
   serverExternalPackages: ['sharp', '@electric-sql/pglite'],
   images: {
-    localPatterns: [{ pathname: '/sample/**' }, { pathname: '/api/media/**' }],
+    localPatterns: [{ pathname: '/sample/**' }, { pathname: '/photos/**' }, { pathname: '/brand/**' }, { pathname: '/api/media/**' }],
     formats: ['image/avif', 'image/webp'],
     // Same steps as the sizes encoded for Studio uploads (src/lib/site-images.ts)
     deviceSizes: [640, 960, 1280, 1920, 2560, 3200],

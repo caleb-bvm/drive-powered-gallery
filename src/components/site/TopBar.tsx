@@ -5,14 +5,15 @@ import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { IconKey } from '@/components/icons';
-import { glideToSection, type Section } from './glide';
-import { useSectionLink } from './Rail';
+import { glideToSection } from './glide';
+import { useNavLink } from './Rail';
+import { NAV_HREF, type NavKey } from './nav';
+import { translateSlug } from '@/lib/coverage';
 
-const LINKS: [Section, string][] = [
-  ['series', 'workShort'],
-  ['about', 'about'],
+const LINKS: [Exclude<NavKey, 'home' | 'contact'>, string][] = [
+  ['work', 'workShort'],
   ['services', 'services'],
-  ['contact', 'contact'],
+  ['about', 'about'],
 ];
 
 /** The wide-screen navigation. Phones and tablets use the dock (Rail) instead. */
@@ -20,11 +21,25 @@ export function TopBar({ gallery }: { gallery: { name: string; count: number } |
   const t = useTranslations('nav');
   const locale = useLocale();
   const pathname = usePathname();
-  const params = useParams<{ token?: string; slug?: string }>();
-  // Dynamic routes (the quote page, a series) need their params to switch language
-  const href = (params.token ? { pathname, params: { token: params.token } } : params.slug ? { pathname, params: { slug: params.slug } } : pathname) as '/';
+  const params = useParams<{
+    token?: string;
+    slug?: string;
+    coverage?: string;
+  }>();
+  // Dynamic routes (the quote page, a series, a coverage) need their params to switch language; a coverage slug is translated
+  const hrefIn = (to: 'es' | 'en') =>
+    (params.token
+      ? { pathname, params: { token: params.token } }
+      : params.slug
+        ? { pathname, params: { slug: params.slug } }
+        : params.coverage
+          ? {
+              pathname,
+              params: { coverage: translateSlug(params.coverage, to) },
+            }
+          : pathname) as '/';
   const [solid, setSolid] = useState(false);
-  const nav = useSectionLink();
+  const nav = useNavLink();
   // The client gallery keeps its own frame: just the title and the language
   const inGallery = pathname === '/gallery';
 
@@ -51,20 +66,22 @@ export function TopBar({ gallery }: { gallery: { name: string; count: number } |
       </Link>
       {!inGallery && (
         <nav className="topnav" aria-label={t('sections')}>
-          {LINKS.map(([k, label]) =>
-            // Services has its own page: link there from everywhere except the home page, where it glides
-            k === 'services' && !nav.onHome ? (
-              <Link key={k} href="/services" aria-current={pathname === '/services' ? 'page' : undefined}>
-                {t(label)}
-              </Link>
-            ) : (
-              <Link key={k} href={nav.href(k)} onClick={nav.onClick(k)}>
-                {t(label)}
-              </Link>
-            ),
-          )}
+          {LINKS.map(([k, label]) => (
+            <Link key={k} href={NAV_HREF[k]} aria-current={nav.current === k ? 'page' : undefined}>
+              {t(label)}
+            </Link>
+          ))}
+          <a href="#contact" onClick={nav.onClick('contact')}>
+            {t('contact')}
+          </a>
           {gallery && (
-            <Link href="/gallery" title={t('galleryHint', { name: gallery.name, count: gallery.count })}>
+            <Link
+              href="/gallery"
+              title={t('galleryHint', {
+                name: gallery.name,
+                count: gallery.count,
+              })}
+            >
               {t('gallery')}
             </Link>
           )}
@@ -76,11 +93,11 @@ export function TopBar({ gallery }: { gallery: { name: string; count: number } |
       )}
       <div className="lang" role="group" aria-label={t('language')}>
         {/* pathname is the internal route; next-intl maps it to /acceso or /access */}
-        <Link href={href} locale="es" aria-current={locale === 'es'} lang="es" scroll={false}>
+        <Link href={hrefIn('es')} locale="es" aria-current={locale === 'es'} lang="es" scroll={false}>
           ES
         </Link>
         <span aria-hidden="true">/</span>
-        <Link href={href} locale="en" aria-current={locale === 'en'} lang="en" scroll={false}>
+        <Link href={hrefIn('en')} locale="en" aria-current={locale === 'en'} lang="en" scroll={false}>
           EN
         </Link>
       </div>

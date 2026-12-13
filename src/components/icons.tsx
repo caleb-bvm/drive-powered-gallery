@@ -66,3 +66,6 @@ export const IconPlus = () => (
 export const IconMinus = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14" /></svg>
 );
+export const IconArrow = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg>
+);

@@ -41,7 +41,9 @@
     "seeSeries": "Ver serie",
     "pause": "Pausar la presentación",
     "play": "Reproducir la presentación",
-    "contactText": "Hola Caleb, te escribo desde tu sitio."
+    "contactText": "Hola Caleb, te escribo desde tu sitio.",
+    "seeAllWork": "Ver todo el portafolio",
+    "aboutMore": "Conóceme"
   },
   "access": {
     "title": "Tus fotografías están listas.",
@@ -144,7 +146,47 @@
       "gallery": "Una galería privada en línea con los originales, en un máximo de 5 días.",
       "travel": "Traslado sin costo dentro de El Salvador.",
       "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
-    }
+    },
+    "seePackages": "Ver paquetes y precios",
+    "alsoText": "También hay contenido para redes, extras, impresiones y álbumes.",
+    "alsoLink": "Ver complementos",
+    "addonsTitle": "Complementos",
+    "addonsLede": "Extras para tu cobertura, impresiones y contenido mensual para redes.",
+    "closeText": "¿No sabes cuál elegir? Cuéntame la fecha, el lugar y cuántas horas imaginas, y te armo una cotización con cada línea detallada.",
+    "ask": "Pedir {name}",
+    "askText": "Hola Caleb, me interesa el paquete {name} de {group}.",
+    "hoursLine": "{hours} horas de cobertura",
+    "lines": {
+      "xv": "Sesión, fiesta o ambas"
+    },
+    "figures": {
+      "photos": {
+        "n": "≈100",
+        "b": "fotos por hora",
+        "t": "de cobertura, sin límite."
+      },
+      "days": {
+        "n": "5 días",
+        "b": "como máximo",
+        "t": "para tu galería privada con los originales."
+      },
+      "travel": {
+        "n": "$0",
+        "b": "de traslado",
+        "t": "dentro de El Salvador."
+      },
+      "deposit": {
+        "n": "25%",
+        "b": "de anticipo reembolsable",
+        "t": "para apartar tu fecha."
+      }
+    },
+    "packages": "Paquetes",
+    "howTitle": "Cómo trabajo",
+    "otherCoverages": "Otras coberturas",
+    "allServices": "Todos los servicios",
+    "photoAlt": "{group}, fotografía {n}",
+    "coverageTitle": "Fotografía de {group} en El Salvador"
   },
   "units": {
     "flat": "",
@@ -214,5 +256,13 @@
     "text": "Puede que el enlace esté incompleto. Si buscabas tus fotos, entra con tu código.",
     "home": "Volver al inicio",
     "access": "Acceso clientes"
+  },
+  "footer": {
+    "lede": "Cuéntame la fecha, el lugar y lo que imaginas, y te preparo una cotización.",
+    "nav": "Enlaces del pie de página",
+    "signature": "BVM, la firma de Caleb"
+  },
+  "aboutPage": {
+    "title": "Sobre mí"
   }
 }
