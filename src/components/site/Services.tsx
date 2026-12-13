@@ -1,7 +1,7 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS, TRAVEL_ZONES } from '@/lib/catalog-seed';
-import { COVERAGES, coverageSlug, inSentence, isCoverage, type CoverageId } from '@/lib/coverage';
+import { COVERAGES, coverageSlug, inSentence, type CoverageId } from '@/lib/coverage';
 import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
@@ -29,12 +29,6 @@ const coverages = (services: Service[]) =>
     id: c.id,
     list: services.filter((s) => s.group === c.id),
   })).filter((x) => x.list.length);
-
-/** Everything else (social media content, add-ons, prints, other), grouped. */
-const addons = (services: Service[]) =>
-  SERVICE_GROUPS.filter((g) => !isCoverage(g.id))
-    .map((g) => ({ g, list: services.filter((s) => s.group === g.id) }))
-    .filter((x) => x.list.length);
 
 const coverageHref = (id: CoverageId, lang: Lang) => ({
   pathname: '/services/[coverage]' as const,
@@ -114,11 +108,6 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
             </li>
           ))}
         </ul>
-        {addons(services).length > 0 && (
-          <p className="also">
-            {t('alsoText')} <Link href={{ pathname: '/services', hash: 'addons' }}>{t('alsoLink')}</Link>
-          </p>
-        )}
         <div className="svacts">
           <a className="pill solid" href={whatsappLink(phone, t('ctaText'))} target="_blank" rel="noopener noreferrer">
             <IconWhatsApp />
@@ -169,37 +158,6 @@ async function Travel({ lang }: { lang: Lang }) {
           </li>
         ))}
       </ul>
-    </section>
-  );
-}
-
-async function Addons({ services, lang }: { services: Service[]; lang: Lang }) {
-  const groups = addons(services);
-  if (!groups.length) return null;
-  const t = await getTranslations('services');
-  return (
-    <section className="addons" id="addons" aria-labelledby="addons-title">
-      <h2 id="addons-title">{t('addonsTitle')}</h2>
-      <p>{t('addonsLede')}</p>
-      <div className="addcols">
-        {groups.map(({ g, list }) => (
-          <div key={g.id}>
-            <h3>{lang === 'en' ? g.en : g.es}</h3>
-            <ul>
-              {list.map((s) => {
-                const first = splitLines(bi(s.includesEs, s.includesEn, lang))[0] ?? bi(s.descEs, s.descEn, lang);
-                return (
-                  <li key={s.id}>
-                    <span>{bi(s.nameEs, s.nameEn, lang)}</span>
-                    <Price s={s} />
-                    {first && <small>{first}</small>}
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }
@@ -269,7 +227,6 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
           );
         })}
       </ul>
-      <Addons services={services} lang={lang} />
       <Close phone={phone} />
     </div>
   );

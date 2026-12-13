@@ -1852,20 +1852,6 @@ html:not(.js) .hplay {
   color: var(--mute);
   max-width: 34ch;
 }
-.also {
-  margin: 28px 0 0;
-  color: var(--mute);
-  font-size: 15px;
-}
-.also a {
-  color: var(--ink);
-  text-decoration: none;
-  border-bottom: 1px solid #ffffff55;
-  white-space: nowrap;
-}
-.also a:hover {
-  border-color: var(--ink);
-}
 .svacts {
   display: flex;
   flex-wrap: wrap;
@@ -1984,50 +1970,6 @@ html:not(.js) .hplay {
 }
 .doors a:hover .more svg {
   transform: translateX(4px);
-}
-.addons {
-  padding-top: clamp(72px, 9vw, 130px);
-}
-.addons > h2 {
-  font-size: clamp(34px, 3.4vw, 48px);
-}
-.addons > p {
-  margin: 12px 0 0;
-  color: var(--mute);
-  font-size: 15px;
-}
-.addcols {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-  gap: 40px clamp(24px, 4vw, 64px);
-  margin-top: 40px;
-}
-.addcols h3 {
-  font: 600 13px/1.4 var(--text);
-  color: var(--mute);
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--ink);
-}
-.addcols ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.addcols li {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 2px 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
-}
-.addcols li small {
-  grid-column: 1 / -1;
-  color: var(--mute);
-  font-size: 13px;
-}
-.addcols li .num {
-  text-align: right;
 }
 .svclose {
   display: flex;

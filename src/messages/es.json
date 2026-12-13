@@ -148,10 +148,6 @@
       "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
     },
     "seePackages": "Ver paquetes y precios",
-    "alsoText": "También hay contenido para redes, extras, impresiones y álbumes.",
-    "alsoLink": "Ver complementos",
-    "addonsTitle": "Complementos",
-    "addonsLede": "Extras para tu cobertura, impresiones y contenido mensual para redes.",
     "closeText": "¿No sabes cuál elegir? Cuéntame la fecha, el lugar y cuántas horas imaginas, y te armo una cotización con cada línea detallada.",
     "ask": "Pedir {name}",
     "askText": "Hola Caleb, me interesa el paquete {name} de {group}.",

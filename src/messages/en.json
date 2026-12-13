@@ -148,10 +148,6 @@
       "deposit": "A refundable 25% deposit holds your date."
     },
     "seePackages": "See packages and prices",
-    "alsoText": "There is also social media content, add-ons, prints and albums.",
-    "alsoLink": "See add-ons",
-    "addonsTitle": "Add-ons",
-    "addonsLede": "Extras for your coverage, prints and monthly social media content.",
     "closeText": "Not sure which one? Tell me the date, the place and how many hours you have in mind, and I'll put together a quote with every line spelled out.",
     "ask": "Ask for {name}",
     "askText": "Hi Caleb, I'm interested in the {name} package for {group}.",
