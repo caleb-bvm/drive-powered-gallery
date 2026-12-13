@@ -1769,14 +1769,11 @@ img {
 }
 
 /* ---- one navigation per screen size --------------------------------------
-   Wide screens use the labeled top bar; the floating rail is only for
-   tablets (side) and phones (dock), so it never repeats the top bar. */
+   The floating rail is the section navigation everywhere (side on wide
+   screens, dock on phones), so the top bar only keeps the gallery key. */
 @media (min-width: 900px) {
-  .rail:not(.gbar) {
+  .topnav a:not(.tkey) {
     display: none;
-  }
-  .gut {
-    padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
   }
 }
 
