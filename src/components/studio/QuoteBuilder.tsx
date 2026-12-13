@@ -384,8 +384,8 @@ export function QuoteBuilder({
                   <optgroup key={g.id} label={g.es}>
                     {list.map((s) => (
                       <option key={s.id} value={s.id}>
-                        {s.nameEs} · {s.priceMode === 'from' ? 'desde ' : ''}
-                        {formatUsd(s.priceCents)}
+                        {s.nameEs} · {s.priceMode === 'from' && !s.priceCents ? 'price per quote' : s.priceMode === 'from' ? 'desde ' : ''}
+                        {s.priceMode === 'from' && !s.priceCents ? '' : formatUsd(s.priceCents)}
                       </option>
                     ))}
                   </optgroup>

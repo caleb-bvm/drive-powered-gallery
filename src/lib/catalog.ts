@@ -2,7 +2,7 @@ import 'server-only';
 import { asc, eq, inArray } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { slugify } from '@/lib/categories';
-import { GROUP_IDS, PORTRAIT_SERVICES, REMOVED_GROUPS, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
+import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { normalizeCosts, type CostSettings } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
 
@@ -63,10 +63,34 @@ async function addPortraits() {
     .onConflictDoNothing();
 }
 
-/** Older catalogs drop the groups Michael removed. Quotes keep their own copy of each line, so sent quotes stay as they were. */
-async function dropRemovedGroups() {
+/** Bump when a one-time step is added to catalogSteps. */
+const CATALOG_VERSION = 1;
+
+/**
+ * One-time changes to a catalog that was seeded before them, each run once and
+ * recorded in cost_settings.catalog_version so later edits in the Studio stick.
+ * 1: add-ons, prints and social media content come back (an earlier version
+ *    deleted them) with no set price, typed on each quote, and off the site.
+ */
+async function catalogSteps(version: number) {
+  if (version >= CATALOG_VERSION) return;
   const db = await getDb();
-  await db.delete(schema.services).where(inArray(schema.services.group, REMOVED_GROUPS));
+  if (version < 1) {
+    const rows = await db.select({ id: schema.services.id, sort: schema.services.sort }).from(schema.services);
+    const have = new Set(rows.map((r) => r.id));
+    const start = rows.reduce((m, r) => Math.max(m, r.sort), -1) + 1;
+    const missing = [...SEED_SERVICES, ...PORTRAIT_SERVICES].filter((s) => ADDON_GROUPS.includes(s.group) && !have.has(s.id));
+    if (missing.length)
+      await db
+        .insert(schema.services)
+        .values(missing.map(({ work, ...s }, i) => ({ ...s, ...work, sort: start + i })))
+        .onConflictDoNothing();
+    await db
+      .update(schema.services)
+      .set({ priceMode: 'from', priceCents: 0, isPublic: false, updatedAt: new Date() })
+      .where(inArray(schema.services.group, ADDON_GROUPS));
+  }
+  await db.update(schema.costSettings).set({ catalogVersion: CATALOG_VERSION }).where(eq(schema.costSettings.id, 1));
 }
 
 /** Write the cost basis and the agreed catalog once. */
@@ -76,14 +100,14 @@ export function ensureCatalog(): Promise<void> {
       const db = await getDb();
       const [row] = await db.select().from(schema.costSettings).where(eq(schema.costSettings.id, 1));
       if (row?.seededAt) {
-        await dropRemovedGroups();
-        return addPortraits();
+        await addPortraits();
+        return catalogSteps(row.catalogVersion);
       }
       await db.transaction(async (tx) => {
         await tx
           .insert(schema.costSettings)
-          .values({ id: 1, data: normalizeCosts(null), seededAt: new Date() })
-          .onConflictDoUpdate({ target: schema.costSettings.id, set: { seededAt: new Date() } });
+          .values({ id: 1, data: normalizeCosts(null), seededAt: new Date(), catalogVersion: CATALOG_VERSION })
+          .onConflictDoUpdate({ target: schema.costSettings.id, set: { seededAt: new Date(), catalogVersion: CATALOG_VERSION } });
         await tx
           .insert(schema.valueNotes)
           .values(SEED_NOTES.map((n, i) => ({ ...n, sort: i })))

@@ -174,6 +174,8 @@ export const costSettings = pgTable('cost_settings', {
   data: jsonb('data').notNull(),
   /** Set once the default catalog has been written, so deleting every service doesn't bring it back. */
   seededAt: timestamp('seeded_at', { withTimezone: true }),
+  /** One-time catalog changes already applied to this database (see catalog.ts). */
+  catalogVersion: integer('catalog_version').notNull().default(0),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

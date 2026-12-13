@@ -108,7 +108,7 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
                     <td>{s.nameEs}</td>
                     <td className="t">{formatHours(h, 'en')}</td>
                     <td className="t">{formatUsd(suggestedCents(h, live))}</td>
-                    <td className="t">{formatUsd(s.priceCents)}</td>
+                    <td className="t">{s.priceMode === 'from' && !s.priceCents ? 'Per quote' : formatUsd(s.priceCents)}</td>
                   </tr>
                 );
               })}

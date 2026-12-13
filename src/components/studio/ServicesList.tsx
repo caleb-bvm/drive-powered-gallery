@@ -11,6 +11,7 @@ import { useToast } from './Toast';
 
 export function priceText(s: Pick<Service, 'priceCents' | 'priceMode' | 'unit'>) {
   const u = UNIT_LABEL[s.unit].en;
+  if (s.priceMode === 'from' && !s.priceCents) return u ? `Price per quote, ${u}` : 'Price per quote';
   return `${s.priceMode === 'from' ? 'from ' : ''}${formatUsd(s.priceCents)}${u ? ` ${u}` : ''}`;
 }
 

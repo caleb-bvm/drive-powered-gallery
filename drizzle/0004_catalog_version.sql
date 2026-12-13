@@ -1,0 +1,1 @@
+ALTER TABLE "cost_settings" ADD COLUMN "catalog_version" integer DEFAULT 0 NOT NULL;

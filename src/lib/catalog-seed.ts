@@ -22,13 +22,13 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   { id: 'xv', es: 'XV años', en: 'Quinceañeras' },
   { id: 'eventos', es: 'Eventos', en: 'Events' },
   { id: 'retratos', es: 'Retratos en locación', en: 'On-location portraits' },
+  { id: 'contenido', es: 'Contenido para redes', en: 'Social media content' },
+  { id: 'extras', es: 'Extras', en: 'Add-ons' },
+  { id: 'impresiones', es: 'Impresiones y álbumes', en: 'Prints and albums' },
   { id: 'otros', es: 'Otros', en: 'Other' },
 ];
 
 export const GROUP_IDS = new Set(SERVICE_GROUPS.map((g) => g.id));
-
-/** Groups Michael dropped on Dec 13, 2026 (social media content, add-ons, prints and albums): cleared from older catalogs. */
-export const REMOVED_GROUPS = ['contenido', 'extras', 'impresiones'];
 
 export interface SeedService {
   id: string;
@@ -150,11 +150,34 @@ const portrait = (
   noteIds: PORTRAIT_NOTES,
 });
 
-export const PORTRAIT_SERVICES: SeedService[] = [
+/**
+ * Add-ons, prints and social media content: kept for quotes only, never on the site,
+ * with no set price. Michael types the price on each quote (Dec 13, 2026).
+ */
+export const ADDON_GROUPS = ['contenido', 'extras', 'impresiones'];
+const variablePrices = (list: SeedService[]) =>
+  list.map((s): SeedService => (ADDON_GROUPS.includes(s.group) ? { ...s, priceMode: 'from', priceCents: 0, isPublic: false } : s));
+
+export const PORTRAIT_SERVICES: SeedService[] = variablePrices([
   portrait('retrato-corto', 'Retrato corto', 'Short portrait', ['30 minutos de sesión en 1 lugar', '30-minute session in 1 place'], 4000, 0.5, 0.75),
   portrait('retrato', 'Retrato', 'Portrait', ['1 hora de sesión, hasta 2 lugares', '1-hour session, up to 2 places'], 6500, 1, 1),
   portrait('retrato-extendido', 'Retrato extendido', 'Extended portrait', ['2 horas de sesión, hasta 3 lugares', '2-hour session, up to 3 places'], 10500, 2, 1.25),
-];
+  {
+    ...base,
+    id: 'extra-lugar',
+    group: 'extras',
+    kind: 'addon',
+    nameEs: 'Lugar adicional',
+    nameEn: 'Extra place',
+    descEs: 'Para retratos en locación.',
+    descEn: 'For on-location portraits.',
+    includesEs: 'Un lugar más dentro de la misma sesión',
+    includesEn: 'One more place within the same session',
+    priceCents: 1000,
+    work: W({ extraHours: 0.5 }),
+    noteIds: [],
+  },
+]);
 
 /** Travel for on-location portraits, leaving from San Pedro Masahuat (La Paz). Other coverages travel free. */
 export const TRAVEL_ZONES: { cents: number; es: string; en: string }[] = [
@@ -164,7 +187,7 @@ export const TRAVEL_ZONES: { cents: number; es: string; en: string }[] = [
   { cents: 3000, es: 'Morazán y La Unión', en: 'Morazán and La Unión' },
 ];
 
-export const SEED_SERVICES: SeedService[] = [
+export const SEED_SERVICES: SeedService[] = variablePrices([
   /* ---- weddings: 3 fixed hours (planning, setup, backup, delivery) */
   {
     ...base,
@@ -266,7 +289,126 @@ export const SEED_SERVICES: SeedService[] = [
       noteIds: EVENT_NOTES,
     }),
   ),
+  /* ---- social media content, per month. Reels only on request, quoted apart. */
+  {
+    ...base,
+    id: 'contenido-basico',
+    group: 'contenido',
+    kind: 'package',
+    nameEs: 'Contenido Básico',
+    nameEn: 'Content Basic',
+    descEs: 'Reels solo bajo pedido, se cotizan aparte.',
+    descEn: 'Reels only on request, quoted separately.',
+    includesEs: '1 sesión de 2 horas al mes\n30 fotos retocadas',
+    includesEn: '1 two-hour session a month\n30 retouched photos',
+    priceCents: 13000,
+    unit: 'month',
+    work: W({ fixedHours: 3, sessionHours: 2, retouchedPhotos: 30 }),
+    noteIds: ['a-mano', 'traslado'],
+  },
+  {
+    ...base,
+    id: 'contenido-plus',
+    group: 'contenido',
+    kind: 'package',
+    nameEs: 'Contenido Plus',
+    nameEn: 'Content Plus',
+    descEs: 'Reels solo bajo pedido, se cotizan aparte.',
+    descEn: 'Reels only on request, quoted separately.',
+    includesEs: '2 sesiones de 2 horas al mes\n60 fotos retocadas',
+    includesEn: '2 two-hour sessions a month\n60 retouched photos',
+    priceCents: 26000,
+    unit: 'month',
+    work: W({ fixedHours: 6, sessionHours: 4, retouchedPhotos: 60 }),
+    noteIds: ['a-mano', 'traslado'],
+  },
   ...PORTRAIT_SERVICES,
+  /* ---- add-ons */
+  {
+    ...base,
+    id: 'extra-hora',
+    group: 'extras',
+    kind: 'addon',
+    nameEs: 'Hora extra',
+    nameEn: 'Extra hour',
+    includesEs: '1 hora más de cobertura\nEn promedio unas 100 fotos más',
+    includesEn: '1 more hour of coverage\nAbout 100 more photos on average',
+    priceCents: 4500,
+    unit: 'hour',
+    work: W({ coverageHours: 1 }),
+    noteIds: [],
+  },
+  {
+    ...base,
+    id: 'extra-sesion-previa',
+    group: 'extras',
+    kind: 'addon',
+    nameEs: 'Sesión previa',
+    nameEn: 'Pre-event session',
+    descEs: 'Para bodas y XV.',
+    descEn: 'For weddings and XV.',
+    includesEs: 'Sesión de 2 horas\nUnos 60 retratos retocados',
+    includesEn: '2-hour session\nAbout 60 retouched portraits',
+    priceCents: 12000,
+    work: W({ fixedHours: 2, sessionHours: 2, retouchedPhotos: 60 }),
+    noteIds: [],
+  },
+  {
+    ...base,
+    id: 'extra-adelanto',
+    group: 'extras',
+    kind: 'addon',
+    nameEs: 'Adelanto del día',
+    nameEn: 'Same-night preview',
+    descEs: 'Para bodas y XV.',
+    descEn: 'For weddings and XV.',
+    includesEs: '10 fotos editadas la misma noche',
+    includesEn: '10 edited photos the same night',
+    priceCents: 2000,
+    work: W({ extraHours: 1 }),
+    noteIds: [],
+  },
+  /* ---- prints, for any package; the client picks photos from their gallery */
+  ...(
+    [
+      ['impresion-8x10', '8x10', 300],
+      ['impresion-6x8', '6x8', 100],
+      ['impresion-4x6', '4x6', 50],
+    ] as const
+  ).map(
+    ([id, size, cents]): SeedService => ({
+      ...base,
+      id,
+      group: 'impresiones',
+      kind: 'print',
+      nameEs: `Impresión ${size}`,
+      nameEn: `${size} print`,
+      descEs: 'Eliges las fotos desde tu galería.',
+      descEn: 'You pick the photos from your gallery.',
+      includesEs: '',
+      includesEn: '',
+      priceCents: cents,
+      unit: 'each',
+      work: W({}),
+      noteIds: [],
+    }),
+  ),
+  {
+    ...base,
+    id: 'fotolibro',
+    group: 'impresiones',
+    kind: 'print',
+    nameEs: 'Fotolibro',
+    nameEn: 'Photobook',
+    descEs: 'Precio y descripción según el libro que elijas.',
+    descEn: 'Price and description depend on the book you choose.',
+    includesEs: '',
+    includesEn: '',
+    priceCents: 3000,
+    priceMode: 'from',
+    work: W({}),
+    noteIds: [],
+  },
   /* ---- still open with Michael: hidden until he sets their pricing */
   {
     ...base,
@@ -302,4 +444,4 @@ export const SEED_SERVICES: SeedService[] = [
     work: W({}),
     noteIds: [],
   },
-];
+]);

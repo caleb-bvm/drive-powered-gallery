@@ -23,7 +23,7 @@ import {
   workParts,
   EMPTY_WORK,
 } from '../src/lib/pricing.ts';
-import { GROUP_IDS, SEED_NOTES, SEED_SERVICES } from '../src/lib/catalog-seed.ts';
+import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES } from '../src/lib/catalog-seed.ts';
 
 const C = DEFAULT_COSTS;
 const hoursOf = (id: string) => sumHours(workParts(SEED_SERVICES.find((s) => s.id === id)!.work, C));
@@ -58,6 +58,9 @@ test('catalog hours land on the agreed figures (to the half hour)', () => {
     'evento-2h': 6.5,
     'evento-3h': 9,
     'evento-4h': 11.5,
+    'extra-hora': 2.5,
+    'extra-sesion-previa': 6,
+    'contenido-plus': 13,
   };
   for (const [id, h] of Object.entries(want)) assert.equal(roundHalf(hoursOf(id)), h, id);
 });
@@ -159,6 +162,14 @@ test('seed catalog is consistent', () => {
   }
   // The backup line is still open with Michael: not attached anywhere
   assert.ok(!SEED_SERVICES.some((s) => s.noteIds.includes('respaldo')));
+  // Add-ons, prints and social media content: no set price, typed on each quote, never on the site
+  for (const s of [...SEED_SERVICES, ...PORTRAIT_SERVICES].filter((x) => ADDON_GROUPS.includes(x.group))) {
+    assert.equal(s.priceMode, 'from', s.id);
+    assert.equal(s.priceCents, 0, s.id);
+    assert.equal(s.isPublic, false, s.id);
+  }
+  assert.ok(SEED_SERVICES.some((s) => s.id === 'fotolibro'));
+  assert.ok(PORTRAIT_SERVICES.some((s) => s.id === 'extra-lugar'));
   // Still open: hidden until priced
   for (const id of ['film-making', 'street']) assert.equal(SEED_SERVICES.find((s) => s.id === id)!.active, false);
 });
