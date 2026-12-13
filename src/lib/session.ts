@@ -44,6 +44,11 @@ export function albumIsOpen(album: Album, now = new Date()) {
   return album.status === 'live' && album.expiresAt > now;
 }
 
+/** True when this browser still carries a gallery cookie, valid or not (to explain a lapsed session). */
+export async function hadGallerySession() {
+  return (await cookies()).has(COOKIE);
+}
+
 /** The unlocked album for this browser, or null. */
 export async function currentGallery(): Promise<{ album: Album; role: Role } | null> {
   const token = (await cookies()).get(COOKIE)?.value;

@@ -1,4 +1,4 @@
-# Michael's Gallery
+# Caleb's Gallery
 
 Portfolio and private client galleries for Michael, photographer in El Salvador.
 A dark, editorial "darkroom" site: strictly black and white, with red only on the

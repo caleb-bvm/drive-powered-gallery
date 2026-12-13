@@ -270,7 +270,7 @@ export function sendText(q: SendInfo): { subject: string; body: string } {
   const until = q.validUntil ? formatDate(q.validUntil, q.lang) : '';
   if (q.lang === 'en') {
     return {
-      subject: `Your quote ${q.number}${q.title ? ` · ${q.title}` : ''} · Michael's Gallery`,
+      subject: `Your quote ${q.number}${q.title ? ` · ${q.title}` : ''} · Caleb's Gallery`,
       body: [
         `Hi${name ? ` ${name}` : ''}! Here is your quote${q.title ? ` for ${q.title}` : ''}: ${total} (USD, before IVA).`,
         `It lists everything included and the hours of work behind each part.`,
@@ -278,12 +278,12 @@ export function sendText(q: SendInfo): { subject: string; body: string } {
         ``,
         q.url,
         ``,
-        `Michael`,
+        `Caleb`,
       ].join('\n'),
     };
   }
   return {
-    subject: `Tu cotización ${q.number}${q.title ? ` · ${q.title}` : ''} · Michael's Gallery`,
+    subject: `Tu cotización ${q.number}${q.title ? ` · ${q.title}` : ''} · Caleb's Gallery`,
     body: [
       `¡Hola${name ? ` ${name}` : ''}! Aquí está tu cotización${q.title ? ` para ${q.title}` : ''}: ${total} (USD, sin IVA).`,
       `Incluye todo lo que recibes y las horas de trabajo detrás de cada parte.`,
@@ -291,7 +291,7 @@ export function sendText(q: SendInfo): { subject: string; body: string } {
       ``,
       q.url,
       ``,
-      `Michael`,
+      `Caleb`,
     ].join('\n'),
   };
 }

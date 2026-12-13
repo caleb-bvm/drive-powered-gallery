@@ -349,7 +349,7 @@ export async function closeAlbum(albumId: string) {
     .update(schema.albums)
     .set({ status: 'closed', codeVersion: sql`${schema.albums.codeVersion} + 1`, updatedAt: new Date() })
     .where(eq(schema.albums.id, albumId));
-  await logEvent(albumId, 'closed', 'Access ended by Michael');
+  await logEvent(albumId, 'closed', 'Access ended by Caleb');
 }
 
 export async function deleteAlbum(albumId: string) {

@@ -9,9 +9,16 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('accessTitle'), robots: { index: false, follow: false } };
 }
 
-export default async function AccessPage({ params }: { params: Promise<{ locale: string }> }) {
+export default async function AccessPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<{ s?: string }>;
+}) {
   const { locale } = await params;
   setRequestLocale(locale);
   const c = await getContent();
-  return <AccessView phone={c.contact.phone} />;
+  const { s } = await searchParams;
+  return <AccessView phone={c.contact.phone} ended={s === 'ended'} />;
 }

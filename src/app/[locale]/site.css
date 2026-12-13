@@ -1,5 +1,5 @@
 /*
- * Michael's Gallery: the darkroom.
+ * Caleb's Gallery: the darkroom.
  * Strictly black and white with neutral greys; red only on the client key.
  * Bodoni Moda for display, Archivo for text.
  */
@@ -146,7 +146,7 @@ img {
   transition: color 0.2s;
 }
 .topnav a:hover,
-.topnav a[aria-current='true'] {
+.topnav a[aria-current='page'] {
   color: var(--ink);
 }
 .topnav .tkey {
@@ -605,8 +605,36 @@ img {
 .about .in.solo {
   grid-template-columns: minmax(0, 1fr);
 }
+/* no portrait yet: the title takes the left column and the text the right, so the band reads as a spread, not half a page */
 .about .in.solo > div {
-  max-width: 860px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: clamp(28px, 6vw, 96px);
+  align-items: start;
+}
+.about .in.solo > div > * {
+  grid-column: 2;
+}
+.about .in.solo > div > h2 {
+  grid-column: 1;
+  grid-row: 1 / span 4;
+  margin-bottom: 0;
+}
+.about .in.solo > div > .acta {
+  justify-self: start;
+}
+@media (max-width: 860px) {
+  .about .in.solo > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .about .in.solo > div > *,
+  .about .in.solo > div > h2 {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .about .in.solo > div > h2 {
+    margin-bottom: 24px;
+  }
 }
 .about .acta {
   margin-top: 14px;
@@ -1738,4 +1766,67 @@ img {
   .srow.pair { grid-template-columns: minmax(0, 1fr); }
   .srow.tall:nth-child(odd) { margin-left: 0; }
   .srow:nth-child(4n + 2) { justify-self: stretch; }
+}
+
+/* ---- one navigation per screen size --------------------------------------
+   Wide screens use the labeled top bar; the floating rail is only for
+   tablets (side) and phones (dock), so it never repeats the top bar. */
+@media (min-width: 900px) {
+  .rail:not(.gbar) {
+    display: none;
+  }
+  .gut {
+    padding-right: max(5vw, 16px, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* the play button does nothing without JavaScript */
+html:not(.js) .hplay {
+  display: none;
+}
+
+/* ---- touch targets and the hero line on phones -------------------------- */
+.pill {
+  min-height: 44px;
+}
+.hplay {
+  width: 44px;
+  height: 44px;
+}
+@media (max-width: 600px) {
+  /* a darker floor under the title so the line stays readable on any photo */
+  .hero::after {
+    background: linear-gradient(0deg, #0a0a0a 0%, #0a0a0ae6 30%, #0a0a0a00 68%);
+  }
+  .herotext p {
+    color: #d6d6d6;
+  }
+  .lang a {
+    padding: 13px 8px;
+  }
+  .seework {
+    padding: 12px 0 6px;
+  }
+  .cinfo dd a {
+    display: inline-block;
+    padding-block: 10px;
+  }
+}
+
+/* ---- gallery tiles on touch screens -------------------------------------
+   No row of hearts over every photo: favouriting lives in the viewer and in
+   selection mode, and a favourite still shows its small heart. */
+@media (hover: none) {
+  .tile .ov {
+    display: none;
+  }
+}
+@media (max-width: 600px) {
+  .tile .ov {
+    opacity: 0;
+  }
+  .tile:hover .ov,
+  .tile:focus-within .ov {
+    opacity: 1;
+  }
 }

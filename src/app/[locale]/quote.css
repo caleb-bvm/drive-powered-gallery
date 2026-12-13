@@ -21,8 +21,33 @@
   flex-wrap: wrap;
   margin-bottom: 8px;
 }
+.svhead h2,
 .svhead h3 {
   font-size: 30px;
+}
+/* what every coverage includes, right under the page lede */
+.svincl {
+  margin: 0 0 clamp(36px, 5vw, 64px);
+  padding: 18px 0 20px;
+  border-block: 1px solid var(--line);
+}
+.svincl h2 {
+  font: 600 13px/1.4 var(--text);
+  color: var(--ink);
+  margin: 0 0 12px;
+}
+.svincl ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 10px clamp(20px, 3vw, 40px);
+}
+.svincl li {
+  color: var(--mute);
+  font-size: 15px;
+  line-height: 1.45;
 }
 .svhead span {
   color: var(--mute);
@@ -82,6 +107,15 @@
   gap: 10px;
   flex-wrap: wrap;
   margin-top: 20px;
+}
+.svgrid + .svcta {
+  margin-top: 32px;
+}
+/* a borderless pill that wraps under the main button keeps its text on the same left edge */
+@media (max-width: 600px) {
+  .svcta .pill.quiet {
+    padding-inline: 0;
+  }
 }
 
 /* ---- quote (the client's private page) ---------------------------------- */

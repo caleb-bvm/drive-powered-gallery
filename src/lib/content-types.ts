@@ -84,8 +84,8 @@ export const DEFAULT_CONTENT: SiteContent = {
   about: {
     title: { es: 'Las fotografías siempre han sido magia para mí.', en: 'Photographs have always been magic to me.' },
     p1: {
-      es: 'Soy Michael. Estudio ingeniería en la Universidad Don Bosco y tengo una cámara en las manos desde los tres años. De niño le tomaba fotos a todo lo que podía, y lo sigo haciendo.',
-      en: "I'm Michael. I study engineering at Universidad Don Bosco, and I've had a camera in my hands since I was three. Back then I photographed everything I could, and I still do.",
+      es: 'Soy Caleb. Estudio ingeniería en la Universidad Don Bosco y tengo una cámara en las manos desde los tres años. De niño le tomaba fotos a todo lo que podía, y lo sigo haciendo.',
+      en: "I'm Caleb. I study engineering at Universidad Don Bosco, and I've had a camera in my hands since I was three. Back then I photographed everything I could, and I still do.",
     },
     p2: {
       es: 'Trabajo de forma eficiente y entrego rápido, sin sacrificar nunca la calidad. Para mí, la calidad importa tanto como el trabajo mismo. No entrego nada a medias, y en cada sesión busco superar la anterior.',

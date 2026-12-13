@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Michael's Gallery",
+    "title": "Caleb's Gallery",
     "description": "Fotografía de retratos, bodas y paisajes en El Salvador.",
     "accessTitle": "Acceso clientes",
     "galleryTitle": "Tu galería",
@@ -10,7 +10,7 @@
     "label": "Navegación principal",
     "home": "Inicio",
     "homeHint": "Volver a la imagen de portada",
-    "work": "Obra seleccionada",
+    "work": "Portafolio",
     "workHint": "Series recientes",
     "about": "Sobre mí",
     "aboutHint": "Quién está detrás de la cámara",
@@ -24,24 +24,24 @@
     "services": "Servicios",
     "servicesHint": "Paquetes y precios",
     "sections": "Secciones",
-    "workShort": "Obra",
+    "workShort": "Portafolio",
     "galleryShort": "Galería",
     "keyShort": "Acceso"
   },
   "home": {
     "heroLabel": "Fotografías destacadas",
-    "workTitle": "Obra seleccionada",
-    "portraitPlaceholder": "Retrato de Michael",
+    "workTitle": "Portafolio",
+    "portraitPlaceholder": "Retrato de Caleb",
     "email": "Correo",
     "phone": "Teléfono y WhatsApp",
     "basedIn": "Ubicado en",
     "contactCta": "Escríbeme por WhatsApp",
-    "rights": "© {year} Michael's Gallery. Todas las fotografías son propiedad de su autor.",
-    "seeWork": "Ver obra",
+    "rights": "© {year} Caleb's Gallery. Todas las fotografías son propiedad de su autor.",
+    "seeWork": "Ver portafolio",
     "seeSeries": "Ver serie",
     "pause": "Pausar la presentación",
     "play": "Reproducir la presentación",
-    "contactText": "Hola Michael, te escribo desde tu sitio."
+    "contactText": "Hola Caleb, te escribo desde tu sitio."
   },
   "access": {
     "title": "Tus fotografías están listas.",
@@ -49,10 +49,11 @@
     "label": "Código de acceso",
     "char": "Carácter {n}",
     "hint": "No importa si usas mayúsculas o minúsculas.",
+    "ended": "Tu acceso a esa galería terminó: el código cambió o la galería cerró. Ingresa tu código de nuevo o escríbeme.",
     "checking": "Verificando…",
     "welcome": "Bienvenidos.",
     "wrong": "Ese código no coincide con ninguna galería. Revisa tu correo de entrega.",
-    "expired": "Esta galería cerró el {date}. Escríbele a Michael y puede volver a abrirla.",
+    "expired": "Esta galería cerró el {date}. Escríbeme y la vuelvo a abrir.",
     "blocked": "Demasiados intentos. Inténtalo de nuevo en 15 minutos.",
     "error": "Algo salió mal. Inténtalo de nuevo.",
     "go": "Abrir galería",
@@ -62,7 +63,7 @@
     "revealLabel": "Presentación de la galería",
     "preparing": "Tu galería se está preparando. Vuelve a intentarlo en unos minutos.",
     "help": "¿No encuentras tu código? Escríbeme por WhatsApp",
-    "helpText": "Hola Michael, no encuentro el código de mi galería."
+    "helpText": "Hola Caleb, no encuentro el código de mi galería."
   },
   "gallery": {
     "metaPlace": "{event} en {place}, {date}.",
@@ -73,8 +74,6 @@
     "favs": "Favoritas",
     "showing": "{count} fotografías",
     "inChapter": "{count} en {chapter}",
-    "downloadAll": "Descargar todo",
-    "downloadFavs": "Descargar favoritas ({count})",
     "empty": "Aún no tienes favoritas. Toca el corazón en cualquier fotografía para guardarla aquí.",
     "note": "Las descargas son los archivos originales, en máxima calidad.",
     "favourite": "Favorita",
@@ -125,19 +124,27 @@
     "zipAll": "Todas ({count})",
     "zipFavs": "Favoritas ({count})",
     "downloadOriginalSize": "Descargar original · {size}",
-    "keysPlain": "Flechas para navegar, rueda, clic o doble toque para acercar, Esc para cerrar."
+    "keysPlain": "Flechas para navegar, rueda, clic o doble toque para acercar, Esc para cerrar.",
+    "photoAlt": "Foto {n} de {total}",
+    "photoAltIn": "{chapter}, foto {n} de {total}",
+    "preparing": "Tus fotografías se están preparando. Vuelve en unos minutos."
   },
   "services": {
     "title": "Servicios y precios",
     "lede": "Precios en dólares, sin IVA. Cada cotización detalla lo que incluye y las horas de trabajo detrás de cada parte.",
     "from": "desde {price}",
-    "popular": "Más elegido",
     "launch": "Precio de lanzamiento",
     "cta": "Pide tu cotización",
-    "ctaText": "Hola Michael, quiero una cotización.",
-    "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
+    "ctaText": "Hola Caleb, quiero una cotización.",
     "terms": "Términos y condiciones",
-    "allPrices": "Ver todos los precios"
+    "allPrices": "Ver todos los precios",
+    "includesTitle": "Todas las coberturas incluyen",
+    "includes": {
+      "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura.",
+      "gallery": "Una galería privada en línea con los originales, en un máximo de 5 días.",
+      "travel": "Traslado sin costo dentro de El Salvador.",
+      "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
+    }
   },
   "units": {
     "flat": "",
@@ -178,16 +185,16 @@
     "acceptNote": "Tu fecha queda apartada cuando recibo el anticipo del {pct}%.",
     "acceptFailed": "No se pudo aceptar. Escríbeme por WhatsApp.",
     "question": "Tengo una pregunta",
-    "questionText": "Hola Michael, tengo una pregunta sobre la cotización {number}.",
+    "questionText": "Hola Caleb, tengo una pregunta sobre la cotización {number}.",
     "print": "Imprimir o guardar PDF"
   },
   "terms": {
     "title": "Términos y condiciones",
-    "draft": "Versión preliminar. Los términos completos se están redactando y esta página se actualizará.",
     "items": [
       "Los precios están en dólares estadounidenses (USD) y no incluyen IVA.",
       "Cada cotización es válida por 15 días desde que la recibes, salvo que indique otra fecha.",
       "Tu fecha queda apartada cuando recibo un anticipo del 25% del total de la cotización. El saldo se paga antes de la entrega.",
+      "El anticipo es reembolsable: si cancelas o necesitas cambiar la fecha, te lo devuelvo.",
       "Entrego todas las fotos buenas, en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
       "Las fotos se entregan en una galería privada en línea en un máximo de 5 días. Si mi agenda está llena, te confirmo la fecha exacta al reservar.",
       "No hay costo de traslado dentro de El Salvador.",
@@ -196,10 +203,16 @@
     "contact": "¿Dudas? Escríbeme antes de aceptar."
   },
   "series": {
-    "back": "Volver a la obra",
+    "back": "Volver al portafolio",
     "photo": "Ver fotografía",
     "count": "{count, plural, one {# fotografía} other {# fotografías}}",
     "ctaTitle": "¿Quieres fotos así?",
-    "ctaText": "Hola Michael, vi la serie «{title}» y quiero una cotización."
+    "ctaText": "Hola Caleb, vi la serie «{title}» y quiero una cotización."
+  },
+  "notFound": {
+    "title": "Esta página no existe.",
+    "text": "Puede que el enlace esté incompleto. Si buscabas tus fotos, entra con tu código.",
+    "home": "Volver al inicio",
+    "access": "Acceso clientes"
   }
 }

@@ -20,7 +20,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <div className="sheet">
         <h3>Studio</h3>
         <p className="small" style={{ margin: 0 }}>
-          Michael&apos;s Gallery, private.
+          Caleb&apos;s Gallery, private.
         </p>
         {e && ERRORS[e] && <p className="err">{ERRORS[e]}</p>}
         {on.google && (

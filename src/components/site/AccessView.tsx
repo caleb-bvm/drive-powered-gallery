@@ -8,17 +8,17 @@ import { unlock, type UnlockResult } from '@/app/[locale]/access/actions';
 import { CODE_LENGTH, normalizeCode } from '@/lib/codes';
 import { whatsappLink } from '@/lib/pricing';
 
-type Msg = { key: 'hint' | 'checking' | 'welcome' | 'wrong' | 'blocked' | 'preparing' | 'error' | 'expired'; date?: string; err?: boolean };
+type Msg = { key: 'hint' | 'ended' | 'checking' | 'welcome' | 'wrong' | 'blocked' | 'preparing' | 'error' | 'expired'; date?: string; err?: boolean };
 type Reveal = Extract<UnlockResult, { status: 'ok' }>['reveal'];
 
 export const FLASH_FLAG = 'mg-flash';
 
-export function AccessView({ phone }: { phone: string }) {
+export function AccessView({ phone, ended = false }: { phone: string; ended?: boolean }) {
   const t = useTranslations('access');
   const format = useFormatter();
   const router = useRouter();
   const [chars, setChars] = useState<string[]>(Array(CODE_LENGTH).fill(''));
-  const [msg, setMsg] = useState<Msg>({ key: 'hint' });
+  const [msg, setMsg] = useState<Msg>({ key: ended ? 'ended' : 'hint' });
   const [shake, setShake] = useState(0);
   const [pending, start] = useTransition();
   const [reveal, setReveal] = useState<Reveal | null>(null);

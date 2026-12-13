@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Michael's Gallery",
+    "title": "Caleb's Gallery",
     "description": "Portrait, wedding and landscape photography in El Salvador.",
     "accessTitle": "Client access",
     "galleryTitle": "Your gallery",
@@ -10,7 +10,7 @@
     "label": "Main navigation",
     "home": "Home",
     "homeHint": "Back to the opening image",
-    "work": "Selected work",
+    "work": "Portfolio",
     "workHint": "Recent series",
     "about": "About",
     "aboutHint": "Who is behind the camera",
@@ -24,24 +24,24 @@
     "services": "Services",
     "servicesHint": "Packages and prices",
     "sections": "Sections",
-    "workShort": "Work",
+    "workShort": "Portfolio",
     "galleryShort": "Gallery",
     "keyShort": "Access"
   },
   "home": {
     "heroLabel": "Featured photographs",
-    "workTitle": "Selected work",
-    "portraitPlaceholder": "Portrait of Michael",
+    "workTitle": "Portfolio",
+    "portraitPlaceholder": "Portrait of Caleb",
     "email": "Email",
     "phone": "Phone and WhatsApp",
     "basedIn": "Based in",
     "contactCta": "Message me on WhatsApp",
-    "rights": "© {year} Michael's Gallery. All photographs belong to their author.",
-    "seeWork": "See the work",
+    "rights": "© {year} Caleb's Gallery. All photographs belong to their author.",
+    "seeWork": "See the portfolio",
     "seeSeries": "See the series",
     "pause": "Pause the slideshow",
     "play": "Play the slideshow",
-    "contactText": "Hi Michael, I'm writing from your website."
+    "contactText": "Hi Caleb, I'm writing from your website."
   },
   "access": {
     "title": "Your photographs are ready.",
@@ -49,10 +49,11 @@
     "label": "Access code",
     "char": "Character {n}",
     "hint": "Codes are not case sensitive.",
+    "ended": "Your access to that gallery ended: the code changed or the gallery closed. Enter your code again or write to me.",
     "checking": "Checking…",
     "welcome": "Welcome.",
     "wrong": "That code doesn't match a gallery. Check your delivery email.",
-    "expired": "This gallery closed on {date}. Write to Michael and he can reopen it.",
+    "expired": "This gallery closed on {date}. Write to me and I'll reopen it.",
     "blocked": "Too many attempts. Try again in 15 minutes.",
     "error": "Something went wrong. Please try again.",
     "go": "Open gallery",
@@ -62,7 +63,7 @@
     "revealLabel": "Gallery reveal",
     "preparing": "Your gallery is still being prepared. Try again in a few minutes.",
     "help": "Can't find your code? Message me on WhatsApp",
-    "helpText": "Hi Michael, I can't find the code for my gallery."
+    "helpText": "Hi Caleb, I can't find the code for my gallery."
   },
   "gallery": {
     "metaPlace": "{event} at {place}, {date}.",
@@ -73,8 +74,6 @@
     "favs": "Favourites",
     "showing": "{count} photographs",
     "inChapter": "{count} in {chapter}",
-    "downloadAll": "Download all",
-    "downloadFavs": "Download favourites ({count})",
     "empty": "No favourites yet. Tap the heart on any photograph to keep it here.",
     "note": "Downloads are the original files, at full quality.",
     "favourite": "Favourite",
@@ -125,19 +124,27 @@
     "zipAll": "All ({count})",
     "zipFavs": "Favourites ({count})",
     "downloadOriginalSize": "Download original · {size}",
-    "keysPlain": "Arrow keys to move, wheel, click or double-tap to zoom, Esc to close."
+    "keysPlain": "Arrow keys to move, wheel, click or double-tap to zoom, Esc to close.",
+    "photoAlt": "Photo {n} of {total}",
+    "photoAltIn": "{chapter}, photo {n} of {total}",
+    "preparing": "Your photographs are being prepared. Come back in a few minutes."
   },
   "services": {
     "title": "Services and prices",
     "lede": "Prices in US dollars, before IVA. Every quote lists what is included and the hours of work behind each part.",
     "from": "from {price}",
-    "popular": "Most chosen",
     "launch": "Launch price",
     "cta": "Ask for a quote",
-    "ctaText": "Hi Michael, I'd like a quote.",
-    "photos": "No cap on photos: on average about 100 per hour of coverage. An average, not a guaranteed number.",
+    "ctaText": "Hi Caleb, I'd like a quote.",
     "terms": "Terms and conditions",
-    "allPrices": "See all prices"
+    "allPrices": "See all prices",
+    "includesTitle": "Every coverage includes",
+    "includes": {
+      "photos": "No cap on photos: on average about 100 per hour of coverage.",
+      "gallery": "A private online gallery with the originals, within 5 days.",
+      "travel": "No travel charge within El Salvador.",
+      "deposit": "A refundable 25% deposit holds your date."
+    }
   },
   "units": {
     "flat": "",
@@ -178,16 +185,16 @@
     "acceptNote": "Your date is held once I receive the {pct}% deposit.",
     "acceptFailed": "It couldn't be accepted. Write to me on WhatsApp.",
     "question": "I have a question",
-    "questionText": "Hi Michael, I have a question about quote {number}.",
+    "questionText": "Hi Caleb, I have a question about quote {number}.",
     "print": "Print or save as PDF"
   },
   "terms": {
     "title": "Terms and conditions",
-    "draft": "Preliminary version. The full terms are being written and this page will be updated.",
     "items": [
       "Prices are in US dollars (USD) and do not include IVA.",
       "Each quote is valid for 15 days from when you receive it, unless it states another date.",
       "Your date is held once I receive a deposit of 25% of the quote total. The balance is paid before delivery.",
+      "The deposit is refundable: if you cancel or need to change the date, I give it back.",
       "You get every good photo, on average about 100 per hour of coverage. An average, not a guaranteed number.",
       "Photos are delivered in a private online gallery within 5 days. If my calendar is full, I confirm the exact date when you book.",
       "No travel charge within El Salvador.",
@@ -196,10 +203,16 @@
     "contact": "Questions? Write to me before you accept."
   },
   "series": {
-    "back": "Back to the work",
+    "back": "Back to the portfolio",
     "photo": "View photo",
     "count": "{count, plural, one {# photo} other {# photos}}",
     "ctaTitle": "Want photos like these?",
-    "ctaText": "Hi Michael, I saw the series “{title}” and I’d like a quote."
+    "ctaText": "Hi Caleb, I saw the series “{title}” and I’d like a quote."
+  },
+  "notFound": {
+    "title": "This page doesn’t exist.",
+    "text": "The link may be incomplete. If you were looking for your photos, enter your code.",
+    "home": "Back to the home page",
+    "access": "Client access"
   }
 }

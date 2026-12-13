@@ -372,6 +372,12 @@ export function GalleryView({ data }: { data: GalleryData }) {
     ...(data.chapters.length > 1 ? data.chapters.map((c) => ({ id: c.id, label: c.name })) : []),
     { id: 'favs', label: `${t('favs')} (${favs.size})` },
   ];
+  // "Ceremonia, foto 12 de 80": a moment and a place in the story, never the camera's file name
+  const photoLabel = (p: GPhoto, n: number) => {
+    const ch = chapterName(p.chapterId);
+    const pos = { n: n + 1, total: shown.length };
+    return ch ? t('photoAltIn', { chapter: ch, ...pos }) : t('photoAlt', pos);
+  };
 
   return (
     <>
@@ -387,16 +393,10 @@ export function GalleryView({ data }: { data: GalleryData }) {
           {canDownload && (
             <div className="acts">
               {data.allowZip && (
-                <>
-                  {favs.size > 0 && (
-                    <button className="pill" onClick={() => setZip('favs')}>
-                      {t('downloadFavs', { count: favs.size })}
-                    </button>
-                  )}
-                  <button className="pill solid" onClick={() => setZip('all')}>
-                    {t('downloadAll')}
-                  </button>
-                </>
+                // one entry point: the sheet it opens chooses between all photos and favourites
+                <button className="pill solid" aria-haspopup="dialog" onClick={() => setZip('all')}>
+                  {t('download')}
+                </button>
               )}
             </div>
           )}
@@ -462,7 +462,9 @@ export function GalleryView({ data }: { data: GalleryData }) {
                 data-sel={on || undefined}
                 style={box ? { width: box.w, height: box.h } : ({ '--ar': (p.w / p.h || 1.5).toFixed(3) } as React.CSSProperties)}
                 tabIndex={0}
-                aria-selected={selecting ? on : undefined}
+                role="button"
+                aria-label={photoLabel(p, n)}
+                aria-pressed={selecting ? on : undefined}
                 onPointerDown={(e) => pressStart(e, n)}
                 onPointerMove={pressMove}
                 onPointerUp={pressEnd}
@@ -486,10 +488,10 @@ export function GalleryView({ data }: { data: GalleryData }) {
                   }
                 }}
               >
-                <img src={p.sm} width={p.w} height={p.h} alt={`${chapterName(p.chapterId)} ${p.name}`.trim()} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+                <img src={p.sm} width={p.w} height={p.h} alt={photoLabel(p, n)} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
                 <button
                   className="pick"
-                  aria-label={t('selectPhoto', { name: p.name })}
+                  aria-label={t('selectPhoto', { name: photoLabel(p, n) })}
                   aria-pressed={on}
                   tabIndex={selecting ? 0 : -1}
                   onClick={(e) => {
@@ -505,7 +507,6 @@ export function GalleryView({ data }: { data: GalleryData }) {
                   </svg>
                 )}
                 <div className="ov">
-                  <small>{p.name}</small>
                   <span className="btns">
                     <button
                       className={`ib${faved ? ' fav' : ''}`}
@@ -536,7 +537,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
             );
           })}
         </div>
-        {!shown.length && <p className="empty gut">{t('empty')}</p>}
+        {!shown.length && <p className="empty gut">{filter === 'favs' ? t('empty') : t('preparing')}</p>}
         <p className="small gut gnote">{t('note')}</p>
       </main>
 

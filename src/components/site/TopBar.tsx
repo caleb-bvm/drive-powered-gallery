@@ -15,7 +15,8 @@ const LINKS: [Section, string][] = [
   ['contact', 'contact'],
 ];
 
-export function TopBar() {
+/** The wide-screen navigation. Phones and tablets use the dock (Rail) instead. */
+export function TopBar({ gallery }: { gallery: { name: string; count: number } | null }) {
   const t = useTranslations('nav');
   const locale = useLocale();
   const pathname = usePathname();
@@ -46,16 +47,28 @@ export function TopBar() {
           }
         }}
       >
-        Michael&apos;s Gallery
+        Caleb&apos;s Gallery
       </Link>
       {!inGallery && (
         <nav className="topnav" aria-label={t('sections')}>
-          {LINKS.map(([k, label]) => (
-            <Link key={k} href={nav.href(k)} onClick={nav.onClick(k)}>
-              {t(label)}
+          {LINKS.map(([k, label]) =>
+            // Services has its own page: link there from everywhere except the home page, where it glides
+            k === 'services' && !nav.onHome ? (
+              <Link key={k} href="/services" aria-current={pathname === '/services' ? 'page' : undefined}>
+                {t(label)}
+              </Link>
+            ) : (
+              <Link key={k} href={nav.href(k)} onClick={nav.onClick(k)}>
+                {t(label)}
+              </Link>
+            ),
+          )}
+          {gallery && (
+            <Link href="/gallery" title={t('galleryHint', { name: gallery.name, count: gallery.count })}>
+              {t('gallery')}
             </Link>
-          ))}
-          <Link className="tkey" href="/access" aria-current={pathname === '/access'}>
+          )}
+          <Link className="tkey" href="/access" aria-current={pathname === '/access' ? 'page' : undefined}>
             <IconKey />
             {t('key')}
           </Link>

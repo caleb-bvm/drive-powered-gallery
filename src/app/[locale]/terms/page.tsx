@@ -7,7 +7,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: t('termsTitle') };
 }
 
-/* Placeholder terms built from what Michael has decided so far. The full text is being written separately. */
+/* The terms as Caleb has set them: prices, deposit (refundable), delivery, travel. */
 export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
@@ -16,7 +16,6 @@ export default async function TermsPage({ params }: { params: Promise<{ locale: 
   return (
     <main className="terms gut view-in">
       <h1>{t('title')}</h1>
-      <p className="small">{t('draft')}</p>
       <ol>
         {items.map((x) => (
           <li key={x}>{x}</li>

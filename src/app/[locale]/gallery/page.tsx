@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
-import { currentGallery, previewUrl } from '@/lib/session';
+import { currentGallery, hadGallerySession, previewUrl } from '@/lib/session';
 import { getAlbumPhotos } from '@/lib/albums';
 import type { GalleryData } from '@/lib/gallery-types';
 import { allCategories } from '@/lib/categories-db';
@@ -18,7 +18,8 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
   const { locale } = await params;
   setRequestLocale(locale);
   const g = await currentGallery();
-  if (!g) return redirect({ href: '/access', locale });
+  // A cookie that no longer opens anything: the code changed or the gallery closed. Say so on the code page.
+  if (!g) return redirect({ href: (await hadGallerySession()) ? { pathname: '/access', query: { s: 'ended' } } : '/access', locale });
 
   const { album, role } = g;
   const [{ chapters, photos, favourites }, categories] = await Promise.all([getAlbumPhotos(album.id), allCategories()]);

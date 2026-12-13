@@ -9,7 +9,7 @@ import './sales.css';
 export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
-  title: { default: 'Studio', template: "%s · Michael's Gallery Studio" },
+  title: { default: 'Studio', template: "%s · Caleb's Gallery Studio" },
   robots: { index: false, follow: false },
 };
 
@@ -24,7 +24,7 @@ export default async function StudioLayout({ children }: { children: React.React
           <>
             <header className="top gut">
               <a className="brand" href="/studio">
-                <b>Michael&apos;s Gallery</b>
+                <b>Caleb&apos;s Gallery</b>
                 <span>Studio</span>
               </a>
               <div className="topacts">

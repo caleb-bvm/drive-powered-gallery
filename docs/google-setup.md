@@ -132,7 +132,7 @@ are skipped, so export JPEGs next to them.
 
 1. Menu (☰) → **APIs & Services → OAuth consent screen**. It may be called
    **Google Auth Platform**. Click **Get started**.
-2. **App name**: `Michael's Gallery Studio`. **User support email**: your email. **Next**.
+2. **App name**: `Caleb's Gallery Studio`. **User support email**: your email. **Next**.
 3. **Audience**:
    - Choose **External** if you sign in with a regular `@gmail.com` account. That's the
      one in `ADMIN_EMAILS`.
