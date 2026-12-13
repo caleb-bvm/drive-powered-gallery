@@ -1,7 +1,7 @@
 /*
  * Caleb's Gallery: the darkroom.
  * Strictly black and white with neutral greys; red only on the client key.
- * Bodoni Moda for display, Archivo for text.
+ * Castoro for display, Archivo for text.
  */
 :root {
   color-scheme: dark;
@@ -14,7 +14,7 @@
   --paper: #ffffff;
   --paperink: #0a0a0a;
   --panel: #141414;
-  --display: var(--font-display), 'Bodoni Moda', Georgia, serif;
+  --display: var(--font-display), Castoro, Georgia, serif;
   --text: var(--font-text), Archivo, system-ui, sans-serif;
 }
 *,
@@ -1743,7 +1743,7 @@ html:not(.js) .hplay {
 }
 
 /* ==== pages, services and the closing footer ===============================
-   Prices set in Bodoni like the titles; hairlines in place of boxes; the main
+   Prices set in Castoro like the titles; hairlines in place of boxes; the main
    coverages lead, everything else stays quieter. */
 .money {
   font-family: var(--display);

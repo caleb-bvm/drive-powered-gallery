@@ -1,8 +1,9 @@
-import { Archivo, Bodoni_Moda } from 'next/font/google';
+import { Archivo, Castoro } from 'next/font/google';
 
-export const display = Bodoni_Moda({
+export const display = Castoro({
   subsets: ['latin'],
-  axes: ['opsz'],
+  weight: '400',
+  style: ['normal', 'italic'],
   variable: '--font-display',
   display: 'swap',
 });
