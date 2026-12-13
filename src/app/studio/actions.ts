@@ -25,7 +25,7 @@ import { addCategory, CategoryError, deleteCategory, renameCategory, validCatego
 import type { Category } from '@/lib/categories';
 import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
-import type { Img, SiteContent } from '@/lib/content-types';
+import { slugify, type Img, type SiteContent } from '@/lib/content-types';
 import { getDb, schema } from '@/lib/db';
 import { getStore, mediaKey } from '@/lib/storage';
 import { randomId } from '@/lib/crypto';
@@ -331,13 +331,26 @@ export async function removeCategory(id: string): Promise<Result> {
 
 /* ---- main page --------------------------------------------------------- */
 
-export async function saveSite(content: SiteContent): Promise<Result> {
+export async function saveSite(content: SiteContent): Promise<Result<{ content: SiteContent }>> {
   try {
     await requireAdmin();
     if (!content?.hero?.slides?.length) return { ok: false, error: 'Keep at least one slide.' };
+    // Series pages: every piece with photos gets a unique slug (from its title when left empty)
+    const used = new Set<string>();
+    for (const piece of content.work?.pieces ?? []) {
+      if (!piece.photos?.length) {
+        delete piece.slug;
+        continue;
+      }
+      const base = slugify(piece.slug || piece.title.es || piece.title.en) || 'serie';
+      let slug = base;
+      for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
+      used.add(slug);
+      piece.slug = slug;
+    }
     await saveContent(content);
     revalidatePath('/', 'layout');
-    return { ok: true };
+    return { ok: true, content };
   } catch (e) {
     return fail(e);
   }

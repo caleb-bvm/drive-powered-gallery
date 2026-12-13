@@ -22,7 +22,11 @@
     "keyHint": "Abre tu galería privada",
     "language": "Idioma",
     "services": "Servicios",
-    "servicesHint": "Paquetes y precios"
+    "servicesHint": "Paquetes y precios",
+    "sections": "Secciones",
+    "workShort": "Obra",
+    "galleryShort": "Galería",
+    "keyShort": "Acceso"
   },
   "home": {
     "heroLabel": "Fotografías destacadas",
@@ -31,8 +35,13 @@
     "email": "Correo",
     "phone": "Teléfono y WhatsApp",
     "basedIn": "Ubicado en",
-    "contactCta": "Contacto",
-    "rights": "© {year} Michael's Gallery. Todas las fotografías son propiedad de su autor."
+    "contactCta": "Escríbeme por WhatsApp",
+    "rights": "© {year} Michael's Gallery. Todas las fotografías son propiedad de su autor.",
+    "seeWork": "Ver obra",
+    "seeSeries": "Ver serie",
+    "pause": "Pausar la presentación",
+    "play": "Reproducir la presentación",
+    "contactText": "Hola Michael, te escribo desde tu sitio."
   },
   "access": {
     "title": "Tus fotografías están listas.",
@@ -51,7 +60,9 @@
     "enter": "Entra a tu galería",
     "revealSub": "{count} fotografías, reveladas para ti.",
     "revealLabel": "Presentación de la galería",
-    "preparing": "Tu galería se está preparando. Vuelve a intentarlo en unos minutos."
+    "preparing": "Tu galería se está preparando. Vuelve a intentarlo en unos minutos.",
+    "help": "¿No encuentras tu código? Escríbeme por WhatsApp",
+    "helpText": "Hola Michael, no encuentro el código de mi galería."
   },
   "gallery": {
     "metaPlace": "{event} en {place}, {date}.",
@@ -65,7 +76,7 @@
     "downloadAll": "Descargar todo",
     "downloadFavs": "Descargar favoritas ({count})",
     "empty": "Aún no tienes favoritas. Toca el corazón en cualquier fotografía para guardarla aquí.",
-    "note": "Las vistas previas son copias para web. Las descargas son los originales intactos, traídos del almacenamiento cuando los pides.",
+    "note": "Las descargas son los archivos originales, en máxima calidad.",
     "favourite": "Favorita",
     "addFav": "Añadir a favoritas",
     "removeFav": "Quitar de favoritas",
@@ -73,8 +84,6 @@
     "removed": "Quitada de favoritas",
     "downloadOriginal": "Descargar original",
     "of": "{n} de {total}",
-    "photoMeta": "{name}, {chapter}, original de {mb} MB",
-    "photoMetaNoChapter": "{name}, original de {mb} MB",
     "close": "Cerrar",
     "prev": "Anterior",
     "next": "Siguiente",
@@ -87,7 +96,7 @@
     "started": "Descarga iniciada",
     "singleStarted": "Tu original se está descargando.",
     "leave": "Salir de la galería",
-    "keys": "Flechas para navegar, rueda, clic o doble toque para acercar, F para favorita, S para seleccionar, Esc para cerrar.",
+    "keys": "Flechas para navegar, rueda, clic o doble toque para acercar, F para favorita, Esc para cerrar.",
     "zoom": "Zoom",
     "zoomIn": "Acercar",
     "zoomOut": "Alejar",
@@ -97,7 +106,6 @@
     "sortTaken": "Fecha de captura",
     "sortName": "Nombre",
     "select": "Seleccionar",
-    "selected": "Seleccionada",
     "selectDone": "Listo",
     "selectPhoto": "Seleccionar {name}",
     "selection": "Selección",
@@ -110,7 +118,14 @@
     "zipSelTitle": "Descargar tu selección",
     "favSelDone": "{count, plural, one {# añadida a favoritas} other {# añadidas a favoritas}}",
     "unfavSelDone": "{count, plural, one {# quitada de favoritas} other {# quitadas de favoritas}}",
-    "saveFailed": "No se pudo guardar. Inténtalo de nuevo."
+    "saveFailed": "No se pudo guardar. Inténtalo de nuevo.",
+    "barLabel": "Acciones de la galería",
+    "leaveShort": "Salir",
+    "zipWhich": "Qué descargar",
+    "zipAll": "Todas ({count})",
+    "zipFavs": "Favoritas ({count})",
+    "downloadOriginalSize": "Descargar original · {size}",
+    "keysPlain": "Flechas para navegar, rueda, clic o doble toque para acercar, Esc para cerrar."
   },
   "services": {
     "title": "Servicios y precios",
@@ -121,7 +136,8 @@
     "cta": "Pide tu cotización",
     "ctaText": "Hola Michael, quiero una cotización.",
     "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
-    "terms": "Términos y condiciones"
+    "terms": "Términos y condiciones",
+    "allPrices": "Ver todos los precios"
   },
   "units": {
     "flat": "",
@@ -178,5 +194,12 @@
       "No ofrezco entrega exprés. Los reels se hacen solo bajo pedido y se cotizan aparte."
     ],
     "contact": "¿Dudas? Escríbeme antes de aceptar."
+  },
+  "series": {
+    "back": "Volver a la obra",
+    "photo": "Ver fotografía",
+    "count": "{count, plural, one {# fotografía} other {# fotografías}}",
+    "ctaTitle": "¿Quieres fotos así?",
+    "ctaText": "Hola Michael, vi la serie «{title}» y quiero una cotización."
   }
 }

@@ -5,20 +5,39 @@ import { useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { IconGrid, IconHome, IconKey, IconMail, IconPerson, IconPhoto, IconTag } from '@/components/icons';
 import { glideToSection, stopGlide, type Section } from './glide';
+import { useTyping } from './useTyping';
 
-const ITEMS: { k: Section; icon: () => React.ReactElement; label: string; hint: string }[] = [
-  { k: 'home', icon: IconHome, label: 'home', hint: 'homeHint' },
-  { k: 'series', icon: IconGrid, label: 'work', hint: 'workHint' },
-  { k: 'about', icon: IconPerson, label: 'about', hint: 'aboutHint' },
-  { k: 'services', icon: IconTag, label: 'services', hint: 'servicesHint' },
-  { k: 'contact', icon: IconMail, label: 'contact', hint: 'contactHint' },
+/* `short` is the label under the icon in the phone dock. Home has no place in the dock: the title goes home. */
+const ITEMS: { k: Section; icon: () => React.ReactElement; label: string; short: string; hint: string }[] = [
+  { k: 'home', icon: IconHome, label: 'home', short: 'home', hint: 'homeHint' },
+  { k: 'series', icon: IconGrid, label: 'work', short: 'workShort', hint: 'workHint' },
+  { k: 'about', icon: IconPerson, label: 'about', short: 'about', hint: 'aboutHint' },
+  { k: 'services', icon: IconTag, label: 'services', short: 'services', hint: 'servicesHint' },
+  { k: 'contact', icon: IconMail, label: 'contact', short: 'contact', hint: 'contactHint' },
 ];
+
+/** Section links on the home page glide; from other pages they go home with a #hash. */
+export function useSectionLink() {
+  const pathname = usePathname();
+  const onHome = pathname === '/';
+  return {
+    onHome,
+    href: (k: Section) => ({ pathname: '/' as const, hash: k === 'home' ? undefined : k }),
+    onClick: (k: Section) => (e: React.MouseEvent) => {
+      if (onHome) {
+        e.preventDefault();
+        glideToSection(k);
+      }
+    },
+  };
+}
 
 export function Rail({ gallery }: { gallery: { name: string; count: number } | null }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
-  const onHome = pathname === '/';
+  const { onHome, href, onClick } = useSectionLink();
   const [current, setCurrent] = useState<Section>('home');
+  const typing = useTyping();
 
   const spy = useCallback(() => {
     if (!onHome) return;
@@ -53,24 +72,27 @@ export function Rail({ gallery }: { gallery: { name: string; count: number } | n
     }
   }, [onHome]);
 
+  // The client gallery has its own bar (GalleryView)
+  if (pathname === '/gallery') return null;
+
   return (
-    <nav className="rail" aria-label={t('label')}>
+    <nav className={`rail${typing ? ' away' : ''}`} aria-label={t('label')}>
       <div className="grp">
-        {ITEMS.map(({ k, icon: Icon, label, hint }) => (
+        {ITEMS.map(({ k, icon: Icon, label, short, hint }) => (
           <Link
             key={k}
-            className="ri"
-            href={{ pathname: '/', hash: k === 'home' ? undefined : k }}
+            className={`ri${k === 'home' ? ' nodock' : ''}`}
+            href={href(k)}
             aria-label={t(label)}
             aria-current={onHome && current === k}
-            onClick={(e) => {
-              if (onHome) {
-                e.preventDefault();
-                glideToSection(k);
-              }
-            }}
+            onClick={onClick(k)}
           >
-            <Icon />
+            <span className="ic">
+              <Icon />
+            </span>
+            <span className="rl" aria-hidden="true">
+              {t(short)}
+            </span>
             <span className="tip" aria-hidden="true">
               <b>{t(label)}</b>
               <small>{t(hint)}</small>
@@ -80,8 +102,13 @@ export function Rail({ gallery }: { gallery: { name: string; count: number } | n
       </div>
       <div className="grp">
         {gallery && (
-          <Link className="ri" href="/gallery" aria-label={t('gallery')} aria-current={pathname === '/gallery'}>
-            <IconPhoto />
+          <Link className="ri" href="/gallery" aria-label={t('gallery')}>
+            <span className="ic">
+              <IconPhoto />
+            </span>
+            <span className="rl" aria-hidden="true">
+              {t('galleryShort')}
+            </span>
             <span className="tip" aria-hidden="true">
               <b>{t('gallery')}</b>
               <small>{t('galleryHint', { name: gallery.name, count: gallery.count })}</small>
@@ -89,7 +116,12 @@ export function Rail({ gallery }: { gallery: { name: string; count: number } | n
           </Link>
         )}
         <Link className="ri key" href="/access" aria-label={t('key')} aria-current={pathname === '/access'}>
-          <IconKey />
+          <span className="ic">
+            <IconKey />
+          </span>
+          <span className="rl" aria-hidden="true">
+            {t('keyShort')}
+          </span>
           <span className="tip" aria-hidden="true">
             <b>{t('key')}</b>
             <small>{t('keyHint')}</small>

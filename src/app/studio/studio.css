@@ -289,3 +289,12 @@ td.t{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
 .oghost{position:fixed;left:0;top:0;z-index:80;width:120px;aspect-ratio:3/2;border-radius:4px;overflow:hidden;pointer-events:none;box-shadow:0 12px 32px #000c,0 0 0 1px #fff6;transform:translate(-200px,-200px)}
 .oghost img{width:100%;height:100%;object-fit:cover;display:block}
 @media(max-width:600px){.ogrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+/* series page fields (site editor) */
+.series{border:1px solid var(--line);border-radius:6px;padding:10px 14px;display:grid;gap:12px}
+.series summary{cursor:pointer;font-size:14px}
+.series summary .small{margin-left:8px}
+.sphotos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.sphotos li{display:grid;gap:6px}
+.sphotos img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:3px;background:#1a1a1a;display:block}
+.item .sphotos .ord{display:flex;flex-direction:row;gap:4px}
+.sphotos .ib{width:30px;height:30px}

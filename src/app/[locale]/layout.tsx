@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -37,8 +38,12 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const g = await currentGallery();
 
   return (
-    <html lang={locale} className={`${display.variable} ${text.variable}`}>
+    // The inline script marks that JS runs, so photos only start dark when they can develop.
+    <html lang={locale} className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
       <body>
+        <Script id="js-flag" strategy="beforeInteractive">
+          {"document.documentElement.classList.add('js')"}
+        </Script>
         <NextIntlClientProvider>
           <TopBar />
           <Rail gallery={g ? { name: g.album.name, count: g.album.photoCount } : null} />

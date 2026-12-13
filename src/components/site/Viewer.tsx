@@ -3,13 +3,13 @@
 import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import type { GPhoto } from '@/lib/gallery-types';
-import { IconCheck, IconClose, IconDown, IconHeart, IconLeft, IconMinus, IconPlus, IconRight } from '@/components/icons';
+import { IconClose, IconDown, IconHeart, IconLeft, IconMinus, IconPlus, IconRight } from '@/components/icons';
 
 export const MAX_ZOOM = 4;
 const TAP_ZOOM = 2.5;
 const STEP_ZOOM = 1.6;
 
-const mb = (b: number) => (b / 1024 ** 2).toFixed(1);
+const human = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : `${Math.max(1, Math.round(b / 1024 ** 2))} MB`);
 
 /* ---- zoomable stage ------------------------------------------------------ */
 
@@ -323,23 +323,23 @@ export function Viewer({
   onClose,
   favs,
   onFav,
-  selected,
-  onSelect,
-  canDownload,
+  canDownload = false,
   onDownload,
-  chapterName,
+  caption,
+  label,
 }: {
   photos: GPhoto[];
   index: number;
   onIndex: (n: number) => void;
   onClose: () => void;
-  favs: Set<string>;
-  onFav: (id: string) => void;
-  selected: Set<string>;
-  onSelect: (id: string) => void;
-  canDownload: boolean;
-  onDownload: (p: GPhoto) => void;
-  chapterName: (id: string | null) => string;
+  /** Without onFav (a series page) there is no heart. */
+  favs?: Set<string>;
+  onFav?: (id: string) => void;
+  canDownload?: boolean;
+  onDownload?: (p: GPhoto) => void;
+  /** Short line under the photo: the chapter in a client gallery. */
+  caption: (p: GPhoto) => string;
+  label?: string;
 }) {
   const t = useTranslations('gallery');
   const api = useRef<ZoomApi>(null);
@@ -360,14 +360,13 @@ export function Viewer({
       else if (k === '+' || k === '=') api.current?.zoomBy(STEP_ZOOM);
       else if (k === '-' || k === '_') api.current?.zoomBy(1 / STEP_ZOOM);
       else if (k === '0') api.current?.reset();
-      else if (k.toLowerCase() === 'f' && cur) onFav(cur.id);
-      else if (k.toLowerCase() === 's' && cur) onSelect(cur.id);
+      else if (k.toLowerCase() === 'f' && cur && onFav) onFav(cur.id);
       else return;
       e.preventDefault();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step, onClose, onFav, onSelect, onIndex, cur, total]);
+  }, [step, onClose, onFav, onIndex, cur, total]);
 
   useEffect(() => {
     document.body.style.overflow = 'hidden';
@@ -385,14 +384,13 @@ export function Viewer({
   }, [index, photos, total]);
 
   if (!cur) return null;
-  const faved = favs.has(cur.id);
-  const picked = selected.has(cur.id);
-  const chapter = chapterName(cur.chapterId);
+  const faved = !!favs?.has(cur.id);
+  const line = caption(cur);
 
   return (
-    <div className="lb" role="dialog" aria-modal="true" aria-label={t('viewer')} aria-describedby="lb-keys">
+    <div className="lb" role="dialog" aria-modal="true" aria-label={label ?? t('viewer')} aria-describedby="lb-keys">
       <p id="lb-keys" className="sr">
-        {t('keys')}
+        {onFav ? t('keys') : t('keysPlain')}
       </p>
       <div className="lbtop gut">
         <div className="lbl">
@@ -429,22 +427,18 @@ export function Viewer({
         )}
       </ZoomStage>
       <div className="lbbot gut">
-        <span className="small">
-          {chapter ? t('photoMeta', { name: cur.name, chapter, mb: mb(cur.size) }) : t('photoMetaNoChapter', { name: cur.name, mb: mb(cur.size) })}
-        </span>
+        <span className="small lbcap">{line}</span>
         <div className="acts">
-          <button className="pill tog" onClick={() => onSelect(cur.id)} aria-pressed={picked} aria-label={picked ? t('selected') : t('select')}>
-            <IconCheck />
-            <span>{picked ? t('selected') : t('select')}</span>
-          </button>
-          <button className="pill tog heart" onClick={() => onFav(cur.id)} aria-pressed={faved} aria-label={faved ? t('removeFav') : t('addFav')}>
-            <IconHeart />
-            <span>{faved ? t('removeFav') : t('addFav')}</span>
-          </button>
-          {canDownload && (
+          {onFav && (
+            <button className="pill tog heart" onClick={() => onFav(cur.id)} aria-pressed={faved} aria-label={faved ? t('removeFav') : t('addFav')}>
+              <IconHeart />
+              <span>{faved ? t('removeFav') : t('addFav')}</span>
+            </button>
+          )}
+          {canDownload && onDownload && (
             <button className="pill solid" onClick={() => onDownload(cur)}>
               <IconDown />
-              <span>{t('downloadOriginal')}</span>
+              <span>{t('downloadOriginalSize', { size: human(cur.size) })}</span>
             </button>
           )}
         </div>

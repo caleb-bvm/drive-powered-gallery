@@ -20,12 +20,36 @@ export interface Bi {
   en: string;
 }
 
+/** One piece of the selected work. With a slug and series photos it opens its own page (/obra/slug). */
+export interface Piece {
+  img: Img;
+  title: Bi;
+  meta: Bi;
+  slug?: string;
+  /** One line under the title on the series page. */
+  intro?: Bi;
+  photos?: Img[];
+}
+
 export interface SiteContent {
   hero: { title: Bi; line: Bi; slides: { img: Img; caption: Bi }[] };
-  work: { intro: Bi; pieces: { img: Img; title: Bi; meta: Bi }[] };
+  work: { intro: Bi; pieces: Piece[] };
   about: { title: Bi; p1: Bi; p2: Bi; portrait: Img | null };
   contact: { heading: Bi; email: string; phone: string; instagram: string; location: string };
 }
+
+/** URL-safe name from a title: "Amanecer sobre Atitlán" becomes "amanecer-sobre-atitlan". */
+export const slugify = (text: string) =>
+  text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 60);
+
+/** A piece gets its own page only when it has a slug and at least one series photo. */
+export const hasSeries = (p: Piece): p is Piece & { slug: string; photos: Img[] } => !!p.slug && !!p.photos?.length;
 
 export const pick = (b: Bi | undefined, locale: string) => (locale === 'en' && b?.en?.trim() ? b.en : (b?.es ?? ''));
 
