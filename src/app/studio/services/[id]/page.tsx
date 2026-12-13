@@ -19,7 +19,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
     service = {
       id: '',
       group: group && GROUP_IDS.has(group) ? group : 'eventos',
-      kind: group === 'extras' ? 'addon' : group === 'impresiones' ? 'print' : 'package',
+      kind: 'package',
       nameEs: '',
       nameEn: '',
       descEs: '',

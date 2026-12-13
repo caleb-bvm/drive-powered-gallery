@@ -58,9 +58,6 @@ test('catalog hours land on the agreed figures (to the half hour)', () => {
     'evento-2h': 6.5,
     'evento-3h': 9,
     'evento-4h': 11.5,
-    'extra-hora': 2.5,
-    'extra-sesion-previa': 6,
-    'contenido-plus': 13,
   };
   for (const [id, h] of Object.entries(want)) assert.equal(roundHalf(hoursOf(id)), h, id);
 });
@@ -162,13 +159,6 @@ test('seed catalog is consistent', () => {
   }
   // The backup line is still open with Michael: not attached anywhere
   assert.ok(!SEED_SERVICES.some((s) => s.noteIds.includes('respaldo')));
-  // Prints and the photobook "from" price
-  const price = (id: string) => SEED_SERVICES.find((s) => s.id === id)!.priceCents;
-  assert.equal(price('impresion-8x10'), 300);
-  assert.equal(price('impresion-6x8'), 100);
-  assert.equal(price('impresion-4x6'), 50);
-  assert.equal(SEED_SERVICES.find((s) => s.id === 'fotolibro')!.priceMode, 'from');
-  assert.equal(price('fotolibro'), 3000);
   // Still open: hidden until priced
   for (const id of ['film-making', 'street']) assert.equal(SEED_SERVICES.find((s) => s.id === id)!.active, false);
 });

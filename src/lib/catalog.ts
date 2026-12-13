@@ -1,8 +1,8 @@
 import 'server-only';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, inArray } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { slugify } from '@/lib/categories';
-import { GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
+import { GROUP_IDS, PORTRAIT_SERVICES, REMOVED_GROUPS, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { normalizeCosts, type CostSettings } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
 
@@ -63,13 +63,22 @@ async function addPortraits() {
     .onConflictDoNothing();
 }
 
+/** Older catalogs drop the groups Michael removed. Quotes keep their own copy of each line, so sent quotes stay as they were. */
+async function dropRemovedGroups() {
+  const db = await getDb();
+  await db.delete(schema.services).where(inArray(schema.services.group, REMOVED_GROUPS));
+}
+
 /** Write the cost basis and the agreed catalog once. */
 export function ensureCatalog(): Promise<void> {
   if (!g.__mgCatalog) {
     g.__mgCatalog = (async () => {
       const db = await getDb();
       const [row] = await db.select().from(schema.costSettings).where(eq(schema.costSettings.id, 1));
-      if (row?.seededAt) return addPortraits();
+      if (row?.seededAt) {
+        await dropRemovedGroups();
+        return addPortraits();
+      }
       await db.transaction(async (tx) => {
         await tx
           .insert(schema.costSettings)

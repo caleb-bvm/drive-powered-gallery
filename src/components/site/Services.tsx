@@ -182,7 +182,7 @@ async function Close({ phone }: { phone: string }) {
 
 /* --------------------------------------------------------------- /servicios */
 
-/** /servicios: what is always included, a door to each coverage, then the add-ons. */
+/** /servicios: what is always included, a door to each coverage, then the close. */
 export async function ServicesIndex({ services, lang, phone, launchLabel }: Props) {
   const t = await getTranslations('services');
   const list = await Promise.all(
