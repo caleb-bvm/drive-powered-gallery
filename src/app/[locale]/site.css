@@ -2404,3 +2404,26 @@ html:not(.js) .hplay {
     margin-bottom: 24px;
   }
 }
+
+/* ---- coverages without photos yet: set in type alone ---- */
+.doors.plain li {
+  border-top: 1px solid var(--ink);
+  padding-top: 26px;
+}
+.doors.plain h2 {
+  font-size: clamp(44px, 4.4vw, 68px);
+}
+.doors.plain .from .money {
+  font-size: clamp(30px, 2.6vw, 40px);
+}
+.covhero.plain {
+  grid-template-columns: minmax(0, 1fr);
+}
+.covhero.plain h1 {
+  font-size: clamp(72px, 11vw, 168px);
+}
+@media (max-width: 900px) {
+  .doors.plain {
+    gap: 40px;
+  }
+}

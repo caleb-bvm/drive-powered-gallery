@@ -213,6 +213,8 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
       from: cheapest(c.list),
     })),
   );
+  // photos only when every coverage has one, so the three doors stay alike
+  const withPhotos = list.every((c) => COVERAGE_PHOTOS[c.id].card);
   return (
     <div className="svpage gut view-in">
       <header className="svhero">
@@ -220,15 +222,17 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
         <p>{t('lede')}</p>
       </header>
       <Included />
-      <ul className="doors">
+      <ul className={`doors${withPhotos ? '' : ' plain'}`}>
         {list.map((c) => {
           const name = groupName(c.id, lang);
           return (
             <li key={c.id}>
               <Link href={coverageHref(c.id, lang)}>
-                <Develop className="frame">
-                  <SiteImage img={COVERAGE_PHOTOS[c.id].card} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
-                </Develop>
+                {withPhotos && (
+                  <Develop className="frame">
+                    <SiteImage img={COVERAGE_PHOTOS[c.id].card!} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
+                  </Develop>
+                )}
                 <h2>{name}</h2>
                 <p className="from">
                   {t('from', { price: '' }).trim()} <span className="money">{formatUsd(c.from.priceCents)}</span>
@@ -252,7 +256,7 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
 
 /* ------------------------------------------------------ /servicios/[coverage] */
 
-/** One coverage: its packages side by side, what it includes, how I work, a few photos. */
+/** One coverage: its packages side by side, what it includes, how I work, and its photos when there are any. */
 export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; notes: ValueNote[] }) {
   const t = await getTranslations('services');
   const list = services.filter((s) => s.group === id);
@@ -266,7 +270,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
 
   return (
     <div className="svpage cov view-in">
-      <header className="covhero gut">
+      <header className={`covhero gut${photos.wide ? '' : ' plain'}`}>
         <div>
           <Link className="back small" href="/services">
             {t('allServices')}
@@ -278,9 +282,11 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
           </p>
           <p className="line">{line}</p>
         </div>
-        <Develop className="frame wide">
-          <SiteImage img={photos.wide} alt={t('photoAlt', { group: name, n: 1 })} sizes="(max-width: 860px) 100vw, 60vw" quality={82} priority />
-        </Develop>
+        {photos.wide && (
+          <Develop className="frame wide">
+            <SiteImage img={photos.wide} alt={t('photoAlt', { group: name, n: 1 })} sizes="(max-width: 860px) 100vw, 60vw" quality={82} priority />
+          </Develop>
+        )}
       </header>
 
       <section className="gut tiersec" aria-labelledby="tiers-title">
