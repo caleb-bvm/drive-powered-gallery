@@ -12,7 +12,6 @@ const img = (src: string, w: number, h: number, focus?: Img['focus']): Img => ({
   h,
   focus,
 });
-const sample = (name: string, w: number, h: number) => img(`/sample/${name}`, w, h);
 
 export interface CoveragePhotos {
   /** 3:2, across the top of the coverage page. */
@@ -26,11 +25,17 @@ export interface CoveragePhotos {
 export const COVERAGE_PHOTOS: Record<CoverageId, CoveragePhotos> = {
   bodas: { more: [] },
   xv: { more: [] },
-  // samples until the graduation and first communion photos arrive
+  retratos: { more: [] },
+  // a first communion and graduations
   eventos: {
-    wide: sample('hero3.jpg', 1500, 1000),
-    card: sample('w5.jpg', 666, 866),
-    more: [sample('w4.jpg', 1000, 666), sample('w1.jpg', 666, 866), sample('w2.jpg', 1000, 666)],
+    wide: img('/photos/eventos/cabecera.jpg', 2560, 1706),
+    card: img('/photos/eventos/tarjeta.jpg', 1706, 2560, { x: 50, y: 30 }),
+    more: [
+      img('/photos/eventos/1.jpg', 2560, 1706),
+      img('/photos/eventos/2.jpg', 1706, 2560, { x: 50, y: 30 }),
+      img('/photos/eventos/3.jpg', 2560, 1706),
+      img('/photos/eventos/4.jpg', 2560, 1706),
+    ],
   },
 };
 

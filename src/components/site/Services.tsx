@@ -23,7 +23,7 @@ const groupName = (id: string, lang: Lang) => {
 
 const cheapest = (list: Service[]) => list.reduce((a, b) => (b.priceCents < a.priceCents ? b : a));
 
-/** The three coverages that have services, in their fixed order. */
+/** The main coverages that have services, in their fixed order. */
 const coverages = (services: Service[]) =>
   COVERAGES.map((c) => ({
     id: c.id,
@@ -75,7 +75,7 @@ async function Price({ s, big }: { s: Service; big?: boolean }) {
 
 /* ---------------------------------------------------------------- main page */
 
-/** The main page: the three coverages as large rows, the rest in one line. */
+/** The main page: the coverages as large rows, the rest in one line. */
 export async function ServicesSummary({ services, lang, phone, launchLabel }: Props) {
   const list = coverages(services);
   if (!list.length) return null;
@@ -213,7 +213,7 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
       from: cheapest(c.list),
     })),
   );
-  // photos only when every coverage has one, so the three doors stay alike
+  // photos only when every coverage has one, so the doors stay alike
   const withPhotos = list.every((c) => COVERAGE_PHOTOS[c.id].card);
   return (
     <div className="svpage gut view-in">

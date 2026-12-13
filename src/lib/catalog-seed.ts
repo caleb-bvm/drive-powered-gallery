@@ -21,6 +21,7 @@ export const SERVICE_GROUPS: ServiceGroup[] = [
   { id: 'bodas', es: 'Bodas', en: 'Weddings' },
   { id: 'xv', es: 'XV años', en: 'Quinceañeras' },
   { id: 'eventos', es: 'Eventos', en: 'Events' },
+  { id: 'retratos', es: 'Retratos en locación', en: 'On-location portraits' },
   { id: 'contenido', es: 'Contenido para redes', en: 'Social media content' },
   { id: 'extras', es: 'Extras', en: 'Add-ons' },
   { id: 'impresiones', es: 'Impresiones y álbumes', en: 'Prints and albums' },

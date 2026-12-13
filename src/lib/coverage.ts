@@ -1,5 +1,5 @@
 /*
- * The three main coverages each have their own page (/servicios/bodas …).
+ * The main coverages each have their own page (/servicios/bodas …).
  * The slug changes with the language, so switching language maps it too.
  */
 import type { Lang } from '@/lib/pricing';
@@ -8,6 +8,8 @@ export const COVERAGES = [
   { id: 'bodas', es: 'bodas', en: 'weddings' },
   { id: 'xv', es: 'xv-anos', en: 'quinceaneras' },
   { id: 'eventos', es: 'eventos', en: 'events' },
+  // shows once its packages are added in the Studio
+  { id: 'retratos', es: 'retratos', en: 'portraits' },
 ] as const;
 
 export type CoverageId = (typeof COVERAGES)[number]['id'];

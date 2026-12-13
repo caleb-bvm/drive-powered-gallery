@@ -1743,7 +1743,7 @@ html:not(.js) .hplay {
 }
 
 /* ==== pages, services and the closing footer ===============================
-   Prices set in Bodoni like the titles; hairlines in place of boxes; the three
+   Prices set in Bodoni like the titles; hairlines in place of boxes; the main
    coverages lead, everything else stays quieter. */
 .money {
   font-family: var(--display);
@@ -1926,7 +1926,7 @@ html:not(.js) .hplay {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
   gap: clamp(20px, 2.4vw, 36px);
 }
 .doors a {
@@ -2209,6 +2209,10 @@ html:not(.js) .hplay {
 }
 .covphotos > :nth-child(3) {
   grid-column: 3 / 11;
+  margin-top: clamp(12px, 3vw, 48px);
+}
+.covphotos > :nth-child(4) {
+  grid-column: 1 / -1;
   margin-top: clamp(12px, 3vw, 48px);
 }
 .others {
