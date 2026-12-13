@@ -120,6 +120,65 @@ export const DELIVERY_EN = 'Private online gallery, full-resolution downloads\nD
 
 const base = { descEs: '', descEn: '', priceMode: 'fixed' as PriceMode, unit: 'flat' as PriceUnit, popular: false, isPublic: true, active: true };
 
+/*
+ * On-location portraits, agreed with Michael on 2026-12-13: priced by time,
+ * no photo cap, places included by length. Travel inside La Paz is free;
+ * farther zones are listed on the portraits page (TRAVEL_ZONES).
+ * Added after the first seeding, so ensureCatalog writes them to catalogs
+ * that have no portrait services yet.
+ */
+const PORTRAIT_NOTES = ['sin-limite', 'a-mano', 'lo-que-no-ves', 'entrega', 'galeria'];
+const portrait = (
+  id: string,
+  nameEs: string,
+  nameEn: string,
+  [es, en]: [string, string],
+  cents: number,
+  session: number,
+  fixed: number,
+): SeedService => ({
+  ...base,
+  id,
+  group: 'retratos',
+  kind: 'package',
+  nameEs,
+  nameEn,
+  includesEs: `${es}\nTodas las fotos buenas, en promedio unas ${Math.round(session * 100)}\nHasta 6 personas, con los cambios de ropa que quepan en el tiempo\n${DELIVERY_ES}`,
+  includesEn: `${en}\nEvery good photo, about ${Math.round(session * 100)} on average\nUp to 6 people, as many outfit changes as fit\n${DELIVERY_EN}`,
+  priceCents: cents,
+  work: W({ fixedHours: fixed, sessionHours: session, editedPhotos: Math.round(session * 100) }),
+  noteIds: PORTRAIT_NOTES,
+});
+
+export const PORTRAIT_SERVICES: SeedService[] = [
+  portrait('retrato-corto', 'Retrato corto', 'Short portrait', ['30 minutos de sesión en 1 lugar', '30-minute session in 1 place'], 4000, 0.5, 0.75),
+  portrait('retrato', 'Retrato', 'Portrait', ['1 hora de sesión, hasta 2 lugares', '1-hour session, up to 2 places'], 6500, 1, 1),
+  portrait('retrato-extendido', 'Retrato extendido', 'Extended portrait', ['2 horas de sesión, hasta 3 lugares', '2-hour session, up to 3 places'], 10500, 2, 1.25),
+  {
+    ...base,
+    id: 'extra-lugar',
+    group: 'extras',
+    kind: 'addon',
+    nameEs: 'Lugar adicional',
+    nameEn: 'Extra place',
+    descEs: 'Para retratos en locación.',
+    descEn: 'For on-location portraits.',
+    includesEs: 'Un lugar más dentro de la misma sesión',
+    includesEn: 'One more place within the same session',
+    priceCents: 1000,
+    work: W({ extraHours: 0.5 }),
+    noteIds: [],
+  },
+];
+
+/** Travel for on-location portraits, leaving from San Pedro Masahuat (La Paz). Other coverages travel free. */
+export const TRAVEL_ZONES: { cents: number; es: string; en: string }[] = [
+  { cents: 0, es: 'La Paz', en: 'La Paz' },
+  { cents: 1000, es: 'San Salvador, La Libertad, San Vicente, Cuscatlán y Usulután', en: 'San Salvador, La Libertad, San Vicente, Cuscatlán and Usulután' },
+  { cents: 2000, es: 'Sonsonate, Santa Ana, Ahuachapán, Chalatenango, Cabañas y San Miguel', en: 'Sonsonate, Santa Ana, Ahuachapán, Chalatenango, Cabañas and San Miguel' },
+  { cents: 3000, es: 'Morazán y La Unión', en: 'Morazán and La Unión' },
+];
+
 export const SEED_SERVICES: SeedService[] = [
   /* ---- weddings: 3 fixed hours (planning, setup, backup, delivery) */
   {
@@ -255,6 +314,7 @@ export const SEED_SERVICES: SeedService[] = [
     work: W({ fixedHours: 6, sessionHours: 4, retouchedPhotos: 60 }),
     noteIds: ['a-mano', 'traslado'],
   },
+  ...PORTRAIT_SERVICES,
   /* ---- add-ons */
   {
     ...base,

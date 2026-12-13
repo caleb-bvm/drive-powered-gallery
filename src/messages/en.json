@@ -157,7 +157,8 @@
     "askText": "Hi Caleb, I'm interested in the {name} package for {group}.",
     "hoursLine": "{hours} hours of coverage",
     "lines": {
-      "xv": "Session, party or both"
+      "xv": "Session, party or both",
+      "retratos": "30 minutes, 1 hour or 2 hours"
     },
     "figures": {
       "photos": {
@@ -173,12 +174,17 @@
       "travel": {
         "n": "$0",
         "b": "travel charge",
-        "t": "within El Salvador."
+        "t": "for weddings, XV and events anywhere in the country."
       },
       "deposit": {
         "n": "25%",
         "b": "refundable deposit",
         "t": "to hold your date."
+      },
+      "travelLocal": {
+        "n": "$0",
+        "b": "travel charge",
+        "t": "within La Paz."
       }
     },
     "packages": "Packages",
@@ -186,7 +192,10 @@
     "otherCoverages": "Other coverages",
     "allServices": "All services",
     "photoAlt": "{group}, photograph {n}",
-    "coverageTitle": "Photography for {group} in El Salvador"
+    "coverageTitle": "Photography for {group} in El Salvador",
+    "travelTitle": "Travel",
+    "travelLede": "I leave from San Pedro Masahuat, La Paz. Travel is added once per session.",
+    "travelFree": "No charge"
   },
   "units": {
     "flat": "",
@@ -239,7 +248,7 @@
       "The deposit is refundable: if you cancel or need to change the date, I give it back.",
       "You get every good photo, on average about 100 per hour of coverage. An average, not a guaranteed number.",
       "Photos are delivered in a private online gallery within 5 days. If my calendar is full, I confirm the exact date when you book.",
-      "No travel charge within El Salvador.",
+      "No travel charge within El Salvador for weddings, XV and events. For on-location portraits, travel is free within La Paz and added by zone beyond it, as listed on their page.",
       "No express delivery. Reels are made only on request and quoted separately."
     ],
     "contact": "Questions? Write to me before you accept."

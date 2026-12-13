@@ -1,6 +1,6 @@
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS } from '@/lib/catalog-seed';
+import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS, TRAVEL_ZONES } from '@/lib/catalog-seed';
 import { COVERAGES, coverageSlug, inSentence, isCoverage, type CoverageId } from '@/lib/coverage';
 import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
@@ -135,12 +135,12 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
 
 /* ------------------------------------------------------------ shared pieces */
 
-/** What every coverage includes, as four figures. */
-export async function Included() {
+/** What every coverage includes, as four figures. Portraits travel free only within La Paz. */
+export async function Included({ local }: { local?: boolean }) {
   const t = await getTranslations('services');
   return (
     <section className="incl" aria-label={t('includesTitle')}>
-      {(['photos', 'days', 'travel', 'deposit'] as const).map((k) => (
+      {(['photos', 'days', local ? 'travelLocal' : 'travel', 'deposit'] as const).map((k) => (
         <div key={k}>
           <span className="money">{t(`figures.${k}.n`)}</span>
           <p>
@@ -148,6 +148,27 @@ export async function Included() {
           </p>
         </div>
       ))}
+    </section>
+  );
+}
+
+/** Travel for on-location portraits, by zone from San Pedro Masahuat. */
+async function Travel({ lang }: { lang: Lang }) {
+  const t = await getTranslations('services');
+  return (
+    <section className="gut travel" aria-labelledby="travel-title">
+      <div>
+        <h2 id="travel-title">{t('travelTitle')}</h2>
+        <p>{t('travelLede')}</p>
+      </div>
+      <ul>
+        {TRAVEL_ZONES.map((z) => (
+          <li key={z.es}>
+            <span>{z[lang]}</span>
+            <span className="num">{z.cents ? `+${formatUsd(z.cents)}` : t('travelFree')}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
@@ -320,8 +341,10 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
       </section>
 
       <div className="gut">
-        <Included />
+        <Included local={id === 'retratos'} />
       </div>
+
+      {id === 'retratos' && <Travel lang={lang} />}
 
       {how.length > 0 && (
         <section className="gut how" aria-labelledby="how-title">

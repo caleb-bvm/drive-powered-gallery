@@ -157,7 +157,8 @@
     "askText": "Hola Caleb, me interesa el paquete {name} de {group}.",
     "hoursLine": "{hours} horas de cobertura",
     "lines": {
-      "xv": "Sesión, fiesta o ambas"
+      "xv": "Sesión, fiesta o ambas",
+      "retratos": "30 minutos, 1 hora o 2 horas"
     },
     "figures": {
       "photos": {
@@ -173,12 +174,17 @@
       "travel": {
         "n": "$0",
         "b": "de traslado",
-        "t": "dentro de El Salvador."
+        "t": "a bodas, XV y eventos en todo el país."
       },
       "deposit": {
         "n": "25%",
         "b": "de anticipo reembolsable",
         "t": "para apartar tu fecha."
+      },
+      "travelLocal": {
+        "n": "$0",
+        "b": "de traslado",
+        "t": "dentro de La Paz."
       }
     },
     "packages": "Paquetes",
@@ -186,7 +192,10 @@
     "otherCoverages": "Otras coberturas",
     "allServices": "Todos los servicios",
     "photoAlt": "{group}, fotografía {n}",
-    "coverageTitle": "Fotografía de {group} en El Salvador"
+    "coverageTitle": "Fotografía de {group} en El Salvador",
+    "travelTitle": "Traslado",
+    "travelLede": "Salgo desde San Pedro Masahuat, La Paz. El traslado se suma una vez por sesión.",
+    "travelFree": "Sin costo"
   },
   "units": {
     "flat": "",
@@ -239,7 +248,7 @@
       "El anticipo es reembolsable: si cancelas o necesitas cambiar la fecha, te lo devuelvo.",
       "Entrego todas las fotos buenas, en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
       "Las fotos se entregan en una galería privada en línea en un máximo de 5 días. Si mi agenda está llena, te confirmo la fecha exacta al reservar.",
-      "No hay costo de traslado dentro de El Salvador.",
+      "No hay costo de traslado dentro de El Salvador para bodas, XV y eventos. En retratos en locación el traslado es gratis dentro de La Paz; fuera del departamento se suma según la zona, como indica su página.",
       "No ofrezco entrega exprés. Los reels se hacen solo bajo pedido y se cotizan aparte."
     ],
     "contact": "¿Dudas? Escríbeme antes de aceptar."

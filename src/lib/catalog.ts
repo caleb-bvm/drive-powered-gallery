@@ -2,7 +2,7 @@ import 'server-only';
 import { asc, eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { slugify } from '@/lib/categories';
-import { GROUP_IDS, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
+import { GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { normalizeCosts, type CostSettings } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
 
@@ -47,13 +47,29 @@ const toService = (r: ServiceRow): Service => ({
 
 const g = globalThis as unknown as { __mgCatalog?: Promise<void> };
 
+/**
+ * Catalogs seeded before the portrait packages existed get them once: only
+ * while the portraits group is empty, so a catalog that already has its own
+ * portrait services is left alone.
+ */
+async function addPortraits() {
+  const db = await getDb();
+  const rows = await db.select({ id: schema.services.id, group: schema.services.group, sort: schema.services.sort }).from(schema.services);
+  if (rows.some((r) => r.group === 'retratos')) return;
+  const start = rows.reduce((m, r) => Math.max(m, r.sort), -1) + 1;
+  await db
+    .insert(schema.services)
+    .values(PORTRAIT_SERVICES.map(({ work, ...s }, i) => ({ ...s, ...work, sort: start + i })))
+    .onConflictDoNothing();
+}
+
 /** Write the cost basis and the agreed catalog once. */
 export function ensureCatalog(): Promise<void> {
   if (!g.__mgCatalog) {
     g.__mgCatalog = (async () => {
       const db = await getDb();
       const [row] = await db.select().from(schema.costSettings).where(eq(schema.costSettings.id, 1));
-      if (row?.seededAt) return;
+      if (row?.seededAt) return addPortraits();
       await db.transaction(async (tx) => {
         await tx
           .insert(schema.costSettings)
