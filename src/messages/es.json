@@ -44,8 +44,9 @@
     "contactText": "Hola Caleb, te escribo desde tu sitio.",
     "seeAllWork": "Ver más fotos",
     "aboutMore": "Conóceme",
-    "moreTitle": "Más fotos",
-    "seeMore": "Ver más"
+    "photoCount": "{n, plural, one {# fotografía} other {# fotografías}}",
+    "seriesLabel": "Series",
+    "openPhoto": "Ver en pantalla completa"
   },
   "access": {
     "title": "Tus fotografías están listas.",
