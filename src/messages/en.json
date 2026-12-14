@@ -42,8 +42,10 @@
     "pause": "Pause the slideshow",
     "play": "Play the slideshow",
     "contactText": "Hi Caleb, I'm writing from your website.",
-    "seeAllWork": "See the whole portfolio",
-    "aboutMore": "About me"
+    "seeAllWork": "See more photos",
+    "aboutMore": "About me",
+    "moreTitle": "More photos",
+    "seeMore": "See more"
   },
   "access": {
     "title": "Your photographs are ready.",

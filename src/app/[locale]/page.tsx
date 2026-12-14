@@ -42,14 +42,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           {p(c.work.intro) && <p>{p(c.work.intro)}</p>}
         </div>
         <WorkSpread pieces={c.work.pieces.slice(0, PREVIEW)} />
-        {c.work.pieces.length > PREVIEW && (
-          <div className="seeall">
-            <Link className="pill" href="/work">
-              {t('seeAllWork')}
-              <IconArrow />
-            </Link>
-          </div>
-        )}
+        <div className="seeall">
+          <Link className="pill" href="/work">
+            {t('seeAllWork')}
+            <IconArrow />
+          </Link>
+        </div>
       </section>
 
       <ServicesSummary services={services} lang={locale === 'en' ? 'en' : 'es'} phone={c.contact.phone} launchLabel={costs.launchLabel} />

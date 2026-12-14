@@ -42,8 +42,10 @@
     "pause": "Pausar la presentación",
     "play": "Reproducir la presentación",
     "contactText": "Hola Caleb, te escribo desde tu sitio.",
-    "seeAllWork": "Ver todo el portafolio",
-    "aboutMore": "Conóceme"
+    "seeAllWork": "Ver más fotos",
+    "aboutMore": "Conóceme",
+    "moreTitle": "Más fotos",
+    "seeMore": "Ver más"
   },
   "access": {
     "title": "Tus fotografías están listas.",
