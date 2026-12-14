@@ -48,8 +48,10 @@ The site ships as a Docker image with Postgres, set up in `deploy/`:
 
 ## Settings
 
-Locally, copy `.env.example` to `.env.local`. On the server, `deploy/.env.example` lists
-the same settings for Docker. In production these are required:
+`deploy/.env` is the one settings file: copy `deploy/.env.example` to it and fill it in.
+Docker passes it to the server, and `npm run dev` reads it too, along with the Drive key in
+`deploy/secrets/drive-key.json`. For settings that only apply to your own computer (local
+storage folders, mock Drive), use `.env.local` (see `.env.example`); anything set there wins. In production these are required:
 
 | Variable | What it is |
 | --- | --- |

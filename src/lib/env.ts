@@ -1,6 +1,23 @@
 import 'server-only';
 import fs from 'node:fs';
 import path from 'node:path';
+import { parseEnv } from 'node:util';
+
+/*
+ * deploy/.env is the one settings file. Docker passes it to the server; in
+ * development the same file fills every setting that .env.local leaves out,
+ * so the Studio password, Google sign-in and Drive are the same on both. The
+ * Drive key in deploy/secrets is picked up the same way.
+ */
+if (process.env.NODE_ENV !== 'production') {
+  const root = process.cwd();
+  const file = path.join(root, 'deploy', '.env');
+  if (fs.existsSync(file)) {
+    for (const [k, v] of Object.entries(parseEnv(fs.readFileSync(file, 'utf8')))) if (!process.env[k]) process.env[k] = v;
+  }
+  const key = path.join(root, 'deploy', 'secrets', 'drive-key.json');
+  if (!process.env.GOOGLE_SERVICE_ACCOUNT_FILE && !process.env.GOOGLE_SERVICE_ACCOUNT_JSON && fs.existsSync(key)) process.env.GOOGLE_SERVICE_ACCOUNT_FILE = key;
+}
 
 function str(name: string, fallback = ''): string {
   const v = process.env[name];
