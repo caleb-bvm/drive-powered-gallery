@@ -697,7 +697,7 @@ a:hover > .pill.sm,
 .covrows a::before {
   content: '';
   position: absolute;
-  inset: -1px calc(var(--s5) * -1) 0;
+  inset: -1px calc(min(var(--s5), var(--side)) * -1) 0;
   z-index: 0;
   border-radius: 14px;
   background: var(--hot, #fff);
