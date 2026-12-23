@@ -502,6 +502,8 @@ a:hover > .pill.sm,
   animation: crt-line 0.5s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both, crt-fade 0.35s linear 0.9s forwards;
 }
 .crt ~ .hero {
+  /* the squeezed picture must not be taken for a jump in the page, which would scroll it */
+  overflow-anchor: none;
   transform-origin: 50% 50svh;
   animation: crt-picture 0.8s cubic-bezier(0.7, 0, 0.2, 1) 0.85s both;
 }
