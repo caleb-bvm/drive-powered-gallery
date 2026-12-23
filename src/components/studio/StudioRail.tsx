@@ -15,9 +15,9 @@ export function StudioRail() {
           <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" /></svg>
           <span className="tip" aria-hidden="true"><b>Albums</b><small>Every client gallery and its code</small></span>
         </Link>
-        <Link className="ri" href="/studio/site" aria-label="Main page" aria-current={path === '/studio/site'}>
+        <Link className="ri" href="/studio/site" aria-label="Site" aria-current={path === '/studio/site'}>
           <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><path d="M3.5 9h17M8 13h8M8 16h5" /></svg>
-          <span className="tip" aria-hidden="true"><b>Main page</b><small>Hero, work, About, contact</small></span>
+          <span className="tip" aria-hidden="true"><b>Site</b><small>Cover, work, portfolio, About, contact</small></span>
         </Link>
         <Link className="ri" href="/studio/categories" aria-label="Categories" aria-current={path === '/studio/categories'}>
           <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6a1.5 1.5 0 0 1 1.06.44l6.9 6.9a1.5 1.5 0 0 1 0 2.12l-7.6 7.6a1.5 1.5 0 0 1-2.12 0l-6.9-6.9a1.5 1.5 0 0 1-.44-1.06z" /><circle cx="8.5" cy="8.5" r="1.5" /></svg>

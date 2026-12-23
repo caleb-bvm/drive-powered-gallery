@@ -50,9 +50,8 @@ export function PortfolioWall({
   seriesLabel: string;
   openLabel: string;
 }) {
-  // The lead is the first landscape; the wall keeps the rest in order.
-  const leadAt = Math.max(0, photos.findIndex((p) => p.img.w >= p.img.h));
-  const order = useMemo(() => (photos.length ? [photos[leadAt], ...photos.filter((_, i) => i !== leadAt)] : []), [photos, leadAt]);
+  // The first photo opens the page (picked in the Studio, else the first landscape); the wall keeps the rest in order.
+  const order = photos;
   const lead = order[0];
   const rest = order.slice(1);
 

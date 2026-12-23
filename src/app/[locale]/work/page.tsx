@@ -2,9 +2,8 @@ import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getContent } from '@/lib/content';
 import { hasSeries, pick } from '@/lib/content-types';
-import { SERVICE_GROUPS } from '@/lib/catalog-seed';
-import { COVERAGES } from '@/lib/coverage';
-import { COVERAGE_PHOTOS } from '@/lib/photos';
+import { visibleWall } from '@/lib/portfolio';
+import { coveragePagePhotos } from '@/lib/page-photos';
 import { PortfolioWall, type WallPhoto } from '@/components/site/PortfolioWall';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
@@ -17,35 +16,18 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-/** The portfolio as one gallery: every photo on the site, each once. */
+/** The portfolio as one gallery: every photo on the site, each once, as set up in the Studio. */
 export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations('home');
   const c = await getContent();
-  const lang = locale === 'en' ? 'en' : 'es';
 
-  // The selected work and its series first, then the coverage photos, then the cover slides.
-  const seen = new Set<string>();
-  const photos: WallPhoto[] = [];
-  const add = (p: WallPhoto) => {
-    if (seen.has(p.img.src)) return;
-    seen.add(p.img.src);
-    photos.push(p);
-  };
-  for (const w of c.work.pieces) {
-    const title = pick(w.title, locale);
-    const meta = pick(w.meta, locale);
-    add({ img: w.img, title, meta });
-    if (hasSeries(w)) for (const img of w.photos) add({ img, title, meta });
-  }
-  for (const cov of COVERAGES) {
-    const ph = COVERAGE_PHOTOS[cov.id];
-    const g = SERVICE_GROUPS.find((x) => x.id === cov.id);
-    for (const img of [ph.wide, ph.card, ...ph.more]) if (img) add({ img, title: g ? g[lang] : cov.id });
-  }
-  for (const sl of c.hero.slides) add({ img: sl.img, title: pick(sl.caption, locale) });
-
+  const photos: WallPhoto[] = visibleWall(c, coveragePagePhotos()).map((w) => ({
+    img: w.img,
+    title: pick(w.title, locale),
+    meta: w.meta ? pick(w.meta, locale) : undefined,
+  }));
   const series = c.work.pieces.filter(hasSeries).map((w) => ({ slug: w.slug, title: pick(w.title, locale) }));
 
   return (
@@ -54,7 +36,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
         photos={photos}
         series={series}
         title={t('workTitle')}
-        intro={pick(c.work.intro, locale)}
+        intro={pick(c.portfolio.intro, locale)}
         count={t('photoCount', { n: photos.length })}
         seriesLabel={t('seriesLabel')}
         openLabel={t('openPhoto')}

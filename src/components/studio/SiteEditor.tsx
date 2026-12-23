@@ -6,10 +6,13 @@ import { slugify, type Bi, type Focus, type Img, type Piece, type SiteContent } 
 import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
 import type { Category } from '@/lib/categories';
 import { useToast } from './Toast';
+import { PortfolioPanel } from './PortfolioPanel';
+import type { PagePhoto } from '@/lib/portfolio';
 
 const TABS = [
   ['hero', 'Hero'],
   ['work', 'Selected work'],
+  ['portfolio', 'Portfolio'],
   ['about', 'About'],
   ['contact', 'Contact'],
 ] as const;
@@ -28,10 +31,10 @@ const move = <T,>(arr: T[], i: number, d: number) => {
   return a;
 };
 
-export function SiteEditor({ initial, categories }: { initial: SiteContent; categories: Category[] }) {
+export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { initial: SiteContent; categories: Category[]; pagePhotos: PagePhoto[]; initialTab?: string }) {
   const [saved, setSaved] = useState(() => clone(initial));
   const [c, setC] = useState(() => clone(initial));
-  const [tab, setTab] = useState<Tab>('hero');
+  const [tab, setTab] = useState<Tab>(() => (TABS.some(([k]) => k === initialTab) ? (initialTab as Tab) : 'hero'));
   const [toast, Toast] = useToast();
   const listId = useId();
   const [pending, start] = useTransition();
@@ -119,8 +122,8 @@ export function SiteEditor({ initial, categories }: { initial: SiteContent; cate
         {tab === 'work' && (
           <section className="step">
             <h2>Selected work</h2>
-            <p>The editorial spread. The first piece is the largest; five pieces fill the layout best. Click a photo to mark what must stay in frame when it&apos;s cropped.</p>
-            <Pair label="Line beside the heading" v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
+            <p>The first 4 pieces show on the home page, the first one largest. Every piece and its series photos also go on the Portfolio. Click a photo to mark what must stay in frame when it&apos;s cropped.</p>
+            <Pair label="Line beside the heading on the home page" v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
             {c.work.pieces.map((w, i) => (
               <div className="item" key={w.img.src + i}>
                 <ImageSlot
@@ -156,6 +159,19 @@ export function SiteEditor({ initial, categories }: { initial: SiteContent; cate
               </label>
             </div>
           </section>
+        )}
+
+        {tab === 'portfolio' && (
+          <PortfolioPanel
+            c={c}
+            set={set}
+            pagePhotos={pagePhotos}
+            busy={uploading === 'portfolio'}
+            onTab={setTab}
+            onFiles={async (files) => {
+              for (const f of files) await upload('portfolio', f, (img) => set((d) => d.portfolio.photos.push({ img, caption: { es: '', en: '' } })));
+            }}
+          />
         )}
 
         {tab === 'about' && (
@@ -234,7 +250,7 @@ export function SiteEditor({ initial, categories }: { initial: SiteContent; cate
   );
 }
 
-function Pair({ label, v, on, area, list }: { label: string; v: Bi; on: (v: Bi) => void; area?: boolean; list?: string }) {
+export function Pair({ label, v, on, area, list }: { label: string; v: Bi; on: (v: Bi) => void; area?: boolean; list?: string }) {
   const uid = useId();
   const field = (lang: 'es' | 'en') => {
     const id = `${uid}-${lang}`;

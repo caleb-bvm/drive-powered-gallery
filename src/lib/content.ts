@@ -9,7 +9,16 @@ export const getContent = cache(async (): Promise<SiteContent> => {
   const [row] = await db.select().from(schema.siteContent).where(eq(schema.siteContent.id, 1));
   if (!row) return DEFAULT_CONTENT;
   const data = row.data as Partial<SiteContent>;
-  return { ...DEFAULT_CONTENT, ...data };
+  const merged = { ...DEFAULT_CONTENT, ...data };
+  // Saved before the portfolio had its own section: it used the selected work's line
+  const pf = data.portfolio;
+  merged.portfolio = {
+    intro: pf?.intro ?? merged.work.intro,
+    photos: pf?.photos ?? [],
+    hidden: pf?.hidden ?? [],
+    ...(pf?.lead ? { lead: pf.lead } : {}),
+  };
+  return merged;
 });
 
 export async function saveContent(data: SiteContent) {
