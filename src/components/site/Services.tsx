@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS, TRAVEL_ZONES } from '@/lib/catalog-seed';
@@ -23,6 +24,14 @@ const groupName = (id: string, lang: Lang) => {
 };
 
 const cheapest = (list: Service[]) => list.reduce((a, b) => (b.priceCents < a.priceCents ? b : a));
+
+/** Letters in the longest line of a name set on one line, or two when it is long. The CSS sizes the title with it. */
+function lineLength(name: string) {
+  const words = name.split(' ');
+  if (name.length <= 9 || words.length < 2) return name.length;
+  return Math.min(...words.slice(1).map((_, i) => Math.max(words.slice(0, i + 1).join(' ').length, words.slice(i + 1).join(' ').length)));
+}
+const fitVar = (...names: string[]) => ({ '--fit': Math.max(...names.map(lineLength)) }) as CSSProperties;
 
 /** The main coverages that have services, in their fixed order. */
 const coverages = (services: Service[]) =>
@@ -86,38 +95,35 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
     <section className="sec gut svsum" id="services">
       <div className="svlead">
         <h2>{t('title')}</h2>
-        <p>{t('lede')}</p>
       </div>
-      <div>
-        <ul className="covrows">
-          {rows.map((r) => (
-            <li key={r.id}>
-              <Link href={coverageHref(r.id, lang)}>
-                <h3>{groupName(r.id, lang)}</h3>
-                <span className="from">
-                  {t('from', { price: '' }).trim()}
-                  <span className="money">{formatUsd(r.from.priceCents)}</span>
-                </span>
-                <span className="ar">
-                  <IconArrow />
-                </span>
-                <span className="line">
-                  {r.line}
-                  {launchLabel && <em className="launch">{t('launch')}</em>}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <div className="svacts">
-          <a className="pill solid" href={whatsappLink(phone, t('ctaText'))} target="_blank" rel="noopener noreferrer">
-            <IconWhatsApp />
-            {t('cta')}
-          </a>
-          <Link className="pill" href="/services">
-            {t('seePackages')}
-          </Link>
-        </div>
+      <ul className="covrows">
+        {rows.map((r) => (
+          <li key={r.id}>
+            <Link href={coverageHref(r.id, lang)}>
+              <h3>{groupName(r.id, lang)}</h3>
+              <span className="from">
+                {t('from', { price: '' }).trim()}
+                <span className="money">{formatUsd(r.from.priceCents)}</span>
+              </span>
+              <span className="ar">
+                <IconArrow />
+              </span>
+              <span className="line">
+                {r.line}
+                {launchLabel && <em className="launch">{t('launch')}</em>}
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <div className="svacts">
+        <a className="pill solid" href={whatsappLink(phone, t('ctaText'))} target="_blank" rel="noopener noreferrer">
+          <IconWhatsApp />
+          {t('cta')}
+        </a>
+        <Link className="pill" href="/services">
+          {t('seePackages')}
+        </Link>
       </div>
     </section>
   );
@@ -181,25 +187,28 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
     <div className="svpage gut view-in">
       <header className="svhero">
         <h1>{t('title')}</h1>
-        <p>{t('lede')}</p>
       </header>
-      <ul className={`doors${withPhotos ? '' : ' plain'}`}>
+      <ul className={`doors${withPhotos ? '' : ' plain'}`} style={fitVar(...list.map((c) => groupName(c.id, lang)))}>
         {list.map((c) => {
           const name = groupName(c.id, lang);
           return (
             <li key={c.id}>
               <Link href={coverageHref(c.id, lang)}>
                 {withPhotos && (
-                  <Develop className="frame" style={ratioVar(COVERAGE_PHOTOS[c.id].card!)}>
+                  <Develop className="frame">
                     <SiteImage img={COVERAGE_PHOTOS[c.id].card!} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
                   </Develop>
                 )}
                 <h2>{name}</h2>
-                <p className="from">
-                  {t('from', { price: '' }).trim()} <span className="money">{formatUsd(c.from.priceCents)}</span>
-                  {launchLabel && <em className="launch">{t('launch')}</em>}
-                </p>
-                <p className="line">{c.line}</p>
+                <div className="offer">
+                  <p className="line">
+                    {c.line}
+                    {launchLabel && <em className="launch">{t('launch')}</em>}
+                  </p>
+                  <p className="from">
+                    {t('from', { price: '' }).trim()} <span className="money">{formatUsd(c.from.priceCents)}</span>
+                  </p>
+                </div>
                 <span className="pill sm">
                   {t('packages')}
                   <IconArrow />
@@ -231,20 +240,24 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
   return (
     <div className="svpage cov view-in">
       <header className={`covhero gut${photos.wide ? '' : ' plain'}`}>
-        <div>
+        <div className="covname" style={fitVar(name)}>
           <Link className="pill sm" href="/services">
             <IconLeft />
             {t('allServices')}
           </Link>
           <h1>{name}</h1>
-          <p className="from">
-            {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(list).priceCents)}</span>
-            {launchLabel && <em className="launch">{t('launch')}</em>}
-          </p>
-          <p className="line">{line}</p>
+          <div className="offer">
+            <p className="from">
+              {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(list).priceCents)}</span>
+            </p>
+            <p className="line">
+              {line}
+              {launchLabel && <em className="launch">{t('launch')}</em>}
+            </p>
+          </div>
         </div>
         {photos.wide && (
-          <Develop className="frame wide" style={ratioVar(photos.wide)}>
+          <Develop className="frame wide">
             <SiteImage img={photos.wide} alt={t('photoAlt', { group: name, n: 1 })} sizes="(max-width: 860px) 100vw, 60vw" quality={82} priority />
           </Develop>
         )}

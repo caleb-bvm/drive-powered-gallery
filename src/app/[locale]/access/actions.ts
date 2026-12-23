@@ -1,5 +1,8 @@
 'use server';
 
+import { focusOf } from '@/lib/focus-store';
+import { focusPosition } from '@/lib/site-images';
+import { previewKey } from '@/lib/storage';
 import { cookies } from 'next/headers';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
@@ -12,7 +15,7 @@ import { randomId } from '@/lib/crypto';
 import { env } from '@/lib/env';
 
 export type UnlockResult =
-  | { status: 'ok'; reveal: { name: string; place: string; date: string | null; count: number; cover: string | null } }
+  | { status: 'ok'; reveal: { name: string; place: string; date: string | null; count: number; cover: string | null; focus: string } }
   | { status: 'wrong' | 'blocked' | 'preparing' | 'error' }
   | { status: 'expired'; closedOn: string };
 
@@ -61,13 +64,18 @@ export async function unlock(raw: string): Promise<UnlockResult> {
     await logEvent(album.id, 'unlock', [role === 'guest' ? 'Guest code' : '', await describeVisitor()].filter(Boolean).join(', '));
 
     let cover: string | null = null;
+    let focus = '50% 50%';
     if (album.coverPhotoId) {
       const [p] = await db.select().from(schema.photos).where(eq(schema.photos.id, album.coverPhotoId));
-      if (p?.previewVersion) cover = previewUrl(p.id, 'lg', p.previewVersion);
+      if (p?.previewVersion) {
+        cover = previewUrl(p.id, 'lg', p.previewVersion);
+        const at = await focusOf(previewKey(album.id, p.id, 'sm', p.previewVersion));
+        focus = focusPosition({ w: p.width ?? 3, h: p.height ?? 2, focus: at ?? undefined });
+      }
     }
     return {
       status: 'ok',
-      reveal: { name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover },
+      reveal: { name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover, focus },
     };
   } catch (e) {
     console.error('[unlock]', e);

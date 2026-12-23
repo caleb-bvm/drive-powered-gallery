@@ -26,6 +26,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="sfoot gut" id="contact">
+      <div className="bars" aria-hidden="true" />
       <div className="fmain">
         <div className="fask">
           <h2>{pick(c.contact.heading, locale)}</h2>
@@ -51,8 +52,8 @@ export async function SiteFooter() {
         </ul>
       </div>
       <div className="base">
-        <Link href="/" aria-label={tn('home')}>
-          <Image className="sig" src="/brand/bvm.png" alt={t('signature')} width={480} height={322} sizes="96px" />
+        <Link className="home" href="/" aria-label={tn('home')}>
+          <Image className="sig" src="/brand/bvm.png" alt={t('signature')} width={480} height={322} sizes="(max-width: 560px) 160px, 240px" />
         </Link>
         <nav aria-label={t('nav')}>
           <ul>

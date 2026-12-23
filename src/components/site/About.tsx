@@ -5,8 +5,8 @@ import { PORTRAIT } from '@/lib/photos';
 import { ratioOf } from '@/lib/photo-rows';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconWhatsApp } from '@/components/icons';
-import { ratioVar } from './PhotoRows';
 import { SiteImage } from './SiteImage';
+import { Postmark } from './retro/Marks';
 
 /**
  * Who is behind the camera, on white paper. On the main page it is a short
@@ -24,11 +24,11 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
     <section className={`about sec gut${full ? ' aboutpage' : ''}`} id="about">
       <div className={`in${portrait ? '' : ' solo'}`}>
         {portrait && (
-          <figure className="me" style={ratioVar(portrait)}>
+          <figure className="me">
             <SiteImage
               img={portrait}
               alt={t('portraitPlaceholder')}
-              sizes={`(max-width: 860px) 100vw, min(42vw, ${Math.round(80 * ratioOf(portrait))}vh)`}
+              sizes={`(max-width: 860px) max(100vw, ${Math.round(80 * ratioOf(portrait))}vh), max(42vw, ${Math.round(80 * ratioOf(portrait))}vh)`}
               priority={full}
             />
           </figure>
@@ -48,6 +48,7 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
               <IconArrow />
             </Link>
           )}
+          <Postmark words={["Caleb's Gallery", c.contact.location, t('craft')]} />
         </div>
       </div>
     </section>

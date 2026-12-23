@@ -1,3 +1,5 @@
+import type { Focus } from '@/lib/content-types';
+
 export interface GPhoto {
   id: string;
   name: string;
@@ -7,6 +9,8 @@ export interface GPhoto {
   size: number;
   /** ISO time the photo was taken, if known */
   takenAt: string | null;
+  /** The point to keep when its frame crops it */
+  focus?: Focus;
   sm: string;
   lg: string;
 }

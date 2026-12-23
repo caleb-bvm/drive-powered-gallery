@@ -2,8 +2,8 @@
 
 import { useId, useMemo, useState, useTransition } from 'react';
 import { saveSite, uploadImage } from '@/app/studio/actions';
-import { slugify, type Bi, type Img, type Piece, type SiteContent } from '@/lib/content-types';
-import { isMediaSrc, mediaUrl } from '@/lib/site-images';
+import { slugify, type Bi, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
+import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
 import type { Category } from '@/lib/categories';
 import { useToast } from './Toast';
 import { PortfolioPanel } from './PortfolioPanel';
@@ -97,13 +97,14 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
             </section>
             <section className="step">
               <h2>Slideshow</h2>
-              <p>Crossfades every 6 seconds, in this order. Every photo is shown whole, whatever its proportions. Horizontal ones fill more of a computer screen.</p>
+              <p>Crossfades every 6 seconds, in this order. Photos always fill the screen: vertical ones share it side by side on computers, horizontal ones are stacked on phones. The site finds the faces or subject on its own; click a photo to move the dot if it picked the wrong spot.</p>
               {c.hero.slides.map((s, i) => (
                 <div className="item" key={s.img.src + i}>
                   <ImageSlot
                     img={s.img}
                     busy={uploading === `hero${i}`}
                     onFile={(f) => upload(`hero${i}`, f, (img) => set((d) => (d.hero.slides[i].img = img)))}
+                    onFocus={(focus) => set((d) => (d.hero.slides[i].img.focus = focus))}
                   />
                   <Pair label="Caption" v={s.caption} on={(v) => set((d) => (d.hero.slides[i].caption = v))} />
                   <Order i={i} n={c.hero.slides.length} onMove={(dd) => set((d) => (d.hero.slides = move(d.hero.slides, i, dd)))} onRemove={c.hero.slides.length > 1 ? () => set((d) => d.hero.slides.splice(i, 1)) : undefined} />
@@ -122,7 +123,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
         {tab === 'work' && (
           <section className="step">
             <h2>Selected work</h2>
-            <p>The first 5 pieces show on the home page, each photo whole, in rows that adapt to their proportions. Every piece and its series photos also go on the Portfolio.</p>
+            <p>The first 5 pieces show on the home page, in rows that adapt to their proportions. Click a photo to choose what stays in view when it&apos;s cropped. Every piece and its series photos also go on the Portfolio.</p>
             <Pair label="Line beside the heading on the home page" v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
             {c.work.pieces.map((w, i) => (
               <div className="item" key={w.img.src + i}>
@@ -130,6 +131,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                   img={w.img}
                   busy={uploading === `work${i}`}
                   onFile={(f) => upload(`work${i}`, f, (img) => set((d) => (d.work.pieces[i].img = img)))}
+                  onFocus={(focus) => set((d) => (d.work.pieces[i].img.focus = focus))}
                 />
                 <div className="stack">
                   <Pair label="Title" v={w.title} on={(v) => set((d) => (d.work.pieces[i].title = v))} />
@@ -178,7 +180,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
             <h2>About</h2>
             <p>Your photo and two short paragraphs.</p>
             <div className="portrait">
-              <div className="ph" style={c.about.portrait ? ratioVar(c.about.portrait) : undefined}>{c.about.portrait ? <img src={c.about.portrait.src} alt="" /> : 'No photo yet'}</div>
+              <div className="ph" style={{ '--r': 0.8 } as React.CSSProperties}>{c.about.portrait ? <img src={c.about.portrait.src} alt="" style={{ objectPosition: focusPosition(c.about.portrait) }} /> : 'No photo yet'}</div>
               <div className="stack">
                 <div className="acts">
                 <label className="pill">
@@ -192,7 +194,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                 )}
                 </div>
                 <p className="small">
-                  Shown whole, at its own proportions. It&apos;s resized for the web; the original stays with you.
+                  Any proportion works: it fills a 4:5 frame, centered on your face. It&apos;s resized for the web; the original stays with you.
                 </p>
               </div>
             </div>
@@ -276,12 +278,19 @@ export function Pair({ label, v, on, area, list }: { label: string; v: Bi; on: (
   );
 }
 
-function ImageSlot({ img, busy, onFile }: { img: Img; busy: boolean; onFile: (f: File | undefined) => void }) {
+function ImageSlot({ img, busy, onFile, onFocus }: { img: Img; busy: boolean; onFile: (f: File | undefined) => void; onFocus: (f: Focus) => void }) {
+  const f = img.focus ?? { x: 50, y: 50 };
+  const pick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    if (!e.detail) return; // keyboard presses have no position
+    const r = e.currentTarget.getBoundingClientRect();
+    onFocus({ x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) });
+  };
   return (
     <div className="slot">
-      <div className="im" style={ratioVar(img)}>
+      <button type="button" className="im" style={ratioVar(img)} onClick={pick} title="Click what must stay in view" aria-label="Choose what stays in view">
         <img src={isMediaSrc(img.src) ? mediaUrl(img.src, 640) : img.src} alt="" style={{ opacity: busy ? 0.3 : 1 }} />
-      </div>
+        <span className="dot" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
+      </button>
       <label className="pill sm">
         {busy ? 'Uploading…' : 'Replace photo'}
         <input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
@@ -344,7 +353,7 @@ function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy: 
           }}
         />
       </label>
-      <p className="small">Shown whole, in this order, in rows. Any proportion works.</p>
+      <p className="small">Shown in this order, in rows that fill the page. Any proportion works.</p>
     </details>
   );
 }

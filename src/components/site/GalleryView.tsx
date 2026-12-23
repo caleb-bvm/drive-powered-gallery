@@ -6,6 +6,7 @@ import type { GalleryData, GPhoto } from '@/lib/gallery-types';
 import { splitParts } from '@/lib/zipparts';
 import { sortForClient, type ClientSort } from '@/lib/photo-order';
 import { justify } from '@/lib/justify';
+import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
 import { IconCheck, IconClose, IconDown, IconHeart, IconLeave, IconSelect, IconSort } from '@/components/icons';
 import { FLASH_FLAG } from './AccessView';
@@ -63,6 +64,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
   const [menu, setMenu] = useState(false);
   const [barHidden, setBarHidden] = useState(false);
   const [gridW, setGridW] = useState(0);
+  const [gap, setGap] = useState(0);
   const [phone, setPhone] = useState(false);
   const [selecting, setSelecting] = useState(false);
   const [sel, setSel] = useState<Set<string>>(() => new Set());
@@ -103,6 +105,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
     const measure = () => {
       const cs = getComputedStyle(grid);
       setGridW(Math.floor(grid.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)));
+      setGap(parseFloat(cs.columnGap) || 0); // the same gap the CSS draws, or rows would wrap
       setPhone(window.innerWidth <= PHONE);
     };
     measure();
@@ -111,8 +114,8 @@ export function GalleryView({ data }: { data: GalleryData }) {
     return () => ro.disconnect();
   }, []);
   const boxes = useMemo(
-    () => (gridW ? justify(shown, gridW, phone ? ROW_H_PHONE : ROW_H, phone ? 6 : 12) : []),
-    [shown, gridW, phone],
+    () => (gridW ? justify(shown, gridW, phone ? ROW_H_PHONE : ROW_H, gap) : []),
+    [shown, gridW, gap, phone],
   );
 
   /* the filter bar steps away while scrolling down and comes back on the way up */
@@ -488,7 +491,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
                   }
                 }}
               >
-                <img src={p.sm} width={p.w} height={p.h} alt={photoLabel(p, n)} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+                <img src={p.sm} style={{ objectPosition: focusPosition(p) }} width={p.w} height={p.h} alt={photoLabel(p, n)} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
                 <button
                   className="pick"
                   aria-label={t('selectPhoto', { name: photoLabel(p, n) })}

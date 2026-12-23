@@ -7,8 +7,11 @@ import { WorkSpread } from '@/components/site/WorkSpread';
 import { About } from '@/components/site/About';
 import { ServicesSummary } from '@/components/site/Services';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { Ticker } from '@/components/site/retro/Ticker';
 import { IconArrow } from '@/components/icons';
 import { getCosts, listServices } from '@/lib/catalog';
+import { SERVICE_GROUPS } from '@/lib/catalog-seed';
+import { COVERAGES } from '@/lib/coverage';
 
 /** How much of the work the cover page shows; the rest lives on /portafolio. */
 const PREVIEW = 5;
@@ -20,6 +23,12 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const t = await getTranslations('home');
   const [c, services, costs] = await Promise.all([getContent(), listServices({ publicOnly: true }), getCosts()]);
   const p = (b: Parameters<typeof pick>[0]) => pick(b, locale);
+
+  // the coverages on offer, by name
+  const offered = COVERAGES.filter((x) => services.some((s) => s.group === x.id)).map((x) => {
+    const g = SERVICE_GROUPS.find((y) => y.id === x.id)!;
+    return locale === 'en' ? g.en : g.es;
+  });
 
   return (
     <main className="view-in">
@@ -35,6 +44,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           caption: p(s.caption),
         }))}
       />
+
+      <Ticker items={offered} />
 
       <section className="sec gut" id="series">
         <div className="sechead">

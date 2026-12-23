@@ -44,6 +44,7 @@
     "contactText": "Hola Caleb, te escribo desde tu sitio.",
     "seeAllWork": "Ver más fotos",
     "aboutMore": "Conóceme",
+    "craft": "Fotografía",
     "photoCount": "{n, plural, one {# fotografía} other {# fotografías}}",
     "seriesLabel": "Series",
     "openPhoto": "Ver en pantalla completa"
@@ -136,7 +137,6 @@
   },
   "services": {
     "title": "Servicios y precios",
-    "lede": "Precios en dólares, sin IVA. Cada cotización detalla lo que incluye y las horas de trabajo detrás de cada parte.",
     "from": "desde {price}",
     "launch": "Precio de lanzamiento",
     "cta": "Pide tu cotización",

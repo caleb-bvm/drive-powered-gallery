@@ -2,7 +2,7 @@
 
 import type { Img, SiteContent } from '@/lib/content-types';
 import { wallItems, type PagePhoto, type WallSource } from '@/lib/portfolio';
-import { isMediaSrc, mediaUrl } from '@/lib/site-images';
+import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
 import { Pair } from './SiteEditor';
 import { ratioVar } from '@/components/site/PhotoRows';
 
@@ -107,7 +107,7 @@ export function PortfolioPanel({
               return (
                 <li key={w.img.src} className={off ? 'off' : isLead ? 'lead' : undefined}>
                   <div className="pph">
-                    <img src={thumb(w.img)} alt="" loading="lazy" />
+                    <img src={thumb(w.img)} style={{ objectPosition: focusPosition(w.img) }} alt="" loading="lazy" />
                     {isLead && <span className="badge">Opens the page</span>}
                     {off && <span className="badge draft">Hidden</span>}
                   </div>
@@ -149,7 +149,7 @@ export function PortfolioPanel({
         {own.map((o, i) => (
           <div className="item" key={o.img.src}>
             <div className="im" style={ratioVar(o.img)}>
-              <img src={thumb(o.img)} alt="" />
+              <img src={thumb(o.img)} style={{ objectPosition: focusPosition(o.img) }} alt="" />
             </div>
             <Pair label="Caption" v={o.caption} on={(v) => set((d) => (d.portfolio.photos[i].caption = v))} />
             <div className="ord">

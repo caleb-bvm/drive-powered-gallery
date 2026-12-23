@@ -1,0 +1,38 @@
+# Design
+
+The public site is a retro-futurist broadcast: pages seen through the curved glass of an old tube, on recycled paper, with whole sections in one of two inks. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio keeps its own plain dark look.
+
+## Colour
+
+Two inks and paper. There is no third colour: anything that needs to stand out uses the other ink.
+
+| Name | Value | Use |
+| --- | --- | --- |
+| Signal red | `#c9180e` | Titles on paper, the main button, the services section, client access, every other service card |
+| Dark blue (añil) | `#171c5c` | About, the other service cards, the dark ink of the duotone. Indigo was El Salvador's great export |
+| Night | `#0d0f2b` | The same blue almost without light: the glass, the rail, the footer, the client's gallery and the viewer |
+| Bone | `#ebeae6` | Paper |
+
+Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`...), so components never name a colour.
+
+## Type
+
+- Imbue, tall and narrow, for titles, names and prices. `opsz` stays at 42 or less so thin strokes hold on dark.
+- Archivo for text; its wide cut (`font-stretch: 125%`) for the ticker, the stamp and small labels.
+
+- Titles fill the space they have. A service card sizes its name and price from its own width (`cqi`), and a service page sizes its title from the letters in the name (`--fit`, set in `Services.tsx`), so neither leaves a hole on a large screen.
+- Reading text grows with the screen through `--read` and `--say`.
+
+## Marks
+
+The flash (eight-point burst), the orbit around the opening title, the postmark with the BVM signature, and the red signal lines above the footer. All in `src/components/site/retro/`.
+
+## Photos
+
+- A photo prints in two inks, then tunes in to its own colours. It never stays in duotone.
+- A photo is a window, not a sticker: rounded corners (`--round`), a lit rim and inner shade (`.glass`), a blue shadow beneath (`--lift`), and a picture that drifts a little behind the frame on scroll.
+- The curved glass and scan lines never cover a client's gallery or the viewer.
+
+## Motion
+
+The opening turns on like a tube, once. A change of photo is a change of channel, every 3.5 seconds. The ticker and the postmark move only with the scroll. With reduced motion everything is still.

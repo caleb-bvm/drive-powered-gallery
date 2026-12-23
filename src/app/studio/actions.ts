@@ -378,7 +378,7 @@ export async function uploadImage(form: FormData): Promise<Result<{ img: Img }>>
     await store.put(mediaKey(id, 'sm'), small.webp, 'image/webp');
     const db = await getDb();
     await db.insert(schema.media).values({ id, width: v.width, height: v.height });
-    return { ok: true, img: { src: `/api/media/${id}/lg`, w: v.width, h: v.height, blur: v.blur } };
+    return { ok: true, img: { src: `/api/media/${id}/lg`, w: v.width, h: v.height, blur: v.blur, focus: v.focus } };
   } catch (e) {
     return fail(e);
   }

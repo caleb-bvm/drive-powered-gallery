@@ -5,31 +5,42 @@ import { justify } from '../src/lib/justify.ts';
 const land = { w: 3000, h: 2000 };
 const port = { w: 2000, h: 3000 };
 
-test('full rows fill the width exactly, in order', () => {
-  const items = [land, port, land, port, land, land, port, land];
-  const boxes = justify(items, 1200, 260, 12);
-  assert.equal(boxes.length, items.length);
-  let i = 0;
-  while (i < boxes.length) {
-    const h = boxes[i].h;
-    let j = i;
-    let w = 0;
-    while (j < boxes.length && boxes[j].h === h) w += boxes[j++].w;
-    const n = j - i;
-    if (j < boxes.length) assert.equal(w + 12 * (n - 1), 1200, `row from ${i} fills the width`);
-    else assert.ok(w + 12 * (n - 1) <= 1200, 'the last row never overflows');
-    i = j;
+/** Rows by width: a row ends when its photos and gaps add up to the page. */
+function rowsOf(boxes: { w: number; h: number }[], width: number, gap: number) {
+  const rows: { w: number; h: number }[][] = [];
+  let row: { w: number; h: number }[] = [];
+  let used = 0;
+  for (const b of boxes) {
+    row.push(b);
+    used += b.w + (row.length > 1 ? gap : 0);
+    assert.ok(used <= width, 'a row never overflows');
+    if (used === width) {
+      rows.push(row);
+      row = [];
+      used = 0;
+    }
   }
+  assert.equal(row.length, 0, 'no row is left short');
+  return rows;
+}
+
+test('every row fills the width exactly, the last one too', () => {
+  const mix = [land, port, land, port, land, land, port, land, port];
+  for (let n = 1; n <= mix.length; n++)
+    for (const [width, target, gap] of [[1200, 260, 12], [358, 170, 6]]) {
+      const boxes = justify(mix.slice(0, n), width, target, gap);
+      assert.equal(boxes.length, n);
+      for (const row of rowsOf(boxes, width, gap)) assert.ok(row.every((b) => b.h === row[0].h), 'one height per row');
+    }
 });
 
 test('rows stay near the target height', () => {
   const items = Array.from({ length: 40 }, (_, i) => (i % 3 ? land : port));
-  for (const b of justify(items, 1200, 260, 12).slice(0, 30)) assert.ok(b.h > 180 && b.h < 360, `row height ${b.h}`);
+  for (const b of justify(items, 1200, 260, 12)) assert.ok(b.h > 180 && b.h < 360, `row height ${b.h}`);
 });
 
-test('the last row is not stretched', () => {
-  const boxes = justify([land, land, land, land, port], 1200, 260, 12);
-  assert.equal(boxes[boxes.length - 1].h, 260);
+test('one photo alone fills the width without becoming giant', () => {
+  assert.deepEqual(justify([port], 1200, 260, 12), [{ w: 1200, h: 624 }]);
 });
 
 test('phones get two landscapes per row', () => {
