@@ -7,6 +7,7 @@ import { WorkSpread } from '@/components/site/WorkSpread';
 import { About } from '@/components/site/About';
 import { ServicesSummary } from '@/components/site/Services';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { PowerOn } from '@/components/site/retro/PowerOn';
 import { Ticker } from '@/components/site/retro/Ticker';
 import { IconArrow } from '@/components/icons';
 import { getCosts, listServices } from '@/lib/catalog';
@@ -31,7 +32,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   });
 
   return (
-    <main className="view-in">
+    <main>
+      <PowerOn />
       <Hero
         label={t('heroLabel')}
         title={p(c.hero.title)}

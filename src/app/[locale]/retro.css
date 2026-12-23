@@ -167,7 +167,7 @@ h3 {
 }
 .mk-orbit mask ellipse {
   stroke-dasharray: 1;
-  animation: draw 1.8s var(--out) 0.5s both;
+  animation: draw 1.8s var(--out) 1.5s both;
 }
 .mk-orbit .mk-flash {
   position: absolute;
@@ -176,7 +176,7 @@ h3 {
   width: clamp(40px, 5.4vw, 84px);
   height: auto;
   translate: -50% -50%;
-  animation: fire 0.9s var(--out) 1.3s both;
+  animation: fire 0.9s var(--out) 2.3s both;
 }
 @keyframes draw {
   from {
@@ -463,17 +463,89 @@ a:hover > .pill.sm,
 .wlead {
   background: var(--night);
 }
-.hero {
-  animation: poweron 0.9s var(--out) both;
+/* ---- the home page turns on ----
+   0 to 0.35 s: black. To 0.75 s: a line of light runs across the middle.
+   To 1.65 s: two black halves part from the line while the picture stretches
+   out of it and cools from white to its own colours. */
+.crt {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  pointer-events: none;
+  animation: crt-off 0s 1.75s forwards;
 }
-@keyframes poweron {
-  from {
-    clip-path: inset(49.6% 12% 49.6% 12%);
-    filter: brightness(4) saturate(0);
+.crt i {
+  position: absolute;
+  inset: 0 0 50%;
+  background: #000;
+  animation: crt-up 0.8s cubic-bezier(0.7, 0, 0.2, 1) 0.85s both;
+}
+.crt i + i {
+  inset: 50% 0 0;
+  animation-name: crt-down;
+}
+/* the glow left on the glass */
+.crt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #e9ecff;
+  animation: crt-glow 0.85s ease-out 0.85s both;
+}
+.crt b {
+  position: absolute;
+  inset: calc(50% - 1.5px) 0 auto;
+  height: 3px;
+  background: #fff;
+  box-shadow: 0 0 12px 2px #fff, 0 0 46px 8px #8f9cff;
+  animation: crt-line 0.5s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both, crt-fade 0.35s linear 0.9s forwards;
+}
+.crt ~ .hero {
+  transform-origin: 50% 50svh;
+  animation: crt-picture 0.8s cubic-bezier(0.7, 0, 0.2, 1) 0.85s both;
+}
+@keyframes crt-up {
+  to {
+    transform: translateY(-101%);
   }
-  45% {
-    clip-path: inset(49.2% 0 49.2% 0);
-    filter: brightness(3) saturate(0);
+}
+@keyframes crt-down {
+  to {
+    transform: translateY(101%);
+  }
+}
+@keyframes crt-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes crt-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes crt-glow {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes crt-picture {
+  from {
+    transform: scaleY(0.04);
+  }
+}
+@keyframes crt-off {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crt {
+    display: none;
   }
 }
 /* the words sit on indigo, and the lines of the tube run through it */
@@ -1259,6 +1331,7 @@ a:hover > .pill.sm,
 }
 
 @media print {
+  .crt,
   .screen {
     display: none;
   }

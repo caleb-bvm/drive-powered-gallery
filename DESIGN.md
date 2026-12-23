@@ -35,4 +35,4 @@ The flash (eight-point burst), the orbit around the opening title, the postmark 
 
 ## Motion
 
-The opening turns on like a tube, once. A change of photo is a change of channel, every 3.5 seconds. The ticker and the postmark move only with the scroll. With reduced motion everything is still.
+Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. The ticker and the postmark move only with the scroll. With reduced motion everything is still.

@@ -21,6 +21,8 @@ const TALL = '(max-width: 600px), (max-width: 900px) and (orientation: portrait)
 const sizesFor = (img: Img, part: number, shape: Shape) =>
   shape === 'wide' ? `max(${Math.ceil(100 * part)}vw, ${Math.ceil(100 * ratioOf(img))}vh)` : `max(100vw, ${Math.ceil(52 * part * ratioOf(img))}vh)`;
 const EVERY_MS = 3500;
+/** The home page's power-on (retro.css) hides the first photo this long, so its turn starts after it. */
+const POWER_ON_MS = 1700;
 
 /**
  * The slideshow plays once through and comes to rest on the first photo.
@@ -77,7 +79,9 @@ export function Hero({
   }, [i]);
 
   useEffect(() => {
-    if (many && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) setPlaying(true);
+    if (!many || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setTimeout(() => setPlaying(true), POWER_ON_MS);
+    return () => clearTimeout(id);
   }, [many]);
 
   useEffect(() => {
