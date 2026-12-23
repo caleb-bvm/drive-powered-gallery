@@ -1738,8 +1738,6 @@ html:not(.js) .hplay {
 .incl {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  border-block: 1px solid var(--line);
-  margin-block: var(--section);
 }
 .incl > div {
   padding: var(--s6) var(--s6) var(--s6) 0;
@@ -1920,38 +1918,8 @@ html:not(.js) .hplay {
 .tier > :nth-last-child(2) {
   margin-bottom: var(--s5);
 }
-.how {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--head) var(--s8);
-}
-.how h2 {
-  font-size: var(--h2);
-}
-.how dl {
-  margin: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 28px clamp(24px, 3vw, 48px);
-}
-.how dt {
-  font-weight: 500;
-}
-.how dd {
-  margin: var(--s2) 0 0;
-  color: var(--mute);
-  font-size: 15px;
-}
-.covphotos,
-.others {
+.covphotos {
   margin-top: var(--section);
-}
-.others {
-  margin-bottom: var(--section);
-}
-.others h2 {
-  font-size: var(--h2);
-  margin-bottom: var(--head);
 }
 
 /* ---- the footer of every public page ----
@@ -2080,8 +2048,7 @@ html:not(.js) .hplay {
   .svsum,
   .svhero,
   .covhero,
-  .fmain,
-  .how {
+  .fmain {
     grid-template-columns: minmax(0, 1fr);
   }
   .incl {
@@ -2107,9 +2074,6 @@ html:not(.js) .hplay {
   .tier + .tier {
     border-left: 0;
     border-top: 1px solid var(--line);
-  }
-  .how dl {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 @media (max-width: 560px) {
@@ -2156,10 +2120,6 @@ html:not(.js) .hplay {
   display: grid;
   grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
   gap: var(--head) var(--s8);
-  margin-bottom: var(--section);
-}
-.travel h2 {
-  font-size: var(--h2);
 }
 .travel > div p {
   margin: var(--s4) 0 0;

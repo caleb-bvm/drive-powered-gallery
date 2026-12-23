@@ -31,9 +31,11 @@ The flash (eight-point burst), the orbit around the opening title, the postmark 
 
 - A photo prints in two inks, then tunes in to its own colours. It never stays in duotone.
 - The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The curved screen starts below it, and nothing in it floats over the content.
+- On a service page every kind of information has its own title and shape (`.block`): what is included is a slip of paper, how he works is a blue plate, the other coverages are small red and blue doors.
+- Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
 - A photo is a window, not a sticker: rounded corners (`--round`), a lit rim and inner shade (`.glass`), a blue shadow beneath (`--lift`), and a picture that drifts a little behind the frame on scroll.
 - The curved glass and scan lines never cover a client's gallery or the viewer.
 
 ## Motion
 
-Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. The ticker passes by in an endless loop, on the hero's own blue, and waits under the pointer. The postmark moves only with the scroll. With reduced motion everything is still.
+Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own blue, and waits under the pointer. The postmark moves only with the scroll. With reduced motion everything is still.

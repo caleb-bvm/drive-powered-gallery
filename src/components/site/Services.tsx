@@ -10,6 +10,8 @@ import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
 import { PhotoRows, ratioVar } from './PhotoRows';
+import { Deal } from './retro/Deal';
+import { Rolling } from './retro/Rolling';
 
 type Props = {
   services: Service[];
@@ -64,14 +66,14 @@ const ownLines = (s: Service, lang: Lang) => {
   return splitLines(bi(s.includesEs, s.includesEn, lang)).filter((l) => !shared.has(l));
 };
 
-async function Price({ s, big }: { s: Service; big?: boolean }) {
+async function Price({ s }: { s: Service }) {
   const t = await getTranslations('services');
   const tu = await getTranslations('units');
   const unit = tu(s.unit);
-  const amount = formatUsd(s.priceCents);
   return (
-    <span className={big ? 'money big' : 'num'}>
-      {s.priceMode === 'from' ? t('from', { price: amount }) : amount}
+    <span className="money big">
+      {s.priceMode === 'from' && `${t('from', { price: '' }).trim()} `}
+      <Rolling amount={formatUsd(s.priceCents)} />
       {unit && <i> {unit}</i>}
     </span>
   );
@@ -135,15 +137,18 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
 export async function Included({ local }: { local?: boolean }) {
   const t = await getTranslations('services');
   return (
-    <section className="incl" aria-label={t('includesTitle')}>
-      {(['photos', 'days', local ? 'travelLocal' : 'travel', 'deposit'] as const).map((k) => (
-        <div key={k}>
-          <span className="money">{t(`figures.${k}.n`)}</span>
-          <p>
-            <b>{t(`figures.${k}.b`)}</b> {t(`figures.${k}.t`)}
-          </p>
-        </div>
-      ))}
+    <section className="block" aria-labelledby="incl-title">
+      <h2 id="incl-title">{t('includesTitle')}</h2>
+      <div className="incl">
+        {(['photos', 'days', local ? 'travelLocal' : 'travel', 'deposit'] as const).map((k) => (
+          <div key={k}>
+            <span className="money">{t(`figures.${k}.n`)}</span>
+            <p>
+              <b>{t(`figures.${k}.b`)}</b> {t(`figures.${k}.t`)}
+            </p>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
@@ -152,7 +157,7 @@ export async function Included({ local }: { local?: boolean }) {
 async function Travel({ lang }: { lang: Lang }) {
   const t = await getTranslations('services');
   return (
-    <section className="gut travel" aria-labelledby="travel-title">
+    <section className="block travel" aria-labelledby="travel-title">
       <div>
         <h2 id="travel-title">{t('travelTitle')}</h2>
         <p>{t('travelLede')}</p>
@@ -268,13 +273,13 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
           {t('packages')}
         </h2>
         <div className={`tiers n${list.length}`}>
-          {list.map((s) => {
+          {list.map((s, i) => {
             const pkg = bi(s.nameEs, s.nameEn, lang);
             const [lead, ...rest] = ownLines(s, lang);
             return (
-              <article key={s.id} className="tier">
+              <Deal key={s.id} n={i}>
                 <h3>{pkg}</h3>
-                <Price s={s} big />
+                <Price s={s} />
                 {lead && <p className="lead">{lead}</p>}
                 {rest.length > 0 && (
                   <ul>
@@ -287,7 +292,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
                   {t('ask', { name: pkg })}
                   <IconArrow />
                 </a>
-              </article>
+              </Deal>
             );
           })}
         </div>
@@ -309,36 +314,33 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
 
       <div className="gut">
         <Included local={id === 'retratos'} />
-      </div>
 
-      {id === 'retratos' && <Travel lang={lang} />}
+        {id === 'retratos' && <Travel lang={lang} />}
 
-      {how.length > 0 && (
-        <section className="gut how" aria-labelledby="how-title">
-          <h2 id="how-title">{t('howTitle')}</h2>
-          <dl>
-            {how.map((n) => (
-              <div key={n.id}>
-                <dt>{bi(n.titleEs, n.titleEn, lang)}</dt>
-                <dd>{bi(n.textEs, n.textEn, lang)}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      )}
+        {how.length > 0 && (
+          <section className="block how" aria-labelledby="how-title">
+            <h2 id="how-title">{t('howTitle')}</h2>
+            <dl>
+              {how.map((n) => (
+                <div key={n.id}>
+                  <dt>{bi(n.titleEs, n.titleEn, lang)}</dt>
+                  <dd>{bi(n.textEs, n.textEn, lang)}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
 
-      <div className="gut">
         {others.length > 0 && (
-          <nav className="others" aria-label={t('otherCoverages')}>
-            <h2>{t('otherCoverages')}</h2>
-            <ul className="covrows">
+          <nav className="block others" aria-labelledby="others-title">
+            <h2 id="others-title">{t('otherCoverages')}</h2>
+            <ul>
               {others.map((c) => (
                 <li key={c.id}>
                   <Link href={coverageHref(c.id, lang)}>
                     <h3>{groupName(c.id, lang)}</h3>
                     <span className="from">
-                      {t('from', { price: '' }).trim()}
-                      <span className="money">{formatUsd(cheapest(c.list).priceCents)}</span>
+                      {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(c.list).priceCents)}</span>
                     </span>
                     <span className="ar">
                       <IconArrow />

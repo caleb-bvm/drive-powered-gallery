@@ -749,9 +749,6 @@ a:hover > .pill.sm,
 .covrows .line {
   font-size: var(--say);
 }
-.others .covrows {
-  --hot: var(--red);
-}
 @media (hover: hover) {
   .covrows a:hover::before {
     transform: none;
@@ -759,10 +756,6 @@ a:hover > .pill.sm,
   .covrows a:hover > *,
   .covrows a:hover .money {
     color: var(--red);
-  }
-  .others .covrows a:hover > *,
-  .others .covrows a:hover .money {
-    color: #fff;
   }
   .covrows a:hover .ar {
     border-color: currentColor;
@@ -938,9 +931,6 @@ a:hover > .pill.sm,
 .doors.plain a:focus-visible {
   outline-offset: 10px;
 }
-.incl {
-  border-block: 1.5px solid var(--ink);
-}
 .incl .money {
   font-size: clamp(56px, 7vw, 176px);
   line-height: 0.88;
@@ -960,8 +950,13 @@ a:hover > .pill.sm,
   justify-content: space-between;
   align-self: stretch;
 }
+/* above the title: its letters are tall, and their empty box used to cover the button and take its clicks */
 .covhero .pill {
+  position: relative;
+  z-index: 1;
   margin: 0;
+  min-height: 48px;
+  font-size: var(--say);
 }
 .covhero h1 {
   max-width: 100%;
@@ -1056,17 +1051,239 @@ a:hover > .pill.sm,
   min-height: 48px;
   font-size: var(--say);
 }
+/* a card settles into its place and its price rolls in, digit by digit */
+.tier {
+  position: relative;
+  overflow: hidden;
+}
+.dg {
+  display: inline-block;
+}
+.dg > span {
+  position: relative;
+  display: inline-block;
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .js .dg {
+    clip-path: inset(-0.06em -0.12em);
+  }
+  .js .dg > span::before {
+    content: attr(data-before);
+    position: absolute;
+    inset: auto 0 100%;
+    line-height: 1.2em;
+    white-space: pre;
+    text-align: center;
+  }
+  .js .tier:not(.in) {
+    translate: 0 48px;
+    rotate: 1.2deg;
+  }
+  .js .tier:not(.in) .dg > span {
+    translate: 0 4.8em;
+  }
+  .tier.in {
+    animation: deal 0.9s var(--out) calc(var(--n) * 0.11s) backwards;
+  }
+  .tier.in .dg > span {
+    animation: roll 1.3s cubic-bezier(0.2, 0.75, 0.2, 1) calc(0.15s + var(--n) * 0.11s + var(--d) * 0.12s) backwards;
+  }
+  /* a band of light crosses the card under the pointer */
+  .tier::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 38%, #c9180e1f 50%, transparent 62%);
+    translate: -100% 0;
+    pointer-events: none;
+  }
+}
+@keyframes deal {
+  from {
+    translate: 0 48px;
+    rotate: 1.2deg;
+  }
+}
+@keyframes roll {
+  from {
+    translate: 0 4.8em;
+  }
+}
+@media (hover: hover) {
+  .tier {
+    transition: translate 0.5s var(--out), border-color 0.3s;
+  }
+  .tier:hover {
+    translate: 0 -8px;
+    border-color: var(--red);
+  }
+  .tier:hover::after {
+    translate: 100% 0;
+    transition: translate 0.9s var(--out);
+  }
+  .tier:hover .pill {
+    border-color: var(--red);
+    background: var(--red);
+    color: #fff;
+  }
+  .tier .pill svg {
+    transition: translate 0.4s var(--out);
+  }
+  .tier:hover .pill svg {
+    translate: 4px 0;
+  }
+}
+
+/* ---- below the packages: one block for each thing, each with its title and its own shape.
+   What is included: a slip of paper. How I work: a blue plate. Other coverages: the doors, smaller. */
+.block {
+  margin-top: var(--section);
+}
+.block:last-child {
+  margin-bottom: var(--section);
+}
+.block h2 {
+  margin-bottom: var(--head);
+  font-size: var(--h2);
+}
+.incl,
+.travel ul {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  box-shadow: var(--lift);
+}
+.incl {
+  padding-inline: clamp(20px, 2.2vw, 52px);
+}
+.how {
+  --bg: var(--anil);
+  --ink: #f1f0ec;
+  --mute: #c6cbef;
+  --line: #f1f0ec40;
+  --title: #f1f0ec;
+  padding: clamp(28px, 3.4vw, 84px) clamp(20px, 3vw, 76px);
+  color: var(--ink);
+  background: url('/textures/grain.png'), var(--anil);
+  border-radius: var(--round);
+  box-shadow: var(--lift);
+}
+.how h2 {
+  color: var(--ink);
+}
+.how dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 72px) clamp(24px, 3vw, 72px);
+  margin: 0;
+}
+.how dl > div {
+  padding-top: var(--s5);
+  border-top: 1.5px solid var(--line);
+}
 .how dt {
-  font: 400 clamp(29px, 2.1vw, 50px) / 1.05 var(--display);
+  font: 400 clamp(31px, 2.3vw, 56px) / 1.05 var(--display);
   font-variation-settings: 'opsz' 24;
 }
-.how dd,
+.how dd {
+  margin: var(--s3) 0 0;
+  max-width: 42ch;
+  color: var(--mute);
+  font-size: var(--read);
+  line-height: 1.45;
+}
+.others ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: var(--grid);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.others a {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: clamp(28px, 4vw, 96px) var(--s4);
+  height: 100%;
+  padding: clamp(22px, 2vw, 48px);
+  color: #fff;
+  text-decoration: none;
+  background: url('/textures/grain.png'), var(--red);
+  border-radius: var(--round);
+  box-shadow: var(--lift);
+  transition: translate 0.5s var(--out);
+}
+.others li:nth-child(even) a {
+  background: url('/textures/grain.png'), var(--anil);
+}
+.others h3 {
+  grid-column: 1 / -1;
+  align-self: start;
+  color: inherit;
+  font-size: clamp(40px, 3.4vw, 84px);
+  line-height: 0.95;
+}
+.others .from {
+  font-size: var(--say);
+}
+.others .from .money {
+  font-size: clamp(44px, 3.6vw, 90px);
+  line-height: 0.8;
+}
+.others .ar {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  transition: translate 0.4s var(--out);
+}
+.others .ar svg {
+  width: 22px;
+  height: 22px;
+}
+@media (hover: hover) {
+  .others a:hover {
+    translate: 0 -8px;
+  }
+  .others a:hover .ar {
+    translate: 6px 0;
+  }
+}
+@media (max-width: 1100px) {
+  .how dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 620px) {
+  .how dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .incl {
+    padding-inline: 18px;
+  }
+  .incl > div {
+    padding: var(--s5) var(--s3) var(--s5) 0;
+  }
+  .incl > div:nth-child(even) {
+    padding: var(--s5) 0 var(--s5) var(--s4);
+  }
+  .incl p {
+    font-size: var(--say);
+  }
+}
+
 .travel li,
 .travel > div p {
   font-size: var(--say);
 }
 .travel ul {
-  border-top: 1.5px solid var(--ink);
+  padding: var(--s3) clamp(20px, 2.2vw, 52px);
+}
+.travel li:last-child {
+  border-bottom: 0;
 }
 
 /* ---- portfolio ---------------------------------------------------------- */
