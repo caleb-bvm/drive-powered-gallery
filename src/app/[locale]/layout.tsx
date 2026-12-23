@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
@@ -7,6 +6,7 @@ import { routing } from '@/i18n/routing';
 import { siteDisplay, siteText } from '@/app/fonts';
 import { TopBar } from '@/components/site/TopBar';
 import { Rail } from '@/components/site/Rail';
+import { JsFlag } from '@/components/site/JsFlag';
 import { Screen } from '@/components/site/retro/Screen';
 import { currentGallery } from '@/lib/session';
 import { env } from '@/lib/env';
@@ -41,12 +41,10 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const g = await currentGallery();
 
   return (
-    // The inline script marks that JS runs, so photos only start dark when they can develop.
+    // JsFlag adds a class to <html> before React starts
     <html lang={locale} className={`${siteDisplay.variable} ${siteText.variable}`} suppressHydrationWarning>
       <body>
-        <Script id="js-flag" strategy="beforeInteractive">
-          {"document.documentElement.classList.add('js')"}
-        </Script>
+        <JsFlag locale={locale} />
         <NextIntlClientProvider>
           <Screen />
           <TopBar />
