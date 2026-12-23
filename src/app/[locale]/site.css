@@ -13,7 +13,7 @@ body {
   margin: 0;
 }
 html {
-  scroll-padding-top: env(safe-area-inset-top, 0px);
+  scroll-padding-top: var(--case);
 }
 body {
   background: var(--bg);
@@ -66,58 +66,32 @@ img {
 /* ---- title bar ---------------------------------------------------------- */
 .top {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
+  inset: 0 0 auto;
   z-index: 25;
+  height: var(--case);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
-  padding-bottom: var(--s4);
-  background: linear-gradient(#0a0a0ae0, #0a0a0a00);
-  pointer-events: none;
-  transition: background 0.3s;
-}
-.top.solid {
-  background: #0a0a0ad9;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 .top .brand {
-  pointer-events: auto;
-  font: 500 24px/1.1 var(--display);
-  letter-spacing: -0.01em;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
   text-decoration: none;
   white-space: nowrap;
 }
 .lang {
-  pointer-events: auto;
   display: flex;
-  align-items: center;
-  border: 1px solid var(--edge);
-  border-radius: 999px;
-  font-size: 14px;
-  background: #0a0a0a66;
 }
 .lang a {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 42px;
-  color: #d6d6d6;
-  letter-spacing: 0.04em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 48px;
+  min-height: 44px;
   text-decoration: none;
-  border-radius: 999px;
-}
-.lang a:hover {
-  color: var(--ink);
-}
-.lang a[aria-current='true'] {
-  background: var(--ink);
-  color: var(--bg);
-  font-weight: 600;
 }
 /* ---- floating rail (right) / dock (phones) ------------------------------ */
 .rail {
@@ -867,7 +841,7 @@ a:hover > .pill.sm,
 }
 .bar {
   position: sticky;
-  top: calc(env(safe-area-inset-top, 0px) + 64px);
+  top: var(--case);
   z-index: 15;
   background: #0a0a0aee;
   backdrop-filter: blur(8px);
@@ -883,7 +857,7 @@ a:hover > .pill.sm,
     opacity 0.3s ease;
 }
 .bar.hid {
-  transform: translateY(calc(-100% - 64px - env(safe-area-inset-top, 0px)));
+  transform: translateY(calc(-100% - var(--case)));
   opacity: 0;
   pointer-events: none;
 }
@@ -1526,7 +1500,6 @@ a:hover > .pill.sm,
   .ghead .acts { justify-content: flex-start; }
 }
 @media (max-width: 600px) {
-  .top .brand { font-size: 21px; }
   .piece figcaption { font-size: 15px; flex-wrap: wrap; }
   .acc { padding-top: var(--s9); }
   .boxes input { height: 54px; font-size: 24px; }

@@ -19,7 +19,7 @@ const TALL = '(max-width: 600px), (max-width: 900px) and (orientation: portrait)
 
 /** A photo covering its panel is drawn as wide as the panel, or wider when the panel's height asks for it. */
 const sizesFor = (img: Img, part: number, shape: Shape) =>
-  shape === 'wide' ? `max(${Math.ceil(100 * part)}vw, ${Math.ceil(100 * ratioOf(img))}vh)` : `max(100vw, ${Math.ceil(52 * part * ratioOf(img))}vh)`;
+  shape === 'wide' ? `max(${Math.ceil(100 * part)}vw, ${Math.ceil(100 * ratioOf(img))}vh)` : `max(100vw, ${Math.ceil(48 * part * ratioOf(img))}vh)`;
 const EVERY_MS = 3500;
 /** The home page's power-on (retro.css) hides the first photo this long, so its turn starts after it. */
 const POWER_ON_MS = 1700;

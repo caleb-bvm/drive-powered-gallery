@@ -30,6 +30,7 @@ The flash (eight-point burst), the orbit around the opening title, the postmark 
 ## Photos
 
 - A photo prints in two inks, then tunes in to its own colours. It never stays in duotone.
+- The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The curved screen starts below it, and nothing in it floats over the content.
 - A photo is a window, not a sticker: rounded corners (`--round`), a lit rim and inner shade (`.glass`), a blue shadow beneath (`--lift`), and a picture that drifts a little behind the frame on scroll.
 - The curved glass and scan lines never cover a client's gallery or the viewer.
 

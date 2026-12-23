@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { glideToSection } from './glide';
+import { Flash } from './retro/Marks';
 import { translateSlug } from '@/lib/coverage';
 
-/** The name and the language. Every section, client access included, is in the floating rail (a dock on phones). */
+/** The top of the television's case: the name on its plate, and the language, a lamp lit on the one in use. Every section, client access included, is in the floating rail (a dock on phones). */
 export function TopBar() {
   const t = useTranslations('nav');
   const locale = useLocale();
@@ -29,17 +29,8 @@ export function TopBar() {
               params: { coverage: translateSlug(params.coverage, to) },
             }
           : pathname) as '/';
-  const [solid, setSolid] = useState(false);
-
-  useEffect(() => {
-    const on = () => setSolid(window.scrollY > 40);
-    on();
-    window.addEventListener('scroll', on, { passive: true });
-    return () => window.removeEventListener('scroll', on);
-  }, []);
-
   return (
-    <header className={`top gut${solid ? ' solid' : ''}`}>
+    <header className="top gut">
       <Link
         className="brand"
         href="/"
@@ -50,6 +41,7 @@ export function TopBar() {
           }
         }}
       >
+        <Flash />
         Caleb&apos;s Gallery
       </Link>
       <div className="lang" role="group" aria-label={t('language')}>

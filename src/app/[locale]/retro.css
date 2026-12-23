@@ -39,7 +39,9 @@
   --round: clamp(16px, 1.5vw, 30px);
   --lift: 0 2px 4px #0d0f2b2e, 0 18px 30px -12px #0d0f2b66, 0 46px 70px -34px #0d0f2b80;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  --pagetop: calc(env(safe-area-inset-top, 0px) + clamp(116px, 12vw, 176px));
+  /* the top of the television's case, where the name and the language sit; the screen starts below it */
+  --case: calc(env(safe-area-inset-top, 0px) + 64px);
+  --pagetop: calc(var(--case) + clamp(44px, 6vw, 104px));
 }
 
 /* on black: the glass, the hero, the footer, the client's gallery and the viewer */
@@ -138,10 +140,10 @@ h3 {
 /* ---- the glass ---------------------------------------------------------- */
 .screen {
   position: fixed;
-  inset: 0;
+  inset: var(--case) 0 0;
   z-index: 24;
   width: 100%;
-  height: 100%;
+  height: calc(100% - var(--case));
   fill: var(--night);
   pointer-events: none;
 }
@@ -237,43 +239,70 @@ h3 {
   }
 }
 
-/* ---- name and language -------------------------------------------------- */
-.top,
-.top.solid {
-  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
-  background: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-.top .brand,
-.lang {
+/* ---- the case: name plate and language ---------------------------------- */
+.top {
   background: var(--night);
-  border: 1px solid #f1f0ec3d;
-  border-radius: 999px;
 }
 .top .brand {
-  display: inline-flex;
-  align-items: center;
-  min-height: 46px;
-  padding: 0 20px 2px;
-  font: 400 27px/1 var(--display);
+  gap: 10px;
+  font: 400 31px/1 var(--display);
   font-variation-settings: 'opsz' 24;
-  transition: background 0.2s;
+  letter-spacing: -0.01em;
 }
-.top .brand:hover {
-  background: var(--red);
+.top .brand .mk-flash {
+  width: 22px;
+  height: 22px;
+  color: var(--red);
+  transition: rotate 0.7s var(--out);
+}
+.top .brand:hover .mk-flash {
+  rotate: 180deg;
 }
 .lang {
-  padding: 2px;
-  font-size: 12px;
+  gap: var(--s2);
+  margin-right: -10px;
+  font-size: 13px;
+  letter-spacing: 0.04em;
 }
 .lang a {
-  min-height: 40px;
+  gap: var(--s2);
+  padding-inline: 10px;
+  color: var(--mute);
+  transition: color 0.2s;
+}
+/* a lamp for each language, lit on the one in use */
+.lang a::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+  transition: border-color 0.2s;
+}
+.lang a:hover {
   color: var(--ink);
 }
+.lang a:hover::before {
+  border-color: var(--ink);
+}
 .lang a[aria-current='true'] {
-  background: var(--ink);
-  color: var(--night);
+  color: var(--ink);
+  font-weight: 600;
+}
+.lang a[aria-current='true']::before {
+  border-color: #ff4a3d;
+  background: #ff4a3d;
+  box-shadow: 0 0 10px 1px var(--red);
+}
+/* photos that open a page start where the screen does */
+.hslides,
+.wlead-ph {
+  inset: var(--case) 0 0;
+}
+@media (min-width: 901px) {
+  .rail {
+    top: calc(50% + var(--case) / 2);
+  }
 }
 
 /* ---- the remote --------------------------------------------------------- */
@@ -598,7 +627,8 @@ a:hover > .pill.sm,
   z-index: 0;
   width: fit-content;
   max-width: 11ch;
-  font-size: min(var(--h1), 19svh);
+  /* on a low screen, three lines still fit between the case and the words below */
+  font-size: min(var(--h1), max(44px, (100svh - var(--case) - 290px) * 0.345));
 }
 .herotext .mk-orbit {
   /* the title's box is wider than its lines, and the ring must stay off the photo's subject */
@@ -677,7 +707,7 @@ a:hover > .pill.sm,
 /* the title keeps the rows company as they pass */
 .svlead h2 {
   position: sticky;
-  top: 120px;
+  top: calc(var(--case) + 56px);
 }
 .svsum .covrows {
   grid-area: 1 / 2 / span 2;
@@ -1140,7 +1170,7 @@ a:hover > .pill.sm,
   background: var(--bg);
 }
 .ghead {
-  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(92px, 10vw, 136px));
+  padding-top: calc(var(--case) + clamp(28px, 4vw, 64px));
 }
 .ghead h1 {
   font-size: clamp(60px, 9vw, 136px);
@@ -1255,13 +1285,11 @@ a:hover > .pill.sm,
   }
 }
 @media (max-width: 600px) {
-  .top,
-  .top.solid {
-    padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+  :root {
+    --case: calc(env(safe-area-inset-top, 0px) + 56px);
   }
   .top .brand {
-    font-size: 25px;
-    padding-inline: 16px;
+    font-size: 28px;
   }
   .boxes {
     gap: 6px;
@@ -1282,11 +1310,19 @@ a:hover > .pill.sm,
 
 /* where the words follow the photo, keep the title on the first screen */
 @media (max-width: 600px), (max-width: 900px) and (orientation: portrait) {
+  .hero,
+  .wlead {
+    padding-top: var(--case);
+  }
+  .hslides,
+  .wlead-ph {
+    inset: auto;
+  }
   .hslides {
-    height: 52svh;
+    height: 48svh;
   }
   .wlead-ph {
-    height: 60svh;
+    height: 56svh;
   }
   .herotext {
     padding-bottom: var(--s7);
