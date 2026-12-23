@@ -31,5 +31,7 @@ export function glideToSection(s: Section) {
   const id = SECTIONS[s];
   const el = id ? document.getElementById(id) : null;
   const max = document.documentElement.scrollHeight - window.innerHeight;
-  glideTo(el ? Math.min(max, el.getBoundingClientRect().top + window.scrollY) : 0);
+  // the top bar covers the first stretch of the screen
+  const bar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  glideTo(el ? Math.min(max, el.getBoundingClientRect().top + window.scrollY - bar) : 0);
 }
