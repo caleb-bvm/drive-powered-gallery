@@ -985,6 +985,11 @@ a:hover > .pill.sm,
   .herotext .mk-orbit {
     inset: -8% 2% -6% -5%;
   }
+  /* beside the words, never under them */
+  .herotext .mk-orbit .mk-flash {
+    left: 92%;
+    top: 27%;
+  }
 }
 
 /* where the words follow the photo, keep the title on the first screen */
