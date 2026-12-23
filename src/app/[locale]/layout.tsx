@@ -46,7 +46,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           {"document.documentElement.classList.add('js')"}
         </Script>
         <NextIntlClientProvider>
-          <TopBar gallery={g ? { name: g.album.name, count: g.album.photoCount } : null} />
+          <TopBar />
           <Rail gallery={g ? { name: g.album.name, count: g.album.photoCount } : null} />
           {children}
         </NextIntlClientProvider>

@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { DEFAULT_CONTENT, type SiteContent } from '@/lib/content-types';
+import { tidyContent } from '@/lib/tidy';
 
 export const getContent = cache(async (): Promise<SiteContent> => {
   const db = await getDb();
@@ -18,10 +19,11 @@ export const getContent = cache(async (): Promise<SiteContent> => {
     hidden: pf?.hidden ?? [],
     ...(pf?.lead ? { lead: pf.lead } : {}),
   };
-  return merged;
+  return tidyContent(merged);
 });
 
-export async function saveContent(data: SiteContent) {
+export async function saveContent(content: SiteContent) {
+  const data = tidyContent(content);
   const db = await getDb();
   await db
     .insert(schema.siteContent)

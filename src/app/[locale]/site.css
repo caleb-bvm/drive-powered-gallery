@@ -120,53 +120,6 @@ img {
   color: var(--bg);
   font-weight: 600;
 }
-/* labeled section links (wide screens; phones use the dock) */
-.topnav {
-  pointer-events: auto;
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2vw, 28px);
-  margin-left: auto;
-  font-size: 14px;
-}
-.topnav a {
-  color: var(--mute);
-  text-decoration: none;
-  padding: var(--s2) 0;
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  transition: color 0.2s;
-}
-.topnav a:hover,
-.topnav a[aria-current='page'] {
-  color: var(--ink);
-}
-.topnav .tkey {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  color: var(--ink);
-  min-height: 44px;
-  border: 1px solid var(--edge);
-  background: #0a0a0a66;
-  border-radius: 999px;
-  padding: var(--s2) var(--s4) var(--s2) var(--s3);
-  transition: border-color 0.2s;
-}
-.topnav .tkey:hover {
-  border-color: var(--ink);
-}
-.topnav .tkey svg {
-  width: 18px;
-  height: 18px;
-  color: var(--red);
-}
-@media (max-width: 900px) {
-  .topnav {
-    display: none;
-  }
-}
-
 /* ---- floating rail (right) / dock (phones) ------------------------------ */
 .rail {
   position: fixed;
@@ -774,13 +727,20 @@ a:hover > .pill.sm,
 .dev {
   position: absolute;
   inset: 0;
-  background-size: cover;
-  background-position: center;
+  /* the cover whole, at its own proportions; on wide screens to the right, clear of the name */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: right center;
   filter: brightness(0) contrast(1.8) grayscale(1);
   transform: scale(1.08);
   transition:
     filter 3.4s cubic-bezier(0.5, 0, 0.2, 1),
     transform 7s ease-out;
+}
+@media (orientation: portrait) {
+  .dev {
+    background-position: 50% 40%;
+  }
 }
 .reveal.d .dev {
   filter: none;
@@ -1651,15 +1611,6 @@ a:hover > .pill.sm,
   background: none;
   cursor: zoom-in;
 }
-/* ---- one navigation per screen size --------------------------------------
-   The floating rail is the section navigation everywhere (side on wide
-   screens, dock on phones), so the top bar only keeps the gallery key. */
-@media (min-width: 901px) {
-  .topnav a:not(.tkey) {
-    display: none;
-  }
-}
-
 /* the play button does nothing without JavaScript */
 html:not(.js) .hplay {
   display: none;

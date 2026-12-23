@@ -149,7 +149,7 @@ label.pill{cursor:pointer}
 .seg button[aria-pressed=true],.seg button[aria-pressed=true]:hover{background:var(--ink);color:var(--bg)}
 .side{position:sticky;top:96px}
 .preview{border:1px solid var(--line);border-radius:6px;overflow:hidden;background:#000}
-.preview .pv{position:relative;aspect-ratio:4/5;background:#111 center/cover;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--s5)}
+.preview .pv{position:relative;aspect-ratio:4/5;background:#000 center/contain no-repeat;display:flex;flex-direction:column;justify-content:flex-end;padding:var(--s5)}
 .preview .pv::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#000000d0,#00000000 60%)}
 .preview .pv>*{position:relative}
 .preview h3{font-size:36px}
