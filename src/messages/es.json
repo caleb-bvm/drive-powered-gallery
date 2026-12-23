@@ -45,6 +45,8 @@
     "seeAllWork": "Ver más fotos",
     "aboutMore": "Conóceme",
     "craft": "Fotografía",
+    "street": "Street",
+    "landscapes": "Paisajes",
     "photoCount": "{n, plural, one {# fotografía} other {# fotografías}}",
     "seriesLabel": "Series",
     "openPhoto": "Ver en pantalla completa"

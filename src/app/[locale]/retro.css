@@ -555,7 +555,7 @@ a:hover > .pill.sm,
 .wlead::after {
   background:
     repeating-linear-gradient(0deg, #0d0f2b26 0 1px, transparent 1px 4px),
-    linear-gradient(0deg, #0d0f2bd9 0%, #0d0f2b00 34%),
+    linear-gradient(0deg, #0d0f2b 0%, #0d0f2bd9 9%, #0d0f2b00 38%),
     radial-gradient(85% 105% at 0% 100%, #0d0f2bf2 0%, #0d0f2bb8 45%, #0d0f2b00 100%);
 }
 /* a change of photo is a change of channel */
@@ -620,38 +620,37 @@ a:hover > .pill.sm,
   color: var(--ink);
 }
 
-/* ---- ticker ------------------------------------------------------------- */
+/* ---- ticker: the foot of the hero, on its same blue ---------------------- */
 .ticker {
   position: relative;
+  display: flex;
   overflow: hidden;
-  background: url('/textures/grain.png'), var(--red);
-  color: #fff;
-  font-size: clamp(15px, 1.5vw, 21px);
+  background: var(--night);
+  color: #f1f0ec;
+  font-size: clamp(16px, 1.4vw, 30px);
   font-weight: 500;
 }
 .ticker > div {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 1.6em;
-  width: max-content;
-  padding: 0.95em 0;
+  padding: 1.1em 1.6em 1.5em 0;
+  animation: travel 80s linear infinite;
 }
 .ticker .mk-flash {
-  width: 1.5em;
-  height: 1.5em;
+  width: 1.4em;
+  height: 1.4em;
+  color: var(--red);
 }
-@supports (animation-timeline: scroll()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .ticker > div {
-      animation: travel linear both;
-      animation-timeline: scroll();
-      animation-range: 0 220vh;
-    }
+@media (hover: hover) {
+  .ticker:hover > div {
+    animation-play-state: paused;
   }
 }
 @keyframes travel {
   to {
-    transform: translateX(-45%);
+    transform: translateX(-100%);
   }
 }
 
@@ -747,6 +746,8 @@ a:hover > .pill.sm,
 /* ---- about on indigo ---------------------------------------------------- */
 .about {
   position: relative;
+  /* the corners of the turning postmark must not widen the page on phones */
+  overflow: clip;
   background: url('/textures/grain.png'), var(--anil);
 }
 .about h1 {
