@@ -6,14 +6,14 @@ import { photoRows, ratioOf } from '@/lib/photo-rows';
 export const ratioVar = (img: Pick<Img, 'w' | 'h'>) => ({ '--r': ratioOf(img) }) as CSSProperties;
 
 /**
- * Photos in rows, each at its own proportions. The caller draws each photo
+ * Photos in rows that fill the width, each as near its own proportions as the screen allows. The caller draws each photo
  * (one element, with a .frame inside) and gets the `sizes` that fit its place.
  */
 export function PhotoRows({ photos, children }: { photos: Img[]; children: (img: Img, i: number, sizes: string) => ReactNode }) {
   return (
     <div className="rows">
       {photoRows(photos.map(ratioOf)).map((row) => (
-        <div key={row.items[0]} className="prow" style={{ '--sum': row.sum } as CSSProperties}>
+        <div key={row.items[0]} className="prow">
           {row.items.map((i) => children(photos[i], i, `(max-width: 600px) 100vw, ${Math.ceil((90 * ratioOf(photos[i])) / row.sum)}vw`))}
         </div>
       ))}

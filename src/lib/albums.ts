@@ -3,6 +3,7 @@ import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getDrive, type FolderScan } from '@/lib/drive';
 import { getStore, previewKey } from '@/lib/storage';
+import { saveFocus } from '@/lib/focus-store';
 import { makePreviews, streamToBuffer } from '@/lib/images';
 import { decrypt, encrypt, hmac, randomId } from '@/lib/crypto';
 import { isValidCodeFormat, normalizeCode } from '@/lib/codes';
@@ -194,6 +195,7 @@ export async function processAlbum(albumId: string): Promise<void> {
         const version = p.previewVersion + 1;
         await store.put(previewKey(albumId, p.id, 'lg', version), pv.lg, 'image/webp');
         await store.put(previewKey(albumId, p.id, 'sm', version), pv.sm, 'image/webp');
+        await saveFocus(previewKey(albumId, p.id, 'sm', version), pv.focus);
         await db
           .update(schema.photos)
           .set({

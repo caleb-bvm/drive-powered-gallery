@@ -31,8 +31,8 @@ const STEP = 18;
 
 /**
  * The portfolio as one wall of prints: the first landscape opens the page,
- * whole, with the title on it, the rest follow in justified rows that keep each
- * photo's shape, and more develop as you scroll. Any print opens full screen.
+ * edge to edge, with the title on it, the rest follow in justified rows close to
+ * each photo's shape, and more develop as you scroll. Any print opens full screen.
  */
 export function PortfolioWall({
   photos,
@@ -119,9 +119,9 @@ export function PortfolioWall({
 
   return (
     <>
-      <header className="wlead" style={ratioVar(lead.img)}>
+      <header className="wlead">
         <button className="wlead-ph" onClick={() => show(0)} aria-label={`${openLabel}: ${lead.title}`}>
-          <SiteImage img={lead.img} alt="" fit="contain" sizes={`(max-width: 600px) 100vw, min(100vw, ${Math.round(92 * ratioOf(lead.img))}vh)`} quality={82} priority />
+          <SiteImage img={lead.img} alt="" sizes={`max(100vw, ${Math.round(92 * ratioOf(lead.img))}vh)`} quality={82} priority />
         </button>
         <div className="wlead-tx gut">
           <h1>{title}</h1>

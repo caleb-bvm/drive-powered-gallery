@@ -3,6 +3,7 @@ import { cache } from 'react';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { DEFAULT_CONTENT, type SiteContent } from '@/lib/content-types';
+import { withFocus } from '@/lib/focus-store';
 import { tidyContent } from '@/lib/tidy';
 
 export const getContent = cache(async (): Promise<SiteContent> => {
@@ -19,7 +20,7 @@ export const getContent = cache(async (): Promise<SiteContent> => {
     hidden: pf?.hidden ?? [],
     ...(pf?.lead ? { lead: pf.lead } : {}),
   };
-  return tidyContent(merged);
+  return withFocus(tidyContent(merged));
 });
 
 export async function saveContent(content: SiteContent) {

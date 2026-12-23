@@ -344,13 +344,12 @@ a:hover > .pill.sm,
 }
 
 /* ---- hero --------------------------------------------------------------- */
-/* Every photo is shown whole, at its own proportions. On wide screens it
-   fills the height and sits on the right, with the title at the lower left;
-   on phones the photo comes first and the text follows under it. --r is the
-   ratio of the tallest photo of the slideshow, set by the component. */
+/* Photos cover the whole frame, whatever their shape. The ones that don't suit
+   the screen share it: upright photos side by side on wide screens, wide ones
+   stacked on phones (lib/hero-frames.ts). On phones the text follows below. */
 .hero {
   position: relative;
-  height: min(100svh, 100vw / var(--r));
+  height: 100svh;
   min-height: 400px;
   overflow: hidden;
 }
@@ -358,15 +357,26 @@ a:hover > .pill.sm,
   position: absolute;
   inset: 0;
 }
+.hslides.tall {
+  display: none;
+}
 .slide {
   position: absolute;
   inset: 0;
+  display: flex;
+  gap: var(--s1);
   opacity: 0;
   transition: opacity 1.8s ease;
 }
-.slide img,
-.wlead-ph img {
-  object-position: right top;
+.hpanel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.hslides.tall .slide {
+  flex-direction: column;
 }
 .slide.on {
   opacity: 1;
@@ -460,7 +470,8 @@ a:hover > .pill.sm,
   margin: 0;
 }
 /* rows of photos: each keeps its shape, a row shares one height, and every row
-   ends on the same edges. --r is a photo's ratio, --sum the ratios in its row. */
+   ends on the same edges. A row never grows taller than the screen: there its
+   photos fill the frame cropped on their subject. --r is a photo's ratio. */
 .rows {
   display: grid;
   gap: var(--grid);
@@ -468,8 +479,6 @@ a:hover > .pill.sm,
 .prow {
   display: flex;
   gap: var(--grid);
-  /* a row with little in it never grows taller than the screen */
-  max-width: calc(var(--sum) * 84svh);
 }
 .prow > * {
   flex: var(--r) 1 0;
@@ -477,6 +486,8 @@ a:hover > .pill.sm,
 .rows .frame {
   position: relative;
   display: block;
+  width: 100%;
+  max-height: 84svh;
   aspect-ratio: var(--r);
   overflow: hidden;
   background: #181818;
@@ -520,7 +531,6 @@ a:hover > .pill.sm,
   .prow {
     flex-direction: column;
     gap: var(--s5);
-    max-width: none;
   }
   .prow > * {
     flex: none;
@@ -558,8 +568,9 @@ a:hover > .pill.sm,
 .me {
   margin: 0;
   position: relative;
-  aspect-ratio: var(--r);
-  width: min(100%, 80svh * var(--r));
+  aspect-ratio: 4 / 5;
+  width: 100%;
+  max-height: 80svh;
   overflow: hidden;
   background: #f2f2f2;
 }
@@ -727,20 +738,14 @@ a:hover > .pill.sm,
 .dev {
   position: absolute;
   inset: 0;
-  /* the cover whole, at its own proportions; on wide screens to the right, clear of the name */
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-position: right center;
+  /* AccessView sets the position: the cover fills the screen, centred on its subject */
+  background-size: cover;
+  background-position: center;
   filter: brightness(0) contrast(1.8) grayscale(1);
   transform: scale(1.08);
   transition:
     filter 3.4s cubic-bezier(0.5, 0, 0.2, 1),
     transform 7s ease-out;
-}
-@media (orientation: portrait) {
-  .dev {
-    background-position: 50% 40%;
-  }
 }
 .reveal.d .dev {
   filter: none;
@@ -927,10 +932,6 @@ a:hover > .pill.sm,
   align-content: flex-start;
   gap: var(--s3);
   padding-block: var(--s5) var(--s8);
-}
-.grid::after {
-  content: '';
-  flex-grow: 1000000;
 }
 .tile {
   flex: none;
@@ -1833,7 +1834,7 @@ html:not(.js) .hplay {
 .doors .frame {
   position: relative;
   width: 100%;
-  aspect-ratio: var(--r);
+  aspect-ratio: 4 / 5;
   overflow: hidden;
   background: #181818;
   margin-bottom: var(--s5);
@@ -1886,9 +1887,9 @@ html:not(.js) .hplay {
 }
 .covhero .wide {
   position: relative;
-  justify-self: end;
-  width: min(100%, 80svh * var(--r));
-  aspect-ratio: var(--r);
+  width: 100%;
+  max-height: 80svh;
+  aspect-ratio: 3 / 2;
   overflow: hidden;
   background: #181818;
 }
@@ -2222,7 +2223,7 @@ html:not(.js) .hplay {
 /* ---- /portafolio: one wall of prints ---- */
 .wlead {
   position: relative;
-  height: min(92svh, 100vw / var(--r));
+  height: 92svh;
   min-height: 400px;
   overflow: hidden;
 }
@@ -2304,6 +2305,7 @@ html:not(.js) .hplay {
 .wall button {
   flex: var(--r) 1 0;
   aspect-ratio: var(--r);
+  max-height: 84svh;
   position: relative;
   padding: 0;
   border: 0;
@@ -2385,13 +2387,12 @@ html:not(.js) .hplay {
   }
 }
 
-/* ---- phones and upright tablets: the opening photo whole, then its text ---- */
+/* ---- phones and upright tablets: the opening photo, then its text ---- */
 @media (max-width: 600px), (max-width: 900px) and (orientation: portrait) {
   .hero,
   .wlead {
     height: auto;
     min-height: 0;
-    padding-top: calc(env(safe-area-inset-top, 0px) + 72px);
   }
   .hero::after,
   .wlead::after {
@@ -2403,11 +2404,13 @@ html:not(.js) .hplay {
     inset: auto;
     display: block;
     width: 100%;
-    height: min(100vw / var(--r), 72svh);
+    height: 62svh;
   }
-  .slide img,
-  .wlead-ph img {
-    object-position: center bottom;
+  .hslides.wide {
+    display: none;
+  }
+  .hslides.tall {
+    display: block;
   }
   .herotext,
   .wlead-tx {

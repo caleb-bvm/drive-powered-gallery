@@ -190,7 +190,7 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
             <li key={c.id}>
               <Link href={coverageHref(c.id, lang)}>
                 {withPhotos && (
-                  <Develop className="frame" style={ratioVar(COVERAGE_PHOTOS[c.id].card!)}>
+                  <Develop className="frame">
                     <SiteImage img={COVERAGE_PHOTOS[c.id].card!} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
                   </Develop>
                 )}
@@ -244,7 +244,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
           <p className="line">{line}</p>
         </div>
         {photos.wide && (
-          <Develop className="frame wide" style={ratioVar(photos.wide)}>
+          <Develop className="frame wide">
             <SiteImage img={photos.wide} alt={t('photoAlt', { group: name, n: 1 })} sizes="(max-width: 860px) 100vw, 60vw" quality={82} priority />
           </Develop>
         )}

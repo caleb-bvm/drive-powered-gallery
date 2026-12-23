@@ -1,3 +1,5 @@
+import { readFocus } from '@/lib/focus-store';
+import { previewKey } from '@/lib/storage';
 import type { Metadata } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
@@ -25,6 +27,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
   const [{ chapters, photos, favourites }, categories] = await Promise.all([getAlbumPhotos(album.id), allCategories()]);
   const ready = photos.filter((p) => p.previewVersion > 0);
   const now = Date.now();
+  const focus = await Promise.all(ready.map((p) => readFocus(previewKey(album.id, p.id, 'sm', p.previewVersion))));
   const data: GalleryData = {
     name: album.name,
     eventType: album.eventType,
@@ -35,7 +38,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
     role,
     allowZip: album.allowZip,
     chapters: chapters.filter((c) => ready.some((p) => p.chapterId === c.id)).map((c) => ({ id: c.id, name: c.name })),
-    photos: ready.map((p) => ({
+    photos: ready.map((p, i) => ({
       id: p.id,
       name: p.name,
       chapterId: p.chapterId,
@@ -43,6 +46,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
       h: p.height ?? 2,
       size: p.sizeBytes,
       takenAt: p.takenAt ? p.takenAt.toISOString() : null,
+      focus: focus[i] ?? undefined,
       sm: previewUrl(p.id, 'sm', p.previewVersion, now),
       lg: previewUrl(p.id, 'lg', p.previewVersion, now),
     })),
