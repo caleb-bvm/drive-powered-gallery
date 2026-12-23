@@ -137,7 +137,6 @@
   },
   "services": {
     "title": "Services and prices",
-    "lede": "Prices in US dollars, before IVA. Every quote lists what is included and the hours of work behind each part.",
     "from": "from {price}",
     "launch": "Launch price",
     "cta": "Ask for a quote",

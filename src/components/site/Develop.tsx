@@ -24,6 +24,7 @@ export function Develop({ children, className = '', style }: { children: React.R
   return (
     <div ref={ref} className={`develop ${className}`} style={style}>
       {children}
+      <span className="glass" aria-hidden="true" />
     </div>
   );
 }

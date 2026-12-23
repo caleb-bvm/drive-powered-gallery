@@ -20,7 +20,7 @@ const TALL = '(max-width: 600px), (max-width: 900px) and (orientation: portrait)
 /** A photo covering its panel is drawn as wide as the panel, or wider when the panel's height asks for it. */
 const sizesFor = (img: Img, part: number, shape: Shape) =>
   shape === 'wide' ? `max(${Math.ceil(100 * part)}vw, ${Math.ceil(100 * ratioOf(img))}vh)` : `max(100vw, ${Math.ceil(52 * part * ratioOf(img))}vh)`;
-const EVERY_MS = 6000;
+const EVERY_MS = 3500;
 
 /**
  * The slideshow plays once through and comes to rest on the first photo.

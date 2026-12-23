@@ -137,7 +137,6 @@
   },
   "services": {
     "title": "Servicios y precios",
-    "lede": "Precios en dólares, sin IVA. Cada cotización detalla lo que incluye y las horas de trabajo detrás de cada parte.",
     "from": "desde {price}",
     "launch": "Precio de lanzamiento",
     "cta": "Pide tu cotización",
