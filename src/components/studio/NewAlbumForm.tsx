@@ -9,6 +9,7 @@ import { CategorySelect } from './CategorySelect';
 import { CodeField, type CodeStatus } from './CodeField';
 import { FolderBrowser } from './FolderBrowser';
 import { useToast } from './Toast';
+import { useUnsavedGuard } from './SaveBar';
 
 type Scan = Extract<Awaited<ReturnType<typeof scanFolder>>, { ok: true }>;
 const thumb = (id: string) => `/api/studio/thumb?id=${encodeURIComponent(id)}`;
@@ -38,6 +39,8 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
   const [emailLang, setEmailLang] = useState<'es' | 'en'>('es');
   const [error, setError] = useState('');
   const [publishing, setPublishing] = useState<null | { id?: string; processed: number; total: number; status: string; err?: string | null }>(null);
+  // A half-filled form asks before you leave; once publishing starts, leaving is fine
+  useUnsavedGuard(!publishing && (!!name.trim() || !!folder || !!place.trim()));
   const poll = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => () => clearInterval(poll.current), []);
@@ -294,6 +297,16 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
                   <span>{pct}%</span>
                 </div>
                 <p className="small">You can leave this page; publishing continues in the background.</p>
+                <div className="acts" style={{ marginTop: 12 }}>
+                  {publishing.id && (
+                    <a className="pill" href={`/studio/albums/${publishing.id}`}>
+                      Open album
+                    </a>
+                  )}
+                  <a className="pill quiet" href="/studio">
+                    Back to albums
+                  </a>
+                </div>
               </>
             ) : (
               <>

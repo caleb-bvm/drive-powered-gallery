@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { removeNote, storeNote } from '@/app/studio/sales-actions';
 import type { ValueNote } from '@/lib/sales-types';
 import { useToast } from './Toast';
+import { useUnsavedGuard } from './SaveBar';
 
 type Draft = { id?: string; titleEs: string; titleEn: string; textEs: string; textEn: string };
 const EMPTY: Draft = { titleEs: '', titleEn: '', textEs: '', textEn: '' };
@@ -49,6 +50,9 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
   const [editing, setEditing] = useState<Draft | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [error, setError] = useState('');
+
+  const editChanged = !!editing && JSON.stringify(editing) !== JSON.stringify(list.find((n) => n.id === editing.id));
+  useUnsavedGuard(editChanged || JSON.stringify(draft) !== JSON.stringify(EMPTY), editing ? () => save() : undefined);
 
   const add = () =>
     start(async () => {

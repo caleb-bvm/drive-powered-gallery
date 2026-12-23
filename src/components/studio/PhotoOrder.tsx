@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { resetOrder, saveOrder } from '@/app/studio/actions';
+import { SaveBar } from './SaveBar';
 
 export interface OrderItem {
   id: string;
@@ -46,7 +47,11 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
   const router = useRouter();
   const [pending, start] = useTransition();
   const byId = useMemo(() => new Map(photos.map((p) => [p.id, p])), [photos]);
-  const initial = useMemo(() => grouped(photos), [photos]);
+  // Keyed on the ids and their order, not the array: the album page refreshes every few
+  // seconds while previews are made, and that must not wipe an order being edited.
+  const sig = photos.map((p) => `${p.id}:${p.chapterId ?? ''}`).join();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const initial = useMemo(() => grouped(photos), [sig]);
   const [groups, setGroups] = useState<Groups>(initial);
   const tabs = useMemo(
     () => [
@@ -72,10 +77,25 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
     raf?: number;
   } | null>(null);
 
-  // new data from the server (after saving or a sync) replaces the local copy
+  // New photos from the server (after saving or a sync): an unsaved order keeps
+  // its photos where they are, drops removed ones and adds new ones at the end.
+  const prev = useRef(initial);
   useEffect(() => {
-    setGroups(initial);
-    setPicked(null);
+    if (prev.current === initial) return;
+    const before = prev.current;
+    prev.current = initial;
+    setGroups((g) => {
+      const edited = Object.keys(before).some((k) => before[k].join() !== (g[k] ?? []).join());
+      if (!edited) return initial;
+      const next: Groups = {};
+      for (const k of Object.keys(initial)) {
+        const now = new Set(initial[k]);
+        const kept = (g[k] ?? []).filter((id) => now.has(id));
+        const keptSet = new Set(kept);
+        next[k] = [...kept, ...initial[k].filter((id) => !keptSet.has(id))];
+      }
+      return next;
+    });
   }, [initial]);
   useEffect(() => {
     if (!tabs.some((t) => t.id === tab) && tabs[0]) setTab(tabs[0].id);
@@ -291,17 +311,14 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
           <img src={byId.get(dragId)!.thumb} alt="" />
         </div>
       )}
-      <div className={`savebar gut${dirty ? ' on' : ''}`}>
-        <span>Photo order changed. Clients see it once you save.</span>
-        <div className="acts">
-          <button type="button" className="pill quiet" disabled={pending} onClick={() => (setGroups(initial), setPicked(null))}>
-            Undo changes
-          </button>
-          <button type="button" className="pill solid" disabled={pending} onClick={save}>
-            Save order
-          </button>
-        </div>
-      </div>
+      <SaveBar
+        dirty={dirty}
+        pending={pending}
+        onSave={save}
+        onDiscard={() => (setGroups(initial), setPicked(null))}
+        label="Save order"
+        note="Photo order changed. Clients see it once you save."
+      />
       <div className="acts" style={{ marginTop: 14 }}>
         {custom && !dirty && (
           <button type="button" className="pill quiet" onClick={() => setAskReset(true)}>

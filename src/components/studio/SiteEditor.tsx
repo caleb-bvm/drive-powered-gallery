@@ -7,6 +7,7 @@ import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
 import type { Category } from '@/lib/categories';
 import { useToast } from './Toast';
 import { PortfolioPanel } from './PortfolioPanel';
+import { SaveBar } from './SaveBar';
 import type { PagePhoto } from '@/lib/portfolio';
 
 const TABS = [
@@ -227,17 +228,16 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
         )}
       </div>
 
-      <div className={`savebar gut${dirty ? ' on' : ''}`}>
-        <span>Unsaved changes</span>
-        <div className="acts">
-          <button className="pill quiet" onClick={() => (setC(clone(saved)), toast('Changes discarded'))}>
-            Discard
-          </button>
-          <button className="pill solid" disabled={pending} onClick={publish}>
-            Publish changes
-          </button>
-        </div>
-      </div>
+      <SaveBar
+        error={error}
+        dirty={dirty}
+        pending={pending}
+        canSave={!uploading}
+        onSave={publish}
+        onDiscard={() => (setC(clone(saved)), toast('Changes discarded'))}
+        label="Publish"
+        note="Unsaved changes. Publish puts them on the site."
+      />
       {(['es', 'en'] as const).map((lang) => (
         <datalist key={lang} id={`${listId}-${lang}`}>
           {categories.map((cat) => (

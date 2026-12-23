@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { createCategory, removeCategory, updateCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
 import { useToast } from './Toast';
+import { useUnsavedGuard } from './SaveBar';
 
 const used = (n: number) => (n ? `${n} album${n === 1 ? '' : 's'}` : 'Not used yet');
 
@@ -18,6 +19,10 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
   const [error, setError] = useState('');
   const [editing, setEditing] = useState<{ id: string; es: string; en: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+
+  const was = editing && list.find((x) => x.id === editing.id);
+  const editChanged = !!editing && (!was || was.es !== editing.es || was.en !== editing.en);
+  useUnsavedGuard(editChanged || !!es.trim() || !!en.trim(), editing ? () => save() : undefined);
 
   const add = () =>
     start(async () => {

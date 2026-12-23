@@ -10,6 +10,7 @@ import { CategorySelect } from './CategorySelect';
 import { CodeField } from './CodeField';
 import { PhotoOrder } from './PhotoOrder';
 import { useToast } from './Toast';
+import { useUnsavedGuard } from './SaveBar';
 
 interface Props {
   siteUrl: string;
@@ -71,7 +72,9 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
-  const [edit, setEdit] = useState({ name: a.name, eventType: a.eventType, eventDate: a.eventDate ?? '', place: a.place, coverPhotoId: a.coverPhotoId, allowZip: a.allowZip, emailLang: a.emailLang });
+  const fresh = () => ({ name: a.name, eventType: a.eventType, eventDate: a.eventDate ?? '', place: a.place, coverPhotoId: a.coverPhotoId, allowZip: a.allowZip, emailLang: a.emailLang });
+  const [edit, setEdit] = useState(fresh);
+  useUnsavedGuard(ask === 'edit' && JSON.stringify(edit) !== JSON.stringify(fresh()));
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
   const mail = deliveryEmail(a, code, siteUrl);
@@ -134,6 +137,14 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
         <Link className="back" href="/studio">
           ← All albums
         </Link>
+        {error && !ask && (
+          <div className="err alert" role="alert">
+            <span>{error}</span>
+            <button className="copy" onClick={() => setError('')}>
+              Dismiss
+            </button>
+          </div>
+        )}
       </div>
       <div className="dgrid gut">
         <div>
@@ -228,7 +239,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
           </div>
         </div>
 
-        <div>
+        <div className="dside">
           <div className="panel">
             <h2>Access code</h2>
             <div className="codebox">
@@ -361,7 +372,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
           <div className="panel">
             <div className="row">
               <h2>Details</h2>
-              <button className="copy" onClick={() => setAsk(ask === 'edit' ? null : 'edit')}>
+              <button className="copy" onClick={() => (setEdit(fresh()), setError(''), setAsk(ask === 'edit' ? null : 'edit'))}>
                 {ask === 'edit' ? 'Cancel' : 'Edit'}
               </button>
             </div>

@@ -26,6 +26,7 @@ import {
 import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
 import { useToast } from './Toast';
+import { SaveBar } from './SaveBar';
 
 /** A line while it is being edited: the price stays as typed text. */
 interface Row extends QuoteLine {
@@ -82,6 +83,16 @@ export function QuoteBuilder({
   });
   const [rows, setRows] = useState<Row[]>(() => initial.lines.map((l) => toRow(l)));
   const [pick, setPick] = useState('');
+  // What was last saved, for Discard
+  const [snap, setSnap] = useState(() => ({ client, ev, rows }));
+  const discard = () => {
+    setClient(snap.client);
+    setEv(snap.ev);
+    setRows(snap.rows);
+    setError('');
+    setDirty(false);
+    toast('Changes discarded');
+  };
 
   const touch = () => setDirty(true);
   const setC = (patch: Partial<typeof client>) => (setClient((c) => ({ ...c, ...patch })), touch());
@@ -151,6 +162,7 @@ export function QuoteBuilder({
       });
       if (!res.ok) return setError(res.error);
       setDirty(false);
+      setSnap({ client, ev, rows });
       toast(res.version > saved.version ? `Saved as version ${res.version}` : 'Saved');
       if (!saved.id) router.replace(`/studio/quotes/${res.id}`);
       else router.refresh();
@@ -491,9 +503,7 @@ export function QuoteBuilder({
             {error}
           </p>
         )}
-        <button className="pill solid" onClick={save} disabled={pending || !dirty || !client.name.trim() || !rows.length}>
-          {saved.id ? (dirty ? (saved.sentAt ? 'Save as a new version' : 'Save') : 'Saved') : 'Save quote'}
-        </button>
+        {saved.id && !dirty && <p className="small savedline">All changes saved</p>}
 
         {saved.id && saved.token && (
           <div className="panel" style={{ marginTop: 20 }}>
@@ -575,6 +585,16 @@ export function QuoteBuilder({
           </div>
         )}
       </aside>
+      <SaveBar
+        error={error}
+        dirty={dirty}
+        pending={pending}
+        canSave={!!client.name.trim() && rows.length > 0}
+        onSave={save}
+        onDiscard={saved.id ? discard : undefined}
+        label={saved.id ? (saved.sentAt ? 'Save as a new version' : 'Save') : 'Save quote'}
+        note={`${saved.id ? 'Unsaved changes' : 'New quote, not saved yet'} · Total ${formatUsd(totals.total)}`}
+      />
       {Toast}
     </div>
   );

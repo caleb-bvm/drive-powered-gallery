@@ -7,6 +7,7 @@ import { SERVICE_GROUPS, type PriceMode, type PriceUnit, type ServiceKind } from
 import { formatHours, formatUsd, parseUsd, partLabel, suggestedCents, sumHours, workParts, type CostSettings, type WorkSpec } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
 import { useToast } from './Toast';
+import { SaveBar } from './SaveBar';
 
 const KINDS: { id: ServiceKind; label: string }[] = [
   { id: 'package', label: 'Package' },
@@ -94,8 +95,10 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
+  const [saved, setSaved] = useState(initial);
   const [s, setS] = useState(initial);
   const [price, setPrice] = useState(money(initial.priceCents));
+  const dirty = !s.id || price !== money(saved.priceCents) || JSON.stringify(s) !== JSON.stringify(saved);
   const [error, setError] = useState('');
   const [confirmDel, setConfirmDel] = useState(false);
   const priceCents = parseUsd(price);
@@ -113,9 +116,11 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
       const r = await storeService({ ...s, id: s.id || undefined, priceCents });
       if (!r.ok) return setError(r.error);
       toast('Saved');
+      setSaved(r.service);
+      setS(r.service);
+      setPrice(money(r.service.priceCents));
       if (!s.id) router.replace(`/studio/services/${r.service.id}`);
       else router.refresh();
-      setS(r.service);
     });
 
   const del = () =>
@@ -298,9 +303,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
             {error}
           </p>
         )}
-        <button className="pill solid" onClick={save} disabled={pending || !s.nameEs.trim()}>
-          {s.id ? 'Save' : 'Add service'}
-        </button>
+        {!dirty && <p className="small savedline">All changes saved</p>}
         {s.id && (
           <div className="acts" style={{ marginTop: 12, justifyContent: 'center' }}>
             {confirmDel ? (
@@ -320,6 +323,16 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
           </div>
         )}
       </aside>
+      <SaveBar
+        error={error}
+        dirty={dirty}
+        pending={pending}
+        canSave={!!s.nameEs.trim()}
+        onSave={save}
+        onDiscard={s.id ? () => (setS(saved), setPrice(money(saved.priceCents)), setError('')) : undefined}
+        label={s.id ? 'Save' : 'Add service'}
+        note={s.id ? 'Unsaved changes' : 'New service, not saved yet'}
+      />
       {Toast}
     </div>
   );

@@ -6,13 +6,16 @@ import { updateCosts } from '@/app/studio/sales-actions';
 import { formatHours, formatUsd, parseUsd, suggestedCents, sumHours, workParts, type CostSettings } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
 import { useToast } from './Toast';
+import { SaveBar } from './SaveBar';
 
 export function CostsEditor({ initial, services }: { initial: CostSettings; services: Service[] }) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
+  const [saved, setSaved] = useState(initial);
   const [c, setC] = useState(initial);
   const [hour, setHour] = useState(String(initial.hourCents / 100));
+  const dirty = hour !== String(saved.hourCents / 100) || JSON.stringify(c) !== JSON.stringify(saved);
   const [error, setError] = useState('');
   const hourCents = parseUsd(hour);
   const live: CostSettings = { ...c, hourCents: hourCents ?? c.hourCents };
@@ -26,6 +29,8 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
       const r = await updateCosts(live);
       if (!r.ok) return setError(r.error);
       setC(r.costs);
+      setSaved(r.costs);
+      setHour(String(r.costs.hourCents / 100));
       toast('Saved');
       router.refresh();
     });
@@ -120,10 +125,9 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
             {error}
           </p>
         )}
-        <button className="pill solid" onClick={save} disabled={pending}>
-          Save
-        </button>
+        {!dirty && <p className="small savedline">All changes saved</p>}
       </aside>
+      <SaveBar error={error} dirty={dirty} pending={pending} onSave={save} onDiscard={() => (setC(saved), setHour(String(saved.hourCents / 100)), setError(''))} />
       {Toast}
     </div>
   );

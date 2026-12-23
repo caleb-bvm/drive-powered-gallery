@@ -4,14 +4,14 @@
 .svc .row h2{margin:0}
 .svc .scroll{margin-top:12px}
 .svct td{vertical-align:middle}
-.svct tr.off td{opacity:.45}
+.svct tr.off td{opacity:.62}
 .svcname{text-decoration:none;display:inline-flex;align-items:baseline;gap:8px;flex-wrap:wrap}
 .svcname:hover b{text-decoration:underline;text-underline-offset:3px}
 .svct b{font-weight:500}
 .svct small,.qtable small{color:var(--mute);font-size:12px}
 .svct td>small,small.blk{display:block}
 .svct small.neg{color:var(--ink);font-weight:600}
-.tag{font-style:normal;font-size:11px;font-weight:600;border:1px solid #555;border-radius:999px;padding:1px 8px;color:var(--ink);white-space:nowrap}
+.tag{font-style:normal;font-size:12px;font-weight:600;border:1px solid #555;border-radius:999px;padding:1px 8px;color:var(--ink);white-space:nowrap}
 .ord{display:inline-flex;gap:4px}
 .ord .ib{width:32px;height:32px}
 .hours{font-size:14px}
@@ -38,7 +38,7 @@
 .qsub .ib{width:32px;height:32px}
 .qsub .pill.tiny{min-height:32px}
 .qtext{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
-.qtext .f label b,.cols .bi .f label b{display:inline-block;font-size:11px;font-weight:600;border:1px solid #555;border-radius:3px;padding:0 5px;margin-right:6px;color:var(--ink)}
+.qtext .f label b,.cols .bi .f label b{display:inline-block;font-size:12px;font-weight:600;border:1px solid #555;border-radius:3px;padding:0 5px;margin-right:6px;color:var(--ink)}
 .side a.pill[aria-disabled=true]{opacity:.4;pointer-events:none}
 .side .panel .acts .pill.solid{width:auto;height:auto;margin:0}
 .st{font-size:12px;font-weight:600;padding:3px 10px;border-radius:999px;border:1px solid #444;color:var(--mute);white-space:nowrap}
