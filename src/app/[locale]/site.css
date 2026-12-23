@@ -1,7 +1,6 @@
 /*
- * Caleb's Gallery: the darkroom.
- * Strictly black and white with neutral greys; red only on the client key.
- * Castoro for display, Archivo for text. Colours, spacing and margins: ../tokens.css
+ * Caleb's Gallery: the layout of the public site and its frames.
+ * Its colours, type and textures are in retro.css, loaded after this file.
  */
 *,
 *::before,

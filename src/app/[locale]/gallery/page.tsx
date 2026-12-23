@@ -52,5 +52,9 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
     })),
     favourites: favourites.filter((id) => ready.some((p) => p.id === id)),
   };
-  return <GalleryView data={data} />;
+  return (
+    <div className="room">
+      <GalleryView data={data} />
+    </div>
+  );
 }

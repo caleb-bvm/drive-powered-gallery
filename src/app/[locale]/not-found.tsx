@@ -1,4 +1,5 @@
 import { getTranslations } from 'next-intl/server';
+import { Flash } from '@/components/site/retro/Marks';
 import { Link } from '@/i18n/navigation';
 
 /* Lost visitors are often clients with a half-copied link: offer home and the code page. */
@@ -7,6 +8,7 @@ export default async function NotFound() {
   return (
     <main className="access">
       <div className="safe" />
+      <Flash className="lost" />
       <div className="acc gut" style={{ gridTemplateColumns: 'minmax(0,1fr)' }}>
         <div>
           <h1>{t('title')}</h1>

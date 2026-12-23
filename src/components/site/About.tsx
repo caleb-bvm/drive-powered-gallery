@@ -6,6 +6,7 @@ import { ratioOf } from '@/lib/photo-rows';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconWhatsApp } from '@/components/icons';
 import { SiteImage } from './SiteImage';
+import { Postmark } from './retro/Marks';
 
 /**
  * Who is behind the camera, on white paper. On the main page it is a short
@@ -47,6 +48,7 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
               <IconArrow />
             </Link>
           )}
+          <Postmark words={["Caleb's Gallery", c.contact.location, t('craft')]} />
         </div>
       </div>
     </section>

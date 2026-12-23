@@ -1,0 +1,1023 @@
+/*
+ * The look of the public site: a retro-futurist broadcast.
+ * Pages are seen through curved glass, on recycled paper, with whole sections
+ * drenched in signal red or indigo (añil, the dye El Salvador was known for).
+ * Photos tune in from a two-ink print to their own colours, and stay that way.
+ *
+ * Loaded after site.css, which keeps the layout. The Studio does not load it.
+ */
+:root {
+  color-scheme: light;
+  --red: #c9180e;
+  --red-hover: #a6110a;
+  --anil: #1d1f63;
+  --anil-deep: #12133f;
+  --sun: #e9a23b;
+  --sky: #8fa5e6;
+  --bone: #ebeae6;
+  --night: #0c0b13;
+
+  /* on paper */
+  --bg: var(--bone);
+  --ink: #15142b;
+  --mute: #55546b;
+  --line: #15142b2e;
+  --edge: #6b6a80;
+  --panel: #f6f5f2;
+  --panel2: #ffffff;
+  --paper: #f6f5f2;
+  --paperink: #15142b;
+  --title: var(--red);
+  --btn: var(--red);
+  --btnink: #ffffff;
+  --btnhover: var(--red-hover);
+
+  --h1: clamp(68px, 10vw, 152px);
+  --h2: clamp(52px, 6.6vw, 104px);
+  --h3: clamp(34px, 3.4vw, 54px);
+  --out: cubic-bezier(0.16, 1, 0.3, 1);
+  --pagetop: calc(env(safe-area-inset-top, 0px) + clamp(116px, 12vw, 176px));
+}
+
+/* on black: the glass, the hero, the footer, the client's gallery and the viewer */
+.hero,
+.wlead,
+.sfoot,
+.room,
+.lb,
+.reveal,
+.rail,
+.top {
+  color-scheme: dark;
+  --bg: var(--night);
+  --ink: #f1f0ec;
+  --mute: #b0aec0;
+  --line: #f1f0ec2b;
+  --edge: #85839a;
+  --panel: #191824;
+  --panel2: #232230;
+  --title: #f1f0ec;
+  color: var(--ink);
+}
+/* on red */
+.svsum,
+.access {
+  --bg: var(--red);
+  --ink: #ffffff;
+  --mute: #ffe3dd;
+  --line: #ffffff59;
+  --edge: #ffd2c9;
+  --title: #ffffff;
+  --btn: #ffffff;
+  --btnink: var(--red);
+  --btnhover: #ffe3dd;
+  color: var(--ink);
+}
+/* on indigo */
+.about {
+  --bg: var(--anil);
+  --ink: #f1f0ec;
+  --mute: #c6cbef;
+  --line: #f1f0ec40;
+  --edge: #a2abdf;
+  --paper: var(--anil);
+  --paperink: #f1f0ec;
+  --title: #f1f0ec;
+  color: var(--ink);
+}
+
+/* ---- ground and type ---------------------------------------------------- */
+html {
+  background: var(--night);
+  scrollbar-color: var(--red) var(--night);
+}
+body {
+  background: var(--bg) url('/textures/paper.png') 0 0 / 640px;
+  accent-color: var(--red);
+  caret-color: var(--red);
+}
+::selection {
+  background: var(--red);
+  color: #fff;
+}
+.svsum ::selection,
+.access ::selection {
+  background: #fff;
+  color: var(--red);
+}
+h1,
+h2,
+h3 {
+  color: var(--title);
+  font-weight: 400;
+  /* sturdier hairlines than the largest cut, so thin strokes hold on dark and on photos */
+  font-variation-settings: 'opsz' 42;
+  letter-spacing: -0.025em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.money {
+  font-variation-settings: 'opsz' 42;
+  letter-spacing: -0.02em;
+}
+/* the wide cut, for anything that labels or signs */
+.lang,
+.ticker,
+.mk-post text,
+.launch,
+.quote .eyebrow,
+.qcols h4,
+.menu b {
+  font-stretch: 125%;
+}
+
+/* ---- the glass ---------------------------------------------------------- */
+.screen {
+  position: fixed;
+  inset: 0;
+  z-index: 24;
+  width: 100%;
+  height: 100%;
+  fill: var(--night);
+  pointer-events: none;
+}
+
+/* ---- drawn marks -------------------------------------------------------- */
+.mk-flash {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
+.mk-orbit {
+  position: absolute;
+  z-index: -1;
+  color: var(--red);
+  pointer-events: none;
+}
+.mk-orbit > svg:first-child {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.mk-orbit mask ellipse {
+  stroke-dasharray: 1;
+  animation: draw 1.8s var(--out) 0.5s both;
+}
+.mk-orbit .mk-flash {
+  position: absolute;
+  left: 12%;
+  top: 11%;
+  width: clamp(40px, 5.4vw, 84px);
+  height: auto;
+  translate: -50% -50%;
+  animation: fire 0.9s var(--out) 1.3s both;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes fire {
+  from {
+    transform: scale(0) rotate(-90deg);
+  }
+  45% {
+    transform: scale(1.5) rotate(0);
+  }
+}
+.mk-post {
+  position: relative;
+  display: block;
+  width: clamp(132px, 13vw, 196px);
+  aspect-ratio: 1;
+  color: var(--ink);
+}
+.mk-post svg {
+  width: 100%;
+  height: 100%;
+}
+.mk-post circle {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+.mk-post text {
+  fill: currentColor;
+  font: 500 14px/1 var(--text);
+  font-stretch: 125%;
+}
+.mk-post i {
+  position: absolute;
+  inset: 33% 27%;
+  background: currentColor;
+  mask: url('/brand/bvm.png') center / contain no-repeat;
+  -webkit-mask: url('/brand/bvm.png') center / contain no-repeat;
+  rotate: -10deg;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mk-post svg {
+      animation: turn linear both;
+      animation-timeline: view();
+    }
+  }
+}
+@keyframes turn {
+  from {
+    rotate: -70deg;
+  }
+  to {
+    rotate: 70deg;
+  }
+}
+
+/* ---- name and language -------------------------------------------------- */
+.top,
+.top.solid {
+  padding-top: calc(env(safe-area-inset-top, 0px) + 28px);
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.top .brand,
+.lang {
+  background: var(--night);
+  border: 1px solid #f1f0ec3d;
+  border-radius: 999px;
+}
+.top .brand {
+  display: inline-flex;
+  align-items: center;
+  min-height: 46px;
+  padding: 0 20px 2px;
+  font: 400 27px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+  transition: background 0.2s;
+}
+.top .brand:hover {
+  background: var(--red);
+}
+.lang {
+  padding: 2px;
+  font-size: 12px;
+}
+.lang a {
+  min-height: 40px;
+  color: var(--ink);
+}
+.lang a[aria-current='true'] {
+  background: var(--ink);
+  color: var(--night);
+}
+
+/* ---- the remote --------------------------------------------------------- */
+.grp {
+  background: var(--night);
+  border-color: #f1f0ec3d;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: 0 14px 34px -10px #0c0b1399;
+}
+.ri {
+  color: #d3d1de;
+}
+.ri:hover,
+.ri:focus-visible {
+  background: #f1f0ec24;
+}
+.rail :focus-visible {
+  outline: 2px solid var(--sun);
+  outline-offset: -2px;
+}
+.ri[aria-current='page'],
+.gbar .ri[aria-pressed='true'] {
+  color: var(--night);
+  background: var(--ink);
+}
+.tip {
+  background: var(--red);
+  color: #fff;
+  border-radius: 999px;
+  padding: var(--s2) 20px;
+  box-shadow: none;
+}
+.tip small {
+  color: #ffe3dd;
+}
+.tip::before {
+  background: var(--red);
+}
+
+/* ---- buttons ------------------------------------------------------------ */
+.pill,
+.about .pill {
+  border: 1.5px solid currentColor;
+  color: var(--ink);
+  font-weight: 500;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, scale 0.2s var(--out);
+}
+.pill:hover,
+.about .pill:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.pill:active {
+  scale: 0.96;
+}
+.pill.solid,
+.about .pill.solid,
+.pill.solid:disabled {
+  background: var(--btn);
+  border-color: var(--btn);
+  color: var(--btnink);
+}
+.pill.solid:hover,
+.about .pill.solid:hover {
+  background: var(--btnhover);
+  border-color: var(--btnhover);
+  color: var(--btnink);
+}
+a:hover > .pill.sm,
+.pill.sm:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.hplay {
+  background: var(--night);
+  color: var(--ink);
+}
+
+/* ---- photos tune in: two inks first, then their own colours ------------- */
+.js .develop {
+  opacity: 1;
+  filter: none;
+  transition: none;
+}
+.js .develop::before,
+.js .develop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  transition: opacity 1.3s ease 0.25s;
+}
+.js .develop {
+  isolation: isolate;
+}
+.js .develop::before {
+  background: var(--anil);
+  mix-blend-mode: lighten;
+}
+.js .develop::after {
+  background: url('/textures/grain.png'), #f4b8a6;
+  mix-blend-mode: multiply;
+}
+.js .develop img {
+  filter: grayscale(1) contrast(1.25);
+  transition: filter 1.3s ease 0.25s, transform 1.2s var(--out);
+}
+.js .develop.in::before,
+.js .develop.in::after {
+  opacity: 0;
+}
+.js .develop.in img {
+  filter: grayscale(0) contrast(1);
+}
+.rows .frame,
+.doors .frame,
+.covhero .wide,
+.wall button,
+.tile {
+  background: var(--anil);
+}
+
+/* ---- hero --------------------------------------------------------------- */
+.hero,
+.wlead {
+  background: var(--anil-deep);
+}
+.hero {
+  animation: poweron 0.9s var(--out) both;
+}
+@keyframes poweron {
+  from {
+    clip-path: inset(49.6% 12% 49.6% 12%);
+    filter: brightness(4) saturate(0);
+  }
+  45% {
+    clip-path: inset(49.2% 0 49.2% 0);
+    filter: brightness(3) saturate(0);
+  }
+}
+/* the words sit on indigo, and the lines of the tube run through it */
+.hero::after,
+.wlead::after {
+  background:
+    repeating-linear-gradient(0deg, #0c0b1326 0 1px, transparent 1px 4px),
+    linear-gradient(0deg, #12133fd9 0%, #12133f00 34%),
+    radial-gradient(85% 105% at 0% 100%, #12133ff2 0%, #12133fb8 45%, #12133f00 100%);
+}
+/* a change of photo is a change of channel */
+.slide {
+  transition: opacity 0.5s ease;
+}
+.slide.on img {
+  animation: channel 0.9s var(--out);
+}
+@keyframes channel {
+  0% {
+    filter: grayscale(1) contrast(1.6) brightness(1.5);
+    transform: translateY(-5%) scaleY(1.12);
+  }
+  30% {
+    filter: grayscale(1) contrast(1.4);
+    transform: translateY(1.4%) scaleY(1.03);
+  }
+  100% {
+    filter: none;
+    transform: none;
+  }
+}
+.herotext {
+  padding-bottom: clamp(48px, 8svh, 84px);
+}
+.herotext > div:first-child {
+  position: relative;
+  z-index: 0;
+}
+.herotext h1 {
+  position: relative;
+  z-index: 0;
+  width: fit-content;
+  max-width: 11ch;
+  font-size: min(var(--h1), 19svh);
+}
+.herotext .mk-orbit {
+  /* the title's box is wider than its lines, and the ring must stay off the photo's subject */
+  inset: -9% 9% -7% -11%;
+  rotate: -7deg;
+}
+.herotext p {
+  margin-top: var(--s5);
+  color: var(--ink);
+  font-size: 17px;
+}
+.cap {
+  color: var(--ink);
+}
+
+/* ---- ticker ------------------------------------------------------------- */
+.ticker {
+  position: relative;
+  overflow: hidden;
+  background: url('/textures/grain.png'), var(--red);
+  color: #fff;
+  font-size: clamp(15px, 1.5vw, 21px);
+  font-weight: 500;
+}
+.ticker > div {
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+  width: max-content;
+  padding: 0.95em 0;
+}
+.ticker .mk-flash {
+  width: 1.5em;
+  height: 1.5em;
+}
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .ticker > div {
+      animation: travel linear both;
+      animation-timeline: scroll();
+      animation-range: 0 220vh;
+    }
+  }
+}
+@keyframes travel {
+  to {
+    transform: translateX(-45%);
+  }
+}
+
+/* ---- work --------------------------------------------------------------- */
+.sechead p {
+  font-size: 17px;
+}
+.piece figcaption {
+  font-size: 15px;
+}
+.piece figcaption b {
+  font: 400 26px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+}
+
+/* ---- services on red ---------------------------------------------------- */
+.svsum {
+  border: 0;
+  background: url('/textures/grain.png'), var(--red);
+}
+.svlead p {
+  font-size: 17px;
+}
+.covrows {
+  border-top-width: 1.5px;
+}
+.covrows a {
+  position: relative;
+  transition: color 0.25s, padding 0.5s var(--out);
+}
+/* the row under the pointer lights up like the channel that is on */
+.covrows a::before {
+  content: '';
+  position: absolute;
+  inset: -1px calc(var(--s5) * -1) 0;
+  z-index: 0;
+  border-radius: 14px;
+  background: var(--hot, #fff);
+  transform: scaleY(0);
+  transition: transform 0.35s var(--out);
+}
+.covrows a > * {
+  position: relative;
+  z-index: 1;
+  transition: color 0.2s;
+}
+.covrows h3 {
+  font-size: clamp(42px, 4.8vw, 76px);
+}
+.covrows .from .money {
+  font-size: clamp(34px, 3.4vw, 54px);
+}
+.covrows .line {
+  font-size: 15px;
+}
+.others .covrows {
+  --hot: var(--red);
+}
+@media (hover: hover) {
+  .covrows a:hover::before {
+    transform: none;
+  }
+  .covrows a:hover > *,
+  .covrows a:hover .money {
+    color: var(--red);
+  }
+  .others .covrows a:hover > *,
+  .others .covrows a:hover .money {
+    color: #fff;
+  }
+  .covrows a:hover .ar {
+    border-color: currentColor;
+  }
+}
+.covrows a:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 6px;
+}
+
+/* ---- about on indigo ---------------------------------------------------- */
+.about {
+  position: relative;
+  background: url('/textures/grain.png'), var(--anil);
+}
+.about h1 {
+  font-size: var(--h1);
+}
+.about .in.solo > div {
+  grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
+}
+.about .mk-post {
+  justify-self: end;
+  margin-top: var(--s5);
+}
+@media (max-width: 860px) {
+  .about .in.solo > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.about p {
+  font-size: clamp(18px, 1.5vw, 21px);
+}
+.me {
+  background: var(--anil-deep);
+}
+.aboutmain {
+  padding-top: 0;
+}
+.aboutpage {
+  padding-top: var(--pagetop);
+}
+
+/* ---- footer ------------------------------------------------------------- */
+.sfoot {
+  position: relative;
+  border: 0;
+  background: var(--night);
+  /* clear of the curve of the glass at the very end */
+  padding-bottom: calc(var(--s7) + 12px);
+}
+/* a test card closes the programme */
+.bars {
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(18px, 2.4vw, 34px);
+  background: linear-gradient(
+    90deg,
+    var(--red) 0 25%,
+    var(--sun) 0 50%,
+    var(--sky) 0 75%,
+    var(--anil) 0
+  );
+}
+.sfoot {
+  padding-top: calc(var(--section) + 34px);
+}
+.fask p {
+  margin-top: var(--s5);
+  font-size: 17px;
+}
+.fways b {
+  font-size: 17px;
+}
+.base .sig {
+  width: clamp(140px, 15vw, 220px);
+}
+.base .key svg {
+  color: inherit;
+}
+.base li a {
+  color: var(--ink);
+}
+
+/* ---- services pages ----------------------------------------------------- */
+.svhero p,
+.sintro {
+  font-size: clamp(17px, 1.4vw, 20px);
+}
+.doors h2 {
+  font-size: clamp(42px, 3.8vw, 60px);
+}
+.doors .from .money {
+  font-size: 40px;
+}
+/* without photos, each door is a drenched card of its own ink */
+.doors.plain {
+  gap: var(--grid);
+}
+.doors.plain li {
+  padding: var(--s5) var(--s5) var(--s6);
+  min-height: clamp(340px, 34vw, 470px);
+  border: 0;
+  border-radius: 14px;
+  background: url('/textures/grain.png'), var(--bg);
+  color: var(--ink);
+  transition: translate 0.5s var(--out);
+}
+.doors.plain li:hover {
+  translate: 0 -8px;
+}
+.doors.plain li:nth-child(4n + 1) {
+  --bg: var(--red);
+  --ink: #fff;
+  --mute: #ffe3dd;
+  --title: #fff;
+}
+.doors.plain li:nth-child(4n + 2) {
+  --bg: var(--anil);
+  --ink: #f1f0ec;
+  --mute: #c6cbef;
+  --title: #f1f0ec;
+}
+.doors.plain li:nth-child(4n + 3) {
+  --bg: var(--sun);
+  --mute: #40304a;
+  --title: var(--ink);
+}
+.doors.plain li:nth-child(4n) {
+  --bg: var(--sky);
+  --mute: #2e2f58;
+  --title: var(--ink);
+}
+.doors.plain h2 {
+  font-size: clamp(48px, 4.7vw, 76px);
+}
+.doors.plain a:focus-visible {
+  outline-offset: 10px;
+}
+.incl {
+  border-block: 1.5px solid var(--ink);
+}
+.incl .money {
+  font-size: clamp(52px, 5.4vw, 88px);
+  line-height: 0.9;
+  color: var(--red);
+}
+.incl p {
+  font-size: 15px;
+}
+.covhero .from .money {
+  font-size: 52px;
+}
+/* the narrow figures need air after the small word before them */
+.from .money {
+  margin-left: 0.12em;
+}
+.launch {
+  border-color: currentColor;
+}
+/* packages: three slips of card on the paper */
+.tiers {
+  gap: var(--grid);
+  border: 0;
+}
+.tier,
+.tier:first-child {
+  padding: var(--s6);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.tier + .tier {
+  border-left: 1px solid var(--line);
+}
+.tier h3 {
+  color: var(--ink);
+  font: 400 32px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+}
+.tier .money.big {
+  font-size: clamp(76px, 7.4vw, 120px);
+  line-height: 0.85;
+  color: var(--red);
+}
+.tier ul {
+  font-size: 15px;
+}
+.how dt {
+  font: 400 27px/1.05 var(--display);
+  font-variation-settings: 'opsz' 24;
+}
+.travel ul {
+  border-top: 1.5px solid var(--ink);
+}
+
+/* ---- portfolio ---------------------------------------------------------- */
+.wlead-tx p {
+  color: var(--ink);
+}
+.chip {
+  color: var(--ink);
+}
+.wseries {
+  padding-top: var(--s6);
+}
+.wcap {
+  color: #f1f0ec;
+  background: linear-gradient(to top, #12133fe6, #12133f00);
+}
+.wcap b {
+  font: 400 26px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+}
+.wcap i {
+  color: #dcdff5;
+}
+
+/* ---- client access on red ----------------------------------------------- */
+.access {
+  background: url('/textures/grain.png'), var(--red);
+}
+.access .safe {
+  inset: auto auto -34vmin -30vmin;
+  width: 110vmin;
+  aspect-ratio: 1;
+  background: #b0130a;
+  mask: url('/brand/flash.svg') center / contain no-repeat;
+  -webkit-mask: url('/brand/flash.svg') center / contain no-repeat;
+}
+.acc h1 {
+  max-width: 11ch;
+  font-size: clamp(64px, 8.6vw, 132px);
+}
+.acc .lede {
+  font-size: 18px;
+}
+.card {
+  position: relative;
+  color-scheme: light;
+  --ink: #15142b;
+  --mute: #55546b;
+  --edge: #6b6a80;
+  --btn: var(--red);
+  --btnink: #fff;
+  --btnhover: var(--red-hover);
+  color: var(--ink);
+  background: var(--bone) url('/textures/paper.png') 0 0 / 640px;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: 0 30px 60px -24px #4a0400b3;
+}
+.card label {
+  font: 400 34px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+}
+.boxes input {
+  background: #fff;
+  color: var(--red);
+  height: 76px;
+  border: 1.5px solid var(--edge);
+  border-radius: 10px;
+  font: 400 44px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+}
+.boxes input:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px #c9180e40;
+}
+.lost {
+  position: absolute;
+  right: 10vw;
+  bottom: 12vh;
+  width: min(34vw, 380px);
+  height: auto;
+}
+
+/* ---- the reveal and the client's gallery -------------------------------- */
+.reveal {
+  background: var(--night);
+}
+.rtext {
+  background: linear-gradient(0deg, #12133fe6, #12133f00);
+}
+.rtext .who {
+  font-size: clamp(72px, 13vw, 200px);
+}
+.reveal .enter {
+  background: var(--red);
+  border-color: var(--red);
+  color: #fff;
+}
+.room {
+  min-height: 100svh;
+  background: var(--bg);
+}
+.ghead {
+  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(92px, 10vw, 136px));
+}
+.ghead h1 {
+  font-size: clamp(60px, 9vw, 136px);
+}
+.bar {
+  background: #0c0b13f2;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.menu,
+.sheet,
+.selbar {
+  background: var(--panel);
+}
+.sheet {
+  border-radius: 14px;
+}
+.sheet h3 {
+  font-size: 44px;
+}
+.sortby option {
+  background: var(--panel);
+}
+.tile[data-sel] {
+  background: #35344a;
+}
+.tile[data-sel] .pick {
+  background: var(--red);
+  border-color: #fff;
+  color: #fff;
+}
+.badge {
+  background: var(--red);
+  color: #fff;
+}
+.arrow,
+.ib {
+  color: #f1f0ec;
+}
+
+/* ---- the quote and the terms -------------------------------------------- */
+.qwork {
+  color: var(--paperink);
+  border-radius: 14px;
+}
+.qtop h3 {
+  font-size: clamp(34px, 3.8vw, 50px);
+  color: var(--ink);
+}
+.qwork h3 {
+  font-size: 34px;
+  color: var(--ink);
+}
+.qprice b {
+  font: 400 38px/1 var(--display);
+}
+.qtotals .big dt {
+  font: 400 40px/1 var(--display);
+}
+.qtotals .big dd {
+  font: 400 clamp(54px, 7vw, 84px) / 0.9 var(--display);
+  color: var(--red);
+}
+.qstate {
+  border-radius: 14px;
+}
+.terms li::marker {
+  color: var(--red);
+  font-weight: 600;
+}
+.terms li {
+  padding-left: var(--s2);
+}
+
+/* ---- phones ------------------------------------------------------------- */
+@media (max-width: 900px) {
+  .ri.key {
+    color: #d3d1de;
+  }
+  .ri[aria-current='page'].key {
+    color: var(--night);
+    background: var(--ink);
+  }
+  /* the page may end in black, so the space kept for the dock is black too */
+  body {
+    padding-bottom: 0;
+  }
+  .sfoot {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 112px);
+  }
+  .room,
+  .quote,
+  .access {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 112px);
+  }
+}
+@media (max-width: 600px) {
+  .top,
+  .top.solid {
+    padding-top: calc(env(safe-area-inset-top, 0px) + 22px);
+  }
+  .top .brand {
+    font-size: 25px;
+    padding-inline: 16px;
+  }
+  .boxes {
+    gap: 6px;
+  }
+  .boxes input {
+    height: 62px;
+    font-size: 36px;
+  }
+  .herotext .mk-orbit {
+    inset: -8% 2% -6% -5%;
+  }
+}
+
+/* where the words follow the photo, keep the title on the first screen */
+@media (max-width: 600px), (max-width: 900px) and (orientation: portrait) {
+  .hslides {
+    height: 52svh;
+  }
+  .wlead-ph {
+    height: 60svh;
+  }
+  .herotext {
+    padding-bottom: var(--s7);
+  }
+}
+@media (max-width: 900px) and (min-width: 561px) {
+  .doors.plain {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .doors.plain li {
+    min-height: 0;
+  }
+  .doors.plain .from {
+    margin-top: var(--s6);
+  }
+}
+
+@media print {
+  .screen {
+    display: none;
+  }
+  body {
+    background: #fff;
+  }
+}

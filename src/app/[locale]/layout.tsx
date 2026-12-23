@@ -4,19 +4,21 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { display, text } from '@/app/fonts';
+import { siteDisplay, siteText } from '@/app/fonts';
 import { TopBar } from '@/components/site/TopBar';
 import { Rail } from '@/components/site/Rail';
+import { Screen } from '@/components/site/retro/Screen';
 import { currentGallery } from '@/lib/session';
 import { env } from '@/lib/env';
 import '../tokens.css';
 import './site.css';
 import './quote.css';
+import './retro.css';
 
 export const dynamic = 'force-dynamic';
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0a',
+  themeColor: '#0c0b13',
   viewportFit: 'cover',
 };
 
@@ -40,12 +42,13 @@ export default async function LocaleLayout({ children, params }: { children: Rea
 
   return (
     // The inline script marks that JS runs, so photos only start dark when they can develop.
-    <html lang={locale} className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={`${siteDisplay.variable} ${siteText.variable}`} suppressHydrationWarning>
       <body>
         <Script id="js-flag" strategy="beforeInteractive">
           {"document.documentElement.classList.add('js')"}
         </Script>
         <NextIntlClientProvider>
+          <Screen />
           <TopBar />
           <Rail gallery={g ? { name: g.album.name, count: g.album.photoCount } : null} />
           {children}

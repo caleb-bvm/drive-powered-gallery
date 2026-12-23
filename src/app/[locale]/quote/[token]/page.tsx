@@ -32,8 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   return { title: q ? t('metaTitle', { number: q.number }) : t('fallbackTitle'), robots: { index: false, follow: false } };
 }
 
-/* Greys for the "where your money goes" bar, lightest first. Strictly black and white. */
-const SHADES = ['#f5f5f5', '#c9c9c9', '#9b9b9b', '#727272', '#525252', '#3a3a3a', '#2a2a2a'];
+/* The colours of the "where your money goes" bar, in order. */
+const SHADES = ['#c9180e', '#23267a', '#e9a23b', '#7f97de', '#0c0b13', '#ee8f7c', '#b9c3ea'];
 
 export default async function QuotePage({ params }: { params: Promise<{ locale: string; token: string }> }) {
   const { locale, token } = await params;

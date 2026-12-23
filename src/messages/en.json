@@ -44,6 +44,7 @@
     "contactText": "Hi Caleb, I'm writing from your website.",
     "seeAllWork": "See more photos",
     "aboutMore": "About me",
+    "craft": "Photography",
     "photoCount": "{n, plural, one {# photograph} other {# photographs}}",
     "seriesLabel": "Series",
     "openPhoto": "View full screen"

@@ -1,6 +1,6 @@
 /*
  * The client's quote and the terms page.
- * Same darkroom: black and white, Castoro for display, Archivo for text.
+ * Colours and type come from retro.css.
  */
 
 /* ---- quote (the client's private page) ---------------------------------- */
@@ -54,17 +54,16 @@
   font-size: 22px;
 }
 .qwork .small {
-  color: #6a6a6a;
+  color: var(--mute);
   font-size: 14px;
   margin: var(--s1) 0 var(--s4);
 }
-/* On white paper the greys run from black to light, so the swatches are inverted */
+/* the swatches come from the page (SHADES) */
 .qbar {
   display: flex;
   height: 18px;
-  border: 1px solid #fff;
+  border: 0;
   overflow: hidden;
-  filter: invert(1);
 }
 .qbar span {
   flex-basis: 0;
@@ -88,13 +87,12 @@
 .qlegend i {
   width: 14px;
   height: 14px;
-  border: 1px solid #fff;
-  filter: invert(1);
+  border: 0;
   align-self: center;
 }
 .qlegend small {
   grid-column: 2 / -1;
-  color: #6a6a6a;
+  color: var(--mute);
 }
 .qitems {
   margin-top: var(--section);

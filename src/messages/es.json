@@ -44,6 +44,7 @@
     "contactText": "Hola Caleb, te escribo desde tu sitio.",
     "seeAllWork": "Ver más fotos",
     "aboutMore": "Conóceme",
+    "craft": "Fotografía",
     "photoCount": "{n, plural, one {# fotografía} other {# fotografías}}",
     "seriesLabel": "Series",
     "openPhoto": "Ver en pantalla completa"
