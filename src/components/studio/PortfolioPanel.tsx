@@ -4,6 +4,7 @@ import type { Img, SiteContent } from '@/lib/content-types';
 import { wallItems, type PagePhoto, type WallSource } from '@/lib/portfolio';
 import { isMediaSrc, mediaUrl } from '@/lib/site-images';
 import { Pair } from './SiteEditor';
+import { ratioVar } from '@/components/site/PhotoRows';
 
 const SOURCE: Record<WallSource, string> = {
   work: 'Selected work',
@@ -57,7 +58,7 @@ export function PortfolioPanel({
   const own = c.portfolio.photos;
 
   const addButton = (label: string) => (
-    <label className="pill solid" style={{ cursor: 'pointer' }}>
+    <label className="pill solid">
       {busy ? 'Uploading…' : label}
       <input
         type="file"
@@ -86,12 +87,12 @@ export function PortfolioPanel({
           <div>
             <h2>The wall</h2>
             <p>
-              {shown.length} of {all.length} photos shown, in this order. The first one opens the page full screen.
+              {shown.length} of {all.length} photos shown, in this order. The first one opens the page.
             </p>
           </div>
           <div className="acts">
             {addButton('Add photos')}
-            <a className="pill quiet" href="/portafolio" target="_blank" rel="noopener">
+            <a className="pill" href="/portafolio" target="_blank" rel="noopener">
               View page
             </a>
           </div>
@@ -129,7 +130,7 @@ export function PortfolioPanel({
             })}
           </ul>
         )}
-        <p className="small" style={{ marginTop: 14 }}>
+        <p className="small">
           Photos also come from{' '}
           <button className="linkish" onClick={() => onTab('work')}>
             Selected work
@@ -147,7 +148,7 @@ export function PortfolioPanel({
         <p>For work that isn&apos;t a series or on the cover. They follow the selected work on the wall.</p>
         {own.map((o, i) => (
           <div className="item" key={o.img.src}>
-            <div className="im">
+            <div className="im" style={ratioVar(o.img)}>
               <img src={thumb(o.img)} alt="" />
             </div>
             <Pair label="Caption" v={o.caption} on={(v) => set((d) => (d.portfolio.photos[i].caption = v))} />
@@ -170,7 +171,7 @@ export function PortfolioPanel({
             </div>
           </div>
         ))}
-        <div style={{ marginTop: 16 }}>{addButton(own.length ? 'Add more photos' : 'Add photos')}</div>
+        <div>{addButton(own.length ? 'Add more photos' : 'Add photos')}</div>
       </section>
     </>
   );

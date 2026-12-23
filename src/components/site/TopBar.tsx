@@ -96,7 +96,6 @@ export function TopBar({ gallery }: { gallery: { name: string; count: number } |
         <Link href={hrefIn('es')} locale="es" aria-current={locale === 'es'} lang="es" scroll={false}>
           ES
         </Link>
-        <span aria-hidden="true">/</span>
         <Link href={hrefIn('en')} locale="en" aria-current={locale === 'en'} lang="en" scroll={false}>
           EN
         </Link>

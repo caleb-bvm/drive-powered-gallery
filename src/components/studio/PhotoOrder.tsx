@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { resetOrder, saveOrder } from '@/app/studio/actions';
 import { SaveBar } from './SaveBar';
+import { IconLeft, IconRight } from '@/components/icons';
 
 export interface OrderItem {
   id: string;
@@ -242,11 +243,11 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
         <h2>Photo order</h2>
         <span className="small">{custom ? 'Your order' : 'Drive order, by file name'}</span>
       </div>
-      <p className="small" style={{ margin: '-4px 0 14px' }}>
+      <p className="small">
         Drag photos to change the order clients see. On a phone, press and hold a photo, then drag. Or tap one and use the arrows.
       </p>
       {tabs.length > 1 && (
-        <div className="seg" style={{ marginBottom: 14 }}>
+        <div className="seg">
           {tabs.map((t) => (
             <button key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => (setTab(t.id), setPicked(null))}>
               {t.name} <small>{groups[t.id]?.length ?? 0}</small>
@@ -265,10 +266,10 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
                 To start
               </button>
               <button type="button" className="copy" aria-label="Move earlier" disabled={at <= 0} onClick={() => nudge(at - 1)}>
-                ←
+                <IconLeft />
               </button>
               <button type="button" className="copy" aria-label="Move later" disabled={at >= ids.length - 1} onClick={() => nudge(at + 1)}>
-                →
+                <IconRight />
               </button>
               <button type="button" className="copy" disabled={at >= ids.length - 1} onClick={() => nudge(ids.length - 1)}>
                 To end
@@ -319,13 +320,13 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
         label="Save order"
         note="Photo order changed. Clients see it once you save."
       />
-      <div className="acts" style={{ marginTop: 14 }}>
-        {custom && !dirty && (
+      {custom && !dirty && (
+        <div className="acts">
           <button type="button" className="pill quiet" onClick={() => setAskReset(true)}>
             Back to Drive order
           </button>
-        )}
-      </div>
+        </div>
+      )}
       {askReset && (
         <div className="confirm on">
           Puts every chapter back in file-name order, as in Drive. Your order is lost.

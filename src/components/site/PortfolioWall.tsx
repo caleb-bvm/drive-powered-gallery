@@ -6,6 +6,8 @@ import { Link } from '@/i18n/navigation';
 import type { Img } from '@/lib/content-types';
 import type { GPhoto } from '@/lib/gallery-types';
 import { isMediaSrc, mediaUrl } from '@/lib/site-images';
+import { photoRows, ratioOf } from '@/lib/photo-rows';
+import { ratioVar } from './PhotoRows';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
 import { Viewer } from './Viewer';
@@ -26,11 +28,10 @@ export interface WallSeries {
 const VIEWER_STATE = 'mgWall';
 const FIRST = 24;
 const STEP = 18;
-const ratioOf = (img: Img) => (img.w > 0 && img.h > 0 ? Math.min(2.4, Math.max(0.5, img.w / img.h)) : 1.5);
 
 /**
- * The portfolio as one wall of prints: the first landscape opens the page full
- * bleed with the title on it, the rest follow in justified rows that keep each
+ * The portfolio as one wall of prints: the first landscape opens the page,
+ * whole, with the title on it, the rest follow in justified rows that keep each
  * photo's shape, and more develop as you scroll. Any print opens full screen.
  */
 export function PortfolioWall({
@@ -53,7 +54,14 @@ export function PortfolioWall({
   // The first photo opens the page (picked in the Studio, else the first landscape); the wall keeps the rest in order.
   const order = photos;
   const lead = order[0];
-  const rest = order.slice(1);
+  const rest = useMemo(() => order.slice(1), [order]);
+  // rows come from the whole list, so the ones already on screen stay put as more appear
+  const rows = useMemo(() => photoRows(rest.map((p) => ratioOf(p.img)), 3), [rest]);
+  // phones group the same photos in smaller rows; each one carries its share of the width
+  const onPhone = useMemo(() => {
+    const ratios = rest.map((p) => ratioOf(p.img));
+    return photoRows(ratios, 1.4).flatMap((row) => row.items.map((i) => ({ '--part': ratios[i] / row.sum, '--gaps': row.items.length - 1 })));
+  }, [rest]);
 
   const [shown, setShown] = useState(FIRST);
   const end = useRef<HTMLDivElement>(null);
@@ -111,9 +119,9 @@ export function PortfolioWall({
 
   return (
     <>
-      <header className="wlead">
+      <header className="wlead" style={ratioVar(lead.img)}>
         <button className="wlead-ph" onClick={() => show(0)} aria-label={`${openLabel}: ${lead.title}`}>
-          <SiteImage img={lead.img} alt="" sizes="100vw" quality={84} priority />
+          <SiteImage img={lead.img} alt="" fit="contain" sizes={`(max-width: 600px) 100vw, min(100vw, ${Math.round(92 * ratioOf(lead.img))}vh)`} quality={82} priority />
         </button>
         <div className="wlead-tx gut">
           <h1>{title}</h1>
@@ -130,31 +138,36 @@ export function PortfolioWall({
           <ul>
             {series.map((s) => (
               <li key={s.slug}>
-                <Link href={{ pathname: '/work/[slug]', params: { slug: s.slug } }}>{s.title}</Link>
+                <Link className="chip" href={{ pathname: '/work/[slug]', params: { slug: s.slug } }}>{s.title}</Link>
               </li>
             ))}
           </ul>
         </nav>
       )}
 
-      <ul className="wall">
-        {rest.slice(0, shown).map((p, k) => {
-          const r = ratioOf(p.img);
-          return (
-            <li key={p.img.src + k} style={{ '--r': r } as React.CSSProperties}>
-              <button onClick={() => show(k + 1)} aria-label={`${openLabel}: ${p.title}`}>
-                <Develop className="frame">
-                  <SiteImage img={p.img} alt="" sizes={`(max-width: 640px) ${r >= 1 ? 100 : 50}vw, ${Math.round(r * 26)}vw`} quality={80} />
-                </Develop>
-                <span className="wcap">
-                  <b>{p.title}</b>
-                  {p.meta && <i>{p.meta}</i>}
-                </span>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="wall">
+        {rows
+          .filter((row) => row.items[0] < shown)
+          .map((row) => (
+            <div key={row.items[0]} className="wrow">
+              {row.items.map((k) => {
+                const p = rest[k];
+                const r = ratioOf(p.img);
+                return (
+                  <button key={p.img.src + k} style={{ ...ratioVar(p.img), ...onPhone[k] } as React.CSSProperties} onClick={() => show(k + 1)} aria-label={`${openLabel}: ${p.title}`}>
+                    <Develop className="frame">
+                      <SiteImage img={p.img} alt="" sizes={`(max-width: 640px) ${r >= 1 ? 100 : 50}vw, ${Math.ceil((90 * r) / row.sum)}vw`} quality={80} />
+                    </Develop>
+                    <span className="wcap">
+                      <b>{p.title}</b>
+                      {p.meta && <i>{p.meta}</i>}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ))}
+      </div>
       <div ref={end} aria-hidden />
 
       {open !== null &&

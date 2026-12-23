@@ -151,7 +151,6 @@
       "deposit": "A refundable 25% deposit holds your date."
     },
     "seePackages": "See packages and prices",
-    "closeText": "Not sure which one? Tell me the date, the place and how many hours you have in mind, and I'll put together a quote with every line spelled out.",
     "ask": "Ask for {name}",
     "askText": "Hi Caleb, I'm interested in the {name} package for {group}.",
     "hoursLine": "{hours} hours of coverage",

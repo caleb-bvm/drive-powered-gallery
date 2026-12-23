@@ -36,12 +36,20 @@ export function ServicesList({ services, costs }: { services: Service[]; costs: 
           <section key={g.id} className="step">
             <div className="row">
               <h2>{g.es}</h2>
-              <Link className="pill quiet" href={`/studio/services/new?group=${g.id}`}>
+              <Link className="pill sm" href={`/studio/services/new?group=${g.id}`}>
                 Add to {g.en.toLowerCase()}
               </Link>
             </div>
             <div className="scroll">
               <table className="svct">
+                <colgroup>
+                  <col />
+                  <col style={{ width: 200 }} />
+                  <col style={{ width: 130 }} />
+                  <col style={{ width: 130 }} />
+                  <col style={{ width: 150 }} />
+                  <col style={{ width: 84 }} />
+                </colgroup>
                 <thead>
                   <tr>
                     <th>Service</th>

@@ -11,7 +11,7 @@ import { IconArrow } from '@/components/icons';
 import { getCosts, listServices } from '@/lib/catalog';
 
 /** How much of the work the cover page shows; the rest lives on /portafolio. */
-const PREVIEW = 4;
+const PREVIEW = 5;
 
 /** The cover page: a taste of each part of the site, each leading to its own page. */
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {

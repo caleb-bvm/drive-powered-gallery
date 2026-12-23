@@ -158,7 +158,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
               </div>
             </div>
           </div>
-          <div className="bi" style={{ marginTop: 16 }}>
+          <div className="bi">
             <div className="f">
               <label htmlFor="nes">
                 <b>ES</b> Name
@@ -305,21 +305,25 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
         )}
         {!dirty && <p className="small savedline">All changes saved</p>}
         {s.id && (
-          <div className="acts" style={{ marginTop: 12, justifyContent: 'center' }}>
-            {confirmDel ? (
-              <>
-                <button className="pill" onClick={del} disabled={pending}>
-                  Delete for good
+          <div className="panel">
+            <h2>Delete service</h2>
+            <p className="small">Quotes already made keep it.</p>
+            <div className="acts">
+              {confirmDel ? (
+                <>
+                  <button className="pill" onClick={del} disabled={pending}>
+                    Delete for good
+                  </button>
+                  <button className="pill quiet" onClick={() => setConfirmDel(false)}>
+                    Keep
+                  </button>
+                </>
+              ) : (
+                <button className="pill quiet" onClick={() => setConfirmDel(true)}>
+                  Delete
                 </button>
-                <button className="pill quiet" onClick={() => setConfirmDel(false)}>
-                  Keep
-                </button>
-              </>
-            ) : (
-              <button className="pill quiet" onClick={() => setConfirmDel(true)}>
-                Delete service
-              </button>
-            )}
+              )}
+            </div>
           </div>
         )}
       </aside>

@@ -45,7 +45,7 @@ export default async function QuotesPage() {
         </div>
       )}
       {quotes.length ? (
-        <div className="scroll" style={{ paddingBottom: 120 }}>
+        <div className="scroll">
           <table className="qtable">
             <thead>
               <tr>

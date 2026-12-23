@@ -151,7 +151,6 @@
       "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
     },
     "seePackages": "Ver paquetes y precios",
-    "closeText": "¿No sabes cuál elegir? Cuéntame la fecha, el lugar y cuántas horas imaginas, y te armo una cotización con cada línea detallada.",
     "ask": "Pedir {name}",
     "askText": "Hola Caleb, me interesa el paquete {name} de {group}.",
     "hoursLine": "{hours} horas de cobertura",

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { albumState, fmt, stateLabel, type AlbumState } from '@/lib/studio-format';
 import { useToast } from './Toast';
@@ -76,9 +77,7 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
             <article
               key={a.id}
               className="print"
-              tabIndex={0}
               onClick={() => router.push(`/studio/albums/${a.id}`)}
-              onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && router.push(`/studio/albums/${a.id}`)}
             >
               <div className={`cv${s === 'closed' ? ' closed' : ''}`}>
                 {a.cover && <img src={a.cover} alt="" />}
@@ -90,8 +89,11 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
                   {a.category}
                   {a.eventDate ? `, ${fmt(a.eventDate)}` : ''}. {a.photoCount} photos
                 </div>
-                <div className="row">
-                  <span className="code">{a.code}</span>
+                <span className="code">{a.code}</span>
+                <div className="acts">
+                  <Link className="pill sm" href={`/studio/albums/${a.id}`} aria-label={`Manage ${a.name}`} onClick={(e) => e.stopPropagation()}>
+                    Manage
+                  </Link>
                   <button
                     className="copy"
                     onClick={(e) => {

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 
 /** Prints develop out of black as they scroll into view. */
-export function Develop({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+export function Develop({ children, className = '', style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
@@ -22,7 +22,7 @@ export function Develop({ children, className = '' }: { children: React.ReactNod
     return () => io.disconnect();
   }, []);
   return (
-    <div ref={ref} className={`develop ${className}`}>
+    <div ref={ref} className={`develop ${className}`} style={style}>
       {children}
     </div>
   );

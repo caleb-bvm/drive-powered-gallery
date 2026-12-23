@@ -11,6 +11,7 @@ import { CodeField } from './CodeField';
 import { PhotoOrder } from './PhotoOrder';
 import { useToast } from './Toast';
 import { useUnsavedGuard } from './SaveBar';
+import { IconLeft } from '@/components/icons';
 
 interface Props {
   siteUrl: string;
@@ -112,31 +113,29 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
     );
 
   return (
-    <main>
-      <div className="band">
-        <div className="gut">
-          <div>
-            <h1>{a.name}</h1>
-            <div className="meta">
-              {categoryLabel(a.eventType, 'en', categories)}
-              {a.eventDate ? `, ${fmt(a.eventDate)}` : ''}
-              {a.place ? `. ${a.place}` : ''}. {stateLabel(a)}.
-            </div>
-          </div>
-          <div className="acts">
-            <button className="pill" disabled={pending} onClick={() => run(() => sync(a.id), (r) => `Drive checked: ${r.added} new, ${r.removed} removed, ${r.changed} updated`)}>
-              Sync from Drive
-            </button>
-            <a className="pill solid" href={`/acceso#${code}`} target="_blank" rel="noopener">
-              Open as client
-            </a>
-          </div>
+    <main className="gut">
+      <Link className="pill sm back" href="/studio">
+        <IconLeft />
+        All albums
+      </Link>
+      <div className="head">
+        <div>
+          <h1>{a.name}</h1>
+          <p>
+            {categoryLabel(a.eventType, 'en', categories)}
+            {a.eventDate ? `, ${fmt(a.eventDate)}` : ''}
+            {a.place ? `. ${a.place}` : ''}. {stateLabel(a)}.
+          </p>
+        </div>
+        <div className="acts">
+          <button className="pill" disabled={pending} onClick={() => run(() => sync(a.id), (r) => `Drive checked: ${r.added} new, ${r.removed} removed, ${r.changed} updated`)}>
+            Sync from Drive
+          </button>
+          <a className="pill solid" href={`/acceso#${code}`} target="_blank" rel="noopener">
+            Open as client
+          </a>
         </div>
       </div>
-      <div className="gut">
-        <Link className="back" href="/studio">
-          ← All albums
-        </Link>
         {error && !ask && (
           <div className="err alert" role="alert">
             <span>{error}</span>
@@ -145,8 +144,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
             </button>
           </div>
         )}
-      </div>
-      <div className="dgrid gut">
+      <div className="dgrid">
         <div>
           {(s === 'processing' || s === 'error') && (
             <div className="panel">
@@ -189,7 +187,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                 Copy file names
               </button>
             </div>
-            <p className="small" style={{ margin: '-4px 0 14px' }}>
+            <p className="small">
               Useful for prints or an album layout.
             </p>
             {favPhotos.length ? (
@@ -250,12 +248,12 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                 Copy
               </button>
             </div>
-            <p className="small" style={{ margin: '12px 0 0' }}>
+            <p className="small">
               {s === 'closed'
                 ? `Closed. The code no longer works. Reopen to give access until ${fmt(new Date(Date.now() + 30 * 864e5))}.`
                 : `Works until ${fmt(a.expiresAt)}, ${daysLeft(a.expiresAt)} days from today.`}
             </p>
-            <div className="acts" style={{ marginTop: 14 }}>
+            <div className="acts">
               <button className="pill" disabled={pending} onClick={() => run(() => extend(a.id, 30), s === 'closed' ? 'Gallery reopened for 30 days' : 'Extended 30 days')}>
                 {s === 'closed' ? 'Reopen for 30 days' : 'Extend 30 days'}
               </button>
@@ -270,7 +268,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
               'rotate',
               <>
                 The current code stops working on every device that used it. Send the client the new one.
-                <div style={{ marginTop: 10 }}>
+                <div>
                   <CodeField
                     id="rcode"
                     label="New code"
@@ -307,11 +305,11 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                 </div>
               </>,
             )}
-            <div style={{ marginTop: 18, paddingTop: 14, borderTop: '1px solid var(--line)' }}>
+            <div className="sub stack">
               <div className="row">
                 <span className="lbl">Guest code (view only)</span>
                 {guestCode ? (
-                  <span className="row" style={{ gap: 8 }}>
+                  <span className="row">
                     <span className="code">{guestCode}</span>
                     <button className="copy" onClick={() => copy(guestCode, 'Guest code')}>
                       Copy
@@ -321,7 +319,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                   <span className="small">None</span>
                 )}
               </div>
-              <div className="acts" style={{ marginTop: 10 }}>
+              <div className="acts">
                 <button className="pill quiet" onClick={() => (setAsk('guest'), setError(''))}>
                   {guestCode ? 'Change guest code' : 'Add guest code'}
                 </button>
@@ -335,7 +333,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                 'guest',
                 <>
                   Guests can look and heart favourites, but not download.
-                  <div style={{ marginTop: 10 }}>
+                  <div>
                     <CodeField
                       id="gcode"
                       label="Guest code"
@@ -377,7 +375,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
               </button>
             </div>
             {ask === 'edit' ? (
-              <div style={{ display: 'grid', gap: 12 }}>
+              <div className="stack">
                 <div className="f">
                   <label htmlFor="enm">Names on the reveal</label>
                   <input id="enm" value={edit.name} maxLength={60} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
@@ -400,9 +398,9 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                   </span>
                   <button type="button" className="sw" role="switch" aria-checked={edit.allowZip} onClick={() => setEdit({ ...edit, allowZip: !edit.allowZip })} />
                 </div>
-                <div>
+                <div className="f">
                   <span className="lbl">Email language</span>
-                  <div className="seg" style={{ marginTop: 8 }}>
+                  <div className="seg">
                     <button type="button" aria-pressed={edit.emailLang === 'es'} onClick={() => setEdit({ ...edit, emailLang: 'es' })}>
                       Español
                     </button>
@@ -411,9 +409,9 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                     </button>
                   </div>
                 </div>
-                <div>
+                <div className="f">
                   <span className="lbl">Cover</span>
-                  <div className="covers" style={{ marginTop: 8 }}>
+                  <div className="covers">
                     {photos.map((p) => (
                       <button key={p.id} type="button" className="thumb" aria-pressed={edit.coverPhotoId === p.id} aria-label={`Use ${p.name} as cover`} onClick={() => setEdit({ ...edit, coverPhotoId: p.id })}>
                         <img src={p.thumb} alt="" loading="lazy" />
@@ -427,39 +425,42 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                 </button>
               </div>
             ) : (
-              <p className="small" style={{ margin: 0 }}>
+              <p className="small">
                 Drive folder &quot;{a.driveFolderName}&quot;. Email in {a.emailLang === 'en' ? 'English' : 'Spanish'}. {a.allowZip ? 'ZIP downloads on.' : 'ZIP downloads off.'}
               </p>
             )}
-            <div style={{ marginTop: 14 }}>
-              <button className="pill quiet" onClick={() => (setAsk('delete'), setError(''))}>
-                Delete album
-              </button>
-              {confirmBox(
-                'delete',
-                <>
-                  Deletes the album, its codes, previews, favourites and activity from the site. Your photos in Drive are not touched.
-                  <div className="acts">
-                    <button
-                      className="pill solid"
-                      disabled={pending}
-                      onClick={() =>
-                        start(async () => {
-                          const r = await removeAlbum(a.id);
-                          if (!r.ok) return setError(r.error);
-                          router.push('/studio');
-                        })
-                      }
-                    >
-                      Delete it
-                    </button>
-                    <button className="pill quiet" onClick={() => setAsk(null)}>
-                      Cancel
-                    </button>
-                  </div>
-                </>,
-              )}
-            </div>
+          </div>
+
+          <div className="panel">
+            <h2>Delete album</h2>
+            <p className="small">Takes the album and its codes off the site. Your photos in Drive stay.</p>
+            <button className="pill quiet" onClick={() => (setAsk('delete'), setError(''))}>
+              Delete album
+            </button>
+            {confirmBox(
+              'delete',
+              <>
+                Deletes the album, its codes, previews, favourites and activity from the site. Your photos in Drive are not touched.
+                <div className="acts">
+                  <button
+                    className="pill solid"
+                    disabled={pending}
+                    onClick={() =>
+                      start(async () => {
+                        const r = await removeAlbum(a.id);
+                        if (!r.ok) return setError(r.error);
+                        router.push('/studio');
+                      })
+                    }
+                  >
+                    Delete it
+                  </button>
+                  <button className="pill quiet" onClick={() => setAsk(null)}>
+                    Cancel
+                  </button>
+                </div>
+              </>,
+            )}
           </div>
         </div>
       </div>

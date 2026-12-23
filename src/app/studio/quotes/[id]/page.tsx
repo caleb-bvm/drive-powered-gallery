@@ -7,6 +7,7 @@ import { env } from '@/lib/env';
 import { addDays, todaySV } from '@/lib/pricing';
 import type { Quote } from '@/lib/sales-types';
 import { QuoteBuilder } from '@/components/studio/QuoteBuilder';
+import { IconLeft } from '@/components/icons';
 
 export const metadata = { title: 'Quote' };
 
@@ -46,8 +47,9 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   }
   return (
     <main className="gut">
-      <Link className="back" href="/studio/quotes">
-        ← Quotes
+      <Link className="pill sm back" href="/studio/quotes">
+        <IconLeft />
+        Quotes
       </Link>
       <div className="head">
         <div>

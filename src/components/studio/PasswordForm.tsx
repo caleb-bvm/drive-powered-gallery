@@ -12,7 +12,7 @@ export function PasswordForm({ autoFocus = true }: { autoFocus?: boolean }) {
         <input id="pw" name="password" type="password" autoComplete="current-password" required autoFocus={autoFocus} />
       </div>
       {state?.error && <p className="err">{state.error}</p>}
-      <button className="pill solid" type="submit" disabled={pending} style={{ justifyContent: 'center' }}>
+      <button className="pill solid" type="submit" disabled={pending}>
         Sign in
       </button>
     </form>

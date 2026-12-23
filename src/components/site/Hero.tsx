@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import type { Img } from '@/lib/content-types';
-import { focusPosition } from '@/lib/site-images';
+import { ratioOf } from '@/lib/photo-rows';
 import { IconPause, IconPlay } from '@/components/icons';
 import { glideToSection } from './glide';
 import { SiteImage } from './SiteImage';
@@ -12,12 +12,8 @@ interface Slide {
   caption: string;
 }
 
-/*
- * The hero is never taller than a 3:2 frame (see .hero in site.css), so on a
- * phone it is at least 560 px tall and the photo is drawn 840 px wide; on
- * wider screens it spans the viewport.
- */
-const SIZES = '(max-width: 840px) 840px, 100vw';
+/** Photos are shown whole: as wide as the screen, or as its full height allows. */
+const sizesFor = (img: Img) => `(max-width: 600px) 100vw, min(100vw, ${Math.round(100 * ratioOf(img))}vh)`;
 const EVERY_MS = 6000;
 
 /**
@@ -78,19 +74,21 @@ export function Hero({
   };
 
   return (
-    <section className="hero" aria-label={label}>
+    // the frame fits the tallest photo, so the page below never moves as they change
+    <section className="hero" aria-label={label} style={{ '--r': Math.min(...slides.map((s) => ratioOf(s.img))) } as React.CSSProperties}>
+      <div className="hslides">
       {slides.map((s, n) => (
         <div
           key={s.img.src + n}
           className={`slide${n === i ? ' on' : ''}`}
           aria-hidden={n !== i}
-          style={{ transformOrigin: focusPosition(s.img.focus) }}
         >
           {n < mounted && (
             <SiteImage
               img={s.img}
               alt={s.caption}
-              sizes={SIZES}
+              fit="contain"
+              sizes={sizesFor(s.img)}
               preload={n === 0}
               fetchPriority={n === 0 ? 'high' : 'low'}
               loading={n === 0 ? undefined : 'eager'}
@@ -100,12 +98,13 @@ export function Hero({
           )}
         </div>
       ))}
+      </div>
       <div className="herotext gut">
         <div>
           <h1>{title}</h1>
           {line && <p>{line}</p>}
           <a
-            className="seework"
+            className="pill"
             href="#series"
             onClick={(e) => {
               e.preventDefault();

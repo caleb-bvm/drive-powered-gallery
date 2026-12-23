@@ -19,12 +19,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
     <main className="login">
       <div className="sheet">
         <h3>Studio</h3>
-        <p className="small" style={{ margin: 0 }}>
+        <p className="small">
           Caleb&apos;s Gallery, private.
         </p>
         {e && ERRORS[e] && <p className="err">{ERRORS[e]}</p>}
         {on.google && (
-          <a className="pill solid" href="/api/auth/google" style={{ width: '100%', justifyContent: 'center', marginTop: 18 }}>
+          <a className="pill solid" href="/api/auth/google">
             Sign in with Google
           </a>
         )}
@@ -33,7 +33,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
         {on.dev && (
           <form action={devLogin}>
             <p className="small">Development mode: no Google client or password is configured yet.</p>
-            <button className="pill solid" type="submit" style={{ width: '100%', justifyContent: 'center' }}>
+            <button className="pill solid" type="submit">
               Enter the Studio
             </button>
           </form>

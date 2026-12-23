@@ -148,7 +148,7 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
         <h2>Add a note</h2>
         <p>Quotes already sent keep the notes they had.</p>
         <NoteFields d={draft} set={setDraft} idp="new" />
-        <div className="acts" style={{ marginTop: 14 }}>
+        <div className="acts">
           <button className="pill solid" onClick={add} disabled={pending || !draft.titleEs.trim()}>
             Add note
           </button>

@@ -5,9 +5,10 @@ import { COVERAGES, coverageSlug, inSentence, type CoverageId } from '@/lib/cove
 import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
-import { IconArrow, IconWhatsApp } from '@/components/icons';
+import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
+import { PhotoRows, ratioVar } from './PhotoRows';
 
 type Props = {
   services: Service[];
@@ -162,28 +163,10 @@ async function Travel({ lang }: { lang: Lang }) {
   );
 }
 
-async function Close({ phone }: { phone: string }) {
-  const t = await getTranslations('services');
-  return (
-    <div className="svclose">
-      <p>{t('closeText')}</p>
-      <div className="svacts">
-        <a className="pill solid" href={whatsappLink(phone, t('ctaText'))} target="_blank" rel="noopener noreferrer">
-          <IconWhatsApp />
-          {t('cta')}
-        </a>
-        <Link className="pill" href="/terms">
-          {t('terms')}
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 /* --------------------------------------------------------------- /servicios */
 
-/** /servicios: what is always included, a door to each coverage, then the close. */
-export async function ServicesIndex({ services, lang, phone, launchLabel }: Props) {
+/** /servicios: a door to each coverage, then what all of them include. The footer closes with the way to ask. */
+export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props, 'phone'>) {
   const t = await getTranslations('services');
   const list = await Promise.all(
     coverages(services).map(async (c) => ({
@@ -200,7 +183,6 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
         <h1>{t('title')}</h1>
         <p>{t('lede')}</p>
       </header>
-      <Included />
       <ul className={`doors${withPhotos ? '' : ' plain'}`}>
         {list.map((c) => {
           const name = groupName(c.id, lang);
@@ -208,7 +190,7 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
             <li key={c.id}>
               <Link href={coverageHref(c.id, lang)}>
                 {withPhotos && (
-                  <Develop className="frame">
+                  <Develop className="frame" style={ratioVar(COVERAGE_PHOTOS[c.id].card!)}>
                     <SiteImage img={COVERAGE_PHOTOS[c.id].card!} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
                   </Develop>
                 )}
@@ -218,7 +200,7 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
                   {launchLabel && <em className="launch">{t('launch')}</em>}
                 </p>
                 <p className="line">{c.line}</p>
-                <span className="more">
+                <span className="pill sm">
                   {t('packages')}
                   <IconArrow />
                 </span>
@@ -227,14 +209,14 @@ export async function ServicesIndex({ services, lang, phone, launchLabel }: Prop
           );
         })}
       </ul>
-      <Close phone={phone} />
+      <Included />
     </div>
   );
 }
 
 /* ------------------------------------------------------ /servicios/[coverage] */
 
-/** One coverage: its packages side by side, what it includes, how I work, and its photos when there are any. */
+/** One coverage: its packages side by side, its photos when there are any, what it includes and how I work. */
 export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; notes: ValueNote[] }) {
   const t = await getTranslations('services');
   const list = services.filter((s) => s.group === id);
@@ -250,7 +232,8 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
     <div className="svpage cov view-in">
       <header className={`covhero gut${photos.wide ? '' : ' plain'}`}>
         <div>
-          <Link className="back small" href="/services">
+          <Link className="pill sm" href="/services">
+            <IconLeft />
             {t('allServices')}
           </Link>
           <h1>{name}</h1>
@@ -261,7 +244,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
           <p className="line">{line}</p>
         </div>
         {photos.wide && (
-          <Develop className="frame wide">
+          <Develop className="frame wide" style={ratioVar(photos.wide)}>
             <SiteImage img={photos.wide} alt={t('photoAlt', { group: name, n: 1 })} sizes="(max-width: 860px) 100vw, 60vw" quality={82} priority />
           </Develop>
         )}
@@ -287,7 +270,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
                     ))}
                   </ul>
                 )}
-                <a className="go" href={whatsappLink(phone, t('askText', { name: pkg, group: inSentence(name) }))} target="_blank" rel="noopener noreferrer">
+                <a className="pill sm" href={whatsappLink(phone, t('askText', { name: pkg, group: inSentence(name) }))} target="_blank" rel="noopener noreferrer">
                   {t('ask', { name: pkg })}
                   <IconArrow />
                 </a>
@@ -296,6 +279,20 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
           })}
         </div>
       </section>
+
+      {photos.more.length > 0 && (
+        <section className="gut covphotos" aria-label={name}>
+          <PhotoRows photos={photos.more}>
+            {(img, i, sizes) => (
+              <div key={img.src + i} style={ratioVar(img)}>
+                <Develop className="frame">
+                  <SiteImage img={img} alt={t('photoAlt', { group: name, n: i + 2 })} sizes={sizes} quality={80} />
+                </Develop>
+              </div>
+            )}
+          </PhotoRows>
+        </section>
+      )}
 
       <div className="gut">
         <Included local={id === 'retratos'} />
@@ -317,20 +314,10 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
         </section>
       )}
 
-      {photos.more.length > 0 && (
-        <section className="gut covphotos" aria-label={name}>
-          {photos.more.map((img, i) => (
-            <Develop key={img.src + i} className={`frame ${img.w >= img.h ? 'land' : 'port'}`}>
-              <SiteImage img={img} alt={t('photoAlt', { group: name, n: i + 2 })} sizes="(max-width: 860px) 100vw, 45vw" quality={80} />
-            </Develop>
-          ))}
-        </section>
-      )}
-
       <div className="gut">
         {others.length > 0 && (
           <nav className="others" aria-label={t('otherCoverages')}>
-            <p className="small">{t('otherCoverages')}</p>
+            <h2>{t('otherCoverages')}</h2>
             <ul className="covrows">
               {others.map((c) => (
                 <li key={c.id}>
@@ -349,7 +336,6 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
             </ul>
           </nav>
         )}
-        <Close phone={phone} />
       </div>
     </div>
   );

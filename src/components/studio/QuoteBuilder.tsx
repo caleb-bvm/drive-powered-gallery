@@ -328,7 +328,7 @@ export function QuoteBuilder({
                         {low && r.fromCents !== null && ` · Type the real price (from ${formatUsd(r.fromCents)}) and describe it below.`}
                       </span>
                       <span className="acts">
-                        <button type="button" className="pill tiny quiet" onClick={() => setRow(r.key, { open: !r.open })} aria-expanded={r.open}>
+                        <button type="button" className="pill sm" onClick={() => setRow(r.key, { open: !r.open })} aria-expanded={r.open}>
                           {r.open ? 'Close text' : 'Edit text'}
                         </button>
                         <button type="button" className="ib" aria-label="Move up" disabled={i === 0} onClick={() => move(r.key, -1)}>
@@ -386,7 +386,7 @@ export function QuoteBuilder({
               })}
             </ol>
           )}
-          <div className="f" style={{ marginTop: 16 }}>
+          <div className="f">
             <label htmlFor="qadd">Add a line</label>
             <select id="qadd" value={pick} onChange={(e) => add(e.target.value)}>
               <option value="">Choose a service…</option>
@@ -506,7 +506,7 @@ export function QuoteBuilder({
         {saved.id && !dirty && <p className="small savedline">All changes saved</p>}
 
         {saved.id && saved.token && (
-          <div className="panel" style={{ marginTop: 20 }}>
+          <div className="panel">
             <h2>Send</h2>
             <p className="small">
               {expired ? 'Expired. Move “Valid until” forward and save to send it again.' : STATUS[saved.status]}
@@ -515,7 +515,7 @@ export function QuoteBuilder({
             </p>
             {dirty && <p className="hint bad">Save your changes before sending.</p>}
             <input className="bsearch" readOnly value={url} aria-label="Private link" onFocus={(e) => e.currentTarget.select()} />
-            <div className="acts" style={{ marginTop: 12 }}>
+            <div className="acts">
               <a
                 className="pill solid"
                 aria-disabled={dirty}
@@ -566,7 +566,13 @@ export function QuoteBuilder({
                 </button>
               )}
             </div>
-            <div className="acts" style={{ marginTop: 16 }}>
+          </div>
+        )}
+        {saved.id && (
+          <div className="panel">
+            <h2>Delete quote</h2>
+            <p className="small">The client’s link stops working.</p>
+            <div className="acts">
               {confirmDel ? (
                 <>
                   <button className="pill" onClick={del} disabled={pending}>
@@ -578,7 +584,7 @@ export function QuoteBuilder({
                 </>
               ) : (
                 <button className="pill quiet" onClick={() => setConfirmDel(true)}>
-                  Delete quote
+                  Delete
                 </button>
               )}
             </div>

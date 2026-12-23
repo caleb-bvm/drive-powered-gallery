@@ -1,168 +1,53 @@
 /*
- * Services on the main page, the client's quote and the terms page.
+ * The client's quote and the terms page.
  * Same darkroom: black and white, Castoro for display, Archivo for text.
  */
 
-/* ---- services and prices (main page) ------------------------------------ */
-.svgrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: clamp(20px, 3vw, 40px);
-}
-.svgroup {
-  border-top: 1px solid var(--ink);
-  padding-top: 16px;
-}
-.svhead {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-.svhead h2,
-.svhead h3 {
-  font-size: 30px;
-}
-/* what every coverage includes, right under the page lede */
-.svincl {
-  margin: 0 0 clamp(36px, 5vw, 64px);
-  padding: 18px 0 20px;
-  border-block: 1px solid var(--line);
-}
-.svincl h2 {
-  font: 600 13px/1.4 var(--text);
-  color: var(--ink);
-  margin: 0 0 12px;
-}
-.svincl ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-  gap: 10px clamp(20px, 3vw, 40px);
-}
-.svincl li {
-  color: var(--mute);
-  font-size: 15px;
-  line-height: 1.45;
-}
-.svhead span {
-  color: var(--mute);
-  font-size: 14px;
-}
-.svhead em,
-.svgroup em.pop {
-  font-style: normal;
-  font-size: 11px;
-  font-weight: 600;
-  border: 1px solid #555;
-  border-radius: 999px;
-  padding: 1px 8px;
-  margin-left: 8px;
-  color: var(--ink);
-  white-space: nowrap;
-}
-.svgroup ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.svgroup li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-}
-.svgroup li b {
-  font-weight: 500;
-}
-.svgroup li small {
-  display: block;
-  color: var(--mute);
-  font-size: 13px;
-  margin-top: 2px;
-}
-.svprice {
-  font: 500 22px/1.1 var(--display);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-.svprice small {
-  font: 13px/1 var(--text);
-  color: var(--mute);
-}
-.svnote {
-  margin: 24px 0 0;
-  max-width: 70ch;
-  color: var(--mute);
-  font-size: 14px;
-}
-.svcta {
-  display: flex;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-top: 20px;
-}
-.svgrid + .svcta {
-  margin-top: 32px;
-}
-/* a borderless pill that wraps under the main button keeps its text on the same left edge */
-@media (max-width: 600px) {
-  .svcta .pill.quiet {
-    padding-inline: 0;
-  }
-}
-
 /* ---- quote (the client's private page) ---------------------------------- */
 .quote {
-  max-width: 1040px;
-  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 12vw, 140px));
-  padding-bottom: 120px;
+  max-width: calc(860px + 2 * var(--side));
+  padding-top: var(--pagetop);
+  padding-bottom: var(--section);
 }
 .quote .eyebrow {
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--mute);
-  margin: 0 0 14px;
+  margin: 0 0 var(--s4);
 }
 .qhero h1 {
-  font-size: clamp(40px, 6vw, 80px);
+  font-size: var(--h1);
 }
 .qmeta {
   color: var(--mute);
-  margin: 14px 0 0;
+  margin: var(--s4) 0 0;
 }
 .qstate {
-  margin: 20px 0 0;
-  padding: 12px 16px;
+  margin: var(--s5) 0 0;
+  padding: var(--s3) var(--s4);
   border: 1px solid var(--ink);
   border-radius: 4px;
   max-width: 60ch;
 }
 .qmsg {
-  margin: 24px 0 0;
+  margin: var(--s5) 0 0;
   max-width: 62ch;
   font-size: 17px;
   white-space: pre-line;
 }
 .qwork {
-  margin-top: clamp(40px, 6vw, 72px);
+  margin-top: var(--section);
   padding: clamp(24px, 4vw, 40px);
   background: var(--paper);
   color: var(--paperink);
 }
 .qwork h2 {
-  font-size: clamp(28px, 3.6vw, 44px);
+  font-size: var(--h2);
   max-width: 22ch;
 }
 .qwork .lede {
-  margin: 14px 0 28px;
+  margin: var(--s4) 0 var(--s6);
   max-width: 60ch;
 }
 .qwork h3 {
@@ -171,7 +56,7 @@
 .qwork .small {
   color: #6a6a6a;
   font-size: 14px;
-  margin: 4px 0 14px;
+  margin: var(--s1) 0 var(--s4);
 }
 /* On white paper the greys run from black to light, so the swatches are inverted */
 .qbar {
@@ -187,17 +72,17 @@
 }
 .qlegend {
   list-style: none;
-  margin: 16px 0 0;
+  margin: var(--s4) 0 0;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
-  gap: 8px 24px;
+  gap: var(--s2) var(--s5);
   font-size: 14px;
 }
 .qlegend li {
   display: grid;
   grid-template-columns: 14px minmax(0, 1fr) auto;
-  gap: 2px 10px;
+  gap: 2px var(--s3);
   align-items: baseline;
 }
 .qlegend i {
@@ -212,21 +97,21 @@
   color: #6a6a6a;
 }
 .qitems {
-  margin-top: clamp(40px, 6vw, 72px);
+  margin-top: var(--section);
 }
 .qitems > h2 {
-  font-size: clamp(30px, 4vw, 48px);
-  margin-bottom: 20px;
+  font-size: var(--h2);
+  margin-bottom: var(--s5);
 }
 .qitem {
   border-top: 1px solid var(--line);
-  padding: 24px 0;
+  padding: var(--s5) 0;
 }
 .qtop {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 16px;
+  gap: var(--s4);
 }
 .qtop h3 {
   font-size: clamp(24px, 3vw, 34px);
@@ -246,15 +131,15 @@
 }
 .qdesc {
   color: var(--mute);
-  margin: 8px 0 0;
+  margin: var(--s2) 0 0;
   max-width: 62ch;
   white-space: pre-line;
 }
 .qcols {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 16px 40px;
-  margin-top: 16px;
+  gap: var(--s4) var(--s7);
+  margin-top: var(--s4);
 }
 .qcols h4 {
   font-size: 13px;
@@ -262,11 +147,11 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--mute);
-  margin: 0 0 8px;
+  margin: 0 0 var(--s2);
 }
 .qinc {
   margin: 0;
-  padding-left: 18px;
+  padding-left: var(--s4);
 }
 .qinc li {
   margin: 3px 0;
@@ -277,13 +162,13 @@
   font-size: 14px;
 }
 .qhours td {
-  padding: 5px 0;
+  padding: var(--s1) 0;
   border-bottom: 1px solid var(--line);
 }
 .qhours td + td {
   text-align: right;
   white-space: nowrap;
-  padding-left: 12px;
+  padding-left: var(--s3);
   font-variant-numeric: tabular-nums;
 }
 .qhours tr.sum td {
@@ -292,10 +177,10 @@
 }
 .qwhy {
   list-style: none;
-  margin: 16px 0 0;
+  margin: var(--s4) 0 0;
   padding: 0;
   display: grid;
-  gap: 6px;
+  gap: var(--s2);
   font-size: 14px;
   color: var(--mute);
 }
@@ -305,7 +190,7 @@
 }
 .qtotals {
   border-top: 1px solid var(--ink);
-  padding-top: 20px;
+  padding-top: var(--s5);
 }
 .qtotals dl {
   margin: 0 0 0 auto;
@@ -314,8 +199,8 @@
 .qtotals dl div {
   display: flex;
   justify-content: space-between;
-  gap: 16px;
-  padding: 8px 0;
+  gap: var(--s4);
+  padding: var(--s2) 0;
 }
 .qtotals dt small {
   display: block;
@@ -330,7 +215,7 @@
 .qtotals .big {
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  padding: 14px 0;
+  padding: var(--s4) 0;
   align-items: baseline;
 }
 .qtotals .big dt {
@@ -341,7 +226,7 @@
 }
 .qtotals > .small {
   text-align: right;
-  margin: 14px 0 0;
+  margin: var(--s4) 0 0;
   color: var(--mute);
   font-size: 13px;
 }
@@ -353,13 +238,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
-  gap: 12px;
-  margin-top: 40px;
+  gap: var(--s3);
+  margin-top: var(--s7);
 }
 .qaccept {
   flex-basis: 100%;
   display: grid;
-  gap: 6px;
+  gap: var(--s2);
   justify-items: start;
 }
 .qaccept .small {
@@ -370,24 +255,24 @@
 
 /* ---- terms ---------------------------------------------------------------- */
 .terms {
-  max-width: 760px;
-  padding-top: calc(env(safe-area-inset-top, 0px) + clamp(96px, 12vw, 140px));
-  padding-bottom: 120px;
+  max-width: calc(760px + 2 * var(--side));
+  padding-top: var(--pagetop);
+  padding-bottom: var(--section);
 }
 .terms h1 {
-  font-size: clamp(40px, 6vw, 72px);
-  margin-bottom: 16px;
+  font-size: var(--h1);
+  margin-bottom: var(--s4);
 }
 .terms .small {
   color: var(--mute);
   font-size: 14px;
 }
 .terms ol {
-  padding-left: 22px;
-  margin: 28px 0;
+  padding-left: var(--s5);
+  margin: var(--s6) 0;
 }
 .terms li {
-  margin: 10px 0;
+  margin: var(--s3) 0;
 }
 
 /* ---- printing the quote (Print or save as PDF) ---------------------------- */

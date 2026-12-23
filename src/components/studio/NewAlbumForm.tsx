@@ -204,9 +204,9 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
               setCodeOk(s.ok);
             }}
           />
-          <div style={{ marginTop: 18 }}>
+          <div className="f">
             <span className="lbl">Gallery stays open</span>
-            <div className="seg" style={{ marginTop: 8 }}>
+            <div className="seg">
               {[
                 [30, '30 days'],
                 [60, '60 days'],
@@ -218,15 +218,15 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
                 </button>
               ))}
             </div>
-            <p className="small" style={{ margin: '8px 0 0' }}>
+            <p className="small">
               Closes on {fmt(expires)} if you publish today.
             </p>
           </div>
-          <div style={{ marginTop: 10 }}>
+          <div>
             <Toggle label='Allow "Download all"' hint="Full ZIP in parts of about 2 GB" on={allowZip} set={setAllowZip} />
             <Toggle label="Guest code" hint="A second, view-only code for family and friends" on={guestOn} set={setGuestOn} />
             {guestOn && (
-              <div style={{ padding: '14px 0', borderBottom: '1px solid var(--line)' }}>
+              <div className="togglebody">
                 <CodeField
                   id="gcode"
                   label="Guest code"
@@ -243,9 +243,9 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
             )}
             <Toggle label="Reminder email" hint="7 days before the gallery closes (once email sending is set up)" on={reminder} set={setReminder} />
           </div>
-          <div style={{ marginTop: 18 }}>
+          <div className="f">
             <span className="lbl">Email language</span>
-            <div className="seg" style={{ marginTop: 8 }}>
+            <div className="seg">
               <button type="button" aria-pressed={emailLang === 'es'} onClick={() => setEmailLang('es')}>
                 Español
               </button>
@@ -284,9 +284,9 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
             {publishing.status === 'processing' || !publishing.id ? (
               <>
                 <h3>Publishing</h3>
-                <div className="small">
+                <p className="small">
                   {pct < 95 ? 'Reading the originals from Drive, making web previews, stripping location data' : 'Saving the album'}
-                </div>
+                </p>
                 <div className="prog">
                   <i style={{ width: `${pct}%` }} />
                 </div>
@@ -297,7 +297,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
                   <span>{pct}%</span>
                 </div>
                 <p className="small">You can leave this page; publishing continues in the background.</p>
-                <div className="acts" style={{ marginTop: 12 }}>
+                <div className="acts">
                   {publishing.id && (
                     <a className="pill" href={`/studio/albums/${publishing.id}`}>
                       Open album
@@ -314,11 +314,11 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
                 {publishing.err ? (
                   <p className="err">{publishing.err}</p>
                 ) : (
-                  <p className="small" style={{ margin: 0 }}>
+                  <p className="small">
                     Send this to the client. The code works until {fmt(expires)}.
                   </p>
                 )}
-                <div className="codebox" style={{ marginTop: 16 }}>
+                <div className="codebox">
                   <span className="code">{code}</span>
                 </div>
                 <div className="mail">{mail}</div>

@@ -2,13 +2,14 @@
 
 import { useId, useMemo, useState, useTransition } from 'react';
 import { saveSite, uploadImage } from '@/app/studio/actions';
-import { slugify, type Bi, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
-import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
+import { slugify, type Bi, type Img, type Piece, type SiteContent } from '@/lib/content-types';
+import { isMediaSrc, mediaUrl } from '@/lib/site-images';
 import type { Category } from '@/lib/categories';
 import { useToast } from './Toast';
 import { PortfolioPanel } from './PortfolioPanel';
 import { SaveBar } from './SaveBar';
 import type { PagePhoto } from '@/lib/portfolio';
+import { ratioVar } from '@/components/site/PhotoRows';
 
 const TABS = [
   ['hero', 'Hero'],
@@ -85,33 +86,31 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
         ))}
       </div>
       {error && <p className="err">{error}</p>}
-      <div style={{ paddingBottom: 160 }}>
+      <div className="editor">
         {tab === 'hero' && (
           <>
             <section className="step">
               <h2>Opening text</h2>
               <p>Large title over the slideshow.</p>
               <Pair label="Title" v={c.hero.title} on={(v) => set((d) => (d.hero.title = v))} />
-              <div style={{ height: 12 }} />
               <Pair label="Line under the title" area v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
             </section>
             <section className="step">
               <h2>Slideshow</h2>
-              <p>Crossfades every 6 seconds, in this order. Made for 3:2 camera photos: wide screens show nearly the whole frame, phones show a crop. Click a photo to mark what must stay in frame.</p>
+              <p>Crossfades every 6 seconds, in this order. Every photo is shown whole, whatever its proportions. Horizontal ones fill more of a computer screen.</p>
               {c.hero.slides.map((s, i) => (
                 <div className="item" key={s.img.src + i}>
                   <ImageSlot
                     img={s.img}
                     busy={uploading === `hero${i}`}
                     onFile={(f) => upload(`hero${i}`, f, (img) => set((d) => (d.hero.slides[i].img = img)))}
-                    onFocus={(focus) => set((d) => (d.hero.slides[i].img.focus = focus))}
                   />
                   <Pair label="Caption" v={s.caption} on={(v) => set((d) => (d.hero.slides[i].caption = v))} />
                   <Order i={i} n={c.hero.slides.length} onMove={(dd) => set((d) => (d.hero.slides = move(d.hero.slides, i, dd)))} onRemove={c.hero.slides.length > 1 ? () => set((d) => d.hero.slides.splice(i, 1)) : undefined} />
                 </div>
               ))}
-              <div style={{ marginTop: 16 }}>
-                <label className="pill" style={{ cursor: 'pointer' }}>
+              <div>
+                <label className="pill">
                   {uploading === 'hero-new' ? 'Uploading…' : 'Add a slide'}
                   <input type="file" accept="image/*" hidden onChange={(e) => upload('hero-new', e.target.files?.[0], (img) => set((d) => d.hero.slides.push({ img, caption: { es: '', en: '' } })))} />
                 </label>
@@ -123,7 +122,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
         {tab === 'work' && (
           <section className="step">
             <h2>Selected work</h2>
-            <p>The first 4 pieces show on the home page, the first one largest. Every piece and its series photos also go on the Portfolio. Click a photo to mark what must stay in frame when it&apos;s cropped.</p>
+            <p>The first 5 pieces show on the home page, each photo whole, in rows that adapt to their proportions. Every piece and its series photos also go on the Portfolio.</p>
             <Pair label="Line beside the heading on the home page" v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
             {c.work.pieces.map((w, i) => (
               <div className="item" key={w.img.src + i}>
@@ -131,9 +130,8 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                   img={w.img}
                   busy={uploading === `work${i}`}
                   onFile={(f) => upload(`work${i}`, f, (img) => set((d) => (d.work.pieces[i].img = img)))}
-                  onFocus={(focus) => set((d) => (d.work.pieces[i].img.focus = focus))}
                 />
-                <div style={{ display: 'grid', gap: 12 }}>
+                <div className="stack">
                   <Pair label="Title" v={w.title} on={(v) => set((d) => (d.work.pieces[i].title = v))} />
                   <Pair label="Type and year" v={w.meta} list={listId} on={(v) => set((d) => (d.work.pieces[i].meta = v))} />
                   <SeriesFields
@@ -148,8 +146,8 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                 <Order i={i} n={c.work.pieces.length} onMove={(dd) => set((d) => (d.work.pieces = move(d.work.pieces, i, dd)))} onRemove={c.work.pieces.length > 1 ? () => set((d) => d.work.pieces.splice(i, 1)) : undefined} />
               </div>
             ))}
-            <div style={{ marginTop: 16 }}>
-              <label className="pill" style={{ cursor: 'pointer' }}>
+            <div>
+              <label className="pill">
                 {uploading === 'work-new' ? 'Uploading…' : 'Add a piece'}
                 <input
                   type="file"
@@ -180,26 +178,26 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
             <h2>About</h2>
             <p>Your photo and two short paragraphs.</p>
             <div className="portrait">
-              <div className="ph">{c.about.portrait ? <img src={c.about.portrait.src} alt="" /> : 'No photo yet'}</div>
-              <div>
-                <label className="pill" style={{ cursor: 'pointer' }}>
+              <div className="ph" style={c.about.portrait ? ratioVar(c.about.portrait) : undefined}>{c.about.portrait ? <img src={c.about.portrait.src} alt="" /> : 'No photo yet'}</div>
+              <div className="stack">
+                <div className="acts">
+                <label className="pill">
                   {uploading === 'portrait' ? 'Uploading…' : c.about.portrait ? 'Replace portrait' : 'Upload portrait'}
                   <input type="file" accept="image/*" hidden onChange={(e) => upload('portrait', e.target.files?.[0], (img) => set((d) => (d.about.portrait = img)))} />
                 </label>
                 {c.about.portrait && (
-                  <button className="pill quiet" style={{ marginLeft: 8 }} onClick={() => set((d) => (d.about.portrait = null))}>
+                  <button className="pill" onClick={() => set((d) => (d.about.portrait = null))}>
                     Remove
                   </button>
                 )}
-                <p className="small" style={{ margin: '10px 0 0' }}>
-                  Portrait, 4:5. It&apos;s resized for the web; the original stays with you.
+                </div>
+                <p className="small">
+                  Shown whole, at its own proportions. It&apos;s resized for the web; the original stays with you.
                 </p>
               </div>
             </div>
             <Pair label="Title" v={c.about.title} on={(v) => set((d) => (d.about.title = v))} />
-            <div style={{ height: 12 }} />
             <Pair label="First paragraph" area v={c.about.p1} on={(v) => set((d) => (d.about.p1 = v))} />
-            <div style={{ height: 12 }} />
             <Pair label="Second paragraph" area v={c.about.p2} on={(v) => set((d) => (d.about.p2 = v))} />
           </section>
         )}
@@ -207,9 +205,9 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
         {tab === 'contact' && (
           <section className="step">
             <h2>Contact</h2>
-            <p>Shown in the footer. The Contact button opens an email to the address here.</p>
+            <p>Shown at the foot of every page. The Contact button opens WhatsApp with this phone number.</p>
             <Pair label="Heading" v={c.contact.heading} on={(v) => set((d) => (d.contact.heading = v))} />
-            <div className="fgrid" style={{ marginTop: 16 }}>
+            <div className="fgrid">
               {(
                 [
                   ['email', 'Email', 'email'],
@@ -278,56 +276,15 @@ export function Pair({ label, v, on, area, list }: { label: string; v: Bi; on: (
   );
 }
 
-function ImageSlot({
-  img,
-  busy,
-  onFile,
-  onFocus,
-}: {
-  img: Img;
-  busy: boolean;
-  onFile: (f: File | undefined) => void;
-  onFocus?: (f: Focus) => void;
-}) {
-  const thumb = isMediaSrc(img.src) ? mediaUrl(img.src, 640) : img.src;
-  const replace = (
-    <input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-  );
-  if (!onFocus)
-    return (
-      <label className="im" style={{ cursor: 'pointer' }} title="Replace image">
-        <img src={thumb} alt="" style={{ opacity: busy ? 0.3 : 1 }} />
-        {replace}
-      </label>
-    );
-
-  const f = img.focus ?? { x: 50, y: 50 };
-  const pick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    onFocus({ x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) });
-  };
+function ImageSlot({ img, busy, onFile }: { img: Img; busy: boolean; onFile: (f: File | undefined) => void }) {
   return (
     <div className="slot">
-      <button
-        type="button"
-        className="focus"
-        style={{ aspectRatio: `${img.w || 3} / ${img.h || 2}` }}
-        title="Click the part of the photo that must stay in frame"
-        aria-label="Set focus point"
-        onClick={pick}
-      >
-        <img src={thumb} alt="" style={{ opacity: busy ? 0.3 : 1 }} />
-        <span className="dot" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
-      </button>
-      <div className="crops" aria-hidden="true">
-        <span title="Phone">
-          <img src={thumb} alt="" style={{ objectPosition: focusPosition(img.focus) }} />
-        </span>
-        <small>Phone crop</small>
+      <div className="im" style={ratioVar(img)}>
+        <img src={isMediaSrc(img.src) ? mediaUrl(img.src, 640) : img.src} alt="" style={{ opacity: busy ? 0.3 : 1 }} />
       </div>
-      <label className="pill quiet tiny" style={{ cursor: 'pointer' }}>
-        {busy ? 'Uploading…' : 'Replace'}
-        {replace}
+      <label className="pill sm">
+        {busy ? 'Uploading…' : 'Replace photo'}
+        <input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       </label>
     </div>
   );
@@ -373,7 +330,7 @@ function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy: 
           ))}
         </ul>
       )}
-      <label className="pill tiny" style={{ cursor: 'pointer' }}>
+      <label className="pill sm">
         {busy ? 'Uploading…' : 'Add series photos'}
         <input
           type="file"
@@ -387,7 +344,7 @@ function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy: 
           }}
         />
       </label>
-      <p className="small" style={{ margin: 0 }}>Shown whole, in this order, one under the other or in pairs. 3:2 camera photos and portraits both work.</p>
+      <p className="small">Shown whole, in this order, in rows. Any proportion works.</p>
     </details>
   );
 }

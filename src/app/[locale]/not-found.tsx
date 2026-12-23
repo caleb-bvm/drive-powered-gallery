@@ -11,7 +11,7 @@ export default async function NotFound() {
         <div>
           <h1>{t('title')}</h1>
           <p className="lede">{t('text')}</p>
-          <p className="svcta" style={{ marginTop: 24 }}>
+          <p className="svacts">
             <Link className="pill solid" href="/">
               {t('home')}
             </Link>

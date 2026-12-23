@@ -3,6 +3,7 @@ import { display, text } from '@/app/fonts';
 import { getAdmin } from '@/lib/admin';
 import { StudioRail } from '@/components/studio/StudioRail';
 import { logout } from './actions';
+import '../tokens.css';
 import './studio.css';
 import './sales.css';
 
@@ -28,11 +29,11 @@ export default async function StudioLayout({ children }: { children: React.React
                 <span>Studio</span>
               </a>
               <div className="topacts">
-                <a className="pill quiet" href="/" target="_blank" rel="noopener">
+                <a className="pill sm" href="/" target="_blank" rel="noopener">
                   View site
                 </a>
                 <form action={logout}>
-                  <button className="logout" type="submit" title={admin.email}>
+                  <button className="pill sm" type="submit" title={admin.email}>
                     Sign out
                   </button>
                 </form>

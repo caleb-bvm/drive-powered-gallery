@@ -2,14 +2,15 @@
 
 import Image, { type ImageProps } from 'next/image';
 import type { Img } from '@/lib/content-types';
-import { focusPosition, isMediaSrc, mediaLoader } from '@/lib/site-images';
+import { isMediaSrc, mediaLoader } from '@/lib/site-images';
 
 /**
  * A Studio image filling its frame. Uploads are served from their pre-encoded
  * sizes (no resizing on request); the bundled samples go through next/image.
- * The focus point decides which part stays in frame when the photo is cropped.
+ * `fit="contain"` shows it whole inside a frame of another shape; elsewhere the
+ * frame takes the photo's own ratio, so nothing is ever cropped.
  */
-export function SiteImage({ img, style, ...rest }: Omit<ImageProps, 'src' | 'fill'> & { img: Img }) {
+export function SiteImage({ img, fit = 'cover', style, ...rest }: Omit<ImageProps, 'src' | 'fill'> & { img: Img; fit?: 'cover' | 'contain' }) {
   const media = isMediaSrc(img.src);
   return (
     <Image
@@ -18,7 +19,7 @@ export function SiteImage({ img, style, ...rest }: Omit<ImageProps, 'src' | 'fil
       fill
       loader={media ? mediaLoader : undefined}
       placeholder={img.blur ? (img.blur as `data:image/${string}`) : 'empty'}
-      style={{ objectPosition: focusPosition(img.focus), ...style }}
+      style={{ objectFit: fit, ...style }}
     />
   );
 }

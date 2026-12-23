@@ -2,9 +2,10 @@ import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { pick, type SiteContent } from '@/lib/content-types';
 import { PORTRAIT } from '@/lib/photos';
-import { coverScale } from '@/lib/site-images';
+import { ratioOf } from '@/lib/photo-rows';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconWhatsApp } from '@/components/icons';
+import { ratioVar } from './PhotoRows';
 import { SiteImage } from './SiteImage';
 
 /**
@@ -18,17 +19,16 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
   const p = (b: Parameters<typeof pick>[0]) => pick(b, locale);
   const portrait = PORTRAIT ?? c.about.portrait;
   const Title = full ? 'h1' : 'h2';
-  const k = portrait ? coverScale(portrait, 4 / 5) : 1;
 
   return (
     <section className={`about sec gut${full ? ' aboutpage' : ''}`} id="about">
       <div className={`in${portrait ? '' : ' solo'}`}>
         {portrait && (
-          <figure className="me">
+          <figure className="me" style={ratioVar(portrait)}>
             <SiteImage
               img={portrait}
               alt={t('portraitPlaceholder')}
-              sizes={`(max-width: 860px) ${Math.round(420 * k)}px, ${Math.round(42 * k)}vw`}
+              sizes={`(max-width: 860px) 100vw, min(42vw, ${Math.round(80 * ratioOf(portrait))}vh)`}
               priority={full}
             />
           </figure>
