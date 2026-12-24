@@ -1500,7 +1500,6 @@ a:hover > .pill.sm,
   .ghead .acts { justify-content: flex-start; }
 }
 @media (max-width: 600px) {
-  .piece figcaption { font-size: 15px; flex-wrap: wrap; }
   .acc { padding-top: var(--s9); }
   .boxes input { height: 54px; font-size: 24px; }
   .grid { gap: var(--s2); padding-top: var(--s3); }

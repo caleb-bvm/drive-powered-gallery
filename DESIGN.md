@@ -33,7 +33,8 @@ The flash (eight-point burst), the orbit around the opening title, the postmark 
 - The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The curved screen starts below it, and nothing in it floats over the content.
 - On a service page every kind of information has its own title and shape (`.block`): what is included is a slip of paper, how he works is a blue plate, the other coverages are small red and blue doors.
 - Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
-- A photo is a window, not a sticker: rounded corners (`--round`), a lit rim and inner shade (`.glass`), a blue shadow beneath (`--lift`), and a picture that drifts a little behind the frame on scroll.
+- A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a night-blue plate joined to its lower edge (`.piece`), never loose on the paper.
+- Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.
 - The curved glass and scan lines never cover a client's gallery or the viewer.
 
 ## Motion
