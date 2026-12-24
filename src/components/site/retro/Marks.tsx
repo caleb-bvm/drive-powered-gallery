@@ -1,6 +1,6 @@
 /*
  * The drawn marks of the site. The flash (an eight-point burst, as a camera
- * flash fires), the orbit that swings around a title, and the postmark.
+ * flash fires), the orbit that swings around a title, and the horizon that closes a page.
  */
 
 const BURST = (() => {
@@ -37,24 +37,13 @@ export const Orbit = ({ className = '' }: { className?: string }) => (
   </span>
 );
 
-/** A round postmark: words around the edge, his signature in the middle. It turns as the page scrolls. */
-export function Postmark({ words, className = '' }: { words: string[]; className?: string }) {
-  const line = words.map((w) => `${w}  •  `).join('');
-  return (
-    <span className={`mk-post ${className}`} aria-hidden="true">
-      <svg viewBox="0 0 200 200">
-        <defs>
-          <path id="post-ring" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0" />
-        </defs>
-        <circle cx="100" cy="100" r="97" />
-        <circle cx="100" cy="100" r="63" />
-        <text>
-          <textPath href="#post-ring" textLength="484" lengthAdjust="spacing">
-            {line}
-          </textPath>
-        </text>
-      </svg>
-      <i />
-    </span>
-  );
-}
+/** The edge of a dark planet with a red light coming over it. The end of a page sets behind it. */
+export const Horizon = () => (
+  <span className="mk-horizon" aria-hidden="true">
+    <svg viewBox="0 0 1440 60" preserveAspectRatio="none">
+      <path className="ground" d="M0 60Q720-50 1440 60Z" />
+      <path className="light" d="M0 60Q720-50 1440 60Q800-31 0 60Z" />
+    </svg>
+    <Flash />
+  </span>
+);

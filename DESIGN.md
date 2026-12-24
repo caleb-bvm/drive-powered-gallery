@@ -19,14 +19,18 @@ Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`.
 ## Type
 
 - Imbue, tall and narrow, for titles, names and prices. `opsz` stays at 42 or less so thin strokes hold on dark.
-- Archivo for text; its wide cut (`font-stretch: 125%`) for the ticker, the stamp and small labels.
+- Archivo for text; its wide cut (`font-stretch: 125%`) for the ticker and small labels.
 
 - Titles fill the space they have. A service card sizes its name and price from its own width (`cqi`), and a service page sizes its title from the letters in the name (`--fit`, set in `Services.tsx`), so neither leaves a hole on a large screen.
 - Reading text grows with the screen through `--read` and `--say`.
 
 ## Marks
 
-The flash (eight-point burst), the orbit around the opening title, the postmark with the BVM signature, and the red signal lines above the footer. All in `src/components/site/retro/`.
+The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
+
+## Footer
+
+The invitation on the left; on the right, three plates with every way to answer (`.fways`): WhatsApp on the light one, mail and Instagram on dark ones, each address in the display face at a size that fits it on one line, and red under the pointer. Then the signature, the access key and the small print. The links to the rest of the site are always the last thing on the page.
 
 ## Photos
 
@@ -40,4 +44,4 @@ The flash (eight-point burst), the orbit around the opening title, the postmark 
 
 ## Motion
 
-Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. The postmark moves only with the scroll. With reduced motion everything is still.
+Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. The star of the horizon lights up as the end of the page comes into view. With reduced motion everything is still.
