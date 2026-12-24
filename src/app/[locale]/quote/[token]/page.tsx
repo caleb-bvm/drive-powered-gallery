@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 /* The colours of the "where your money goes" bar, in order. */
-const SHADES = ['#c9180e', '#171c5c', '#e4746a', '#6e75b8', '#0d0f2b', '#f0aca5', '#b4b9de'];
+const SHADES = ['#c9180e', '#141312', '#e4746a', '#8b8884', '#7d0f08', '#c4c1bb', '#f0aca5'];
 
 export default async function QuotePage({ params }: { params: Promise<{ locale: string; token: string }> }) {
   const { locale, token } = await params;
