@@ -832,7 +832,7 @@ a:hover > .pill.sm,
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: clamp(28px, 3vw, 72px);
+  gap: clamp(14px, 1.2vw, 28px);
   padding: var(--in);
   border-radius: var(--round);
   background: var(--panel2);
@@ -856,12 +856,12 @@ a:hover > .pill.sm,
 .fways span {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: clamp(10px, 0.6vw, 14px);
 }
 .fways svg {
   flex: none;
-  width: 22px;
-  height: 22px;
+  width: clamp(26px, 1.4vw, 34px);
+  height: clamp(26px, 1.4vw, 34px);
 }
 .fways svg:last-child {
   margin-left: auto;
@@ -872,7 +872,7 @@ a:hover > .pill.sm,
   translate: 3px -3px;
 }
 .fways small {
-  font-size: clamp(14px, 0.85vw, 20px);
+  font-size: clamp(18px, 1.1vw, 27px);
   line-height: 1.3;
 }
 /* sized from the letters in the address, so it always fits on one line */
