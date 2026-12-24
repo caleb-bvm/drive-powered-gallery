@@ -163,12 +163,14 @@
       "photos": {
         "n": "≈100",
         "b": "photos per hour",
-        "t": "of coverage, no cap."
+        "t": "of coverage, no cap.",
+        "note": "This is an average: it varies with each event or session."
       },
       "days": {
-        "n": "5 days",
-        "b": "at most",
-        "t": "for your private gallery with the originals."
+        "n": "48 hours",
+        "b": "for your private gallery",
+        "t": "with the originals.",
+        "note": "This is the minimum time and it can vary."
       },
       "travel": {
         "n": "$0",

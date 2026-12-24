@@ -146,6 +146,7 @@ export async function Included({ local }: { local?: boolean }) {
             <p>
               <b>{t(`figures.${k}.b`)}</b> {t(`figures.${k}.t`)}
             </p>
+            {t.has(`figures.${k}.note`) && <small>{t(`figures.${k}.note`)}</small>}
           </div>
         ))}
       </div>
