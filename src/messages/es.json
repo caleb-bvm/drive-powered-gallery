@@ -148,7 +148,7 @@
     "includes": {
       "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura.",
       "gallery": "Una galería privada en línea con los originales, en un máximo de 5 días.",
-      "travel": "Traslado sin costo dentro de El Salvador.",
+      "travel": "Traslado sin costo en la Zona Central y Paracentral.",
       "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
     },
     "seePackages": "Ver paquetes y precios",
@@ -159,23 +159,24 @@
       "xv": "Sesión, fiesta o ambas",
       "retratos": "30 minutos, 1 hora o 2 horas"
     },
+    "more": "Más información: {name}",
     "figures": {
       "photos": {
         "n": "≈100",
         "b": "fotos por hora",
         "t": "de cobertura, sin límite.",
-        "note": "Es un promedio: varía con cada evento o sesión."
+        "note": "Es un promedio: varía con cada evento."
       },
       "days": {
         "n": "48 horas",
         "b": "para tu galería privada",
         "t": "con los originales.",
-        "note": "Es el tiempo mínimo y puede variar."
+        "note": "Es el tiempo mínimo y puede variar según disponibilidad o carga laboral."
       },
       "travel": {
         "n": "$0",
         "b": "de traslado",
-        "t": "a bodas, XV y eventos en todo el país."
+        "t": "a bodas, XV y eventos en la Zona Central y Paracentral."
       },
       "deposit": {
         "n": "25%",
@@ -249,7 +250,7 @@
       "El anticipo es reembolsable: si cancelas o necesitas cambiar la fecha, te lo devuelvo.",
       "Entrego todas las fotos buenas, en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
       "Las fotos se entregan en una galería privada en línea en un máximo de 5 días. Si mi agenda está llena, te confirmo la fecha exacta al reservar.",
-      "No hay costo de traslado dentro de El Salvador para bodas, XV y eventos. En retratos en locación el traslado es gratis dentro de La Paz; fuera del departamento se suma según la zona, como indica su página.",
+      "No hay costo de traslado en la Zona Central y Paracentral para bodas, XV y eventos. En retratos en locación el traslado es gratis dentro de La Paz; fuera del departamento se suma según la zona, como indica su página.",
       "No ofrezco entrega exprés. Los reels se hacen solo bajo pedido y se cotizan aparte."
     ],
     "contact": "¿Dudas? Escríbeme antes de aceptar."

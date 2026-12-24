@@ -148,7 +148,7 @@
     "includes": {
       "photos": "No cap on photos: on average about 100 per hour of coverage.",
       "gallery": "A private online gallery with the originals, within 5 days.",
-      "travel": "No travel charge within El Salvador.",
+      "travel": "No travel charge in the Central and Paracentral zones.",
       "deposit": "A refundable 25% deposit holds your date."
     },
     "seePackages": "See packages and prices",
@@ -159,23 +159,24 @@
       "xv": "Session, party or both",
       "retratos": "30 minutes, 1 hour or 2 hours"
     },
+    "more": "More information: {name}",
     "figures": {
       "photos": {
         "n": "≈100",
         "b": "photos per hour",
         "t": "of coverage, no cap.",
-        "note": "This is an average: it varies with each event or session."
+        "note": "This is an average: it varies with each event."
       },
       "days": {
         "n": "48 hours",
         "b": "for your private gallery",
         "t": "with the originals.",
-        "note": "This is the minimum time and it can vary."
+        "note": "This is the minimum time and it can vary with availability or workload."
       },
       "travel": {
         "n": "$0",
         "b": "travel charge",
-        "t": "for weddings, XV and events anywhere in the country."
+        "t": "for weddings, XV and events in the Central and Paracentral zones."
       },
       "deposit": {
         "n": "25%",
@@ -249,7 +250,7 @@
       "The deposit is refundable: if you cancel or need to change the date, I give it back.",
       "You get every good photo, on average about 100 per hour of coverage. An average, not a guaranteed number.",
       "Photos are delivered in a private online gallery within 5 days. If my calendar is full, I confirm the exact date when you book.",
-      "No travel charge within El Salvador for weddings, XV and events. For on-location portraits, travel is free within La Paz and added by zone beyond it, as listed on their page.",
+      "No travel charge in the Central and Paracentral zones for weddings, XV and events. For on-location portraits, travel is free within La Paz and added by zone beyond it, as listed on their page.",
       "No express delivery. Reels are made only on request and quoted separately."
     ],
     "contact": "Questions? Write to me before you accept."

@@ -7,6 +7,7 @@ import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
+import { InfoTip } from './InfoTip';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
 import { PhotoRows, ratioVar } from './PhotoRows';
@@ -145,8 +146,10 @@ export async function Included({ local }: { local?: boolean }) {
             <span className="money">{t(`figures.${k}.n`)}</span>
             <p>
               <b>{t(`figures.${k}.b`)}</b> {t(`figures.${k}.t`)}
+              {t.has(`figures.${k}.note`) && (
+                <InfoTip label={t('more', { name: `${t(`figures.${k}.n`)} ${t(`figures.${k}.b`)}` })} text={t(`figures.${k}.note`)} />
+              )}
             </p>
-            {t.has(`figures.${k}.note`) && <small>{t(`figures.${k}.note`)}</small>}
           </div>
         ))}
       </div>

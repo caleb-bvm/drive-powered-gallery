@@ -21,6 +21,9 @@ export const IconTag = () => (
 export const IconPhoto = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4.5 4 3.5 2.5-2 4.5 4" /></svg>
 );
+export const IconInfo = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11.2v5M12 7.8h.01" /></svg>
+);
 export const IconKey = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><circle cx="8.5" cy="15.5" r="4" /><path d="M11.4 12.6L19.5 4.5M16.5 7.5l2.5 2.5M14.3 9.7l1.6 1.6" /></svg>
 );
