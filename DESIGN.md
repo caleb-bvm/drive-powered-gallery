@@ -8,11 +8,11 @@ Three colours: black, white and red. There is no fourth: anything that needs to 
 
 | Name | Value | Use |
 | --- | --- | --- |
-| Red | `#c9180e` | Titles on paper, the main button, the services section, client access, every other service card |
-| Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, the other service cards, the footer, the client's gallery and the viewer |
+| Red | `#c9180e` | Titles on paper, the main button, the services section, client access |
+| Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, every service card, the footer, the client's gallery and the viewer |
 | White | `#ebeae6` | Paper; `#f1f0ec` for words on black |
 
-The grain on black goes at half strength (`--grainblack`), so it never crowds the words.
+Two textures: a fine film grain (`--film`) on black and red, and recycled paper with fibres and dark specks (`--recycled`) on white grounds. Where small print sits straight on it (terms, quotes, the access card) the same paper goes without specks (`--paperclean`). Slips, plates and boxes that hold small print on paper stay plain.
 
 Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`...), so components never name a colour.
 
@@ -26,7 +26,7 @@ Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`.
 
 ## Marks
 
-The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
+The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except where About is the last section (`/` and `/sobre-mi`), which runs straight into the footer (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
 
 ## Footer
 
@@ -36,7 +36,7 @@ The invitation on the left; on the right, three plates with every way to answer 
 
 - A photo starts in black and white, then tunes in to its own colours as it comes into view, like the hero. It never stays without colour, and no photo is tinted red.
 - The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The curved screen starts below it, and nothing in it floats over the content.
-- On a service page every kind of information has its own title and shape (`.block`): what is included is a slip of paper, how he works is a black plate, the other coverages are small red and black doors.
+- On a service page every kind of information has its own title and shape (`.block`): what is included is a slip of paper, how he works is a black plate, the other coverages are small black doors.
 - Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
 - A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a black plate joined to its lower edge (`.piece`), never loose on the paper.
 - Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.

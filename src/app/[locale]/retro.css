@@ -12,8 +12,11 @@
   --red-hover: #a6110a;
   --bone: #ebeae6;
   --black: #0c0b0b;
-  /* the grain at half strength: on black it would crowd the words */
-  --grainblack: linear-gradient(#0c0b0b8c, #0c0b0b8c), url('/textures/grain.png'), var(--black);
+  /* the black and red grounds carry film grain; the white ones are recycled paper */
+  --film: url('/textures/film.png') 0 0 / 256px;
+  --recycled: url('/textures/paper.webp') 0 0 / 1400px;
+  /* the same paper without its dark specks, under small print: a speck can close a letter */
+  --paperclean: url('/textures/paper-clean.webp') 0 0 / 1400px;
 
   /* on paper */
   --bg: var(--bone);
@@ -97,10 +100,12 @@ html {
   scrollbar-color: var(--red) var(--black);
 }
 body {
-  /* the fibres stay faint, so nothing competes with the words */
-  background: linear-gradient(#ebeae699, #ebeae699), var(--bg) url('/textures/paper.png') 0 0 / 640px;
+  background: var(--recycled), var(--bg);
   accent-color: var(--red);
   caret-color: var(--red);
+}
+body:has(.terms, .quote) {
+  background: var(--paperclean), var(--bg);
 }
 ::selection {
   background: var(--red);
@@ -220,6 +225,13 @@ h3 {
   width: clamp(34px, 4.4vw, 112px);
   height: auto;
   translate: -50% -50%;
+}
+/* about is as black as the footer: one ground, with nothing drawn between them */
+.about + .sfoot {
+  background: var(--film), var(--black);
+}
+.about + .sfoot .mk-horizon {
+  display: none;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -684,7 +696,7 @@ a:hover > .pill.sm,
 /* ---- services on red ---------------------------------------------------- */
 .svsum {
   border: 0;
-  background: url('/textures/grain.png'), var(--red);
+  background: var(--film), var(--red);
 }
 .svsum {
   grid-template-rows: 1fr auto;
@@ -754,7 +766,7 @@ a:hover > .pill.sm,
 /* ---- about on black ---------------------------------------------------- */
 .about {
   position: relative;
-  background: var(--grainblack);
+  background: var(--film), var(--black);
 }
 .about h1 {
   font-size: var(--h1);
@@ -996,28 +1008,20 @@ a:hover > .pill.sm,
   padding-inline: var(--s5);
   font-size: clamp(16px, 4cqi, 21px);
 }
-/* without photos, each door is a drenched card, red and black by turns */
+/* without photos, each door is a black card */
 .doors.plain li {
-  --bg: var(--red);
-  --ground: url('/textures/grain.png'), var(--red);
-  --ink: #fff;
-  --mute: #ffffffe6;
-  --title: #fff;
+  --bg: var(--black);
+  --ink: #f1f0ec;
+  --mute: #cbc8c3;
+  --title: #f1f0ec;
   padding: clamp(20px, 1.7vw, 40px);
   min-height: clamp(380px, 26vw, 600px);
   border: 0;
   border-radius: var(--round);
-  background: var(--ground);
+  background: var(--film), var(--black);
   color: var(--ink);
   box-shadow: inset 0 1px 0 #ffffff47, inset 0 -30px 60px -30px #0c0b0b59, var(--lift);
   transition: translate 0.5s var(--out);
-}
-.doors.plain li:nth-child(even) {
-  --bg: var(--black);
-  --ground: var(--grainblack);
-  --ink: #f1f0ec;
-  --mute: #cbc8c3;
-  --title: #f1f0ec;
 }
 .doors.plain li:hover {
   translate: 0 -8px;
@@ -1258,7 +1262,7 @@ a:hover > .pill.sm,
   --title: #f1f0ec;
   padding: clamp(28px, 3.4vw, 84px) clamp(20px, 3vw, 76px);
   color: var(--ink);
-  background: var(--grainblack);
+  background: var(--film), var(--black);
   border-radius: var(--round);
   box-shadow: var(--lift);
 }
@@ -1303,13 +1307,10 @@ a:hover > .pill.sm,
   padding: clamp(22px, 2vw, 48px);
   color: #fff;
   text-decoration: none;
-  background: url('/textures/grain.png'), var(--red);
+  background: var(--film), var(--black);
   border-radius: var(--round);
   box-shadow: var(--lift);
   transition: translate 0.5s var(--out);
-}
-.others li:nth-child(even) a {
-  background: var(--grainblack);
 }
 .others h3 {
   grid-column: 1 / -1;
@@ -1407,7 +1408,7 @@ a:hover > .pill.sm,
 
 /* ---- client access on red ----------------------------------------------- */
 .access {
-  background: url('/textures/grain.png'), var(--red);
+  background: var(--film), var(--red);
 }
 .access .safe {
   inset: auto auto -34vmin -30vmin;
@@ -1434,7 +1435,7 @@ a:hover > .pill.sm,
   --btnink: #fff;
   --btnhover: var(--red-hover);
   color: var(--ink);
-  background: var(--bone) url('/textures/paper.png') 0 0 / 640px;
+  background: var(--paperclean), var(--bone);
   border: 0;
   border-radius: 14px;
   box-shadow: 0 30px 60px -24px #4a0400b3;
@@ -1637,24 +1638,10 @@ a:hover > .pill.sm,
     padding-bottom: var(--s7);
   }
 }
-/* two by two, the inks cross like a chessboard */
+/* two by two */
 @media (max-width: 1250px) and (min-width: 621px) {
   .doors {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .doors.plain li:nth-child(4n) {
-    --bg: var(--red);
-    --ground: url('/textures/grain.png'), var(--red);
-    --ink: #fff;
-    --mute: #ffffffe6;
-    --title: #fff;
-  }
-  .doors.plain li:nth-child(4n + 3) {
-    --bg: var(--black);
-    --ground: var(--grainblack);
-    --ink: #f1f0ec;
-    --mute: #cbc8c3;
-    --title: #f1f0ec;
   }
 }
 @media (max-width: 620px) {
