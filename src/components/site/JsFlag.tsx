@@ -5,7 +5,7 @@ import { useLayoutEffect } from 'react';
 const FLAG = "document.documentElement.classList.add('js')";
 
 /**
- * Marks <html> with the class js, so photos only start in two inks when they can develop.
+ * Marks <html> with the class js, so photos only start in black and white when they can develop.
  * The inline script does it before the first paint. Changing the language draws <html>
  * again without the class, and scripts don't run then, so the effect puts it back.
  */

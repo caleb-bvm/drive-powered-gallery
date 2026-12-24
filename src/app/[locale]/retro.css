@@ -385,33 +385,15 @@ a:hover > .pill.sm,
   color: var(--ink);
 }
 
-/* ---- photos tune in: two inks first, then their own colours ------------- */
+/* ---- photos tune in like the hero's: black and white first, then their colours ---- */
 .js .develop {
   opacity: 1;
   filter: none;
   transition: none;
 }
-.js .develop::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  transition: opacity 1.3s ease 0.25s;
-}
-.js .develop {
-  isolation: isolate;
-}
-.js .develop::after {
-  background: url('/textures/grain.png'), var(--red);
-  mix-blend-mode: multiply;
-}
 .js .develop img {
-  filter: grayscale(1) contrast(1.25) brightness(1.6);
+  filter: grayscale(1) contrast(1.4) brightness(1);
   transition: filter 1.3s ease 0.25s, transform 1.2s var(--out);
-}
-.js .develop.in::after {
-  opacity: 0;
 }
 .js .develop.in img {
   filter: grayscale(0) contrast(1) brightness(1);

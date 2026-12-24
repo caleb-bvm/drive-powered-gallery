@@ -30,7 +30,7 @@ The flash (eight-point burst), the orbit around the opening title, the postmark 
 
 ## Photos
 
-- A photo prints in red and black, then tunes in to its own colours. It never stays in duotone.
+- A photo starts in black and white, then tunes in to its own colours as it comes into view, like the hero. It never stays without colour, and no photo is tinted red.
 - The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The curved screen starts below it, and nothing in it floats over the content.
 - On a service page every kind of information has its own title and shape (`.block`): what is included is a slip of paper, how he works is a black plate, the other coverages are small red and black doors.
 - Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
