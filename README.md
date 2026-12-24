@@ -36,6 +36,26 @@ the mock Drive. Open `http://localhost:3000/studio`, choose **Enter the Studio**
 (development sign-in), create an album from one of the sample folders with any code,
 then open `http://localhost:3000/acceso` and type that code.
 
+### One content for `npm run dev` and Docker
+
+On a computer that also runs the site in Docker, both can share texts, albums and photos.
+Create `deploy/compose.override.yaml` (git ignores it; never put it on the server):
+
+```yaml
+services:
+  app:
+    volumes:
+      - ../.data/storage:/data/storage
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
+```
+
+Then set `DOCKER_DB_PORT=5433` in `.env.local` and run `docker compose up -d` in `deploy/`.
+Docker has to be running for `npm run dev` to open. Both can run at once: while `npm run dev` is
+on, `http://localhost:3000` may show it instead of the Docker site, which stays at
+`http://127.0.0.1:3000`.
+
 Other commands: `npm test` (unit tests), `npm run lint` (type check), `npm run build`.
 
 ## Running it on a server

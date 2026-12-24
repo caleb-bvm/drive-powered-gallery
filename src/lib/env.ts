@@ -15,6 +15,10 @@ if (process.env.NODE_ENV !== 'production') {
   if (fs.existsSync(file)) {
     for (const [k, v] of Object.entries(parseEnv(fs.readFileSync(file, 'utf8')))) if (!process.env[k]) process.env[k] = v;
   }
+  // DOCKER_DB_PORT in .env.local: use the database of the site running in Docker on this computer
+  if (!process.env.DATABASE_URL && process.env.DOCKER_DB_PORT && process.env.POSTGRES_PASSWORD) {
+    process.env.DATABASE_URL = `postgres://gallery:${encodeURIComponent(process.env.POSTGRES_PASSWORD)}@127.0.0.1:${process.env.DOCKER_DB_PORT}/gallery`;
+  }
   const key = path.join(root, 'deploy', 'secrets', 'drive-key.json');
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_FILE && !process.env.GOOGLE_SERVICE_ACCOUNT_JSON && fs.existsSync(key)) process.env.GOOGLE_SERVICE_ACCOUNT_FILE = key;
 }

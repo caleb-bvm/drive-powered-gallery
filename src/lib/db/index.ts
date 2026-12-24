@@ -23,7 +23,13 @@ async function connect(): Promise<DB> {
   if (env.databaseUrl) {
     const client = postgres(env.databaseUrl, { max: 5, prepare: false });
     const db = drizzlePg(client, { schema });
-    await migratePg(db, { migrationsFolder });
+    try {
+      await migratePg(db, { migrationsFolder });
+    } catch (e) {
+      if (!env.isProd && process.env.DOCKER_DB_PORT) console.error('The database in Docker does not answer. Open Docker Desktop, wait for michaels-gallery to start and reload the page.');
+      await client.end({ timeout: 1 }).catch(() => {});
+      throw e;
+    }
     return db;
   }
   const dir = path.join(env.dataDir, 'db');
