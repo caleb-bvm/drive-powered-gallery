@@ -1,5 +1,5 @@
 import 'server-only';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { slugify } from '@/lib/categories';
 import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
@@ -64,13 +64,15 @@ async function addPortraits() {
 }
 
 /** Bump when a one-time step is added to catalogSteps. */
-const CATALOG_VERSION = 1;
+const CATALOG_VERSION = 2;
 
 /**
  * One-time changes to a catalog that was seeded before them, each run once and
  * recorded in cost_settings.catalog_version so later edits in the Studio stick.
  * 1: add-ons, prints and social media content come back (an earlier version
  *    deleted them) with no set price, typed on each quote, and off the site.
+ * 2: free travel covers the Central and Paracentral zones, no longer the whole
+ *    country. A note already reworded in the Studio is left alone.
  */
 async function catalogSteps(version: number) {
   if (version >= CATALOG_VERSION) return;
@@ -89,6 +91,18 @@ async function catalogSteps(version: number) {
       .update(schema.services)
       .set({ priceMode: 'from', priceCents: 0, isPublic: false, updatedAt: new Date() })
       .where(inArray(schema.services.group, ADDON_GROUPS));
+  }
+  if (version < 2) {
+    const now = SEED_NOTES.find((n) => n.id === 'traslado')!;
+    const { id, textEs, textEn } = schema.valueNotes;
+    await db
+      .update(schema.valueNotes)
+      .set({ textEs: now.textEs })
+      .where(and(eq(id, now.id), eq(textEs, 'El precio es el mismo en cualquier parte del país.')));
+    await db
+      .update(schema.valueNotes)
+      .set({ textEn: now.textEn })
+      .where(and(eq(id, now.id), eq(textEn, 'The price is the same anywhere in the country.')));
   }
   await db.update(schema.costSettings).set({ catalogVersion: CATALOG_VERSION }).where(eq(schema.costSettings.id, 1));
 }

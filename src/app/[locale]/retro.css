@@ -1037,22 +1037,74 @@ a:hover > .pill.sm,
 /* four across: "48 horas" keeps to one line */
 @media (min-width: 901px) {
   .incl .money {
-    font-size: clamp(42px, 8.6vw - 38px, 176px);
+    font-size: clamp(42px, min(7vw, 10.2vw - 52.5px), 176px);
   }
 }
 .incl p {
   font-size: var(--read);
   line-height: 1.4;
 }
-/* what the figure does not promise */
-.incl small {
-  display: block;
-  margin-top: var(--s3);
-  max-width: 30ch;
-  font-size: clamp(13px, 0.75vw, 17px);
+/* what a figure does not promise waits behind a small "i", on a black plate under the text */
+.incl > div {
+  position: relative;
+}
+.info button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  margin-left: 0.2em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--red);
+  vertical-align: -0.38em;
+  cursor: pointer;
+  transition: background 0.25s, color 0.25s;
+}
+/* a finger needs more room than the sign */
+.info button::after {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 44px;
+  height: 44px;
+  translate: -50% -50%;
+}
+.info button:hover,
+.info button[aria-expanded='true'] {
+  background: var(--red);
+  color: #fff;
+}
+.info svg {
+  width: 1.25em;
+  height: 1.25em;
+}
+.info .note > span {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% - var(--s5));
+  left: 0;
+  width: max-content;
+  max-width: min(30ch, 74vw);
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--film), var(--black);
+  color: #f1f0ec;
+  font-size: var(--say);
   line-height: 1.4;
-  color: var(--mute);
-  text-wrap: balance;
+  box-shadow: var(--lift);
+}
+.incl > div + div .note > span {
+  left: var(--s4);
+}
+@media (max-width: 900px) {
+  .incl > div:nth-child(even) .note > span {
+    left: auto;
+    right: 0;
+  }
 }
 
 /* one coverage: its name fills the space it has, its price answers below */

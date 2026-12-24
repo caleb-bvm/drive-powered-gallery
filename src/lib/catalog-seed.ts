@@ -93,8 +93,8 @@ export const SEED_NOTES: SeedNote[] = [
     id: 'traslado',
     titleEs: 'Sin costo de traslado.',
     titleEn: 'No travel charge.',
-    textEs: 'El precio es el mismo en cualquier parte del país.',
-    textEn: 'The price is the same anywhere in the country.',
+    textEs: 'El precio es el mismo en toda la Zona Central y Paracentral.',
+    textEn: 'The price is the same across the Central and Paracentral zones.',
   },
   {
     id: 'entrega',
@@ -179,7 +179,7 @@ export const PORTRAIT_SERVICES: SeedService[] = variablePrices([
   },
 ]);
 
-/** Travel for on-location portraits, leaving from San Pedro Masahuat (La Paz). Other coverages travel free. */
+/** Travel for on-location portraits, leaving from San Pedro Masahuat (La Paz). Other coverages travel free in the Central and Paracentral zones. */
 export const TRAVEL_ZONES: { cents: number; es: string; en: string }[] = [
   { cents: 0, es: 'La Paz', en: 'La Paz' },
   { cents: 1000, es: 'San Salvador, La Libertad, San Vicente, Cuscatlán y Usulután', en: 'San Salvador, La Libertad, San Vicente, Cuscatlán and Usulután' },
