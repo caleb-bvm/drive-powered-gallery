@@ -172,6 +172,8 @@ export const categories = pgTable('categories', {
 export const costSettings = pgTable('cost_settings', {
   id: integer('id').primaryKey(),
   data: jsonb('data').notNull(),
+  /** Fuel price, consumption, distances and fares by municipality (TravelSettings). Null = the defaults in travel.ts. */
+  travel: jsonb('travel'),
   /** Set once the default catalog has been written, so deleting every service doesn't bring it back. */
   seededAt: timestamp('seeded_at', { withTimezone: true }),
   /** One-time catalog changes already applied to this database (see catalog.ts). */

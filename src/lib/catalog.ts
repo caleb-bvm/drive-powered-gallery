@@ -5,6 +5,7 @@ import { slugify } from '@/lib/categories';
 import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { normalizeCosts, type CostSettings } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
+import { normalizeTravel, type TravelSettings } from '@/lib/travel';
 
 export type { Service, ValueNote };
 
@@ -154,6 +155,23 @@ export async function saveCosts(input: Partial<CostSettings>): Promise<CostSetti
   const db = await getDb();
   await db.update(schema.costSettings).set({ data, updatedAt: new Date() }).where(eq(schema.costSettings.id, 1));
   return data;
+}
+
+/* ---- travel fares ------------------------------------------------------- */
+
+export async function getTravel(): Promise<TravelSettings> {
+  await ensureCatalog();
+  const db = await getDb();
+  const [row] = await db.select({ travel: schema.costSettings.travel }).from(schema.costSettings).where(eq(schema.costSettings.id, 1));
+  return normalizeTravel(row?.travel);
+}
+
+export async function saveTravel(input: TravelSettings): Promise<TravelSettings> {
+  await ensureCatalog();
+  const travel = normalizeTravel(input);
+  const db = await getDb();
+  await db.update(schema.costSettings).set({ travel, updatedAt: new Date() }).where(eq(schema.costSettings.id, 1));
+  return travel;
 }
 
 /* ---- services ----------------------------------------------------------- */

@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS, TRAVEL_ZONES } from '@/lib/catalog-seed';
+import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { COVERAGES, coverageSlug, inSentence, type CoverageId } from '@/lib/coverage';
 import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
+import { eventFares, TRAVEL_ZONES, type TravelSettings } from '@/lib/travel';
 import { InfoTip } from './InfoTip';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
@@ -178,6 +179,41 @@ async function Travel({ lang }: { lang: Lang }) {
   );
 }
 
+/** Travel for weddings, XV and events: where it is free, then the fixed fare of each municipality. */
+async function EventTravel({ lang, travel }: { lang: Lang; travel: TravelSettings }) {
+  const t = await getTranslations('services');
+  const { free, paid } = eventFares(travel);
+  return (
+    <section className="block travel fares" aria-labelledby="travel-title">
+      <div>
+        <h2 id="travel-title">{t('travelTitle')}</h2>
+        <p>{t('faresLede')}</p>
+      </div>
+      <ul>
+        {free.length > 0 && (
+          <li>
+            <span>{new Intl.ListFormat(lang, { type: 'conjunction' }).format(free)}</span>
+            <span className="num">{t('travelFree')}</span>
+          </li>
+        )}
+        {paid.map((d) => (
+          <li key={d.dept}>
+            <span>{d.dept}</span>
+            <dl>
+              {d.places.map((p) => (
+                <div key={p.part}>
+                  <dt>{p.part}</dt>
+                  <dd className="num">{p.cents ? `+${formatUsd(p.cents)}` : t('travelFree')}</dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 /* --------------------------------------------------------------- /servicios */
 
 /** /servicios: a door to each coverage, then what all of them include. The footer closes with the way to ask. */
@@ -235,7 +271,7 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
 /* ------------------------------------------------------ /servicios/[coverage] */
 
 /** One coverage: its packages side by side, its photos when there are any, what it includes and how I work. */
-export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; notes: ValueNote[] }) {
+export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel, travel }: Props & { id: CoverageId; notes: ValueNote[]; travel: TravelSettings }) {
   const t = await getTranslations('services');
   const list = services.filter((s) => s.group === id);
   const name = groupName(id, lang);
@@ -319,7 +355,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
       <div className="gut">
         <Included local={id === 'retratos'} />
 
-        {id === 'retratos' && <Travel lang={lang} />}
+        {id === 'retratos' ? <Travel lang={lang} /> : <EventTravel lang={lang} travel={travel} />}
 
         {how.length > 0 && (
           <section className="block how" aria-labelledby="how-title">

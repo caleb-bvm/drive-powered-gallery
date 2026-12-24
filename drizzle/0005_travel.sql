@@ -1,0 +1,1 @@
+ALTER TABLE "cost_settings" ADD COLUMN "travel" jsonb;
