@@ -1034,9 +1034,25 @@ a:hover > .pill.sm,
   line-height: 0.88;
   color: var(--red);
 }
+/* four across: "48 horas" keeps to one line */
+@media (min-width: 901px) {
+  .incl .money {
+    font-size: clamp(42px, 8.6vw - 38px, 176px);
+  }
+}
 .incl p {
   font-size: var(--read);
   line-height: 1.4;
+}
+/* what the figure does not promise */
+.incl small {
+  display: block;
+  margin-top: var(--s3);
+  max-width: 30ch;
+  font-size: clamp(13px, 0.75vw, 17px);
+  line-height: 1.4;
+  color: var(--mute);
+  text-wrap: balance;
 }
 
 /* one coverage: its name fills the space it has, its price answers below */
