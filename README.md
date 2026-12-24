@@ -44,6 +44,8 @@ Create `deploy/compose.override.yaml` (git ignores it; never put it on the serve
 ```yaml
 services:
   app:
+    ports:
+      - "[::1]:3000:3000"
     volumes:
       - ../.data/storage:/data/storage
   db:
@@ -52,9 +54,9 @@ services:
 ```
 
 Then set `DOCKER_DB_PORT=5433` in `.env.local` and run `docker compose up -d` in `deploy/`.
-Docker has to be running for `npm run dev` to open. Both can run at once: while `npm run dev` is
-on, `http://localhost:3000` may show it instead of the Docker site, which stays at
-`http://127.0.0.1:3000`.
+Docker has to be running for `npm run dev` to open. Only one site shows at a time, at both
+`http://localhost:3000` and `http://127.0.0.1:3000`: `npm run dev` closes the Docker site first, and
+`docker compose up -d --build` brings it back on both addresses.
 
 Other commands: `npm test` (unit tests), `npm run lint` (type check), `npm run build`.
 
