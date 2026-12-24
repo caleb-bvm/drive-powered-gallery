@@ -18,7 +18,7 @@ import './retro.css';
 export const dynamic = 'force-dynamic';
 
 export const viewport: Viewport = {
-  themeColor: '#0d0f2b',
+  themeColor: '#0c0b0b',
   viewportFit: 'cover',
 };
 

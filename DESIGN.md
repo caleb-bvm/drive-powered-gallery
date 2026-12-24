@@ -1,17 +1,18 @@
 # Design
 
-The public site is a retro-futurist broadcast: pages seen through the curved glass of an old tube, on recycled paper, with whole sections in one of two inks. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio keeps its own plain dark look.
+The public site is a retro-futurist broadcast: pages seen through the curved glass of an old tube, on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio keeps its own plain dark look.
 
 ## Colour
 
-Two inks and paper. There is no third colour: anything that needs to stand out uses the other ink.
+Three colours: black, white and red. There is no fourth: anything that needs to stand out uses another of the three. Greys are only for small secondary text, thin lines and disabled states, and they carry no tint. The dark blue of the first version was dropped because four colours were too many to look at.
 
 | Name | Value | Use |
 | --- | --- | --- |
-| Signal red | `#c9180e` | Titles on paper, the main button, the services section, client access, every other service card |
-| Dark blue (añil) | `#171c5c` | About, the other service cards, the dark ink of the duotone. Indigo was El Salvador's great export |
-| Night | `#0d0f2b` | The same blue almost without light: the glass, the rail, the footer, the client's gallery and the viewer |
-| Bone | `#ebeae6` | Paper |
+| Red | `#c9180e` | Titles on paper, the main button, the services section, client access, every other service card |
+| Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, the other service cards, the footer, the client's gallery and the viewer |
+| White | `#ebeae6` | Paper; `#f1f0ec` for words on black |
+
+The grain on black goes at half strength (`--grainblack`), so it never crowds the words.
 
 Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`...), so components never name a colour.
 
@@ -29,14 +30,14 @@ The flash (eight-point burst), the orbit around the opening title, the postmark 
 
 ## Photos
 
-- A photo prints in two inks, then tunes in to its own colours. It never stays in duotone.
+- A photo prints in red and black, then tunes in to its own colours. It never stays in duotone.
 - The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The curved screen starts below it, and nothing in it floats over the content.
-- On a service page every kind of information has its own title and shape (`.block`): what is included is a slip of paper, how he works is a blue plate, the other coverages are small red and blue doors.
+- On a service page every kind of information has its own title and shape (`.block`): what is included is a slip of paper, how he works is a black plate, the other coverages are small red and black doors.
 - Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
-- A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a night-blue plate joined to its lower edge (`.piece`), never loose on the paper.
+- A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a black plate joined to its lower edge (`.piece`), never loose on the paper.
 - Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.
 - The curved glass and scan lines never cover a client's gallery or the viewer.
 
 ## Motion
 
-Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own blue, and waits under the pointer. The postmark moves only with the scroll. With reduced motion everything is still.
+Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. The postmark moves only with the scroll. With reduced motion everything is still.

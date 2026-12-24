@@ -1,9 +1,8 @@
 /*
  * The look of the public site: a retro-futurist broadcast.
  * Pages are seen through curved glass, on recycled paper, with whole sections
- * drenched in one of its two inks: signal red or dark blue (añil, the dye El
- * Salvador was known for). There is no third colour.
- * Photos tune in from a two-ink print to their own colours, and stay that way.
+ * drenched in signal red or black. Three colours in all: black, white and red.
+ * Photos tune in from a red and black print to their own colours, and stay that way.
  *
  * Loaded after site.css, which keeps the layout. The Studio does not load it.
  */
@@ -11,20 +10,21 @@
   color-scheme: light;
   --red: #c9180e;
   --red-hover: #a6110a;
-  --anil: #171c5c;
   --bone: #ebeae6;
-  --night: #0d0f2b;
+  --black: #0c0b0b;
+  /* the grain at half strength: on black it would crowd the words */
+  --grainblack: linear-gradient(#0c0b0b8c, #0c0b0b8c), url('/textures/grain.png'), var(--black);
 
   /* on paper */
   --bg: var(--bone);
-  --ink: #11143a;
-  --mute: #50546f;
-  --line: #11143a2e;
-  --edge: #686c88;
+  --ink: #141312;
+  --mute: #5a5855;
+  --line: #1413122e;
+  --edge: #74716d;
   --panel: #f6f5f2;
   --panel2: #ffffff;
   --paper: #f6f5f2;
-  --paperink: #11143a;
+  --paperink: #141312;
   --title: var(--red);
   --btn: var(--red);
   --btnink: #ffffff;
@@ -37,7 +37,7 @@
   --read: clamp(17px, 1.05vw, 24px);
   --say: clamp(16px, 1vw, 22px);
   --round: clamp(16px, 1.5vw, 30px);
-  --lift: 0 1px 2px #0d0f2b24, 0 10px 18px -12px #0d0f2b47;
+  --lift: 0 1px 2px #0c0b0b24, 0 10px 18px -12px #0c0b0b47;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
   /* the top of the television's case, where the name and the language sit; the screen starts below it */
   --case: calc(env(safe-area-inset-top, 0px) + 64px);
@@ -54,13 +54,13 @@
 .rail,
 .top {
   color-scheme: dark;
-  --bg: var(--night);
+  --bg: var(--black);
   --ink: #f1f0ec;
-  --mute: #aeb2cf;
+  --mute: #b5b2ad;
   --line: #f1f0ec2b;
-  --edge: #8186a6;
-  --panel: #161a3e;
-  --panel2: #1f2450;
+  --edge: #8b8884;
+  --panel: #1a1918;
+  --panel2: #252322;
   --title: #f1f0ec;
   color: var(--ink);
 }
@@ -69,23 +69,23 @@
 .access {
   --bg: var(--red);
   --ink: #ffffff;
-  --mute: #ffe3dd;
+  --mute: #ffffffe6;
   --line: #ffffff59;
-  --edge: #ffd2c9;
+  --edge: #ffffffb3;
   --title: #ffffff;
   --btn: #ffffff;
   --btnink: var(--red);
-  --btnhover: #ffe3dd;
+  --btnhover: #ffffffe6;
   color: var(--ink);
 }
-/* on indigo */
+/* on black, inside the page */
 .about {
-  --bg: var(--anil);
+  --bg: var(--black);
   --ink: #f1f0ec;
-  --mute: #c6cbef;
+  --mute: #cbc8c3;
   --line: #f1f0ec40;
-  --edge: #a2abdf;
-  --paper: var(--anil);
+  --edge: #a5a29d;
+  --paper: var(--black);
   --paperink: #f1f0ec;
   --title: #f1f0ec;
   color: var(--ink);
@@ -93,8 +93,8 @@
 
 /* ---- ground and type ---------------------------------------------------- */
 html {
-  background: var(--night);
-  scrollbar-color: var(--red) var(--night);
+  background: var(--black);
+  scrollbar-color: var(--red) var(--black);
 }
 body {
   /* the fibres stay faint, so nothing competes with the words */
@@ -144,7 +144,7 @@ h3 {
   z-index: 24;
   width: 100%;
   height: calc(100% - var(--case));
-  fill: var(--night);
+  fill: var(--black);
   pointer-events: none;
 }
 
@@ -242,7 +242,7 @@ h3 {
 
 /* ---- the case: name plate and language ---------------------------------- */
 .top {
-  background: var(--night);
+  background: var(--black);
 }
 .top .brand {
   gap: 10px;
@@ -291,8 +291,8 @@ h3 {
   font-weight: 600;
 }
 .lang a[aria-current='true']::before {
-  border-color: #ff4a3d;
-  background: #ff4a3d;
+  border-color: var(--red);
+  background: var(--red);
   box-shadow: 0 0 10px 1px var(--red);
 }
 /* photos that open a page start where the screen does */
@@ -308,14 +308,14 @@ h3 {
 
 /* ---- the remote --------------------------------------------------------- */
 .grp {
-  background: var(--night);
+  background: var(--black);
   border-color: #f1f0ec3d;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: var(--lift);
 }
 .ri {
-  color: #d0d3e6;
+  color: #d6d3ce;
 }
 .ri:hover,
 .ri:focus-visible {
@@ -327,7 +327,7 @@ h3 {
 }
 .ri[aria-current='page'],
 .gbar .ri[aria-pressed='true'] {
-  color: var(--night);
+  color: var(--black);
   background: var(--ink);
 }
 .tip {
@@ -338,7 +338,7 @@ h3 {
   box-shadow: none;
 }
 .tip small {
-  color: #ffe3dd;
+  color: #ffffffe6;
 }
 .tip::before {
   background: var(--red);
@@ -381,7 +381,7 @@ a:hover > .pill.sm,
   color: var(--bg);
 }
 .hplay {
-  background: var(--night);
+  background: var(--black);
   color: var(--ink);
 }
 
@@ -391,7 +391,6 @@ a:hover > .pill.sm,
   filter: none;
   transition: none;
 }
-.js .develop::before,
 .js .develop::after {
   content: '';
   position: absolute;
@@ -403,31 +402,26 @@ a:hover > .pill.sm,
 .js .develop {
   isolation: isolate;
 }
-.js .develop::before {
-  background: var(--anil);
-  mix-blend-mode: lighten;
-}
 .js .develop::after {
-  background: url('/textures/grain.png'), #f4b8a6;
+  background: url('/textures/grain.png'), var(--red);
   mix-blend-mode: multiply;
 }
 .js .develop img {
-  filter: grayscale(1) contrast(1.25);
+  filter: grayscale(1) contrast(1.25) brightness(1.6);
   transition: filter 1.3s ease 0.25s, transform 1.2s var(--out);
 }
-.js .develop.in::before,
 .js .develop.in::after {
   opacity: 0;
 }
 .js .develop.in img {
-  filter: grayscale(0) contrast(1);
+  filter: grayscale(0) contrast(1) brightness(1);
 }
 .rows .frame,
 .doors .frame,
 .covhero .wide,
 .wall button,
 .tile {
-  background: var(--anil);
+  background: var(--black);
 }
 
 /* ---- photos lie flat on the page, with rounded corners and no shadow, and a
@@ -479,7 +473,7 @@ a:hover > .pill.sm,
 /* ---- hero --------------------------------------------------------------- */
 .hero,
 .wlead {
-  background: var(--night);
+  background: var(--black);
 }
 /* ---- the home page turns on ----
    0 to 0.35 s: black. To 0.75 s: a line of light runs across the middle.
@@ -508,7 +502,7 @@ a:hover > .pill.sm,
   content: '';
   position: absolute;
   inset: 0;
-  background: #e9ecff;
+  background: #ffffff;
   animation: crt-glow 0.85s ease-out 0.85s both;
 }
 .crt b {
@@ -516,7 +510,7 @@ a:hover > .pill.sm,
   inset: calc(50% - 1.5px) 0 auto;
   height: 3px;
   background: #fff;
-  box-shadow: 0 0 12px 2px #fff, 0 0 46px 8px #8f9cff;
+  box-shadow: 0 0 12px 2px #fff, 0 0 46px 8px #ffffff99;
   animation: crt-line 0.5s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both, crt-fade 0.35s linear 0.9s forwards;
 }
 .crt ~ .hero {
@@ -568,13 +562,13 @@ a:hover > .pill.sm,
     display: none;
   }
 }
-/* the words sit on indigo, and the lines of the tube run through it */
+/* the words sit on black, and the lines of the tube run through it */
 .hero::after,
 .wlead::after {
   background:
-    repeating-linear-gradient(0deg, #0d0f2b26 0 1px, transparent 1px 4px),
-    linear-gradient(0deg, #0d0f2b 0%, #0d0f2bd9 9%, #0d0f2b00 38%),
-    radial-gradient(85% 105% at 0% 100%, #0d0f2bf2 0%, #0d0f2bb8 45%, #0d0f2b00 100%);
+    repeating-linear-gradient(0deg, #0c0b0b26 0 1px, transparent 1px 4px),
+    linear-gradient(0deg, #0c0b0b 0%, #0c0b0bd9 9%, #0c0b0b00 38%),
+    radial-gradient(85% 105% at 0% 100%, #0c0b0bf2 0%, #0c0b0bb8 45%, #0c0b0b00 100%);
 }
 /* a change of photo is a change of channel */
 .slide {
@@ -640,12 +634,12 @@ a:hover > .pill.sm,
   color: var(--ink);
 }
 
-/* ---- ticker: the foot of the hero, on its same blue ---------------------- */
+/* ---- ticker: the foot of the hero, on its same black ---------------------- */
 .ticker {
   position: relative;
   display: flex;
   overflow: hidden;
-  background: var(--night);
+  background: var(--black);
   color: #f1f0ec;
   font-size: clamp(16px, 1.4vw, 30px);
   font-weight: 500;
@@ -678,13 +672,13 @@ a:hover > .pill.sm,
 .sechead p {
   font-size: var(--read);
 }
-/* the photo and its plate are one piece, on the blue of the television's case */
+/* the photo and its plate are one piece, on the black of the television's case */
 .piece {
-  --bg: var(--night);
+  --bg: var(--black);
   --ink: #f1f0ec;
-  --mute: #c9cbe0;
+  --mute: #cbc8c3;
   overflow: clip;
-  background: var(--night);
+  background: var(--black);
   border-radius: var(--round);
 }
 .piece .frame {
@@ -776,12 +770,12 @@ a:hover > .pill.sm,
   outline-offset: 6px;
 }
 
-/* ---- about on indigo ---------------------------------------------------- */
+/* ---- about on black ---------------------------------------------------- */
 .about {
   position: relative;
   /* the corners of the turning postmark must not widen the page on phones */
   overflow: clip;
-  background: url('/textures/grain.png'), var(--anil);
+  background: var(--grainblack);
 }
 .about h1 {
   font-size: var(--h1);
@@ -802,7 +796,7 @@ a:hover > .pill.sm,
   font-size: clamp(18px, 1.35vw, 29px);
 }
 .me {
-  background: var(--night);
+  background: var(--black);
 }
 .aboutmain {
   padding-top: 0;
@@ -815,7 +809,7 @@ a:hover > .pill.sm,
 .sfoot {
   position: relative;
   border: 0;
-  background: var(--night);
+  background: var(--black);
   /* clear of the curve of the glass at the very end */
   padding-bottom: calc(var(--s7) + 12px);
 }
@@ -914,25 +908,27 @@ a:hover > .pill.sm,
   padding-inline: var(--s5);
   font-size: clamp(16px, 4cqi, 21px);
 }
-/* without photos, each door is a drenched card, red and blue by turns */
+/* without photos, each door is a drenched card, red and black by turns */
 .doors.plain li {
   --bg: var(--red);
+  --ground: url('/textures/grain.png'), var(--red);
   --ink: #fff;
-  --mute: #ffe3dd;
+  --mute: #ffffffe6;
   --title: #fff;
   padding: clamp(20px, 1.7vw, 40px);
   min-height: clamp(380px, 26vw, 600px);
   border: 0;
   border-radius: var(--round);
-  background: url('/textures/grain.png'), var(--bg);
+  background: var(--ground);
   color: var(--ink);
-  box-shadow: inset 0 1px 0 #ffffff47, inset 0 -30px 60px -30px #0d0f2b59, var(--lift);
+  box-shadow: inset 0 1px 0 #ffffff47, inset 0 -30px 60px -30px #0c0b0b59, var(--lift);
   transition: translate 0.5s var(--out);
 }
 .doors.plain li:nth-child(even) {
-  --bg: var(--anil);
+  --bg: var(--black);
+  --ground: var(--grainblack);
   --ink: #f1f0ec;
-  --mute: #c6cbef;
+  --mute: #cbc8c3;
   --title: #f1f0ec;
 }
 .doors.plain li:hover {
@@ -1145,7 +1141,7 @@ a:hover > .pill.sm,
 }
 
 /* ---- below the packages: one block for each thing, each with its title and its own shape.
-   What is included: a slip of paper. How I work: a blue plate. Other coverages: the doors, smaller. */
+   What is included: a slip of paper. How I work: a black plate. Other coverages: the doors, smaller. */
 .block {
   margin-top: var(--section);
 }
@@ -1167,14 +1163,14 @@ a:hover > .pill.sm,
   padding-inline: clamp(20px, 2.2vw, 52px);
 }
 .how {
-  --bg: var(--anil);
+  --bg: var(--black);
   --ink: #f1f0ec;
-  --mute: #c6cbef;
+  --mute: #cbc8c3;
   --line: #f1f0ec40;
   --title: #f1f0ec;
   padding: clamp(28px, 3.4vw, 84px) clamp(20px, 3vw, 76px);
   color: var(--ink);
-  background: url('/textures/grain.png'), var(--anil);
+  background: var(--grainblack);
   border-radius: var(--round);
   box-shadow: var(--lift);
 }
@@ -1225,7 +1221,7 @@ a:hover > .pill.sm,
   transition: translate 0.5s var(--out);
 }
 .others li:nth-child(even) a {
-  background: url('/textures/grain.png'), var(--anil);
+  background: var(--grainblack);
 }
 .others h3 {
   grid-column: 1 / -1;
@@ -1311,14 +1307,14 @@ a:hover > .pill.sm,
   gap: 6px;
   color: #f1f0ec;
   padding: var(--s3) var(--s4);
-  background: var(--night);
+  background: var(--black);
 }
 .wcap b {
   font: 400 26px/1 var(--display);
   font-variation-settings: 'opsz' 24;
 }
 .wcap i {
-  color: #dcdff5;
+  color: #dedbd6;
 }
 
 /* ---- client access on red ----------------------------------------------- */
@@ -1343,9 +1339,9 @@ a:hover > .pill.sm,
 .card {
   position: relative;
   color-scheme: light;
-  --ink: #11143a;
-  --mute: #50546f;
-  --edge: #686c88;
+  --ink: #141312;
+  --mute: #5a5855;
+  --edge: #74716d;
   --btn: var(--red);
   --btnink: #fff;
   --btnhover: var(--red-hover);
@@ -1382,10 +1378,10 @@ a:hover > .pill.sm,
 
 /* ---- the reveal and the client's gallery -------------------------------- */
 .reveal {
-  background: var(--night);
+  background: var(--black);
 }
 .rtext {
-  background: linear-gradient(0deg, #0d0f2be6, #0d0f2b00);
+  background: linear-gradient(0deg, #0c0b0be6, #0c0b0b00);
 }
 .rtext .who {
   font-size: clamp(72px, 13vw, 200px);
@@ -1406,7 +1402,7 @@ a:hover > .pill.sm,
   font-size: clamp(60px, 9vw, 136px);
 }
 .bar {
-  background: #0d0f2bf2;
+  background: #0c0b0bf2;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
@@ -1425,7 +1421,7 @@ a:hover > .pill.sm,
   background: var(--panel);
 }
 .tile[data-sel] {
-  background: #343a70;
+  background: #3a3836;
 }
 .tile[data-sel] .pick {
   background: var(--red);
@@ -1495,10 +1491,10 @@ a:hover > .pill.sm,
 /* ---- phones ------------------------------------------------------------- */
 @media (max-width: 900px) {
   .ri.key {
-    color: #d0d3e6;
+    color: #d6d3ce;
   }
   .ri[aria-current='page'].key {
-    color: var(--night);
+    color: var(--black);
     background: var(--ink);
   }
   /* the page may end in black, so the space kept for the dock is black too */
@@ -1560,14 +1556,16 @@ a:hover > .pill.sm,
   }
   .doors.plain li:nth-child(4n) {
     --bg: var(--red);
+    --ground: url('/textures/grain.png'), var(--red);
     --ink: #fff;
-    --mute: #ffe3dd;
+    --mute: #ffffffe6;
     --title: #fff;
   }
   .doors.plain li:nth-child(4n + 3) {
-    --bg: var(--anil);
+    --bg: var(--black);
+    --ground: var(--grainblack);
     --ink: #f1f0ec;
-    --mute: #c6cbef;
+    --mute: #cbc8c3;
     --title: #f1f0ec;
   }
 }
