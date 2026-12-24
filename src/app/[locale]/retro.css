@@ -1113,15 +1113,20 @@ a:hover > .pill.sm,
 .launch {
   border-color: currentColor;
 }
-/* packages: three slips of card on the paper */
+/* packages: three black cards on the paper */
 .tiers {
   gap: var(--grid);
   border: 0;
 }
 .tier,
 .tier:first-child {
+  --bg: var(--black);
+  --ink: #f1f0ec;
+  --mute: #cbc8c3;
+  --line: #f1f0ec40;
   padding: clamp(24px, 2.2vw, 52px);
-  background: var(--panel);
+  color: var(--ink);
+  background: var(--film), var(--black);
   border: 1px solid var(--line);
   border-radius: var(--round);
   box-shadow: var(--lift);
@@ -1137,7 +1142,7 @@ a:hover > .pill.sm,
 .tier .money.big {
   font-size: clamp(84px, 9vw, 216px);
   line-height: 0.85;
-  color: var(--red);
+  color: var(--ink);
 }
 .tier .lead {
   font-size: var(--read);
@@ -1191,7 +1196,7 @@ a:hover > .pill.sm,
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(105deg, transparent 38%, #c9180e1f 50%, transparent 62%);
+    background: linear-gradient(105deg, transparent 38%, #f1f0ec1f 50%, transparent 62%);
     translate: -100% 0;
     pointer-events: none;
   }
