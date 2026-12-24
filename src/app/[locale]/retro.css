@@ -173,9 +173,10 @@ h3 {
 }
 .mk-orbit .mk-flash {
   position: absolute;
-  left: 12%;
-  top: 11%;
-  width: clamp(40px, 5.4vw, 84px);
+  /* beside the words, never under them */
+  left: 92%;
+  top: 27%;
+  width: clamp(32px, 0.45em, 84px);
   height: auto;
   translate: -50% -50%;
   animation: fire 0.9s var(--out) 2.3s both;
@@ -615,12 +616,13 @@ a:hover > .pill.sm,
   z-index: 0;
   width: fit-content;
   max-width: 11ch;
-  /* on a low screen, three lines still fit between the case and the words below */
-  font-size: min(var(--h1), max(44px, (100svh - var(--case) - 290px) * 0.345));
+  /* on a low screen, three lines and their ring still fit between the case and the words below */
+  font-size: min(var(--h1), max(44px, (100svh - var(--case) - 262px - 3.2vw) * 0.325));
 }
 .herotext .mk-orbit {
-  /* the title's box is wider than its lines, and the ring must stay off the photo's subject */
-  inset: -9% 9% -7% -11%;
+  /* the title's box is wider than its lines, and the ring must stay off the photo's subject;
+     on the left it stops short of the curved edge of the screen, which would cut it */
+  inset: -9% 9% -7% max(-11%, 1vw + 14px - var(--side));
   rotate: -7deg;
 }
 .herotext p {
@@ -1525,12 +1527,7 @@ a:hover > .pill.sm,
     font-size: 36px;
   }
   .herotext .mk-orbit {
-    inset: -8% 2% -6% -5%;
-  }
-  /* beside the words, never under them */
-  .herotext .mk-orbit .mk-flash {
-    left: 92%;
-    top: 27%;
+    inset: -8% 2% -6% max(-5%, 1vw + 4px - var(--side));
   }
 }
 
