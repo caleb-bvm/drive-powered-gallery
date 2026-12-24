@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { pick, type SiteContent } from '@/lib/content-types';
@@ -6,7 +7,6 @@ import { ratioOf } from '@/lib/photo-rows';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconWhatsApp } from '@/components/icons';
 import { SiteImage } from './SiteImage';
-import { Postmark } from './retro/Marks';
 
 /**
  * Who is behind the camera, on white paper. On the main page it is a short
@@ -16,6 +16,7 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
   const locale = await getLocale();
   const t = await getTranslations('home');
   const ts = await getTranslations('services');
+  const tf = await getTranslations('footer');
   const p = (b: Parameters<typeof pick>[0]) => pick(b, locale);
   const portrait = PORTRAIT ?? c.about.portrait;
   const Title = full ? 'h1' : 'h2';
@@ -48,7 +49,7 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
               <IconArrow />
             </Link>
           )}
-          <Postmark words={["Caleb's Gallery", c.contact.location, t('craft')]} />
+          <Image className="sign" src="/brand/bvm.png" alt={tf('signature')} width={480} height={322} sizes="(max-width: 860px) 150px, 13vw" />
         </div>
       </div>
     </section>

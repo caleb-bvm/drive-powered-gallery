@@ -5,6 +5,7 @@ import { getContent } from '@/lib/content';
 import { pick } from '@/lib/content-types';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconInstagram, IconKey, IconMail, IconWhatsApp } from '@/components/icons';
+import { Horizon } from './retro/Marks';
 
 /** The close of every public page: the invitation, every way to answer it, then the rest of the site. */
 export async function SiteFooter() {
@@ -26,7 +27,7 @@ export async function SiteFooter() {
 
   return (
     <footer className="sfoot gut" id="contact">
-      <div className="bars" aria-hidden="true" />
+      <Horizon />
       <div className="fmain">
         <div className="fask">
           <h2>{pick(c.contact.heading, locale)}</h2>
@@ -36,16 +37,16 @@ export async function SiteFooter() {
             {th('contactCta')}
           </a>
         </div>
-        <ul className="fways">
+        <ul className="fways" style={{ '--mail': Math.max(c.contact.email.length, 18) } as React.CSSProperties}>
           {ways.map((w) => (
             <li key={w.label}>
               <a href={w.href} {...(w.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-                {w.icon}
                 <span>
+                  {w.icon}
                   <small>{w.label}</small>
-                  <b>{w.value}</b>
+                  <IconArrow />
                 </span>
-                <IconArrow />
+                <b>{w.value}</b>
               </a>
             </li>
           ))}
@@ -55,6 +56,14 @@ export async function SiteFooter() {
         <Link className="home" href="/" aria-label={tn('home')}>
           <Image className="sig" src="/brand/bvm.png" alt={t('signature')} width={480} height={322} sizes="(max-width: 560px) 160px, 240px" />
         </Link>
+        <Link className="pill key" href="/access">
+          <IconKey />
+          {tn('key')}
+        </Link>
+        <p>
+          <span>{th('rights', { year: new Date().getFullYear() })}</span>
+          <span>{c.contact.location}</span>
+        </p>
         <nav aria-label={t('nav')}>
           <ul>
             <li>
@@ -71,14 +80,6 @@ export async function SiteFooter() {
             </li>
           </ul>
         </nav>
-        <Link className="pill key" href="/access">
-          <IconKey />
-          {tn('key')}
-        </Link>
-        <p>
-          <span>{th('rights', { year: new Date().getFullYear() })}</span>
-          <span>{c.contact.location}</span>
-        </p>
       </div>
     </footer>
   );

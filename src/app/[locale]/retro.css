@@ -129,7 +129,6 @@ h3 {
 /* the wide cut, for anything that labels or signs */
 .lang,
 .ticker,
-.mk-post text,
 .launch,
 .quote .eyebrow,
 .qcols h4,
@@ -194,49 +193,49 @@ h3 {
     transform: scale(1.5) rotate(0);
   }
 }
-.mk-post {
-  position: relative;
-  display: block;
-  width: clamp(132px, 13vw, 196px);
-  aspect-ratio: 1;
-  color: var(--ink);
+/* it rises over the end of the page above, whatever its colour */
+.mk-horizon {
+  --rise: clamp(26px, 4.2vw, 108px);
+  position: absolute;
+  inset: calc(1px - var(--rise)) 0 auto;
+  height: var(--rise);
+  color: var(--red);
+  pointer-events: none;
 }
-.mk-post svg {
+.mk-horizon > svg:first-child {
+  display: block;
   width: 100%;
   height: 100%;
 }
-.mk-post circle {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
+.mk-horizon .ground {
+  fill: var(--black);
 }
-.mk-post text {
+.mk-horizon .light {
   fill: currentColor;
-  font: 500 14px/1 var(--text);
-  font-stretch: 125%;
 }
-.mk-post i {
+.mk-horizon .mk-flash {
   position: absolute;
-  inset: 33% 27%;
-  background: currentColor;
-  mask: url('/brand/bvm.png') center / contain no-repeat;
-  -webkit-mask: url('/brand/bvm.png') center / contain no-repeat;
-  rotate: -10deg;
+  left: 71%;
+  top: 25%;
+  width: clamp(34px, 4.4vw, 112px);
+  height: auto;
+  translate: -50% -50%;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .mk-post svg {
-      animation: turn linear both;
-      animation-timeline: view();
+    .mk-horizon {
+      view-timeline: --dawn block;
+    }
+    .mk-horizon .mk-flash {
+      animation: glint linear both;
+      animation-timeline: --dawn;
+      animation-range: cover 0% cover 14%;
     }
   }
 }
-@keyframes turn {
+@keyframes glint {
   from {
-    rotate: -70deg;
-  }
-  to {
-    rotate: 70deg;
+    transform: scale(0) rotate(-90deg);
   }
 }
 
@@ -755,8 +754,6 @@ a:hover > .pill.sm,
 /* ---- about on black ---------------------------------------------------- */
 .about {
   position: relative;
-  /* the corners of the turning postmark must not widen the page on phones */
-  overflow: clip;
   background: var(--grainblack);
 }
 .about h1 {
@@ -765,9 +762,13 @@ a:hover > .pill.sm,
 .about .in.solo > div {
   grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
 }
-.about .mk-post {
+/* he signs what he says */
+.about .sign {
+  display: block;
   justify-self: end;
-  margin-top: var(--s5);
+  width: clamp(130px, 13vw, 300px);
+  height: auto;
+  margin: var(--s7) 0 0 auto;
 }
 @media (max-width: 860px) {
   .about .in.solo > div {
@@ -792,25 +793,130 @@ a:hover > .pill.sm,
   position: relative;
   border: 0;
   background: var(--black);
+  padding-top: calc(var(--section) + clamp(12px, 2vw, 48px));
   /* clear of the curve of the glass at the very end */
   padding-bottom: calc(var(--s7) + 12px);
-}
-/* a red signal, fading line by line, closes the programme */
-.bars {
-  position: absolute;
-  inset: 0 0 auto;
-  height: clamp(28px, 3vw, 60px);
-  background: linear-gradient(var(--red) 0 46%, #0000 0 62%, var(--red) 0 82%, #0000 0 92%, var(--red) 0);
-}
-.sfoot {
-  padding-top: calc(var(--section) + clamp(28px, 3vw, 60px));
 }
 .fask p {
   margin-top: var(--s5);
   font-size: var(--read);
 }
+/* three plates: the quickest way to answer is the light one, and any of them turns red under the pointer */
+.fways {
+  container-type: inline-size;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 5fr);
+  gap: clamp(8px, 0.7vw, 16px);
+}
+.fways li:first-child {
+  grid-column: 1 / -1;
+}
+.fways a {
+  --in: clamp(18px, 1.5vw, 36px);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(28px, 3vw, 72px);
+  padding: var(--in);
+  border-radius: var(--round);
+  background: var(--panel2);
+  color: var(--ink);
+  text-decoration: none;
+  transition: background 0.25s, color 0.25s;
+}
+.fways li:first-child a {
+  background: var(--bone);
+  color: var(--black);
+}
+.fways a:hover,
+.fways li:first-child a:hover {
+  background: var(--red);
+  color: #fff;
+}
+.fways a:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+}
+.fways span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.fways svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+}
+.fways svg:last-child {
+  margin-left: auto;
+  rotate: -45deg;
+  transition: translate 0.4s var(--out);
+}
+.fways a:hover svg:last-child {
+  translate: 3px -3px;
+}
+.fways small {
+  font-size: clamp(14px, 0.85vw, 20px);
+  line-height: 1.3;
+}
+/* sized from the letters in the address, so it always fits on one line */
 .fways b {
-  font-size: var(--read);
+  font: 400 min(64px, calc((61.5cqi - 2 * var(--in)) / (var(--mail) * 0.37))) / 1 var(--display);
+  font-variation-settings: 'opsz' 42;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.fways li:first-child b {
+  font-size: min(15cqi, 150px);
+  line-height: 0.85;
+  letter-spacing: -0.025em;
+}
+@container (max-width: 460px) {
+  .fways li {
+    grid-column: 1 / -1;
+  }
+  .fways b {
+    font-size: min(44px, calc((100cqi - 2 * var(--in)) / (var(--mail) * 0.37)));
+  }
+}
+/* his signature and the small print; the rest of the site comes last */
+.base {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.base .key {
+  justify-self: end;
+}
+.base p {
+  grid-column: 2;
+  justify-content: flex-end;
+}
+.base .home {
+  grid-row: 1 / span 2;
+}
+.base nav {
+  grid-column: 1 / -1;
+}
+.base ul {
+  gap: 0 clamp(20px, 2.4vw, 56px);
+}
+.base li a {
+  font-size: var(--say);
+}
+@media (max-width: 560px) {
+  .base {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .base .home,
+  .base .key,
+  .base p {
+    grid-area: auto;
+    justify-self: start;
+    justify-content: flex-start;
+  }
 }
 .base .sig {
   width: clamp(140px, 15vw, 220px);
