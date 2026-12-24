@@ -690,15 +690,19 @@ a:hover > .pill.sm,
 .piece .frame {
   border-radius: 0;
 }
-.piece figcaption {
+/* the portfolio shows the same plate over the photo under the pointer */
+.piece figcaption,
+.wcap {
   display: grid;
   justify-content: start;
   gap: 6px;
   margin: 0;
   padding: clamp(16px, 1.3vw, 30px) clamp(18px, 1.5vw, 36px) clamp(18px, 1.4vw, 32px);
   font-size: clamp(15px, 0.95vw, 21px);
+  line-height: 1.55;
 }
-.piece figcaption b {
+.piece figcaption b,
+.wcap b {
   font: 400 clamp(26px, 1.9vw, 44px)/1.05 var(--display);
   font-variation-settings: 'opsz' 24;
 }
@@ -1308,15 +1312,23 @@ a:hover > .pill.sm,
 }
 .wcap {
   color: #f1f0ec;
-  padding: var(--s3) var(--s4);
   background: var(--night);
 }
-.wcap b {
-  font: 400 26px/1 var(--display);
-  font-variation-settings: 'opsz' 24;
-}
 .wcap i {
-  color: #dcdff5;
+  color: #c9cbe0;
+}
+/* on a narrow photo the same plate, a size down, so it leaves the photo in view */
+.wall button {
+  container-type: inline-size;
+}
+@container (max-width: 280px) {
+  .wcap {
+    padding: 12px 14px 14px;
+    font-size: 14px;
+  }
+  .wcap b {
+    font-size: 21px;
+  }
 }
 
 /* ---- client access on red ----------------------------------------------- */
