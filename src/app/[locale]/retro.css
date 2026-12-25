@@ -160,52 +160,7 @@ h3 {
 }
 
 /* ---- drawn marks -------------------------------------------------------- */
-.mk-flash {
-  display: block;
-  width: 1em;
-  height: 1em;
-  flex: none;
-}
-.mk-orbit {
-  position: absolute;
-  z-index: -1;
-  color: var(--mark);
-  pointer-events: none;
-}
-.mk-orbit > svg:first-child {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-}
-.mk-orbit mask ellipse {
-  stroke-dasharray: 1;
-  animation: draw 1.8s var(--out) 1.5s both;
-}
-.mk-orbit .mk-flash {
-  position: absolute;
-  color: var(--star);
-  /* beside the words, never under them */
-  left: 92%;
-  top: 27%;
-  width: clamp(32px, 0.45em, 84px);
-  height: auto;
-  translate: -50% -50%;
-  animation: fire 0.9s var(--out) 2.3s both;
-}
-@keyframes draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-}
-@keyframes fire {
-  from {
-    transform: scale(0) rotate(-90deg);
-  }
-  45% {
-    transform: scale(1.5) rotate(0);
-  }
-}
+/* the flash, the ring and the drawings of the clients' names are in app/name-marks.css */
 /* it rises over the end of the page above, whatever its colour */
 .mk-horizon {
   --rise: clamp(26px, 4.2vw, 108px);
@@ -1818,6 +1773,15 @@ a:hover > .pill.sm,
   left: 95.5%;
   top: 29%;
 }
+/* the other drawings stay on the screen */
+.ghead .nm {
+  --reach: calc(var(--side) - 10px);
+}
+/* closer to the tall letters of this font */
+.ghead .nm .crown {
+  left: -0.15em;
+  bottom: calc(100% - 0.12em);
+}
 .ghead .meta {
   margin-top: var(--s2);
   font-size: var(--say);
@@ -2589,6 +2553,16 @@ a:hover > .pill.sm,
   left: 94%;
   top: 18%;
   width: clamp(32px, 0.4em, 150px);
+}
+/* centred, over all the lines of the name */
+.slbig .nm {
+  --reach: 4vw;
+}
+.slbig .nm .crown {
+  left: 50%;
+  bottom: 100%;
+  margin-left: -0.23em;
+  rotate: 0deg;
 }
 .slsay {
   margin: 6.5vmin 0 0;

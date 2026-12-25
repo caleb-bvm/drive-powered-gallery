@@ -3,12 +3,14 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, savePalette, sync } from '@/app/studio/actions';
+import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, saveLook, sync } from '@/app/studio/actions';
 import { albumState, daysLeft, deliveryEmail, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
 import { categoryLabel, type Category } from '@/lib/categories';
-import { ORIGINAL, paletteName, samePalette, type NamedPalette, type Palette } from '@/lib/palette';
+import type { HeaderId } from '@/lib/gallery-look';
+import { ORIGINAL, paletteName, type NamedPalette, type Palette } from '@/lib/palette';
 import { CategorySelect } from './CategorySelect';
-import { PalettePicker, PalettePreview, Swatch } from './PalettePicker';
+import { GalleryIcon, headerName, iconName, LookPicker, sameLook, type Look } from './LookPicker';
+import { Swatch } from './PalettePicker';
 import { CodeField } from './CodeField';
 import { PhotoOrder } from './PhotoOrder';
 import { useToast } from './Toast';
@@ -34,6 +36,8 @@ interface Props {
     coverPhotoId: string | null;
     customOrder: boolean;
     palette: Palette | null;
+    header: HeaderId;
+    icon: string | null;
   };
   categories: Category[];
   palettes: NamedPalette[];
@@ -73,15 +77,15 @@ export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, gue
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
-  const [ask, setAsk] = useState<null | 'rotate' | 'revoke' | 'guest' | 'delete' | 'edit' | 'colours'>(null);
+  const [ask, setAsk] = useState<null | 'rotate' | 'revoke' | 'guest' | 'delete' | 'edit' | 'look'>(null);
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
   const fresh = () => ({ name: a.name, eventType: a.eventType, eventDate: a.eventDate ?? '', place: a.place, coverPhotoId: a.coverPhotoId, allowZip: a.allowZip, emailLang: a.emailLang });
   const [edit, setEdit] = useState(fresh);
-  const worn = a.palette ?? ORIGINAL;
-  const [colours, setColours] = useState<Palette>(worn);
-  useUnsavedGuard((ask === 'edit' && JSON.stringify(edit) !== JSON.stringify(fresh())) || (ask === 'colours' && !samePalette(colours, worn)));
+  const worn: Look = { palette: a.palette ?? ORIGINAL, header: a.header, icon: a.icon };
+  const [look, setLook] = useState<Look>(worn);
+  useUnsavedGuard((ask === 'edit' && JSON.stringify(edit) !== JSON.stringify(fresh())) || (ask === 'look' && !sameLook(look, worn)));
   const cover = photos.find((p) => p.id === a.coverPhotoId)?.thumb;
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
@@ -188,26 +192,25 @@ export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, gue
           </div>
           <div className="panel">
             <div className="row">
-              <h2>Gallery colours</h2>
-              <button className="copy" onClick={() => (setColours(worn), setError(''), setAsk(ask === 'colours' ? null : 'colours'))}>
-                {ask === 'colours' ? 'Cancel' : 'Change'}
+              <h2>Gallery look</h2>
+              <button className="copy" onClick={() => (setLook(worn), setError(''), setAsk(ask === 'look' ? null : 'look'))}>
+                {ask === 'look' ? 'Cancel' : 'Change'}
               </button>
             </div>
-            {ask === 'colours' ? (
-              <div className="palwork">
-                <PalettePicker value={colours} onChange={setColours} saved={palettes} toast={toast} />
-                <div className="stack palside">
-                  <PalettePreview colors={colours} name={a.name} photo={cover} />
-                  {error && <p className="err">{error}</p>}
-                  <button className="pill solid" disabled={pending || samePalette(colours, worn)} onClick={() => run(() => savePalette(a.id, colours), 'Colours saved. The client sees them the next time the gallery loads')}>
-                    Save colours
-                  </button>
-                </div>
-              </div>
+            {ask === 'look' ? (
+              <LookPicker value={look} onChange={setLook} name={a.name} photo={cover} saved={palettes} toast={toast}>
+                {error && <p className="err">{error}</p>}
+                <button className="pill solid" disabled={pending || sameLook(look, worn)} onClick={() => run(() => saveLook(a.id, look), 'Look saved. The client sees it the next time the gallery loads')}>
+                  Save look
+                </button>
+              </LookPicker>
             ) : (
               <p className="small palnow">
-                <Swatch colors={worn} />
-                {paletteName(worn, palettes)}
+                <GalleryIcon icon={worn.icon} palette={worn.palette} />
+                <Swatch colors={worn.palette} />
+                <span>
+                  {paletteName(worn.palette, palettes)} · {headerName(worn.header)} · {iconName(worn.icon)}
+                </span>
               </p>
             )}
           </div>

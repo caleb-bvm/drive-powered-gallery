@@ -12,6 +12,9 @@ client access key.
   ~2 GB parts).
 - **Studio** (`/studio`, English): albums from Drive folders, codes, expiry, activity,
   photography categories, and editing the main page in both languages.
+- **Gallery name and icon**: beside its colours, each album chooses what is drawn around the name when it
+  opens (ring, crown, butterflies, comet...) and its own icon or initials for the browser tab and the
+  shortcut on a phone.
 - **Gallery colours**: each album has its own palette, from presets or any four colours, set when
   it is created and changed any time from its page; palettes can be saved to use again.
 - **Services and quotes** (`/studio/services`, `/studio/quotes`): the services catalog with

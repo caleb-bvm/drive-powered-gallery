@@ -10,12 +10,31 @@ import { allCategories } from '@/lib/categories-db';
 import { categoryLabel } from '@/lib/categories';
 import { GalleryView } from '@/components/site/GalleryView';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { cleanHeader, cleanIcon, iconUrl } from '@/lib/gallery-look';
 import { ORIGINAL, themeCss } from '@/lib/palette';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('galleryTitle'), robots: { index: false, follow: false } };
+  const g = await currentGallery();
+  const icon = cleanIcon(g?.album.icon);
+  const url = (size: number | 'svg') => iconUrl(icon!, g!.album.palette, size);
+  return {
+    // its own name and icon tell it apart from the other galleries of the same person
+    title: g?.album.name ?? t('galleryTitle'),
+    robots: { index: false, follow: false },
+    ...(icon && {
+      icons: {
+        icon: [
+          { url: url('svg'), type: 'image/svg+xml', sizes: 'any' },
+          { url: url(192), type: 'image/png', sizes: '192x192' },
+        ],
+        apple: { url: url(180), sizes: '180x180' },
+      },
+    }),
+    // the name under the shortcut; it still opens in the browser, where the code was typed
+    ...(g && { appleWebApp: { capable: false, title: g.album.name } }),
+  };
 }
 
 /** The bar of the phone's browser takes the background of the gallery. */
@@ -44,6 +63,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
     place: album.place,
     expiresAt: album.expiresAt.toISOString(),
     role,
+    header: cleanHeader(album.header),
     allowZip: album.allowZip,
     chapters: chapters.filter((c) => ready.some((p) => p.chapterId === c.id)).map((c) => ({ id: c.id, name: c.name })),
     photos: ready.map((p, i) => ({

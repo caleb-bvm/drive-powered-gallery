@@ -2,7 +2,7 @@
  * The drawn marks of the site. The flash (an eight-point burst, as a camera
  * flash fires), the orbit that swings around a title, and the horizon that closes a page.
  */
-import { useId } from 'react';
+import { useId, type CSSProperties } from 'react';
 
 const BURST = (() => {
   const pts: string[] = [];
@@ -14,8 +14,8 @@ const BURST = (() => {
   return `M${pts.join('L')}Z`;
 })();
 
-export const Flash = ({ className = '' }: { className?: string }) => (
-  <svg className={`mk-flash ${className}`} viewBox="0 0 100 100" aria-hidden="true">
+export const Flash = ({ className = '', style }: { className?: string; style?: CSSProperties }) => (
+  <svg className={`mk-flash ${className}`} style={style} viewBox="0 0 100 100" aria-hidden="true">
     <path d={BURST} fill="currentColor" />
   </svg>
 );

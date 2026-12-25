@@ -37,6 +37,10 @@ export const albums = pgTable('albums', {
   emailLang: text('email_lang').notNull().default('es'),
   /** The colours of this gallery (src/lib/palette.ts); null = the site's own black, white and red. */
   palette: jsonb('palette').$type<Palette>(),
+  /** What is drawn around the name (HEADERS in src/lib/gallery-look.ts). */
+  header: text('header').notNull().default('orbit'),
+  /** Its icon (ICONS in the same file), "=VG" for initials; null = the site's own. */
+  icon: text('icon'),
   photoCount: integer('photo_count').notNull().default(0),
   processedCount: integer('processed_count').notNull().default(0),
   publishError: text('publish_error'),

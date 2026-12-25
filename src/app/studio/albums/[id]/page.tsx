@@ -4,6 +4,7 @@ import { albumCodes, albumEvents, eventCounts, getAlbum, getAlbumPhotos } from '
 import { previewUrl } from '@/lib/session';
 import { env } from '@/lib/env';
 import { allCategories } from '@/lib/categories-db';
+import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
 import { savedPalettes } from '@/lib/palettes-db';
 import { AlbumDetail } from '@/components/studio/AlbumDetail';
 
@@ -45,6 +46,8 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
         coverPhotoId: album.coverPhotoId,
         customOrder: album.customOrder,
         palette: album.palette,
+        header: cleanHeader(album.header),
+        icon: cleanIcon(album.icon),
       }}
       categories={categories}
       palettes={palettes}

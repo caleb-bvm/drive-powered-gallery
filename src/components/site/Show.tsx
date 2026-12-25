@@ -7,7 +7,9 @@ import { focusPosition } from '@/lib/site-images';
 import { buildSlides, findSlide, type Slide } from '@/lib/slides';
 import { IconClose, IconExpand, IconLeft, IconPause, IconPlay, IconRight, IconShrink } from '@/components/icons';
 import { useHeldPage } from './motion';
-import { Flash, Horizon, Orbit } from './retro/Marks';
+import { Flash, Horizon } from './retro/Marks';
+import { NameMark } from './retro/NameMark';
+import type { HeaderId } from '@/lib/gallery-look';
 
 /** How long a photo stays, in ms: slow, normal, fast. */
 const PACES = [10000, 6500, 4000];
@@ -44,6 +46,7 @@ export function Show({
   photos,
   chapters,
   name,
+  header,
   meta,
   title,
   label,
@@ -53,6 +56,7 @@ export function Show({
   /** Announced when their photos come together; none when only one is being shown. */
   chapters: { id: string; name: string }[];
   name: string;
+  header: HeaderId;
   meta: string;
   /** What is being shown, when it is not the whole gallery. */
   title?: string;
@@ -229,7 +233,7 @@ export function Show({
         <div className="slname">
           <p className="slbig" style={{ '--len': Math.max(6, name.length) } as CSSProperties}>
             {name}
-            <Orbit />
+            <NameMark kind={header} />
           </p>
           {meta && <p className="slsay">{meta}</p>}
           <p className="slsay dim">{title ? t('inChapter', { count: photos.length, chapter: title }) : t('showing', { count: photos.length })}</p>

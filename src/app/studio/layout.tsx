@@ -4,6 +4,7 @@ import { getAdmin } from '@/lib/admin';
 import { StudioRail } from '@/components/studio/StudioRail';
 import { logout } from './actions';
 import '../tokens.css';
+import '../name-marks.css';
 import './studio.css';
 import './sales.css';
 
@@ -12,6 +13,7 @@ export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: { default: 'Studio', template: "%s · Caleb's Gallery Studio" },
   robots: { index: false, follow: false },
+  icons: { icon: '/brand/icon.png', apple: '/brand/apple-icon.png' },
 };
 
 export const viewport: Viewport = { themeColor: '#0a0a0a', viewportFit: 'cover' };

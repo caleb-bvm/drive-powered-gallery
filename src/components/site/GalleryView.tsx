@@ -9,7 +9,8 @@ import { justify } from '@/lib/justify';
 import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
 import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSelect, IconShow, IconSmall, IconSort } from '@/components/icons';
-import { Flash, Orbit } from './retro/Marks';
+import { Flash } from './retro/Marks';
+import { NameMark } from './retro/NameMark';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
 import { flyBack, lift, useFlow } from './motion';
@@ -530,7 +531,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
           <div>
             <h1 ref={nameRef}>
               {data.name}
-              <Orbit />
+              <NameMark kind={data.header} />
             </h1>
             {meta && <div className="meta what">{meta}</div>}
             <div className="meta">{t('openUntil', { date: longDate(data.expiresAt) })}</div>
@@ -815,6 +816,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
           photos={playing}
           chapters={filter === 'all' ? data.chapters : NONE}
           name={data.name}
+          header={data.header}
           meta={meta}
           title={filter === 'all' ? undefined : filter === 'favs' ? t('favs') : chapterName(filter)}
           label={(p) => photoLabel(p, playing.indexOf(p))}

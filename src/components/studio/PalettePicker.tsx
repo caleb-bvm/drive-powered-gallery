@@ -2,6 +2,8 @@
 
 import { useEffect, useId, useState, useTransition } from 'react';
 import { keepPalette, removePalette } from '@/app/studio/actions';
+import { NameMark } from '@/components/site/retro/NameMark';
+import type { HeaderId } from '@/lib/gallery-look';
 import { adjusted, cleanHex, PRESETS, samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
 
 const PARTS: { key: keyof Palette; name: string; hint: string }[] = [
@@ -179,20 +181,25 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
 const STAR = 'M50 0 52.5 44 69 31 56 47.5 100 50 56 52.5 69 69 52.5 56 50 100 47.5 56 31 69 44 52.5 0 50 44 47.5 31 31 47.5 44Z';
 
 /** The gallery in small, with the very tones its page will use. */
-export function PalettePreview({ colors, name, photo }: { colors: Palette; name: string; photo?: string }) {
+export function PalettePreview({ colors, name, photo, header, icon }: { colors: Palette; name: string; photo?: string; header: HeaderId; icon: React.ReactNode }) {
   const star = (
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <path d={STAR} fill="currentColor" />
     </svg>
   );
+  const title = name.trim() || 'Client names';
   return (
     <div className="preview">
+      <div className="mtab">
+        {icon}
+        <span>{title}</span>
+      </div>
       <div className="mini" style={themeVars(colors) as React.CSSProperties}>
         <div className="mhead">
           <b className="mname">
-            {name.trim() || 'Client names'}
-            <i />
-            {star}
+            {title}
+            {/* a new key plays the new choice */}
+            <NameMark key={header} kind={header} />
           </b>
           <small>The event, its place and its date</small>
           <span className="mbtns">
@@ -220,7 +227,10 @@ export function PalettePreview({ colors, name, photo }: { colors: Palette; name:
           <b>Chapter</b>
         </div>
       </div>
-      <div className="cap">How the gallery will look</div>
+      <div className="mphone">
+        {icon}
+        <span>The browser tab is above; this is its shortcut on a phone.</span>
+      </div>
     </div>
   );
 }
