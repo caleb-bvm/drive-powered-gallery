@@ -757,7 +757,7 @@ a:hover > .pill.sm,
   transition: background 0.2s, color 0.2s, scale 0.2s var(--out);
 }
 .lb .arrow svg {
-  width: 38%;
+  width: clamp(20px, 1.15vw, 28px);
   height: auto;
 }
 .lb .arrow:active {
