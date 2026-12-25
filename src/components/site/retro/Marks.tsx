@@ -2,6 +2,7 @@
  * The drawn marks of the site. The flash (an eight-point burst, as a camera
  * flash fires), the orbit that swings around a title, and the horizon that closes a page.
  */
+import { useId } from 'react';
 
 const BURST = (() => {
   const pts: string[] = [];
@@ -20,22 +21,26 @@ export const Flash = ({ className = '' }: { className?: string }) => (
 );
 
 /** A ring that is thin on one side and thick on the other, drawn once when it appears. */
-export const Orbit = ({ className = '' }: { className?: string }) => (
-  <span className={`mk-orbit ${className}`} aria-hidden="true">
-    <svg viewBox="0 0 400 150" preserveAspectRatio="none">
-      <mask id="orbit-draw" maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="170">
-        <ellipse cx="200" cy="75" rx="197" ry="71" pathLength={1} fill="none" stroke="#fff" strokeWidth="14" />
-      </mask>
-      <path
-        mask="url(#orbit-draw)"
-        fill="currentColor"
-        fillRule="evenodd"
-        d="M0 75a200 74 0 1 0 400 0a200 74 0 1 0-400 0ZM1 74a199.2 71.6 0 1 1 398.4 0a199.2 71.6 0 1 1-398.4 0Z"
-      />
-    </svg>
-    <Flash />
-  </span>
-);
+export function Orbit({ className = '' }: { className?: string }) {
+  // every ring needs its own mask: two with one name would share the first one, already drawn
+  const mask = `orbit${useId()}`;
+  return (
+    <span className={`mk-orbit ${className}`} aria-hidden="true">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="none">
+        <mask id={mask} maskUnits="userSpaceOnUse" x="-10" y="-10" width="420" height="170">
+          <ellipse cx="200" cy="75" rx="197" ry="71" pathLength={1} fill="none" stroke="#fff" strokeWidth="14" />
+        </mask>
+        <path
+          mask={`url(#${mask})`}
+          fill="currentColor"
+          fillRule="evenodd"
+          d="M0 75a200 74 0 1 0 400 0a200 74 0 1 0-400 0ZM1 74a199.2 71.6 0 1 1 398.4 0a199.2 71.6 0 1 1-398.4 0Z"
+        />
+      </svg>
+      <Flash />
+    </span>
+  );
+}
 
 /** The edge of a dark planet with a red light coming over it. The end of a page sets behind it. */
 export const Horizon = () => (

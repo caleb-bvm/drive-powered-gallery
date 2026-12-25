@@ -4,7 +4,7 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, u
 import { useTranslations } from 'next-intl';
 import type { GPhoto } from '@/lib/gallery-types';
 import { IconClose, IconDown, IconHeart, IconLeft, IconMinus, IconPlus, IconRight } from '@/components/icons';
-import { calm, flyIn, turn } from './motion';
+import { calm, flyIn, turn, useHeldPage } from './motion';
 import { Flash } from './retro/Marks';
 
 export const MAX_ZOOM = 4;
@@ -409,17 +409,7 @@ export function Viewer({
     return () => window.removeEventListener('keydown', onKey);
   }, [step, go, onClose, onFav, cur, total]);
 
-  /* The page behind stays still. Hiding its scrollbar would make it wider, lay every row out again and
-     lose the visitor's place, so the page keeps the room the scrollbar took. */
-  useLayoutEffect(() => {
-    const html = document.documentElement;
-    html.style.setProperty('--sb', `${window.innerWidth - html.clientWidth}px`);
-    html.classList.add('held');
-    return () => {
-      html.classList.remove('held');
-      html.style.removeProperty('--sb');
-    };
-  }, []);
+  useHeldPage();
 
   // preload the neighbours
   useEffect(() => {

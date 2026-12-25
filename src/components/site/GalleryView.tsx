@@ -8,15 +8,18 @@ import { sortForClient, type ClientSort } from '@/lib/photo-order';
 import { justify } from '@/lib/justify';
 import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
-import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSelect, IconSmall, IconSort } from '@/components/icons';
+import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSelect, IconShow, IconSmall, IconSort } from '@/components/icons';
 import { Flash, Orbit } from './retro/Marks';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
-import { flyBack, useFlow } from './motion';
+import { flyBack, lift, useFlow } from './motion';
+import { Show } from './Show';
 import { useTyping } from './useTyping';
 
 /** Marks the history entry pushed while the viewer is open, so Back closes it. */
 const VIEWER_STATE = 'mgViewer';
+/** The same for the show. */
+const SHOW_STATE = 'mgShow';
 const LONG_PRESS_MS = 450;
 /** The client's sort choice, kept on their device only. */
 const SORT_KEY = 'mg-sort';
@@ -34,6 +37,8 @@ const PHONE = 600;
 /** The buttons over the photos grow with the chosen size, alike in every photo; only a very narrow one gets smaller ones, so two always fit. */
 const buttonSize = (target: number, phone: boolean, w: number) => Math.round(Math.min(w * 0.36, phone ? 40 : 46, Math.max(28, target * (phone ? 0.2 : 0.15))));
 const human = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : `${Math.max(0.1, b / 1024 ** 2).toFixed(0)} MB`);
+
+const NONE: GalleryData['chapters'] = [];
 
 function startDownload(href: string) {
   const a = document.createElement('a');
@@ -361,6 +366,46 @@ export function GalleryView({ data }: { data: GalleryData }) {
     }
   }, [lb, shown, closeViewer]);
 
+  /* the show plays what is on the page: the whole gallery, a chapter or the favourites */
+  const [playing, setPlaying] = useState<GPhoto[] | null>(null);
+  const place = useRef(0);
+  const openShow = () => {
+    exitSel();
+    place.current = window.scrollY;
+    // it must be asked for right in the click; iPhones don't have it, and there it fills the window
+    document.documentElement.requestFullscreen?.().catch(() => {});
+    try {
+      window.history.scrollRestoration = 'manual';
+      window.history.pushState({ ...window.history.state, [SHOW_STATE]: true }, '');
+    } catch {}
+    setPlaying(shown);
+  };
+  const closeShow = useCallback(() => {
+    if (window.history.state?.[SHOW_STATE]) window.history.back();
+    else setPlaying(null);
+  }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const onPop = () => {
+      if (window.history.state?.[SHOW_STATE]) return;
+      lift(600);
+      setPlaying(null);
+      // the window had another size: once it is back, so is the visitor's place
+      const back = () => window.scrollTo({ top: place.current, behavior: 'instant' });
+      const settle = () => {
+        requestAnimationFrame(() => requestAnimationFrame(back));
+        setTimeout(() => {
+          back();
+          window.history.scrollRestoration = 'auto';
+        }, 300);
+      };
+      if (document.fullscreenElement) document.exitFullscreen().then(settle, settle);
+      else settle();
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [playing]);
+
   /* selection */
   const toggleSel = useCallback((id: string) => {
     setSelecting(true);
@@ -491,9 +536,13 @@ export function GalleryView({ data }: { data: GalleryData }) {
             <div className="meta">{t('openUntil', { date: longDate(data.expiresAt) })}</div>
             <div className="meta">{canDownload ? t('note') : t('guestNote')}</div>
           </div>
-          {canDownload && (
+          {data.photos.length > 0 && (
             <div className="acts">
-              {data.allowZip && (
+              <button className="pill" disabled={!shown.length} onClick={openShow}>
+                <IconShow />
+                {t('showOpen')}
+              </button>
+              {canDownload && data.allowZip && (
                 // one entry point: the sheet it opens chooses between all photos and favourites
                 <button className="pill solid" aria-haspopup="dialog" onClick={() => setZip('all')}>
                   <IconDown />
@@ -692,6 +741,13 @@ export function GalleryView({ data }: { data: GalleryData }) {
               <RailLabel label={t('downloadAlbum')} hint={t('downloadHint')} />
             </button>
           )}
+          {/* phones have it under the name: the dock has no room for a fourth */}
+          <button className="ri shri" aria-label={t('showOpen')} disabled={!shown.length} onClick={openShow}>
+            <span className="ic">
+              <IconShow />
+            </span>
+            <RailLabel label={t('show')} hint={t('showHint')} />
+          </button>
         </div>
         <div className="grp">
           <form action={leaveGallery}>
@@ -751,6 +807,18 @@ export function GalleryView({ data }: { data: GalleryData }) {
           canDownload={canDownload}
           onDownload={downloadOne}
           caption={(p) => ({ title: chapterName(p.chapterId) })}
+        />
+      )}
+
+      {playing && (
+        <Show
+          photos={playing}
+          chapters={filter === 'all' ? data.chapters : NONE}
+          name={data.name}
+          meta={meta}
+          title={filter === 'all' ? undefined : filter === 'favs' ? t('favs') : chapterName(filter)}
+          label={(p) => photoLabel(p, playing.indexOf(p))}
+          onClose={closeShow}
         />
       )}
 
