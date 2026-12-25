@@ -67,7 +67,7 @@ export function useNavLink() {
   };
 }
 
-export function Rail({ gallery }: { gallery: { name: string; count: number } | null }) {
+export function Rail({ gallery }: { gallery: { id: string; name: string; count: number } | null }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const nav = useNavLink();
@@ -81,7 +81,7 @@ export function Rail({ gallery }: { gallery: { name: string; count: number } | n
   }, []);
 
   // The client gallery has its own bar (GalleryView)
-  if (pathname === '/gallery') return null;
+  if (pathname === '/gallery/[id]') return null;
 
   return (
     <nav className={`rail${typing ? ' away' : ''}`} aria-label={t('label')}>
@@ -121,7 +121,7 @@ export function Rail({ gallery }: { gallery: { name: string; count: number } | n
       </div>
       <div className="grp">
         {gallery && (
-          <Link className="ri" href="/gallery" aria-label={t('gallery')}>
+          <Link className="ri" href={{ pathname: '/gallery/[id]', params: { id: gallery.id } }} aria-label={t('gallery')}>
             <span className="ic">
               <IconPhoto />
             </span>

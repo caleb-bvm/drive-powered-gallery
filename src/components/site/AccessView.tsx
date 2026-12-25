@@ -9,6 +9,7 @@ import { CODE_LENGTH, normalizeCode } from '@/lib/codes';
 import { whatsappLink } from '@/lib/pricing';
 
 type Msg = { key: 'hint' | 'ended' | 'checking' | 'welcome' | 'wrong' | 'blocked' | 'preparing' | 'error' | 'expired'; date?: string; err?: boolean };
+const galleryHref = (id: string) => ({ pathname: '/gallery/[id]' as const, params: { id } });
 type Reveal = Extract<UnlockResult, { status: 'ok' }>['reveal'];
 
 export const FLASH_FLAG = 'mg-flash';
@@ -54,7 +55,6 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
     };
     if (!fromHash()) inputs.current[0]?.focus({ preventScroll: true });
     window.addEventListener('hashchange', fromHash);
-    router.prefetch('/gallery');
     return () => window.removeEventListener('hashchange', fromHash);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -77,6 +77,7 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
       if (r.status === 'ok') {
         setMsg({ key: 'welcome' });
         setReveal(r.reveal);
+        router.prefetch(galleryHref(r.reveal.id));
         requestAnimationFrame(() => requestAnimationFrame(() => setDeveloped(true)));
         setTimeout(() => enterRef.current?.focus(), 3600);
         return;
@@ -91,7 +92,7 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
     try {
       sessionStorage.setItem(FLASH_FLAG, withFlash ? 'flash' : 'calm');
     } catch {}
-    router.push('/gallery');
+    if (reveal) router.push(galleryHref(reveal.id));
   };
 
   const flashIntoGallery = () => {

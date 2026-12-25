@@ -1,6 +1,6 @@
 import { and, asc, eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
-import { currentGallery } from '@/lib/session';
+import { galleryFor, type OpenGallery } from '@/lib/session';
 import { getDrive } from '@/lib/drive';
 import { logEvent } from '@/lib/albums';
 import { describeVisitor } from '@/lib/request';
@@ -10,7 +10,6 @@ import { attachment, iterToWeb, slug } from '@/lib/http';
 
 export const maxDuration = 800;
 
-type Gallery = NonNullable<Awaited<ReturnType<typeof currentGallery>>>;
 type Photo = typeof schema.photos.$inferSelect;
 
 /** Most photos one hand-picked ZIP request can name. */
@@ -27,7 +26,7 @@ async function readyPhotos(albumId: string) {
 }
 
 /** Stream the chosen originals as one ZIP, foldered by chapter. */
-async function zipResponse(g: Gallery, chosen: Photo[], label: string, filename: string) {
+async function zipResponse(g: OpenGallery, chosen: Photo[], label: string, filename: string) {
   const db = await getDb();
   const albumId = g.album.id;
   const chapters = await db.select().from(schema.chapters).where(eq(schema.chapters.albumId, albumId));
@@ -59,7 +58,7 @@ const partName = (base: string, part: number, total: number) => (total > 1 ? `${
  * file arrives from Drive. Big galleries come in parts of about 2 GB.
  */
 export async function GET(req: Request) {
-  const g = await currentGallery();
+  const g = await galleryFor(new URL(req.url).searchParams.get('g'));
   if (!g || g.role !== 'client' || !g.album.allowZip) return new Response('Unauthorized', { status: 401 });
   const u = new URL(req.url);
   const set = u.searchParams.get('set') === 'favs' ? 'favs' : 'all';
@@ -86,7 +85,7 @@ export async function GET(req: Request) {
  * `part` and `parts` only name the file.
  */
 export async function POST(req: Request) {
-  const g = await currentGallery();
+  const g = await galleryFor(new URL(req.url).searchParams.get('g'));
   if (!g || g.role !== 'client' || !g.album.allowZip) return new Response('Unauthorized', { status: 401 });
   const form = await req.formData().catch(() => null);
   const raw = form?.get('ids');

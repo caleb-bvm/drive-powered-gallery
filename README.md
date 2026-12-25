@@ -98,14 +98,14 @@ order (`01 Preparativos`, `02 Ceremonia`); the number is hidden on the site.
 
 ```
 src/
-  app/[locale]/        public site, /acceso (/en/access), /galeria (/en/gallery)
+  app/[locale]/        public site, /acceso (/en/access), /galeria/<album id> (/en/gallery/...)
   app/studio/          Studio pages and server actions
   app/api/             previews (signed URLs), originals, ZIP streaming, favourites, auth
   lib/albums.ts        create, publish job (previews), sync from Drive, codes, lifecycle
   lib/drive/           Drive interface: google.ts (service account) and mock.ts (disk)
   lib/storage/         preview store (local disk now; S3/R2 slot for hosting)
   lib/zip.ts           streaming ZIP writer (stored, no recompression)
-  lib/session.ts       signed gallery session cookie + signed preview URLs
+  lib/session.ts       one signed session cookie per open gallery + signed preview URLs
   messages/            Spanish and English text
 ```
 

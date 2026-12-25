@@ -281,7 +281,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
       return n;
     });
     say(on ? t('added') : t('removed'));
-    const r = await fetch('/api/gallery/favourites', {
+    const r = await fetch(`/api/gallery/favourites?g=${data.id}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ photoId: id, on }),
@@ -307,7 +307,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
       return n;
     });
     say(on ? t('favSelDone', { count: ids.length }) : t('unfavSelDone', { count: ids.length }));
-    const r = await fetch('/api/gallery/favourites', {
+    const r = await fetch(`/api/gallery/favourites?g=${data.id}`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ photoIds: ids, on }),
@@ -319,7 +319,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
   };
 
   const downloadOne = (p: GPhoto) => {
-    startDownload(`/api/gallery/photos/${p.id}/original`);
+    startDownload(`/api/gallery/photos/${p.id}/original?g=${data.id}`);
     say(t('singleStarted'));
   };
 
@@ -753,6 +753,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
         <div className="grp">
           <form action={leaveGallery}>
             <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="gallery" value={data.id} />
             <button className="ri key" type="submit" aria-label={t('leave')}>
               <span className="ic">
                 <IconLeave />
@@ -848,7 +849,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
                   </span>
                   {zip === 'sel' ? (
                     // a picked set can be long, so it goes as a form post; the answer is a download
-                    <form method="post" action="/api/gallery/zip" onSubmit={() => say(t('started'))}>
+                    <form method="post" action={`/api/gallery/zip?g=${data.id}`} onSubmit={() => say(t('started'))}>
                       <input type="hidden" name="ids" value={part.map((p) => p.id).join(',')} />
                       <input type="hidden" name="part" value={i + 1} />
                       <input type="hidden" name="parts" value={parts.length} />
@@ -857,7 +858,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
                       </button>
                     </form>
                   ) : (
-                    <a className="pill solid" href={`/api/gallery/zip?set=${zip}&part=${i + 1}`} download onClick={() => say(t('started'))}>
+                    <a className="pill solid" href={`/api/gallery/zip?g=${data.id}&set=${zip}&part=${i + 1}`} download onClick={() => say(t('started'))}>
                       {t('download')}
                     </a>
                   )}

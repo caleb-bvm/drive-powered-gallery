@@ -17,6 +17,7 @@ export interface GPhoto {
 }
 
 export interface GalleryData {
+  id: string;
   name: string;
   eventType: string;
   /** Category name in the visitor's language. */

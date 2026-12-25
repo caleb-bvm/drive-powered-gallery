@@ -16,7 +16,7 @@ import { env } from '@/lib/env';
 import { themeCss } from '@/lib/palette';
 
 export type UnlockResult =
-  | { status: 'ok'; reveal: { name: string; place: string; date: string | null; count: number; cover: string | null; focus: string; theme: string } }
+  | { status: 'ok'; reveal: { id: string; name: string; place: string; date: string | null; count: number; cover: string | null; focus: string; theme: string } }
   | { status: 'wrong' | 'blocked' | 'preparing' | 'error' }
   | { status: 'expired'; closedOn: string };
 
@@ -76,7 +76,7 @@ export async function unlock(raw: string): Promise<UnlockResult> {
     }
     return {
       status: 'ok',
-      reveal: { name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover, focus, theme: themeCss(album.palette) },
+      reveal: { id: album.id, name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover, focus, theme: themeCss(album.palette) },
     };
   } catch (e) {
     console.error('[unlock]', e);
