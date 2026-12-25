@@ -1910,7 +1910,7 @@ a:hover > .pill.sm,
 .tile .ov {
   background: none;
 }
-.room .ib {
+.room .ib:not(.lb *) {
   width: 44px;
   height: 44px;
   border: 1.5px solid #f1f0ec;
@@ -1918,10 +1918,10 @@ a:hover > .pill.sm,
   color: #f1f0ec;
   transition: background 0.2s, color 0.2s, scale 0.2s var(--out);
 }
-.room .ib:active {
+.room .ib:not(.lb *):active {
   scale: 0.94;
 }
-.room .ib.fav svg path {
+.room .ib:not(.lb *).fav svg path {
   fill: var(--red);
   stroke: var(--red);
 }
@@ -1954,7 +1954,7 @@ a:hover > .pill.sm,
   color: #fff;
 }
 @media (hover: hover) {
-  .room .ib:hover {
+  .room .ib:not(.lb *):hover {
     background: #f1f0ec;
     color: var(--black);
   }
