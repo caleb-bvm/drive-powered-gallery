@@ -2001,18 +2001,18 @@ a:hover > .pill.sm,
   fill: var(--red);
   stroke: var(--red);
 }
-/* Each button has its corner: choose at the upper right, favourite at the lower left, download at the
-   lower right. All share one size (--b, set by GalleryView from the size of the photo) and one margin. */
+/* Favourite and download sit together at the foot of the photo, centred; choosing keeps the upper right corner.
+   All share one size (--b, set by GalleryView from the size of the photo). */
 .tile {
   --m: calc(var(--b, 38px) * 0.27);
 }
 .tile .ov {
+  justify-content: center;
   padding: var(--m);
 }
 .tile .btns {
   display: flex;
-  flex: 1;
-  justify-content: space-between;
+  gap: var(--m);
 }
 .room .tile .ib,
 .tile .heart,
@@ -2025,17 +2025,20 @@ a:hover > .pill.sm,
   position: relative;
   padding: 0;
 }
-/* the button takes clicks up to the corner of the photo, so a near miss doesn't open it */
+/* they take clicks up to the edge of the photo and up to each other, so a near miss doesn't open it */
 .tile :is(.ib, .pick)::after {
   content: '';
   position: absolute;
   inset: calc(var(--m) * -1 - 1.5px);
 }
+.tile .ib::after {
+  inset: calc(var(--m) * -0.5 - 1.5px) calc(var(--m) * -0.5 - 1.5px) calc(var(--m) * -1 - 1.5px);
+}
 .tile :is(.ib, .pick) svg {
   width: 56%;
   height: 56%;
 }
-/* a favourite keeps its heart where the button is */
+/* a favourite keeps its heart in the lower left corner */
 .tile .heart {
   top: auto;
   right: auto;
@@ -2286,6 +2289,13 @@ a:hover > .pill.sm,
   }
   .tile:is(:hover, :focus-within) .btns {
     translate: 0 0;
+  }
+  /* its button already says so */
+  .tile .heart {
+    transition: opacity 0.25s;
+  }
+  main:not(.selecting) .tile:is(:hover, :focus-within) .heart {
+    opacity: 0;
   }
   .ib.dl:hover svg,
   .room .pill.solid:hover svg {
