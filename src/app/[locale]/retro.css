@@ -1784,7 +1784,7 @@ a:hover > .pill.sm,
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-block: 1px solid var(--line);
-  padding-block: 10px;
+  padding-block: clamp(14px, 1.1vw, 26px);
 }
 .room .chip {
   gap: var(--s2);
@@ -1792,12 +1792,13 @@ a:hover > .pill.sm,
   padding-inline: 14px;
   border-color: transparent;
   color: var(--mute);
-  font-size: 15px;
+  font-size: clamp(15px, 0.75vw, 19px);
   font-weight: 500;
   font-stretch: 112%;
   transition: color 0.2s;
 }
 .room .chips {
+  gap: clamp(8px, 1.2vw, 30px);
   margin-left: -14px;
 }
 .room .chip:not(.sortbtn)::before {
@@ -1832,10 +1833,11 @@ a:hover > .pill.sm,
   border: 1.5px solid var(--ink);
   color: var(--ink);
   font-size: 15px;
-  background-color: var(--black);
+  background-color: transparent;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23141312' stroke-width='1.4'/%3E%3C/svg%3E");
 }
 .sortby option {
-  background: var(--panel);
+  background: var(--bg);
 }
 .room .sortbtn {
   width: 44px;
@@ -1845,6 +1847,9 @@ a:hover > .pill.sm,
   color: var(--ink);
 }
 .menu {
+  --ink: #f1f0ec;
+  --mute: #b5b2ad;
+  color: var(--ink);
   background: var(--black);
   border: 1px solid #f1f0ec3d;
   border-radius: 14px;
@@ -1870,10 +1875,71 @@ a:hover > .pill.sm,
 .rollhead {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: end;
   justify-content: space-between;
-  gap: var(--s2) var(--s5);
+  gap: var(--s5) var(--s7);
   padding-top: clamp(32px, 3.6vw, 88px);
+}
+.rollname {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) clamp(20px, 2vw, 48px);
+}
+/* how the photos are shown: their size and their order */
+.tools {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2vw, 48px);
+}
+.sizer {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+}
+.sizer svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+}
+/* a tuning dial: a line, a mark for each stop and a red knob */
+.sizer input {
+  --knob: 22px;
+  appearance: none;
+  -webkit-appearance: none;
+  width: clamp(170px, 11vw, 280px);
+  height: 44px;
+  margin: 0;
+  cursor: pointer;
+  touch-action: pan-y;
+  background:
+    linear-gradient(var(--ink), var(--ink)) center / calc(100% - var(--knob)) 1.5px no-repeat,
+    linear-gradient(to right, var(--ink) 1.5px, transparent 1.5px) calc(var(--knob) / 2) center / calc((100% - var(--knob)) / 4 - 0.35px) 11px repeat-x;
+}
+.sizer input::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+  transition: scale 0.2s var(--out);
+}
+.sizer input::-moz-range-thumb {
+  width: var(--knob);
+  height: var(--knob);
+  border: 0;
+  border-radius: 50%;
+  background: var(--red);
+}
+.sizer input:hover::-webkit-slider-thumb {
+  scale: 1.15;
+}
+.sizer input:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+  border-radius: 999px;
 }
 .rollhead h2 {
   font-size: var(--h2);
@@ -1940,6 +2006,26 @@ a:hover > .pill.sm,
   height: 34px;
   background: #0c0b0b8c;
   border-color: #f1f0ec;
+}
+/* small photos, small buttons */
+.grid[data-dense] :is(.heart, .pick) {
+  top: 6px;
+  width: 26px;
+  height: 26px;
+}
+.grid[data-dense] .heart {
+  right: 6px;
+  padding: 5px;
+}
+.grid[data-dense] .pick {
+  left: 6px;
+}
+.grid[data-dense] .ov {
+  padding: 6px;
+}
+.room .grid[data-dense] .ib {
+  width: 36px;
+  height: 36px;
 }
 /* a chosen photo sits on red */
 .tile[data-sel] {
@@ -2089,6 +2175,12 @@ a:hover > .pill.sm,
   padding-bottom: 150px;
 }
 @media (max-width: 900px) {
+  /* the row goes on: it fades at the edge */
+  .bar .chips {
+    padding-right: 24px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
   .room:has(.gend) {
     padding-bottom: 0;
   }
@@ -2104,7 +2196,7 @@ a:hover > .pill.sm,
     font-size: clamp(60px, 19vw, 84px);
   }
   .bar {
-    padding-block: 4px;
+    padding-block: 10px;
   }
   .room .chip {
     padding-inline: 10px;
@@ -2112,14 +2204,21 @@ a:hover > .pill.sm,
   .room .chips {
     margin-left: -10px;
   }
-  /* the row goes on: it fades before the sort button */
-  .bar .chips {
-    padding-right: 24px;
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-  }
   .rollhead {
     padding-top: var(--s6);
+    gap: var(--s4);
+  }
+  .rollname,
+  .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .sizer {
+    flex: 1;
+  }
+  .sizer input {
+    flex: 1;
+    width: 0;
   }
   .selinfo strong {
     font-size: 26px;

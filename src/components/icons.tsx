@@ -54,6 +54,13 @@ export const IconSelect = () => (
 export const IconLeave = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M14 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H14" /><path d="M11 12h9m-3.5-3.5L20 12l-3.5 3.5" /></svg>
 );
+/* the two ends of the photo size slider */
+export const IconSmall = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="8" y="9" width="8" height="6" rx="1.2" /></svg>
+);
+export const IconLarge = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /></svg>
+);
 export const IconSort = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M17 5v14m-3-3l3 3 3-3" /></svg>
 );
