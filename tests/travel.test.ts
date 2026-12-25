@@ -1,54 +1,39 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MUNICIPALITIES, TRAVEL_ZONES, DEPARTMENTS, calculatedFare, eventFare, eventFares, fareOf, fuelCents, normalizeTravel, portraitFare, quoteFare, travelLineId, travelLinePlace } from '../src/lib/travel.ts';
+import { DEPARTMENTS, fareOf, normalizeTravel, quoteFare, travelLineId, travelLinePlace, travelZones } from '../src/lib/travel.ts';
 
 const t = normalizeTravel(null);
 
-test('there are 44 municipalities in 14 departments, each with its own id', () => {
-  assert.equal(MUNICIPALITIES.length, 44);
-  assert.equal(new Set(MUNICIPALITIES.map((m) => m.id)).size, 44);
-  assert.equal(DEPARTMENTS.length, 14);
-  assert.ok(MUNICIPALITIES.every((m) => /^[a-z-]+$/.test(m.id) && m.km > 0));
+test('portraits pay by zone, up to $40', () => {
+  assert.equal(new Set(DEPARTMENTS.map((d) => d.id)).size, 14);
+  assert.deepEqual(travelZones('portrait', t).map((z) => [z.cents, z.departments.length]), [[0, 1], [1000, 5], [2000, 6], [4000, 2]]);
 });
 
-test('fuel is priced per gallon for the round trip and rounded up to a dollar', () => {
-  // 230 km × 12 L/100 km = 27.6 L = 7.291 gal × $4 = $29.16
-  assert.ok(Math.abs(fuelCents(115, t) - 2916.46) < 0.1);
-  assert.equal(calculatedFare(115, t), 3000);
-  assert.equal(fareOf('santa-ana-oeste', t), 3000);
-  assert.equal(calculatedFare(0, t), 0);
+test('events use the same fares, free in the Central and Paracentral zones', () => {
+  assert.deepEqual(travelZones('event', t), [
+    { cents: 0, departments: ['La Paz', 'San Salvador', 'La Libertad', 'San Vicente', 'Cuscatlán', 'Chalatenango', 'Cabañas'] },
+    { cents: 1000, departments: ['Usulután'] },
+    { cents: 2000, departments: ['Sonsonate', 'Santa Ana', 'Ahuachapán', 'San Miguel'] },
+    { cents: 4000, departments: ['Morazán', 'La Unión'] },
+  ]);
 });
 
-test('events travel free in the Central and Paracentral zones only', () => {
-  assert.equal(eventFare('san-salvador-centro', t), 0);
-  assert.equal(eventFare('cabanas-este', t), 0);
-  assert.equal(eventFare('santa-ana-oeste', t), 3000);
-  const { free, paid } = eventFares(t);
-  assert.equal(free.length, 7);
-  assert.equal(paid.flatMap((p) => p.places).length, 21);
+test('a quote with only portraits pays as a portrait', () => {
+  assert.equal(quoteFare('chalatenango', ['retratos'], t), 2000);
+  assert.equal(quoteFare('chalatenango', ['retratos', 'bodas'], t), 0);
+  assert.equal(quoteFare('la-union', [], t), 4000);
+  assert.equal(fareOf('nowhere', 'event', t), 0);
 });
 
-test('typed fares win, and stored values are kept in range', () => {
-  const s = normalizeTravel({ gallonCents: 490, litresPer100: 'x', places: { 'santa-ana-oeste': { km: 100, fareCents: 2500, free: false }, 'la-paz-este': { km: -4, fareCents: null, free: false } } });
-  assert.equal(s.gallonCents, 490);
-  assert.equal(s.litresPer100, 12);
-  assert.equal(fareOf('santa-ana-oeste', s), 2500);
-  assert.equal(s.places['la-paz-este'].km, 0);
-  assert.equal(s.places['la-paz-este'].free, false);
-  assert.equal(Object.keys(s.places).length, 44);
+test('stored fares win and stay in range', () => {
+  const s = normalizeTravel({ usulutan: { cents: 1500, free: true }, morazan: { cents: -5, free: 'x' } });
+  assert.deepEqual(s.usulutan, { cents: 1500, free: true });
+  assert.deepEqual(s.morazan, { cents: 0, free: false });
+  assert.equal(Object.keys(s).length, 14);
 });
 
-test('portraits keep their zones, and every department has one', () => {
-  assert.deepEqual(TRAVEL_ZONES.flatMap((z) => z.departments).sort(), [...DEPARTMENTS].sort());
-  assert.equal(portraitFare('la-paz-este'), 0);
-  assert.equal(portraitFare('santa-ana-oeste'), 2000);
-  assert.equal(quoteFare('santa-ana-oeste', ['retratos'], t), 2000);
-  assert.equal(quoteFare('santa-ana-oeste', ['retratos', 'bodas'], t), 3000);
-  assert.equal(quoteFare('santa-ana-oeste', [], t), 3000);
-});
-
-test('a travel line remembers its municipality', () => {
-  assert.equal(travelLinePlace(travelLineId('la-union-sur')), 'la-union-sur');
+test('a travel line remembers its department', () => {
+  assert.equal(travelLinePlace(travelLineId('la-union')), 'la-union');
   assert.equal(travelLinePlace('boda-clasica'), null);
   assert.equal(travelLinePlace(null), null);
 });

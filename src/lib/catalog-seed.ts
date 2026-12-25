@@ -123,7 +123,7 @@ const base = { descEs: '', descEn: '', priceMode: 'fixed' as PriceMode, unit: 'f
 /*
  * On-location portraits, agreed with Michael on 2026-12-13: priced by time,
  * no photo cap, places included by length. Travel inside La Paz is free;
- * farther zones are listed on the portraits page (TRAVEL_ZONES in travel.ts).
+ * farther zones are listed on the portraits page (see travel.ts).
  * Added after the first seeding, so ensureCatalog writes them to catalogs
  * that have no portrait services yet.
  */

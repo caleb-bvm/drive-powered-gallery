@@ -50,25 +50,12 @@
  .qhead .qn{grid-column:1/-1}
  .qhead .qt{font-size:18px}
 }
-/* travel fares by municipality */
+/* travel fares by department */
 .travelpage{padding-bottom:calc(var(--s9) + var(--s7))}
-.faretable{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
-.faretable th,.faretable td{text-align:left;padding:var(--s2) var(--s4) var(--s2) 0;border-bottom:1px solid var(--line);vertical-align:middle;font-weight:400}
-.faretable thead th{font-size:13px;color:var(--mute)}
-.faretable .dept th{font:500 20px/1.2 var(--display);padding-top:var(--s5)}
-.faretable tbody th small{display:block;color:var(--mute);font-size:13px}
-.faretable input{width:96px;height:44px;background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:0 var(--s3);font-size:16px;color:var(--ink);outline:none}
+.faretable{width:100%;max-width:760px;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.faretable th,.faretable td{text-align:left;padding:var(--s2) var(--s3) var(--s2) 0;border-bottom:1px solid var(--line);vertical-align:middle;font-weight:400}
+.faretable thead th{font-size:13px;color:var(--mute);vertical-align:bottom}
+.faretable input{width:100%;max-width:96px;height:44px;background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:0 var(--s3);font-size:16px;color:var(--ink);outline:none}
 .faretable input:focus{border-color:var(--ink)}
 .faretable input[aria-invalid=true]{border-color:var(--ink);border-style:dashed}
 .faretable .sw{display:block}
-@media (max-width:760px){
-  .faretable,.faretable tbody{display:block}
-  .faretable thead{display:none}
-  .faretable tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);padding:var(--s4) 0;border-bottom:1px solid var(--line)}
-  .faretable th,.faretable td{padding:0;border:0}
-  .faretable tbody th{grid-column:1/-1}
-  .faretable .dept{padding:var(--s5) 0 var(--s2)}
-  .faretable .dept th{padding:0}
-  .faretable td::before{content:attr(data-l);display:block;color:var(--mute);font-size:13px;margin-bottom:var(--s1)}
-  .faretable input{width:100%}
-}

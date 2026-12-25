@@ -23,7 +23,7 @@ import {
   type CostSettings,
   type Lang,
 } from '@/lib/pricing';
-import { DEPARTMENTS, MUNICIPALITIES, municipalityName, quoteFare, travelLineId, travelLinePlace, type TravelSettings } from '@/lib/travel';
+import { DEPARTMENTS, quoteFare, travelLineId, travelLinePlace, type TravelSettings } from '@/lib/travel';
 import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
 import { useToast } from './Toast';
@@ -113,7 +113,7 @@ export function QuoteBuilder({
     touch();
   };
 
-  /* ---- travel: one line, priced from its municipality and what is being quoted ---- */
+  /* ---- travel: one line, priced from its department and what is being quoted ---- */
 
   const fareFor = (place: string, rs: Row[]) =>
     quoteFare(place, rs.flatMap((r) => services.filter((s) => s.id === r.serviceId && s.kind === 'package').map((s) => s.group)), travel);
@@ -129,9 +129,8 @@ export function QuoteBuilder({
   const setTravel = (id: string) => {
     setRows((rs) => {
       const rest = rs.filter((r) => !travelLinePlace(r.serviceId));
-      const m = MUNICIPALITIES.find((x) => x.id === id);
-      if (!m) return rest;
-      const name = municipalityName(m);
+      const name = DEPARTMENTS.find((x) => x.id === id)?.name;
+      if (!name) return rest;
       const row = toRow({ kind: 'item', serviceId: travelLineId(id), nameEs: `Traslado a ${name}`, nameEn: `Travel to ${name}`, descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: fareFor(id, rest), unit: 'flat', parts: [], notes: [] });
       return [...rest, row];
     });
@@ -315,23 +314,19 @@ export function QuoteBuilder({
               <input id="qplace" maxLength={160} value={ev.place} onChange={(e) => setE({ place: e.target.value })} />
             </div>
             <div className="f wide">
-              <label htmlFor="qmuni">Municipality, for travel</label>
-              <select id="qmuni" value={travelPlace} onChange={(e) => setTravel(e.target.value)}>
+              <label htmlFor="qdept">Department, for travel</label>
+              <select id="qdept" value={travelPlace} onChange={(e) => setTravel(e.target.value)}>
                 <option value="">No travel line</option>
-                {DEPARTMENTS.map((d) => (
-                  <optgroup key={d} label={d}>
-                    {MUNICIPALITIES.filter((m) => m.dept === d).map((m) => {
-                      const cents = fareFor(m.id, rows);
-                      return (
-                        <option key={m.id} value={m.id}>
-                          {municipalityName(m)} ({m.seat}) · {cents ? formatUsd(cents) : 'free'}
-                        </option>
-                      );
-                    })}
-                  </optgroup>
-                ))}
+                {DEPARTMENTS.map((x) => {
+                  const cents = fareFor(x.id, rows);
+                  return (
+                    <option key={x.id} value={x.id}>
+                      {x.name} · {cents ? formatUsd(cents) : 'free'}
+                    </option>
+                  );
+                })}
               </select>
-              <span className="fhint">Adds a line with the fixed fare. A quote with only portraits uses the portrait zones.</span>
+              <span className="fhint">Adds a line with the fixed fare. The free departments don’t apply to a quote with only portraits.</span>
             </div>
             <div className="f">
               <label htmlFor="qvalid">Valid until</label>
