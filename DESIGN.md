@@ -9,7 +9,7 @@ Three colours: black, white and red. There is no fourth: anything that needs to 
 | Name | Value | Use |
 | --- | --- | --- |
 | Red | `#c9180e` | Titles on paper, the main button, the services section, client access |
-| Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, every service card, the footer, the opening and the end of the client's gallery, and the viewer |
+| Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, every service card, the footer, the opening of the client's gallery, and the viewer |
 | White | `#ebeae6` | Paper; `#f1f0ec` for words on black |
 
 Two textures: a fine film grain (`--film`) on black and red, and recycled paper with fibres and dark specks (`--recycled`) on white grounds. Where small print sits straight on it (terms, quotes, the access card) the same paper goes without specks (`--paperclean`). Slips, plates and boxes that hold small print on paper stay plain.
@@ -41,8 +41,8 @@ The invitation on the left; on the right, three plates with every way to answer 
 - A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a black plate joined to its lower edge (`.piece`), never loose on the paper.
 - An open photo (`.lb`, on the site and in client galleries) is shown whole on film grain, between two flat black strips: close and the count, with the red star, at the upper left, the zoom at the right, its name in the display face below. Its corners are square on phones and while zoomed, so nothing is lost. A favourite has a red heart.
 - Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.
-- The curved glass and scan lines never cover a client's gallery or the viewer.
-- The client's gallery opens in black, with the name of the event inside the ring. Its chapters are channels, each with a lamp that lights red; that strip holds nothing else. How the photos are shown (a size dial with a red knob, and their order) sits beside the title of the chapter. Its floating bar is the site's rail: round icons with a red label on hover, and leaving in red on its own. The photos lie on paper with nothing darkening them; each button over a photo has its own corner (choose at the upper right, favourite at the lower left, download at the lower right), all one size that grows with the photo; a chosen photo sits on red, and the page ends with the horizon and the signature.
+- The curved glass covers every public page, client galleries included. Only quotes and an open photo stay clear of it.
+- The client's gallery opens in black, with the name of the event inside the ring. Its chapters are channels, each with a lamp that lights red; that strip holds nothing else. How the photos are shown (a size dial with a red knob, and their order) sits beside the title of the chapter. Its floating bar is the site's rail: round icons with a red label on hover, and leaving in red on its own. The photos lie on paper with nothing darkening them; each button over a photo has its own corner (choose at the upper right, favourite at the lower left, download at the lower right), all one size that grows with the photo; a chosen photo sits on red, and the page ends with the site's own footer.
 
 ## Motion
 

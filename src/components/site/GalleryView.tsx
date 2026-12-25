@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { GalleryData, GPhoto } from '@/lib/gallery-types';
@@ -10,7 +9,7 @@ import { justify } from '@/lib/justify';
 import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
 import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSelect, IconSmall, IconSort } from '@/components/icons';
-import { Flash, Horizon, Orbit } from './retro/Marks';
+import { Flash, Orbit } from './retro/Marks';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
 import { useTyping } from './useTyping';
@@ -62,7 +61,6 @@ function RailLabel({ label, hint }: { label: string; hint: string }) {
 
 export function GalleryView({ data }: { data: GalleryData }) {
   const t = useTranslations('gallery');
-  const tf = useTranslations('footer');
   const locale = useLocale();
   const format = useFormatter();
   const typing = useTyping();
@@ -457,7 +455,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
             </h1>
             {meta && <div className="meta what">{meta}</div>}
             <div className="meta">{t('openUntil', { date: longDate(data.expiresAt) })}</div>
-            {!canDownload && <div className="meta">{t('guestNote')}</div>}
+            <div className="meta">{canDownload ? t('note') : t('guestNote')}</div>
           </div>
           {canDownload && (
             <div className="acts">
@@ -634,11 +632,6 @@ export function GalleryView({ data }: { data: GalleryData }) {
             </p>
           )}
         </div>
-        <footer className="gend gut">
-          <Horizon />
-          {canDownload && <p>{t('note')}</p>}
-          <Image className="sig" src="/brand/bvm.png" alt={tf('signature')} width={480} height={322} sizes="(max-width: 560px) 160px, 240px" />
-        </footer>
       </main>
 
       <nav className={`rail gbar${typing ? ' away' : ''}`} aria-label={t('barLabel')}>

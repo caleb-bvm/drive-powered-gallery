@@ -2,10 +2,10 @@
 
 import { usePathname } from '@/i18n/navigation';
 
-/** The curved glass every public page is seen through. Client galleries and quotes stay clear of it. */
+/** The curved glass every public page is seen through. Only quotes stay clear of it; an open photo covers it. */
 export function Screen() {
   const pathname = usePathname();
-  if (pathname === '/gallery' || pathname.startsWith('/quote')) return null;
+  if (pathname.startsWith('/quote')) return null;
   return (
     <svg className="screen" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
       <path
