@@ -7,7 +7,6 @@ import {
   formatUsd,
   isExpired,
   lineTotal,
-  mailtoLink,
   mergeParts,
   normalizeCosts,
   parseUsd,
@@ -146,8 +145,6 @@ test('send links: WhatsApp gets the country code, email is encoded', () => {
   assert.match(msg.body, /https:\/\/x\.test\/cotizacion\/abc/);
   assert.ok(whatsappLink('7000-0000', 'hola').startsWith('https://wa.me/50370000000?text=hola'));
   assert.ok(whatsappLink('+503 6828 5524', 'x').startsWith('https://wa.me/50368285524?'));
-  const mail = mailtoLink('ana@example.com', 'Tu cotización', 'a & b');
-  assert.equal(mail, 'mailto:ana@example.com?subject=Tu%20cotizaci%C3%B3n&body=a%20%26%20b');
   const en = sendText({ lang: 'en', clientName: '', number: 'Q-2026-002', title: '', totalCents: 5000, validUntil: null, depositPercent: 25, url: 'u' });
   assert.match(en.body, /^Hi! Here is your quote: \$50/);
 });

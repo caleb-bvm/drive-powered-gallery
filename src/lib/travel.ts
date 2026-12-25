@@ -1,52 +1,64 @@
 /*
- * Travel fares by department, leaving from San Pedro Masahuat (La Paz).
+ * Travel fares by municipality, leaving from San Pedro Masahuat (La Paz).
  * Pure functions only (no database, no server-only imports): shared by the
  * Studio, the public site and the tests.
  *
  * Every service uses the same fare. Weddings, XV and events also travel free
- * in some departments. Departments with the same fare are shown as one zone.
+ * in some municipalities.
  */
 
-export interface Department {
+export interface Municipality {
   id: string;
+  dept: string;
+  /** Its place inside the department: Norte, Centro... */
+  part: string;
   name: string;
+  /** Starting fare, before any change in the Studio. */
   cents: number;
   /** Weddings, XV and events pay nothing here. */
   free: boolean;
 }
 
+const dept = (name: string, id: string, dollars: number, free: boolean, parts: string[]): Municipality[] =>
+  parts.map((part) => ({ id: `${id}-${part.toLowerCase()}`, dept: name, part, name: `${name} ${part}`, cents: dollars * 100, free }));
+
 /**
- * Agreed with Michael on Dec 13, 2026; the farthest zone went from $30 to $40
- * on Dec 24, 2026. The free departments are the Central and Paracentral zones.
+ * The 44 municipalities in force since May 1, 2024 (Decreto Legislativo 762),
+ * with the fares agreed with Michael on Dec 24, 2026: each starts with the
+ * price of its department. The free ones are the Central and Paracentral zones.
  */
-export const DEPARTMENTS: Department[] = [
-  { id: 'la-paz', name: 'La Paz', cents: 0, free: true },
-  { id: 'san-salvador', name: 'San Salvador', cents: 1000, free: true },
-  { id: 'la-libertad', name: 'La Libertad', cents: 1000, free: true },
-  { id: 'san-vicente', name: 'San Vicente', cents: 1000, free: true },
-  { id: 'cuscatlan', name: 'Cuscatlán', cents: 1000, free: true },
-  { id: 'usulutan', name: 'Usulután', cents: 1000, free: false },
-  { id: 'sonsonate', name: 'Sonsonate', cents: 2000, free: false },
-  { id: 'santa-ana', name: 'Santa Ana', cents: 2000, free: false },
-  { id: 'ahuachapan', name: 'Ahuachapán', cents: 2000, free: false },
-  { id: 'chalatenango', name: 'Chalatenango', cents: 2000, free: true },
-  { id: 'cabanas', name: 'Cabañas', cents: 2000, free: true },
-  { id: 'san-miguel', name: 'San Miguel', cents: 2000, free: false },
-  { id: 'morazan', name: 'Morazán', cents: 4000, free: false },
-  { id: 'la-union', name: 'La Unión', cents: 4000, free: false },
+export const MUNICIPALITIES: Municipality[] = [
+  ...dept('La Paz', 'la-paz', 0, true, ['Oeste', 'Centro', 'Este']),
+  ...dept('San Salvador', 'san-salvador', 10, true, ['Norte', 'Oeste', 'Este', 'Centro', 'Sur']),
+  ...dept('La Libertad', 'la-libertad', 10, true, ['Norte', 'Centro', 'Oeste', 'Este', 'Costa', 'Sur']),
+  ...dept('San Vicente', 'san-vicente', 10, true, ['Norte', 'Sur']),
+  ...dept('Cuscatlán', 'cuscatlan', 10, true, ['Norte', 'Sur']),
+  ...dept('Usulután', 'usulutan', 10, false, ['Norte', 'Este', 'Oeste']),
+  ...dept('Sonsonate', 'sonsonate', 20, false, ['Norte', 'Centro', 'Este', 'Oeste']),
+  ...dept('Santa Ana', 'santa-ana', 20, false, ['Norte', 'Centro', 'Este', 'Oeste']),
+  ...dept('Ahuachapán', 'ahuachapan', 20, false, ['Norte', 'Centro', 'Sur']),
+  ...dept('Chalatenango', 'chalatenango', 20, true, ['Norte', 'Centro', 'Sur']),
+  ...dept('Cabañas', 'cabanas', 20, true, ['Este', 'Oeste']),
+  ...dept('San Miguel', 'san-miguel', 20, false, ['Norte', 'Centro', 'Oeste']),
+  ...dept('Morazán', 'morazan', 40, false, ['Norte', 'Sur']),
+  ...dept('La Unión', 'la-union', 40, false, ['Norte', 'Sur']),
 ];
 
-/** What the Studio edits, by department id. */
+/** The municipalities under their departments, in the order they are shown. */
+export const BY_DEPARTMENT = [...new Set(MUNICIPALITIES.map((m) => m.dept))].map((name) => ({ name, places: MUNICIPALITIES.filter((m) => m.dept === name) }));
+
+/** What the Studio edits, by municipality id. */
 export type TravelSettings = Record<string, { cents: number; free: boolean }>;
 
 /** Merge stored settings over the defaults and keep every fare in a sane range. */
 export function normalizeTravel(raw: unknown): TravelSettings {
   const r = (raw && typeof raw === 'object' ? raw : {}) as Partial<TravelSettings>;
   return Object.fromEntries(
-    DEPARTMENTS.map((d) => {
-      const p = r[d.id];
-      const cents = typeof p?.cents === 'number' && Number.isFinite(p.cents) ? Math.round(Math.min(1_000_000, Math.max(0, p.cents))) : d.cents;
-      return [d.id, { cents, free: typeof p?.free === 'boolean' ? p.free : d.free }];
+    MUNICIPALITIES.map((m) => {
+      // Fares were saved by department for a short time (Dec 24, 2026)
+      const p = r[m.id] ?? r[m.id.slice(0, m.id.lastIndexOf('-'))];
+      const cents = typeof p?.cents === 'number' && Number.isFinite(p.cents) ? Math.round(Math.min(1_000_000, Math.max(0, p.cents))) : m.cents;
+      return [m.id, { cents, free: typeof p?.free === 'boolean' ? p.free : m.free }];
     }),
   );
 }
@@ -62,22 +74,19 @@ export function fareOf(id: string, kind: TravelKind, t: TravelSettings): number 
 export const quoteFare = (id: string, groups: string[], t: TravelSettings) =>
   fareOf(id, groups.length > 0 && groups.every((g) => g === 'retratos') ? 'portrait' : 'event', t);
 
-/** The public list: departments together by fare, cheapest first. */
-export function travelZones(kind: TravelKind, t: TravelSettings): { cents: number; departments: string[] }[] {
-  const by = new Map<number, string[]>();
-  for (const d of DEPARTMENTS) {
-    const cents = fareOf(d.id, kind, t);
-    by.set(cents, [...(by.get(cents) ?? []), d.name]);
-  }
-  return [...by].sort(([a], [b]) => a - b).map(([cents, departments]) => ({ cents, departments }));
+/** The public list: departments that are free in every municipality, then the fare of each municipality in the rest. */
+export function travelList(kind: TravelKind, t: TravelSettings): { free: string[]; paid: { dept: string; places: { id: string; part: string; cents: number }[] }[] } {
+  const rows = BY_DEPARTMENT.map((d) => ({ dept: d.name, places: d.places.map((m) => ({ id: m.id, part: m.part, cents: fareOf(m.id, kind, t) })) }));
+  const isFree = (r: (typeof rows)[number]) => r.places.every((p) => p.cents === 0);
+  return { free: rows.filter(isFree).map((r) => r.dept), paid: rows.filter((r) => !isFree(r)) };
 }
 
 /* ---- the travel line of a quote ------------------------------------------ */
 
 const LINE = 'traslado:';
 
-/** serviceId of a quote's travel line: it remembers the department. */
+/** serviceId of a quote's travel line: it remembers the municipality. */
 export const travelLineId = (id: string) => LINE + id;
 
-/** The department of a travel line, or null for any other line. */
+/** The municipality of a travel line, or null for any other line. */
 export const travelLinePlace = (serviceId: string | null) => (serviceId?.startsWith(LINE) ? serviceId.slice(LINE.length) : null);
