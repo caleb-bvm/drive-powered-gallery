@@ -622,7 +622,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
           onFav={toggleFav}
           canDownload={canDownload}
           onDownload={downloadOne}
-          caption={(p) => chapterName(p.chapterId)}
+          caption={(p) => ({ title: chapterName(p.chapterId) })}
         />
       )}
 

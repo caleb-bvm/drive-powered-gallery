@@ -67,7 +67,7 @@ export function SeriesPhotos({ photos, title, label }: { photos: Img[]; title: s
       {/* on <body>, above the page's own layers */}
       {open !== null &&
         viewerPhotos[open] &&
-        createPortal(<Viewer photos={viewerPhotos} index={open} onIndex={setOpen} onClose={close} caption={() => title} label={title} />, document.body)}
+        createPortal(<Viewer photos={viewerPhotos} index={open} onIndex={setOpen} onClose={close} caption={() => ({ title })} label={title} />, document.body)}
     </>
   );
 }

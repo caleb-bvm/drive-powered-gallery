@@ -110,7 +110,7 @@ export function PortfolioWall({
   const caption = useCallback(
     (p: GPhoto) => {
       const w = order[Number(p.id)];
-      return w ? [w.title, w.meta].filter(Boolean).join(' · ') : '';
+      return { title: w?.title ?? '', meta: w?.meta };
     },
     [order],
   );
