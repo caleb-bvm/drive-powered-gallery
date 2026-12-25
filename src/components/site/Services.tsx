@@ -7,7 +7,7 @@ import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
-import { travelList, type TravelKind, type TravelSettings } from '@/lib/travel';
+import { travelList, type TravelSettings } from '@/lib/travel';
 import { InfoTip } from './InfoTip';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
@@ -135,14 +135,14 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
 
 /* ------------------------------------------------------------ shared pieces */
 
-/** What every coverage includes, as four figures. Portraits travel free only within La Paz and San Salvador. */
-export async function Included({ local }: { local?: boolean }) {
+/** What every coverage includes, as four figures. */
+export async function Included() {
   const t = await getTranslations('services');
   return (
     <section className="block" aria-labelledby="incl-title">
       <h2 id="incl-title">{t('includesTitle')}</h2>
       <div className="incl">
-        {(['photos', 'days', local ? 'travelLocal' : 'travel', 'deposit'] as const).map((k) => (
+        {(['photos', 'days', 'travel', 'deposit'] as const).map((k) => (
           <div key={k}>
             <span className="money">{t(`figures.${k}.n`)}</span>
             <p>
@@ -159,14 +159,14 @@ export async function Included({ local }: { local?: boolean }) {
 }
 
 /** Travel from San Pedro Masahuat: where it is free, then the fare of each municipality. */
-async function Travel({ lang, kind, travel }: { lang: Lang; kind: TravelKind; travel: TravelSettings }) {
+async function Travel({ lang, session, travel }: { lang: Lang; session: boolean; travel: TravelSettings }) {
   const t = await getTranslations('services');
-  const { free, paid } = travelList(kind, travel);
+  const { free, paid } = travelList(travel);
   return (
     <section className="block travel fares" aria-labelledby="travel-title">
       <div>
         <h2 id="travel-title">{t('travelTitle')}</h2>
-        <p>{t(kind === 'portrait' ? 'travelLede' : 'travelLedeEvents')}</p>
+        <p>{t(session ? 'travelLede' : 'travelLedeEvents')}</p>
       </div>
       <ul>
         {free.length > 0 && (
@@ -332,9 +332,9 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
       )}
 
       <div className="gut">
-        <Included local={id === 'retratos'} />
+        <Included />
 
-        <Travel lang={lang} kind={id === 'retratos' ? 'portrait' : 'event'} travel={travel} />
+        <Travel lang={lang} session={id === 'retratos'} travel={travel} />
 
         {how.length > 0 && (
           <section className="block how" aria-labelledby="how-title">

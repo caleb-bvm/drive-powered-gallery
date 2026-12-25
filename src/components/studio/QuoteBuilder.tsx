@@ -23,7 +23,7 @@ import {
   type Lang,
 } from '@/lib/pricing';
 import { isEmail, isLocalUrl } from '@/lib/quote-email';
-import { BY_DEPARTMENT, MUNICIPALITIES, quoteFare, travelLineId, travelLinePlace, type TravelSettings } from '@/lib/travel';
+import { BY_DEPARTMENT, MUNICIPALITIES, fareOf, travelLineId, travelLinePlace, type TravelSettings } from '@/lib/travel';
 import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
 import { useToast } from './Toast';
@@ -117,17 +117,8 @@ export function QuoteBuilder({
     touch();
   };
 
-  /* ---- travel: one line, priced from its municipality and what is being quoted ---- */
+  /* ---- travel: one line, priced from its municipality ---- */
 
-  const fareFor = (place: string, rs: Row[]) =>
-    quoteFare(place, rs.flatMap((r) => services.filter((s) => s.id === r.serviceId && s.kind === 'package').map((s) => s.group)), travel);
-  /** After packages change, the travel price follows them unless it was typed by hand. */
-  const withTravel = (before: Row[], after: Row[]) =>
-    after.map((r) => {
-      const place = travelLinePlace(r.serviceId);
-      if (!place || parseUsd(r.price) !== fareFor(place, before)) return r;
-      return { ...r, price: money(fareFor(place, after)) };
-    });
   const travelRow = rows.find((r) => travelLinePlace(r.serviceId));
   const travelPlace = travelLinePlace(travelRow?.serviceId ?? null) ?? '';
   const setTravel = (id: string) => {
@@ -135,7 +126,7 @@ export function QuoteBuilder({
       const rest = rs.filter((r) => !travelLinePlace(r.serviceId));
       const name = MUNICIPALITIES.find((x) => x.id === id)?.name;
       if (!name) return rest;
-      const row = toRow({ kind: 'item', serviceId: travelLineId(id), nameEs: `Traslado a ${name}`, nameEn: `Travel to ${name}`, descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: fareFor(id, rest), unit: 'flat', parts: [], notes: [] });
+      const row = toRow({ kind: 'item', serviceId: travelLineId(id), nameEs: `Traslado a ${name}`, nameEn: `Travel to ${name}`, descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: fareOf(id, travel), unit: 'flat', parts: [], notes: [] });
       return [...rest, row];
     });
     touch();
@@ -152,7 +143,7 @@ export function QuoteBuilder({
     if (!s) return;
     const line = lineFromService(s, notes, costs);
     const from = s.priceMode === 'from';
-    setRows((rs) => withTravel(rs, [...rs, toRow(line, from ? { fromCents: s.priceCents, price: '', open: true } : {})]));
+    setRows((rs) => [...rs, toRow(line, from ? { fromCents: s.priceCents, price: '', open: true } : {})]);
     touch();
   };
 
@@ -335,7 +326,7 @@ export function QuoteBuilder({
                 {BY_DEPARTMENT.map((d) => (
                   <optgroup key={d.name} label={d.name}>
                     {d.places.map((m) => {
-                      const cents = fareFor(m.id, rows);
+                      const cents = fareOf(m.id, travel);
                       return (
                         <option key={m.id} value={m.id}>
                           {m.name} · {cents ? formatUsd(cents) : 'free'}
@@ -345,7 +336,7 @@ export function QuoteBuilder({
                   </optgroup>
                 ))}
               </select>
-              <span className="fhint">Adds a line with the fixed fare. The free municipalities don’t apply to a quote with only portraits.</span>
+              <span className="fhint">Adds a line with the fixed fare. It is the same for every service.</span>
             </div>
             <div className="f">
               <label htmlFor="qvalid">Valid until</label>
@@ -403,7 +394,7 @@ export function QuoteBuilder({
                         <button type="button" className="ib" aria-label="Move down" disabled={i === rows.length - 1} onClick={() => move(r.key, 1)}>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
                         </button>
-                        <button type="button" className="ib" aria-label="Remove line" onClick={() => (setRows((rs) => withTravel(rs, rs.filter((x) => x.key !== r.key))), touch())}>
+                        <button type="button" className="ib" aria-label="Remove line" onClick={() => (setRows((rs) => rs.filter((x) => x.key !== r.key)), touch())}>
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
                         </button>
                       </span>

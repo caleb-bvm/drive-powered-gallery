@@ -148,7 +148,7 @@
     "includes": {
       "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura.",
       "gallery": "Una galería privada en línea con los originales, en un máximo de 5 días.",
-      "travel": "Traslado sin costo en la Zona Central y Paracentral.",
+      "travel": "Traslado sin costo en La Paz y San Salvador.",
       "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
     },
     "seePackages": "Ver paquetes y precios",
@@ -176,18 +176,13 @@
       "travel": {
         "n": "$0",
         "b": "de traslado",
-        "t": "a bodas, XV y eventos en la Zona Central y Paracentral.",
-        "note": "En el resto del país hay una tarifa fija por municipio, en la página de cada servicio."
+        "t": "en La Paz y San Salvador.",
+        "note": "En los demás departamentos hay una tarifa fija por municipio, en la página de cada servicio."
       },
       "deposit": {
         "n": "25%",
         "b": "de anticipo reembolsable",
         "t": "para apartar tu fecha."
-      },
-      "travelLocal": {
-        "n": "$0",
-        "b": "de traslado",
-        "t": "dentro de La Paz y San Salvador."
       }
     },
     "packages": "Paquetes",
@@ -253,7 +248,7 @@
       "El anticipo es reembolsable: si cancelas o necesitas cambiar la fecha, te lo devuelvo.",
       "Entrego todas las fotos buenas, en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
       "Las fotos se entregan en una galería privada en línea en un máximo de 5 días. Si mi agenda está llena, te confirmo la fecha exacta al reservar.",
-      "No hay costo de traslado en la Zona Central y Paracentral para bodas, XV y eventos. En el resto del país se suma una tarifa fija según el municipio, publicada en la página de cada servicio. En retratos en locación el traslado es gratis dentro de La Paz y San Salvador; en los demás departamentos se suma según el municipio, como indica su página.",
+      "No hay costo de traslado en La Paz y San Salvador. En los demás departamentos se suma una tarifa fija según el municipio, la misma para todos los servicios y publicada en la página de cada uno.",
       "No ofrezco entrega exprés. Los reels se hacen solo bajo pedido y se cotizan aparte."
     ],
     "contact": "¿Dudas? Escríbeme antes de aceptar."

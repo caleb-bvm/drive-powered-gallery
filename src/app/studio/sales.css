@@ -59,6 +59,5 @@
 .faretable input{width:100%;max-width:96px;height:44px;background:var(--panel);border:1px solid var(--edge);border-radius:4px;padding:0 var(--s3);font-size:16px;color:var(--ink);outline:none}
 .faretable input:focus{border-color:var(--ink)}
 .faretable input[aria-invalid=true]{border-color:var(--ink);border-style:dashed}
-.faretable .sw{display:block}
 .mailask{border:1px solid var(--edge);border-radius:4px;padding:var(--s4);display:grid;gap:var(--s3)}
 .mailask p{margin:0}

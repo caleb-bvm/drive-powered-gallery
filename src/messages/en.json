@@ -148,7 +148,7 @@
     "includes": {
       "photos": "No cap on photos: on average about 100 per hour of coverage.",
       "gallery": "A private online gallery with the originals, within 5 days.",
-      "travel": "No travel charge in the Central and Paracentral zones.",
+      "travel": "No travel charge in La Paz and San Salvador.",
       "deposit": "A refundable 25% deposit holds your date."
     },
     "seePackages": "See packages and prices",
@@ -176,18 +176,13 @@
       "travel": {
         "n": "$0",
         "b": "travel charge",
-        "t": "for weddings, XV and events in the Central and Paracentral zones.",
-        "note": "The rest of the country has a fixed fare by municipality, on each service's page."
+        "t": "in La Paz and San Salvador.",
+        "note": "Every other department has a fixed fare by municipality, on each service's page."
       },
       "deposit": {
         "n": "25%",
         "b": "refundable deposit",
         "t": "to hold your date."
-      },
-      "travelLocal": {
-        "n": "$0",
-        "b": "travel charge",
-        "t": "within La Paz and San Salvador."
       }
     },
     "packages": "Packages",
@@ -253,7 +248,7 @@
       "The deposit is refundable: if you cancel or need to change the date, I give it back.",
       "You get every good photo, on average about 100 per hour of coverage. An average, not a guaranteed number.",
       "Photos are delivered in a private online gallery within 5 days. If my calendar is full, I confirm the exact date when you book.",
-      "No travel charge in the Central and Paracentral zones for weddings, XV and events. The rest of the country has a fixed fare by municipality, listed on each service's page. For on-location portraits, travel is free within La Paz and San Salvador and added by municipality everywhere else, as listed on their page.",
+      "No travel charge in La Paz and San Salvador. Every other department has a fixed fare by municipality, the same for all services and listed on each service's page.",
       "No express delivery. Reels are made only on request and quoted separately."
     ],
     "contact": "Questions? Write to me before you accept."

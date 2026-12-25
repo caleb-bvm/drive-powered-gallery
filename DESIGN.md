@@ -26,7 +26,7 @@ Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`.
 
 ## Marks
 
-The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except where About is the last section (`/` and `/sobre-mi`), which runs straight into the footer (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
+The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page, right before the contact section (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
 
 ## Footer
 

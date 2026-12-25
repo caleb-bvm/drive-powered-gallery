@@ -226,12 +226,9 @@ h3 {
   height: auto;
   translate: -50% -50%;
 }
-/* about is as black as the footer: one ground, with nothing drawn between them */
+/* about is as black as the footer: the same grain runs through both, and only the light of the horizon is seen */
 .about + .sfoot {
   background: var(--film), var(--black);
-}
-.about + .sfoot .mk-horizon {
-  display: none;
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
