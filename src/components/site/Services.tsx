@@ -135,7 +135,7 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
 
 /* ------------------------------------------------------------ shared pieces */
 
-/** What every coverage includes, as four figures. Portraits travel free only within La Paz. */
+/** What every coverage includes, as four figures. Portraits travel free only within La Paz and San Salvador. */
 export async function Included({ local }: { local?: boolean }) {
   const t = await getTranslations('services');
   return (

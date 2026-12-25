@@ -29,7 +29,7 @@ const dept = (name: string, id: string, dollars: number, free: boolean, parts: s
  */
 export const MUNICIPALITIES: Municipality[] = [
   ...dept('La Paz', 'la-paz', 0, true, ['Oeste', 'Centro', 'Este']),
-  ...dept('San Salvador', 'san-salvador', 20, true, ['Norte', 'Oeste', 'Este', 'Centro', 'Sur']),
+  ...dept('San Salvador', 'san-salvador', 0, true, ['Norte', 'Oeste', 'Este', 'Centro', 'Sur']),
   ...dept('La Libertad', 'la-libertad', 20, true, ['Norte', 'Centro', 'Oeste', 'Este', 'Costa', 'Sur']),
   ...dept('San Vicente', 'san-vicente', 20, true, ['Norte', 'Sur']),
   ...dept('Cuscatlán', 'cuscatlan', 20, true, ['Norte', 'Sur']),
@@ -71,6 +71,12 @@ export function raiseFares(raw: unknown): TravelSettings {
   const t = normalizeTravel(raw);
   return Object.fromEntries(MUNICIPALITIES.map((m) => [m.id, { ...t[m.id], cents: t[m.id].cents === BEFORE[m.cents] ? m.cents : t[m.id].cents }]));
 }
+
+/** San Salvador is always free (Michael, Dec 24, 2026), whatever was saved before. */
+export const freeSanSalvador = (raw: unknown): TravelSettings => ({
+  ...normalizeTravel(raw),
+  ...Object.fromEntries(MUNICIPALITIES.filter((m) => m.dept === 'San Salvador').map((m) => [m.id, { cents: 0, free: true }])),
+});
 
 export type TravelKind = 'portrait' | 'event';
 

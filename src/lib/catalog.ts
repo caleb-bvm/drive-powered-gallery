@@ -5,7 +5,7 @@ import { slugify } from '@/lib/categories';
 import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { normalizeCosts, type CostSettings } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
-import { normalizeTravel, raiseFares, type TravelSettings } from '@/lib/travel';
+import { freeSanSalvador, normalizeTravel, raiseFares, type TravelSettings } from '@/lib/travel';
 
 export type { Service, ValueNote };
 
@@ -65,7 +65,7 @@ async function addPortraits() {
 }
 
 /** Bump when a one-time step is added to catalogSteps. */
-const CATALOG_VERSION = 3;
+const CATALOG_VERSION = 4;
 
 /**
  * One-time changes to a catalog that was seeded before them, each run once and
@@ -76,6 +76,7 @@ const CATALOG_VERSION = 3;
  *    country. A note already reworded in the Studio is left alone.
  * 3: travel starts at $20, $40 and $60 instead of $10, $20 and $40. Fares
  *    changed in the Studio are left alone.
+ * 4: travel to San Salvador is free for every service.
  */
 async function catalogSteps(version: number) {
   if (version >= CATALOG_VERSION) return;
@@ -107,9 +108,9 @@ async function catalogSteps(version: number) {
       .set({ textEn: now.textEn })
       .where(and(eq(id, now.id), eq(textEn, 'The price is the same anywhere in the country.')));
   }
-  if (version < 3) {
+  if (version < 4) {
     const [row] = await db.select({ travel: schema.costSettings.travel }).from(schema.costSettings).where(eq(schema.costSettings.id, 1));
-    if (row?.travel) await db.update(schema.costSettings).set({ travel: raiseFares(row.travel) }).where(eq(schema.costSettings.id, 1));
+    if (row?.travel) await db.update(schema.costSettings).set({ travel: freeSanSalvador(version < 3 ? raiseFares(row.travel) : row.travel) }).where(eq(schema.costSettings.id, 1));
   }
   await db.update(schema.costSettings).set({ catalogVersion: CATALOG_VERSION }).where(eq(schema.costSettings.id, 1));
 }
