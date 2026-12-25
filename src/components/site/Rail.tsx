@@ -67,7 +67,7 @@ export function useNavLink() {
   };
 }
 
-export function Rail({ gallery }: { gallery: { id: string; name: string; count: number } | null }) {
+export function Rail({ gallery }: { gallery: { id: string; name: string; count: number; icon: string | null } | null }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const nav = useNavLink();
@@ -123,7 +123,13 @@ export function Rail({ gallery }: { gallery: { id: string; name: string; count: 
         {gallery && (
           <Link className="ri" href={{ pathname: '/gallery/[id]', params: { id: gallery.id } }} aria-label={t('gallery')}>
             <span className="ic">
-              <IconPhoto />
+              {/* the same one as its tab and its shortcut */}
+              {gallery.icon ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img className="gicon" src={gallery.icon} alt="" />
+              ) : (
+                <IconPhoto />
+              )}
             </span>
             <span className="rl" aria-hidden="true">
               {t('galleryShort')}
