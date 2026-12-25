@@ -12,6 +12,8 @@ client access key.
   ~2 GB parts).
 - **Studio** (`/studio`, English): albums from Drive folders, codes, expiry, activity,
   photography categories, and editing the main page in both languages.
+- **Gallery colours**: each album has its own palette, from presets or any four colours, set when
+  it is created and changed any time from its page; palettes can be saved to use again.
 - **Services and quotes** (`/studio/services`, `/studio/quotes`): the services catalog with
   public prices (USD, without IVA), a private cost basis (value of the hour, editing time per
   photo) that turns each package into hours of work, reusable "why" notes, and a quote builder.

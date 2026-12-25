@@ -30,8 +30,11 @@
   --paperink: #141312;
   --title: var(--red);
   --btn: var(--red);
-  --btnink: #ffffff;
+  --btnink: var(--a-ink, #ffffff);
   --btnhover: var(--red-hover);
+  /* drawings and lamps in the main colour, and the stars; a gallery with its own colours sets them apart */
+  --mark: var(--red);
+  --star: var(--red);
 
   --h1: clamp(68px, 10vw, 220px);
   --h2: clamp(52px, 6.6vw, 150px);
@@ -56,15 +59,19 @@
 .reveal,
 .rail,
 .top {
-  color-scheme: dark;
+  color-scheme: var(--g-scheme, dark);
   --bg: var(--black);
-  --ink: #f1f0ec;
-  --mute: #b5b2ad;
-  --line: #f1f0ec2b;
-  --edge: #8b8884;
-  --panel: #1a1918;
-  --panel2: #252322;
-  --title: #f1f0ec;
+  --ink: var(--g-ink, #f1f0ec);
+  --mute: var(--g-mute, #b5b2ad);
+  --line: var(--g-line, #f1f0ec2b);
+  --edge: var(--g-edge, #8b8884);
+  --panel: var(--g-panel, #1a1918);
+  --panel2: var(--g-panel2, #252322);
+  --title: var(--g-ink, #f1f0ec);
+  --mark: var(--g-mark, var(--red));
+  --star: var(--g-star, var(--red));
+  /* the edge of a solid button, seen even when its colour is close to the ground */
+  --btnedge: var(--g-mark);
   color: var(--ink);
 }
 /* on red */
@@ -97,7 +104,7 @@
 /* ---- ground and type ---------------------------------------------------- */
 html {
   background: var(--black);
-  scrollbar-color: var(--red) var(--black);
+  scrollbar-color: var(--g-mark, var(--red)) var(--black);
 }
 body {
   background: var(--recycled), var(--bg);
@@ -109,7 +116,7 @@ body:has(.terms, .quote) {
 }
 ::selection {
   background: var(--red);
-  color: #fff;
+  color: var(--a-ink, #fff);
 }
 .svsum ::selection,
 .access ::selection {
@@ -162,7 +169,7 @@ h3 {
 .mk-orbit {
   position: absolute;
   z-index: -1;
-  color: var(--red);
+  color: var(--mark);
   pointer-events: none;
 }
 .mk-orbit > svg:first-child {
@@ -177,6 +184,7 @@ h3 {
 }
 .mk-orbit .mk-flash {
   position: absolute;
+  color: var(--star);
   /* beside the words, never under them */
   left: 92%;
   top: 27%;
@@ -204,7 +212,7 @@ h3 {
   position: absolute;
   inset: calc(1px - var(--rise)) 0 auto;
   height: var(--rise);
-  color: var(--red);
+  color: var(--mark);
   pointer-events: none;
 }
 .mk-horizon > svg:first-child {
@@ -220,6 +228,7 @@ h3 {
 }
 .mk-horizon .mk-flash {
   position: absolute;
+  color: var(--star);
   left: 71%;
   top: 25%;
   width: clamp(34px, 4.4vw, 112px);
@@ -286,7 +295,7 @@ h3 {
 .top .brand .mk-flash {
   width: 22px;
   height: 22px;
-  color: var(--red);
+  color: var(--star);
   transition: rotate 0.7s var(--out);
 }
 .top .brand:hover .mk-flash {
@@ -324,9 +333,9 @@ h3 {
   font-weight: 600;
 }
 .lang a[aria-current='true']::before {
-  border-color: var(--red);
-  background: var(--red);
-  box-shadow: 0 0 10px 1px var(--red);
+  border-color: var(--mark);
+  background: var(--mark);
+  box-shadow: 0 0 10px 1px var(--mark);
 }
 /* photos that open a page start where the screen does */
 .hslides,
@@ -342,17 +351,17 @@ h3 {
 /* ---- the remote --------------------------------------------------------- */
 .grp {
   background: var(--black);
-  border-color: #f1f0ec3d;
+  border-color: var(--g-hair, #f1f0ec3d);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   box-shadow: var(--lift);
 }
 .ri {
-  color: #d6d3ce;
+  color: var(--g-soft, #d6d3ce);
 }
 .ri:hover,
 .ri:focus-visible {
-  background: #f1f0ec24;
+  background: var(--g-wash, #f1f0ec24);
 }
 .rail :focus-visible {
   outline: 2px solid var(--ink);
@@ -365,13 +374,13 @@ h3 {
 }
 .tip {
   background: var(--red);
-  color: #fff;
+  color: var(--a-ink, #fff);
   border-radius: 999px;
   padding: var(--s2) 20px;
   box-shadow: none;
 }
 .tip small {
-  color: #ffffffe6;
+  color: var(--a-soft, #ffffffe6);
 }
 .tip::before {
   background: var(--red);
@@ -398,7 +407,7 @@ h3 {
 .about .pill.solid,
 .pill.solid:disabled {
   background: var(--btn);
-  border-color: var(--btn);
+  border-color: var(--btnedge, var(--btn));
   color: var(--btnink);
 }
 .pill.solid:hover,
@@ -738,13 +747,13 @@ a:hover > .pill.sm,
 .lb .count .mk-flash {
   width: 22px;
   height: 22px;
-  color: var(--red);
+  color: var(--star);
 }
 /* the zoom is a small remote of its own */
 .zoomctl {
   gap: 0;
   padding: 3px;
-  border: 1px solid #f1f0ec3d;
+  border: 1px solid var(--g-hair, #f1f0ec3d);
   border-radius: 999px;
 }
 .zoomctl .ib {
@@ -783,7 +792,7 @@ a:hover > .pill.sm,
 }
 @media (hover: hover) {
   .zoomctl .ib:not(:disabled):hover {
-    background: #f1f0ec24;
+    background: var(--g-wash, #f1f0ec24);
   }
   .lb .arrow:hover {
     background: var(--ink);
@@ -827,7 +836,7 @@ a:hover > .pill.sm,
   gap: 4px clamp(14px, 1.1vw, 26px);
   min-width: 0;
   margin: 0;
-  color: #cbc8c3;
+  color: var(--g-soft, #cbc8c3);
   font-size: clamp(15px, 0.95vw, 21px);
 }
 .lbcap b {
@@ -861,8 +870,8 @@ a:hover > .pill.sm,
 }
 /* a favourite lights its heart */
 .pill.heart[aria-pressed='true'] svg path {
-  fill: var(--red);
-  stroke: var(--red);
+  fill: var(--star);
+  stroke: var(--star);
 }
 @media (max-width: 600px) {
   .lb .count {
@@ -1031,12 +1040,12 @@ a:hover > .pill.sm,
 }
 .fways li:first-child a {
   background: var(--bone);
-  color: var(--black);
+  color: var(--p-ink, var(--black));
 }
 .fways a:hover,
 .fways li:first-child a:hover {
   background: var(--red);
-  color: #fff;
+  color: var(--a-ink, #fff);
 }
 .fways a:focus-visible {
   outline: 2px solid var(--ink);
@@ -1133,7 +1142,9 @@ a:hover > .pill.sm,
     grid-column: 1;
   }
 }
+/* white on every dark ground; a gallery with a light one prints it in black */
 .base .sig {
+  filter: var(--g-sign, none);
   width: clamp(140px, 15vw, 220px);
 }
 .base .key svg {
@@ -1743,10 +1754,15 @@ a:hover > .pill.sm,
 
 /* ---- the reveal and the client's gallery -------------------------------- */
 .reveal {
+  /* the words lie on the photo, so it stays on the dark side of whatever the gallery's colour is */
+  color-scheme: dark;
+  --black: var(--g-deep, #0c0b0b);
+  --ink: var(--g-deepink, #f1f0ec);
+  --title: var(--g-deepink, #f1f0ec);
   background: var(--film), var(--black);
 }
 .rtext {
-  background: linear-gradient(0deg, #0c0b0be6, #0c0b0b00);
+  background: linear-gradient(0deg, var(--g-deepveil, #0c0b0be6), var(--g-deepveil0, #0c0b0b00));
 }
 .rtext .who {
   font-size: clamp(72px, 13vw, 260px);
@@ -1771,7 +1787,7 @@ a:hover > .pill.sm,
 .reveal .enter {
   background: var(--red);
   border-color: var(--red);
-  color: #fff;
+  color: var(--a-ink, #fff);
 }
 .room {
   min-height: 100svh;
@@ -1855,9 +1871,9 @@ a:hover > .pill.sm,
   color: var(--ink);
 }
 .room .chip[aria-pressed='true']::before {
-  border-color: var(--red);
-  background: var(--red);
-  box-shadow: 0 0 10px 1px var(--red);
+  border-color: var(--mark);
+  background: var(--mark);
+  box-shadow: 0 0 10px 1px var(--mark);
 }
 .room .chip:focus-visible {
   outline-offset: -3px;
@@ -1868,7 +1884,7 @@ a:hover > .pill.sm,
   color: var(--ink);
   font-size: 15px;
   background-color: transparent;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23141312' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-image: var(--p-arrow, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23141312' stroke-width='1.4'/%3E%3C/svg%3E"));
 }
 .sortby option {
   background: var(--bg);
@@ -1881,27 +1897,30 @@ a:hover > .pill.sm,
   color: var(--ink);
 }
 .menu {
-  --ink: #f1f0ec;
-  --mute: #b5b2ad;
+  --ink: var(--g-ink, #f1f0ec);
+  --mute: var(--g-mute, #b5b2ad);
   color: var(--ink);
   background: var(--black);
-  border: 1px solid #f1f0ec3d;
+  border: 1px solid var(--g-hair, #f1f0ec3d);
   border-radius: 14px;
   box-shadow: var(--lift);
 }
 .menu button:hover {
-  background: #f1f0ec24;
+  background: var(--g-wash, #f1f0ec24);
 }
 .menu button[aria-checked='true'] {
   font-weight: 600;
 }
 /* the photos lie on the same recycled paper as the portfolio */
 .roll {
-  color-scheme: light;
+  color-scheme: var(--p-scheme, light);
   --bg: var(--bone);
-  --ink: #141312;
-  --mute: #5a5855;
-  --title: var(--red);
+  --ink: var(--p-ink, #141312);
+  --mute: var(--p-mute, #5a5855);
+  --title: var(--p-title, var(--red));
+  --mark: var(--p-title, var(--red));
+  --star: var(--p-star, var(--red));
+  --btnedge: var(--p-title);
   color: var(--ink);
   background: var(--recycled), var(--bone);
   min-height: 60svh;
@@ -1957,7 +1976,7 @@ a:hover > .pill.sm,
   height: var(--knob);
   border: 0;
   border-radius: 50%;
-  background: var(--red);
+  background: var(--mark);
   transition: scale 0.2s var(--out);
 }
 .sizer input::-moz-range-thumb {
@@ -1965,7 +1984,7 @@ a:hover > .pill.sm,
   height: var(--knob);
   border: 0;
   border-radius: 50%;
-  background: var(--red);
+  background: var(--mark);
 }
 .sizer input:hover::-webkit-slider-thumb {
   scale: 1.15;
@@ -1988,11 +2007,12 @@ a:hover > .pill.sm,
 }
 .tile {
   --bg: var(--black);
-  --ink: #f1f0ec;
+  --ink: var(--g-ink, #f1f0ec);
+  --star: var(--g-star, var(--red));
   border-radius: clamp(10px, 0.8vw, 18px);
 }
 .tile:focus-visible {
-  outline: 3px solid var(--red);
+  outline: 3px solid var(--p-title, var(--red));
   outline-offset: 2px;
 }
 .tile img {
@@ -2013,17 +2033,17 @@ a:hover > .pill.sm,
 .room .ib:not(.lb *) {
   width: 44px;
   height: 44px;
-  border: 1.5px solid #f1f0ec;
+  border: 1.5px solid var(--g-ink, #f1f0ec);
   background: var(--black);
-  color: #f1f0ec;
+  color: var(--g-ink, #f1f0ec);
   transition: background 0.2s, color 0.2s, scale 0.2s var(--out);
 }
 .room .ib:not(.lb *):active {
   scale: 0.94;
 }
 .room .ib:not(.lb *).fav svg path {
-  fill: var(--red);
-  stroke: var(--red);
+  fill: var(--star);
+  stroke: var(--star);
 }
 /* Each button has its corner: choose at the upper right, favourite at the lower left, download at the
    lower right. All share one size (--b, set by GalleryView from the size of the photo) and one margin. */
@@ -2066,12 +2086,12 @@ a:hover > .pill.sm,
   bottom: var(--m);
   left: var(--m);
   padding: calc(var(--b, 38px) * 0.22 - 1.5px);
-  border: 1.5px solid #f1f0ec;
+  border: 1.5px solid var(--g-ink, #f1f0ec);
   border-radius: 50%;
   background: var(--black);
 }
 .tile .heart path {
-  fill: var(--red);
+  fill: var(--star);
 }
 .tile .pick {
   top: var(--m);
@@ -2089,18 +2109,18 @@ a:hover > .pill.sm,
 }
 .tile[data-sel] .pick {
   background: var(--red);
-  border-color: #fff;
-  color: #fff;
+  border-color: var(--a-ink, #fff);
+  color: var(--a-ink, #fff);
 }
 @media (hover: hover) {
   .room .ib:not(.lb *):hover {
-    background: #f1f0ec;
+    background: var(--g-ink, #f1f0ec);
     color: var(--black);
   }
 }
 .badge {
   background: var(--red);
-  color: #fff;
+  color: var(--a-ink, #fff);
 }
 .empty {
   display: grid;
@@ -2116,7 +2136,7 @@ a:hover > .pill.sm,
 .empty .mk-flash {
   width: clamp(56px, 6vw, 140px);
   height: auto;
-  color: var(--red);
+  color: var(--star);
 }
 .grid:empty {
   padding-block: clamp(20px, 2vw, 48px) 0;
@@ -2125,7 +2145,7 @@ a:hover > .pill.sm,
 .selbar {
   width: min(900px, calc(100vw - 32px));
   background: var(--black);
-  border-color: #f1f0ec3d;
+  border-color: var(--g-hair, #f1f0ec3d);
   box-shadow: var(--lift);
 }
 .selinfo strong {
@@ -2145,16 +2165,19 @@ a:hover > .pill.sm,
 }
 /* the download slip, on the same paper as the card that asks for the code */
 .scrim {
-  background: #0c0b0bd9;
+  background: var(--g-scrim, #0c0b0bd9);
 }
 .sheet {
-  color-scheme: light;
+  color-scheme: var(--p-scheme, light);
   --bg: var(--bone);
-  --ink: #141312;
-  --mute: #5a5855;
-  --line: #1413122e;
-  --edge: #74716d;
-  --title: var(--red);
+  --ink: var(--p-ink, #141312);
+  --mute: var(--p-mute, #5a5855);
+  --line: var(--p-line, #1413122e);
+  --edge: var(--p-edge, #74716d);
+  --title: var(--p-title, var(--red));
+  --mark: var(--p-title, var(--red));
+  --star: var(--p-star, var(--red));
+  --btnedge: var(--p-title);
   width: min(600px, 100%);
   color: var(--ink);
   background: var(--paperclean), var(--bone);
@@ -2195,7 +2218,7 @@ a:hover > .pill.sm,
 .toast {
   padding: var(--s3) var(--s5);
   background: var(--red);
-  color: #fff;
+  color: var(--a-ink, #fff);
   font-size: 15px;
 }
 /* ---- motion in the client's gallery ------------------------------------- */
@@ -2327,7 +2350,7 @@ a:hover > .pill.sm,
   content: '';
   position: absolute;
   inset: -1.5px;
-  border: 2px solid var(--red);
+  border: 2px solid var(--star);
   border-radius: 50%;
   opacity: 0;
   pointer-events: none;
@@ -2599,7 +2622,7 @@ a:hover > .pill.sm,
   }
 }
 .sl-chapter .slbig {
-  color: #fff;
+  color: var(--a-ink, #fff);
   animation: rise 0.9s var(--out) 0.45s backwards;
 }
 .sl-chapter .slstar {
@@ -2608,7 +2631,7 @@ a:hover > .pill.sm,
   height: auto;
   right: -38vmin;
   bottom: -46vmin;
-  color: #b0130a;
+  color: var(--a-star, #b0130a);
   animation: wheel 4.5s var(--out);
 }
 @keyframes wheel {
@@ -2706,8 +2729,8 @@ a:hover > .pill.sm,
 }
 .show .arrow.main {
   background: var(--red);
-  border-color: var(--red);
-  color: #fff;
+  border-color: var(--mark);
+  color: var(--a-ink, #fff);
 }
 .show .arrow.main svg {
   width: clamp(24px, 1.4vw, 34px);
@@ -2732,14 +2755,14 @@ a:hover > .pill.sm,
   border-radius: 50%;
 }
 .pacedots .on {
-  border-color: var(--red);
-  background: var(--red);
+  border-color: var(--mark);
+  background: var(--mark);
 }
 .shline {
   position: absolute;
   inset: 0 0 auto;
   height: 3px;
-  background: var(--red);
+  background: var(--mark);
   transform-origin: 0 50%;
   scale: var(--to) 1;
   animation: along var(--stay) linear;
@@ -2863,7 +2886,7 @@ a:hover > .pill.sm,
 }
 .arrow,
 .ib {
-  color: #f1f0ec;
+  color: var(--g-ink, #f1f0ec);
 }
 
 /* ---- the quote and the terms -------------------------------------------- */
@@ -2920,7 +2943,7 @@ a:hover > .pill.sm,
 /* ---- phones ------------------------------------------------------------- */
 @media (max-width: 900px) {
   .ri.key {
-    color: #d6d3ce;
+    color: var(--g-soft, #d6d3ce);
   }
   .ri[aria-current='page'].key {
     color: var(--black);

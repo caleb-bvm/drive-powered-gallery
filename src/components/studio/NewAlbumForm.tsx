@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation';
 import { albumProgress, publishAlbum, scanFolder } from '@/app/studio/actions';
 import { deliveryEmail, fmt, gb } from '@/lib/studio-format';
 import type { Category } from '@/lib/categories';
+import { ORIGINAL, type NamedPalette, type Palette } from '@/lib/palette';
 import { CategorySelect } from './CategorySelect';
+import { PalettePicker, PalettePreview } from './PalettePicker';
 import { CodeField, type CodeStatus } from './CodeField';
 import { FolderBrowser } from './FolderBrowser';
 import { useToast } from './Toast';
@@ -15,7 +17,7 @@ type Scan = Extract<Awaited<ReturnType<typeof scanFolder>>, { ok: true }>;
 const thumb = (id: string) => `/api/studio/thumb?id=${encodeURIComponent(id)}`;
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
-export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: string; driveMode: string; categories: Category[] }) {
+export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { siteUrl: string; driveMode: string; categories: Category[]; palettes: NamedPalette[] }) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [name, setName] = useState('');
@@ -37,6 +39,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
   const [allowZip, setAllowZip] = useState(true);
   const [reminder, setReminder] = useState(true);
   const [emailLang, setEmailLang] = useState<'es' | 'en'>('es');
+  const [palette, setPalette] = useState<Palette>(ORIGINAL);
   const [error, setError] = useState('');
   const [publishing, setPublishing] = useState<null | { id?: string; processed: number; total: number; status: string; err?: string | null }>(null);
   // A half-filled form asks before you leave; once publishing starts, leaving is fine
@@ -86,6 +89,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
       allowZip,
       reminder,
       emailLang,
+      palette,
     });
     if (!r.ok) {
       setPublishing(null);
@@ -189,6 +193,15 @@ export function NewAlbumForm({ siteUrl, driveMode, categories }: { siteUrl: stri
           ) : (
             <CoverPicker key={folder ?? ''} candidates={scan.candidates} cover={cover} onPick={setCover} />
           )}
+        </section>
+
+        <section className="step">
+          <h2>Colours</h2>
+          <p>How the client&apos;s gallery is dressed. Start from a palette and change any colour; you can do it again after publishing.</p>
+          <div className="palwork">
+            <PalettePicker value={palette} onChange={setPalette} saved={palettes} toast={toast} />
+            <PalettePreview colors={palette} name={name} photo={cover ? thumb(cover) : undefined} />
+          </div>
         </section>
 
         <section className="step">

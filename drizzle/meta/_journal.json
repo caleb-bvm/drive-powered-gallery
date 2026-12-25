@@ -43,6 +43,13 @@
       "when": 1798156526052,
       "tag": "0005_travel",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798231738337,
+      "tag": "0006_palettes",
+      "breakpoints": true
     }
   ]
 }
