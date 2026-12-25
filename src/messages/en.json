@@ -79,7 +79,7 @@
     "guestNote": "Guest view: you can browse and heart favourites, but not download.",
     "all": "All",
     "favs": "Favourites",
-    "showing": "{count} photographs",
+    "showing": "{count, plural, one {# photograph} other {# photographs}}",
     "inChapter": "{count} in {chapter}",
     "empty": "No favourites yet. Tap the heart on any photograph to keep it here.",
     "note": "Downloads are the original files, at full quality.",

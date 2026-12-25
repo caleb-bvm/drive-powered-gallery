@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import type { GalleryData, GPhoto } from '@/lib/gallery-types';
@@ -9,6 +10,7 @@ import { justify } from '@/lib/justify';
 import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
 import { IconCheck, IconClose, IconDown, IconHeart, IconLeave, IconSelect, IconSort } from '@/components/icons';
+import { Flash, Horizon, Orbit } from './retro/Marks';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
 import { useTyping } from './useTyping';
@@ -19,8 +21,8 @@ const LONG_PRESS_MS = 450;
 /** The client's sort choice, kept on their device only. */
 const SORT_KEY = 'mg-sort';
 const SORTS: ClientSort[] = ['album', 'taken', 'name'];
-/** Row height of the justified grid: desktop, phones (two or so per row). */
-const ROW_H = 260;
+/** Row height of the justified grid: desktop (it grows with the page), phones (two or so per row). */
+const rowHeight = (w: number) => Math.min(420, Math.max(260, w * 0.15));
 const ROW_H_PHONE = 170;
 const PHONE = 600;
 const human = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : `${Math.max(0.1, b / 1024 ** 2).toFixed(0)} MB`);
@@ -37,6 +39,7 @@ function startDownload(href: string) {
 
 export function GalleryView({ data }: { data: GalleryData }) {
   const t = useTranslations('gallery');
+  const tf = useTranslations('footer');
   const locale = useLocale();
   const format = useFormatter();
   const typing = useTyping();
@@ -74,6 +77,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
   const toastTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const gridRef = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const nameRef = useRef<HTMLHeadingElement>(null);
   const flashRef = useRef<HTMLDivElement>(null);
   const [settle] = useState(() => {
     if (typeof window === 'undefined') return null;
@@ -114,9 +118,29 @@ export function GalleryView({ data }: { data: GalleryData }) {
     return () => ro.disconnect();
   }, []);
   const boxes = useMemo(
-    () => (gridW ? justify(shown, gridW, phone ? ROW_H_PHONE : ROW_H, gap) : []),
+    () => (gridW ? justify(shown, gridW, phone ? ROW_H_PHONE : rowHeight(gridW), gap) : []),
     [shown, gridW, gap, phone],
   );
+
+  /* the ring hugs the name: how much of its box the longest line leaves empty */
+  useLayoutEffect(() => {
+    const h = nameRef.current;
+    if (!h?.firstChild) return;
+    const fit = () => {
+      const r = document.createRange();
+      r.selectNodeContents(h.firstChild!);
+      const right = Math.max(...[...r.getClientRects()].map((b) => b.right));
+      const box = h.getBoundingClientRect();
+      // a scaled page (the flash) would give scaled sizes
+      const k = h.offsetWidth ? box.width / h.offsetWidth : 1;
+      h.style.setProperty('--slack', `${Math.max(0, Math.round((box.right - right) / (k || 1)))}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(h);
+    document.fonts?.ready.then(fit);
+    return () => ro.disconnect();
+  }, [data.name]);
 
   /* the filter bar steps away while scrolling down and comes back on the way up */
   useEffect(() => {
@@ -356,6 +380,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
   const longDate = (iso: string, utc = false) =>
     format.dateTime(new Date(iso), { day: 'numeric', month: 'long', year: 'numeric', ...(utc ? { timeZone: 'UTC' } : {}) });
   const event = data.eventLabel;
+  // the event on one line, how long the gallery stays open on the next
   const meta = data.eventDate
     ? data.place
       ? t('metaPlace', { event, place: data.place, date: longDate(data.eventDate, true) })
@@ -387,10 +412,12 @@ export function GalleryView({ data }: { data: GalleryData }) {
       <main ref={mainRef} className={`${settle ? '' : 'view-in'}${selecting ? ' selecting' : ''}`}>
         <header className="ghead gut">
           <div>
-            <h1>{data.name}</h1>
-            <div className="meta">
-              {meta} {t('openUntil', { date: longDate(data.expiresAt) })}
-            </div>
+            <h1 ref={nameRef}>
+              {data.name}
+              <Orbit />
+            </h1>
+            {meta && <div className="meta what">{meta}</div>}
+            <div className="meta">{t('openUntil', { date: longDate(data.expiresAt) })}</div>
             {!canDownload && <div className="meta">{t('guestNote')}</div>}
           </div>
           {canDownload && (
@@ -398,6 +425,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
               {data.allowZip && (
                 // one entry point: the sheet it opens chooses between all photos and favourites
                 <button className="pill solid" aria-haspopup="dialog" onClick={() => setZip('all')}>
+                  <IconDown />
                   {t('download')}
                 </button>
               )}
@@ -423,7 +451,6 @@ export function GalleryView({ data }: { data: GalleryData }) {
                 ))}
               </select>
             </label>
-            <span className="small">{countLine}</span>
           </div>
           <div className="sortmenu">
             <button className="chip sortbtn" aria-expanded={menu} aria-haspopup="true" aria-label={t('sortLabel')} onClick={() => setMenu((m) => !m)}>
@@ -451,97 +478,112 @@ export function GalleryView({ data }: { data: GalleryData }) {
             )}
           </div>
         </div>
-        <div className="grid gut" ref={gridRef}>
-          {shown.map((p, n) => {
-            const faved = favs.has(p.id);
-            const on = sel.has(p.id);
-            const box = boxes[n];
-            return (
-              <figure
-                key={p.id}
-                // selection lives in a data attribute: the "in" class is added outside React
-                className={`tile${settle && n < 12 ? ' in' : ''}`}
-                data-n={n}
-                data-sel={on || undefined}
-                style={box ? { width: box.w, height: box.h } : ({ '--ar': (p.w / p.h || 1.5).toFixed(3) } as React.CSSProperties)}
-                tabIndex={0}
-                role="button"
-                aria-label={photoLabel(p, n)}
-                aria-pressed={selecting ? on : undefined}
-                onPointerDown={(e) => pressStart(e, n)}
-                onPointerMove={pressMove}
-                onPointerUp={pressEnd}
-                onPointerCancel={pressEnd}
-                onPointerLeave={pressEnd}
-                onContextMenu={(e) => press.current.touch && e.preventDefault()}
-                onClick={(e) => {
-                  if (press.current.fired) {
-                    press.current.fired = false;
-                    return;
-                  }
-                  if (selecting) pickTile(n, e.shiftKey);
-                  else openAt(n);
-                }}
-                onKeyDown={(e) => {
-                  if (e.target !== e.currentTarget) return;
-                  if (e.key === 'Enter' || (selecting && e.key === ' ')) {
-                    e.preventDefault();
+        <div className="roll">
+          <div className="rollhead gut" aria-live="polite">
+            <h2>{filter === 'all' ? t('all') : filter === 'favs' ? t('favs') : chapterName(filter)}</h2>
+            {shown.length > 0 && <p>{t('showing', { count: shown.length })}</p>}
+          </div>
+          <div className="grid gut" ref={gridRef}>
+            {shown.map((p, n) => {
+              const faved = favs.has(p.id);
+              const on = sel.has(p.id);
+              const box = boxes[n];
+              return (
+                <figure
+                  key={p.id}
+                  // selection lives in a data attribute: the "in" class is added outside React
+                  className={`tile${settle && n < 12 ? ' in' : ''}`}
+                  data-n={n}
+                  data-sel={on || undefined}
+                  style={box ? { width: box.w, height: box.h } : ({ '--ar': (p.w / p.h || 1.5).toFixed(3) } as React.CSSProperties)}
+                  tabIndex={0}
+                  role="button"
+                  aria-label={photoLabel(p, n)}
+                  aria-pressed={selecting ? on : undefined}
+                  onPointerDown={(e) => pressStart(e, n)}
+                  onPointerMove={pressMove}
+                  onPointerUp={pressEnd}
+                  onPointerCancel={pressEnd}
+                  onPointerLeave={pressEnd}
+                  onContextMenu={(e) => press.current.touch && e.preventDefault()}
+                  onClick={(e) => {
+                    if (press.current.fired) {
+                      press.current.fired = false;
+                      return;
+                    }
                     if (selecting) pickTile(n, e.shiftKey);
                     else openAt(n);
-                  }
-                }}
-              >
-                <img src={p.sm} style={{ objectPosition: focusPosition(p) }} width={p.w} height={p.h} alt={photoLabel(p, n)} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
-                <button
-                  className="pick"
-                  aria-label={t('selectPhoto', { name: photoLabel(p, n) })}
-                  aria-pressed={on}
-                  tabIndex={selecting ? 0 : -1}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    pickTile(n, e.shiftKey);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.target !== e.currentTarget) return;
+                    if (e.key === 'Enter' || (selecting && e.key === ' ')) {
+                      e.preventDefault();
+                      if (selecting) pickTile(n, e.shiftKey);
+                      else openAt(n);
+                    }
                   }}
                 >
-                  <IconCheck />
-                </button>
-                {faved && (
-                  <svg className="heart" viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="#f5f5f5" stroke="#0a0a0a" strokeWidth="1" />
-                  </svg>
-                )}
-                <div className="ov">
-                  <span className="btns">
-                    <button
-                      className={`ib${faved ? ' fav' : ''}`}
-                      aria-label={t('favourite')}
-                      aria-pressed={faved}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        toggleFav(p.id);
-                      }}
-                    >
-                      <IconHeart />
-                    </button>
-                    {canDownload && (
+                  <img src={p.sm} style={{ objectPosition: focusPosition(p) }} width={p.w} height={p.h} alt={photoLabel(p, n)} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+                  <button
+                    className="pick"
+                    aria-label={t('selectPhoto', { name: photoLabel(p, n) })}
+                    aria-pressed={on}
+                    tabIndex={selecting ? 0 : -1}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      pickTile(n, e.shiftKey);
+                    }}
+                  >
+                    <IconCheck />
+                  </button>
+                  {faved && (
+                    <svg className="heart" viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" />
+                    </svg>
+                  )}
+                  <div className="ov">
+                    <span className="btns">
                       <button
-                        className="ib dl"
-                        aria-label={t('downloadOriginal')}
+                        className={`ib${faved ? ' fav' : ''}`}
+                        aria-label={t('favourite')}
+                        aria-pressed={faved}
                         onClick={(e) => {
                           e.stopPropagation();
-                          downloadOne(p);
+                          toggleFav(p.id);
                         }}
                       >
-                        <IconDown />
+                        <IconHeart />
                       </button>
-                    )}
-                  </span>
-                </div>
-              </figure>
-            );
-          })}
+                      {canDownload && (
+                        <button
+                          className="ib dl"
+                          aria-label={t('downloadOriginal')}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            downloadOne(p);
+                          }}
+                        >
+                          <IconDown />
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                </figure>
+              );
+            })}
+          </div>
+          {!shown.length && (
+            <p className="empty gut">
+              <Flash />
+              {filter === 'favs' ? t('empty') : t('preparing')}
+            </p>
+          )}
         </div>
-        {!shown.length && <p className="empty gut">{filter === 'favs' ? t('empty') : t('preparing')}</p>}
-        <p className="small gut gnote">{t('note')}</p>
+        <footer className="gend gut">
+          <Horizon />
+          {canDownload && <p>{t('note')}</p>}
+          <Image className="sig" src="/brand/bvm.png" alt={tf('signature')} width={480} height={322} sizes="(max-width: 560px) 160px, 240px" />
+        </footer>
       </main>
 
       <nav className={`rail gbar${typing ? ' away' : ''}`} aria-label={t('barLabel')}>
