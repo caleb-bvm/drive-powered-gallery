@@ -1991,10 +1991,48 @@ a:hover > .pill.sm,
   fill: var(--red);
   stroke: var(--red);
 }
+/* Each button has its corner: choose at the upper right, favourite at the lower left, download at the
+   lower right. All share one size (--b, set by GalleryView from the size of the photo) and one margin. */
+.tile {
+  --m: calc(var(--b, 38px) * 0.27);
+}
+.tile .ov {
+  padding: var(--m);
+}
+.tile .btns {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+}
+.room .tile .ib,
+.tile .heart,
+.tile .pick {
+  box-sizing: border-box;
+  width: var(--b, 38px);
+  height: var(--b, 38px);
+}
+.room .tile .ib {
+  position: relative;
+  padding: 0;
+}
+/* the button takes clicks up to the corner of the photo, so a near miss doesn't open it */
+.tile :is(.ib, .pick)::after {
+  content: '';
+  position: absolute;
+  inset: calc(var(--m) * -1 - 1.5px);
+}
+.tile :is(.ib, .pick) svg {
+  width: 56%;
+  height: 56%;
+}
+/* a favourite keeps its heart where the button is */
 .tile .heart {
-  width: 34px;
-  height: 34px;
-  padding: 7px;
+  top: auto;
+  right: auto;
+  bottom: var(--m);
+  left: var(--m);
+  padding: calc(var(--b, 38px) * 0.22 - 1.5px);
+  border: 1.5px solid #f1f0ec;
   border-radius: 50%;
   background: var(--black);
 }
@@ -2002,30 +2040,11 @@ a:hover > .pill.sm,
   fill: var(--red);
 }
 .tile .pick {
-  width: 34px;
-  height: 34px;
+  top: var(--m);
+  right: var(--m);
+  left: auto;
   background: #0c0b0b8c;
   border-color: #f1f0ec;
-}
-/* small photos, small buttons */
-.grid[data-dense] :is(.heart, .pick) {
-  top: 6px;
-  width: 26px;
-  height: 26px;
-}
-.grid[data-dense] .heart {
-  right: 6px;
-  padding: 5px;
-}
-.grid[data-dense] .pick {
-  left: 6px;
-}
-.grid[data-dense] .ov {
-  padding: 6px;
-}
-.room .grid[data-dense] .ib {
-  width: 36px;
-  height: 36px;
 }
 /* a chosen photo sits on red */
 .tile[data-sel] {
