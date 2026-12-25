@@ -31,6 +31,8 @@ const SIZE_DEFAULT = 2;
 /** Past this length the small preview (640px) would look soft, so the tile takes the large one. */
 const SM_MAX = 760;
 const PHONE = 600;
+/** The buttons over the photos grow with the chosen size, alike in every photo; only a very narrow one gets smaller ones, so two always fit. */
+const buttonSize = (target: number, phone: boolean, w: number) => Math.round(Math.min(w * 0.36, phone ? 40 : 46, Math.max(28, target * (phone ? 0.2 : 0.15))));
 const human = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : `${Math.max(0.1, b / 1024 ** 2).toFixed(0)} MB`);
 
 function startDownload(href: string) {
@@ -536,7 +538,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
               </div>
             </div>
           </div>
-          <div className="grid gut" ref={gridRef} data-dense={gridW > 0 && targetH < (phone ? 150 : 200) ? '' : undefined}>
+          <div className="grid gut" ref={gridRef}>
             {shown.map((p, n) => {
               const faved = favs.has(p.id);
               const on = sel.has(p.id);
@@ -548,7 +550,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
                   className={`tile${settle && n < 12 ? ' in' : ''}`}
                   data-n={n}
                   data-sel={on || undefined}
-                  style={box ? { width: box.w, height: box.h } : ({ '--ar': (p.w / p.h || 1.5).toFixed(3) } as React.CSSProperties)}
+                  style={box ? ({ width: box.w, height: box.h, '--b': `${buttonSize(targetH, phone, box.w)}px` } as React.CSSProperties) : ({ '--ar': (p.w / p.h || 1.5).toFixed(3) } as React.CSSProperties)}
                   tabIndex={0}
                   role="button"
                   aria-label={photoLabel(p, n)}
