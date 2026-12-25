@@ -226,11 +226,15 @@ h3 {
   height: auto;
   translate: -50% -50%;
 }
-/* about is as black as the footer: one ground, with nothing drawn between them */
+/* about is as black as the footer: the same grain runs through both, and only the light of the horizon is seen */
 .about + .sfoot {
   background: var(--film), var(--black);
 }
-.about + .sfoot .mk-horizon {
+.about + .sfoot .mk-horizon .ground {
+  fill: none;
+}
+/* the about page is a single piece, with nothing drawn across it */
+.aboutmain .mk-horizon {
   display: none;
 }
 @supports (animation-timeline: view()) {
@@ -928,6 +932,20 @@ a:hover > .pill.sm,
     grid-area: auto;
     justify-self: start;
     justify-content: flex-start;
+  }
+}
+/* with room for it, the small print shares the last row with the links */
+@media (min-width: 1280px) {
+  .base .home {
+    grid-row: 1;
+  }
+  .base nav,
+  .base p {
+    grid-row: 2;
+    align-self: baseline;
+  }
+  .base nav {
+    grid-column: 1;
   }
 }
 .base .sig {

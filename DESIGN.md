@@ -26,11 +26,11 @@ Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`.
 
 ## Marks
 
-The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except where About is the last section (`/` and `/sobre-mi`), which runs straight into the footer (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
+The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except `/sobre-mi`, right before the contact section (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
 
 ## Footer
 
-The invitation on the left; on the right, three plates with every way to answer (`.fways`): WhatsApp on the light one, mail and Instagram on dark ones, each address in the display face at a size that fits it on one line, and red under the pointer. Then the signature, the access key and the small print. The links to the rest of the site are always the last thing on the page.
+The invitation on the left; on the right, three plates with every way to answer (`.fways`): WhatsApp on the light one, mail and Instagram on dark ones, each address in the display face at a size that fits it on one line, and red under the pointer. Then the signature and the access key. The last row holds the links to the rest of the site and, at the other end, the small print; on narrow screens the small print goes above the links.
 
 ## Photos
 
