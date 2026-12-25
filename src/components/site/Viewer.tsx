@@ -4,6 +4,7 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, u
 import { useTranslations } from 'next-intl';
 import type { GPhoto } from '@/lib/gallery-types';
 import { IconClose, IconDown, IconHeart, IconLeft, IconMinus, IconPlus, IconRight } from '@/components/icons';
+import { Flash } from './retro/Marks';
 
 export const MAX_ZOOM = 4;
 const TAP_ZOOM = 2.5;
@@ -337,8 +338,8 @@ export function Viewer({
   onFav?: (id: string) => void;
   canDownload?: boolean;
   onDownload?: (p: GPhoto) => void;
-  /** Short line under the photo: the chapter in a client gallery. */
-  caption: (p: GPhoto) => string;
+  /** The photo's name and what it is; in a client gallery, its chapter. */
+  caption: (p: GPhoto) => { title: string; meta?: string };
   label?: string;
 }) {
   const t = useTranslations('gallery');
@@ -385,7 +386,7 @@ export function Viewer({
 
   if (!cur) return null;
   const faved = !!favs?.has(cur.id);
-  const line = caption(cur);
+  const { title, meta } = caption(cur);
 
   return (
     <div className="lb" role="dialog" aria-modal="true" aria-label={label ?? t('viewer')} aria-describedby="lb-keys">
@@ -399,7 +400,8 @@ export function Viewer({
             <span>{t('close')}</span>
           </button>
           <span className="count" aria-live="polite">
-            {t('of', { n: index + 1, total })}
+            <Flash />
+            <span>{t('of', { n: index + 1, total })}</span>
           </span>
         </div>
         <div className="zoomctl" role="group" aria-label={t('zoom')}>
@@ -427,7 +429,10 @@ export function Viewer({
         )}
       </ZoomStage>
       <div className="lbbot gut">
-        <span className="small lbcap">{line}</span>
+        <p className="lbcap">
+          {title && <b>{title}</b>}
+          {meta && <span>{meta}</span>}
+        </p>
         <div className="acts">
           {onFav && (
             <button className="pill tog heart" onClick={() => onFav(cur.id)} aria-pressed={faved} aria-label={faved ? t('removeFav') : t('addFav')}>

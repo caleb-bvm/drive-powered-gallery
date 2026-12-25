@@ -697,6 +697,157 @@ a:hover > .pill.sm,
   margin: 0 clamp(18px, 1.5vw, 36px) clamp(18px, 1.4vw, 32px);
 }
 
+/* ---- an open photo ------------------------------------------------------ */
+/* the photo is shown whole on the grain of the film, between two strips of the television's case */
+.lb {
+  background: var(--film), var(--black);
+  animation: lbin 0.25s ease;
+}
+.lbtop,
+.lbbot {
+  background: var(--black);
+}
+/* where the set is, written like the name on the case */
+.lb .count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: 400 31px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.lb .count .mk-flash {
+  width: 22px;
+  height: 22px;
+  color: var(--red);
+}
+/* the zoom is a small remote of its own */
+.zoomctl {
+  gap: 0;
+  padding: 3px;
+  border: 1px solid #f1f0ec3d;
+  border-radius: 999px;
+}
+.zoomctl .ib {
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  transition: background 0.2s, color 0.2s;
+}
+.zoomctl .pct {
+  height: 44px;
+  font-size: 14px;
+  font-stretch: 125%;
+  color: var(--ink);
+}
+.zoomctl .ib:focus-visible,
+.zoomctl .pct:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+  border-radius: 999px;
+}
+.lb .arrow {
+  width: clamp(52px, 3vw, 72px);
+  height: clamp(52px, 3vw, 72px);
+  border: 1.5px solid var(--ink);
+  background: var(--black);
+  color: var(--ink);
+  transition: background 0.2s, color 0.2s, scale 0.2s var(--out);
+}
+.lb .arrow svg {
+  width: 38%;
+  height: auto;
+}
+.lb .arrow:active {
+  scale: 0.94;
+}
+@media (hover: hover) {
+  .zoomctl .ib:not(:disabled):hover {
+    background: #f1f0ec24;
+  }
+  .lb .arrow:hover {
+    background: var(--ink);
+    color: var(--bg);
+  }
+}
+/* each photo tunes in, black and white first, then its own colours */
+.pane {
+  animation: tune 0.9s ease;
+}
+@keyframes tune {
+  0% {
+    opacity: 0;
+    filter: grayscale(1) contrast(1.4);
+  }
+  30% {
+    opacity: 1;
+    filter: grayscale(1) contrast(1.4);
+  }
+  100% {
+    filter: grayscale(0) contrast(1);
+  }
+}
+@media (min-width: 601px) {
+  .pane img {
+    border-radius: 10px;
+    transition: border-radius 0.2s;
+  }
+  .pane .full {
+    transition: opacity 0.4s ease, border-radius 0.2s;
+  }
+  .stage.zoomed .pane img {
+    border-radius: 0;
+  }
+}
+/* its name, as on the plates of the portfolio */
+.lbcap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px clamp(14px, 1.1vw, 26px);
+  min-width: 0;
+  margin: 0;
+  color: #cbc8c3;
+  font-size: clamp(15px, 0.95vw, 21px);
+}
+.lbcap b {
+  font: 400 clamp(28px, 1.9vw, 46px)/1.05 var(--display);
+  font-variation-settings: 'opsz' 24;
+  color: var(--ink);
+}
+/* a favourite lights its heart */
+.pill.heart[aria-pressed='true'] svg path {
+  fill: var(--red);
+  stroke: var(--red);
+}
+@media (max-width: 600px) {
+  .lb .count {
+    font-size: 25px;
+  }
+  .lb .count .mk-flash {
+    display: none;
+  }
+  .zoomctl .pct {
+    min-width: 46px;
+    padding: 0;
+    font-size: 13px;
+    font-stretch: 100%;
+  }
+  .lb .lbcap {
+    width: 100%;
+  }
+  .lb .pill.tog {
+    width: 46px;
+  }
+}
+@media (max-width: 370px) {
+  .zoomctl .pct {
+    display: none;
+  }
+}
+
 /* ---- services on red ---------------------------------------------------- */
 .svsum {
   border: 0;
