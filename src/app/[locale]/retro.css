@@ -2164,6 +2164,241 @@ a:hover > .pill.sm,
   color: #fff;
   font-size: 15px;
 }
+/* ---- motion in the client's gallery ------------------------------------- */
+/* The travel of the photos (size, order, chapter, opening, closing) is in motion.ts. Here, the small things.
+   Reduced motion turns all of it off (site.css, and calm() in motion.ts). */
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.5em;
+  }
+}
+@keyframes beat {
+  0% {
+    scale: 0.3;
+  }
+  45% {
+    scale: 1.35;
+  }
+  70% {
+    scale: 0.92;
+  }
+}
+@keyframes ring {
+  from {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.8;
+  }
+}
+@keyframes ignite {
+  0%,
+  30% {
+    opacity: 0.2;
+  }
+  15%,
+  45% {
+    opacity: 1;
+  }
+}
+@keyframes drop {
+  45% {
+    translate: 0 4px;
+  }
+}
+/* arriving: the lines under the name, the channels and the remote come in one after the other */
+.ghead .meta {
+  animation: rise 0.8s var(--out) 0.5s backwards;
+}
+.ghead .meta + .meta {
+  animation-delay: 0.6s;
+}
+.ghead .meta + .meta + .meta {
+  animation-delay: 0.7s;
+}
+.ghead .acts {
+  animation: rise 0.8s var(--out) 0.8s backwards;
+}
+.bar .chip {
+  animation: rise 0.6s var(--out) backwards;
+}
+.bar .chip:nth-child(2) {
+  animation-delay: 0.06s;
+}
+.bar .chip:nth-child(3) {
+  animation-delay: 0.12s;
+}
+.bar .chip:nth-child(4) {
+  animation-delay: 0.18s;
+}
+.bar .chip:nth-child(n + 5) {
+  animation-delay: 0.24s;
+}
+.gbar .grp {
+  animation: remote 0.8s var(--out) 0.6s backwards;
+}
+.gbar .grp + .grp {
+  animation-delay: 0.7s;
+}
+@keyframes remote {
+  from {
+    opacity: 0;
+    translate: 40px 0;
+  }
+}
+/* a channel comes on: its lamp flickers, and its name arrives */
+.room .chip[aria-pressed='true']::before {
+  animation: ignite 0.45s linear;
+}
+.rollname > * {
+  animation: rise 0.7s var(--out) backwards;
+}
+.rollname > p {
+  animation-delay: 0.08s;
+}
+.empty .mk-flash {
+  animation: fire 0.9s var(--out) 0.15s backwards;
+}
+/* over a photo */
+@media (hover: hover) {
+  .tile.in:not([data-sel]) img {
+    transition: opacity 0.5s ease, filter 1.3s ease 0.25s, transform 0.7s var(--out);
+  }
+  .tile.in:not([data-sel]):hover img {
+    transform: scale(1.035);
+  }
+  .tile .btns {
+    translate: 0 10px;
+    transition: translate 0.35s var(--out);
+  }
+  .tile:is(:hover, :focus-within) .btns {
+    translate: 0 0;
+  }
+  .ib.dl:hover svg,
+  .room .pill.solid:hover svg {
+    animation: drop 0.5s ease;
+  }
+}
+/* a favourite beats once, and its button sends out a ring */
+.tile .heart,
+.badge,
+.tile .ib.fav svg,
+.room .pill.heart[aria-pressed='true'] svg {
+  animation: beat 0.5s var(--out);
+}
+.tile .ib.fav::before {
+  content: '';
+  position: absolute;
+  inset: -1.5px;
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: ring 0.6s ease-out;
+}
+/* choosing */
+.tile[data-sel] .pick {
+  animation: beat 0.4s var(--out);
+}
+.tile .pick svg {
+  clip-path: inset(0 0 0 0);
+}
+.tile[data-sel] .pick svg {
+  animation: tick 0.3s ease-out 0.1s backwards;
+}
+@keyframes tick {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+}
+.selinfo strong {
+  animation: rise 0.35s var(--out);
+}
+/* the slip and the menu */
+.scrim {
+  animation: lbin 0.25s ease;
+}
+.sheet {
+  animation: slip 0.5s var(--out);
+}
+@keyframes slip {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    rotate: -1.5deg;
+  }
+}
+.parts li {
+  animation: rise 0.5s var(--out) 0.12s backwards;
+}
+.parts li + li {
+  animation-delay: 0.18s;
+}
+.menu {
+  transform-origin: calc(100% - 22px) 0;
+  animation: unfold 0.3s var(--out);
+}
+@keyframes unfold {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+/* the viewer: the photo flies, so only what surrounds it fades in */
+.lb.fly {
+  background: none;
+  animation: none;
+}
+.lb.fly::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--film), var(--black);
+  animation: lbin 0.35s ease;
+}
+.fly .pane {
+  animation: none;
+}
+.fly .lbtop {
+  animation: lbin 0.4s ease, fromtop 0.5s var(--out);
+}
+.fly .lbbot {
+  animation: lbin 0.4s ease, frombottom 0.5s var(--out);
+}
+@keyframes fromtop {
+  from {
+    translate: 0 -100%;
+  }
+}
+@keyframes frombottom {
+  from {
+    translate: 0 100%;
+  }
+}
+.fly .lbcap b {
+  animation: rise 0.5s var(--out);
+}
+.pane.ghost {
+  pointer-events: none;
+}
+.veil {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: var(--film), var(--black);
+  pointer-events: none;
+}
+.homing {
+  position: fixed;
+  z-index: 51;
+  object-fit: cover;
+  pointer-events: none;
+}
+
 /* room for the bars that float over the end of the page, on its own black */
 .selecting {
   padding-bottom: 0;

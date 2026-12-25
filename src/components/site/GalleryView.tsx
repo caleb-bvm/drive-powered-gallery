@@ -12,6 +12,7 @@ import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSe
 import { Flash, Orbit } from './retro/Marks';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
+import { flyBack, useFlow } from './motion';
 import { useTyping } from './useTyping';
 
 /** Marks the history entry pushed while the viewer is open, so Back closes it. */
@@ -76,6 +77,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const changeSort = (s: ClientSort) => {
+    hold();
     setSortBy(s);
     try {
       if (s === 'album') localStorage.removeItem(SORT_KEY);
@@ -90,6 +92,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
     } catch {}
   }, []);
   const changeSize = (n: number) => {
+    hold();
     setSize(n);
     try {
       if (n === SIZE_DEFAULT) localStorage.removeItem(SIZE_KEY);
@@ -158,6 +161,16 @@ export function GalleryView({ data }: { data: GalleryData }) {
     () => (gridW ? justify(shown, gridW, targetH, gap, Math.max(baseH, targetH) * 2.4) : []),
     [shown, gridW, gap, baseH, targetH],
   );
+
+  /* size, order and chapter changes: the photos travel to their new place */
+  const hold = useFlow(gridRef, boxes);
+  const show = (f: string) => {
+    if (f === filter) return;
+    hold();
+    setFilter(f);
+  };
+  // the photos the flash of the entrance shows at once
+  const [first] = useState(() => new Set(settle ? data.photos.slice(0, 12).map((p) => p.id) : []));
 
   /* the ring hugs the name: how much of its box the longest line leaves empty */
   useLayoutEffect(() => {
@@ -254,6 +267,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
 
   const toggleFav = async (id: string) => {
     const on = !favs.has(id);
+    if (filter === 'favs') hold();
     setFavs((s) => {
       const n = new Set(s);
       if (on) n.add(id);
@@ -280,6 +294,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
   const favMany = async (ids: string[], on: boolean) => {
     if (!ids.length) return;
     const before = favs;
+    if (filter === 'favs') hold();
     setFavs((s) => {
       const n = new Set(s);
       ids.forEach((id) => (on ? n.add(id) : n.delete(id)));
@@ -309,17 +324,28 @@ export function GalleryView({ data }: { data: GalleryData }) {
     } catch {}
     setLb(n);
   };
+  const tileOf = useCallback((n: number) => gridRef.current?.querySelector<HTMLElement>(`.tile[data-n="${n}"]`) ?? null, []);
+  const openNow = useRef<number | null>(null);
+  useEffect(() => {
+    openNow.current = lb;
+  }, [lb]);
+  // however it closes (button, Escape, a swipe or Back), the photo goes back to its place
+  const shut = useCallback(() => {
+    if (openNow.current !== null) flyBack(document.querySelector('.lb'), tileOf(openNow.current));
+    openNow.current = null;
+    setLb(null);
+  }, [tileOf]);
   const closeViewer = useCallback(() => {
     if (window.history.state?.[VIEWER_STATE]) window.history.back();
-    else setLb(null);
-  }, []);
+    else shut();
+  }, [shut]);
   useEffect(() => {
     const onPop = () => {
-      if (!window.history.state?.[VIEWER_STATE]) setLb(null);
+      if (!window.history.state?.[VIEWER_STATE]) shut();
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
-  }, []);
+  }, [shut]);
   useEffect(() => {
     if (lb !== null && !shown[lb]) {
       if (shown.length) setLb(Math.min(lb, shown.length - 1));
@@ -472,7 +498,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
         <div className={`bar gut${barHidden ? ' hid' : ''}`}>
           <div className="chips" role="group">
             {chips.map((c) => (
-              <button key={c.id} className="chip" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>
+              <button key={c.id} className="chip" aria-pressed={filter === c.id} onClick={() => show(c.id)}>
                 {c.label}
               </button>
             ))}
@@ -481,8 +507,8 @@ export function GalleryView({ data }: { data: GalleryData }) {
         <div className="roll">
           <div className="rollhead gut">
             <div className="rollname" aria-live="polite">
-              <h2>{filter === 'all' ? t('all') : filter === 'favs' ? t('favs') : chapterName(filter)}</h2>
-              {shown.length > 0 && <p>{t('showing', { count: shown.length })}</p>}
+              <h2 key={filter}>{filter === 'all' ? t('all') : filter === 'favs' ? t('favs') : chapterName(filter)}</h2>
+              {shown.length > 0 && <p key={shown.length}>{t('showing', { count: shown.length })}</p>}
             </div>
             <div className="tools">
               <label className="sizer">
@@ -545,8 +571,9 @@ export function GalleryView({ data }: { data: GalleryData }) {
                 <figure
                   key={p.id}
                   // selection lives in a data attribute: the "in" class is added outside React
-                  className={`tile${settle && n < 12 ? ' in' : ''}`}
+                  className={`tile${first.has(p.id) ? ' in' : ''}`}
                   data-n={n}
+                  data-id={p.id}
                   data-sel={on || undefined}
                   style={box ? ({ width: box.w, height: box.h, '--b': `${buttonSize(targetH, phone, box.w)}px` } as React.CSSProperties) : ({ '--ar': (p.w / p.h || 1.5).toFixed(3) } as React.CSSProperties)}
                   tabIndex={0}
@@ -636,10 +663,10 @@ export function GalleryView({ data }: { data: GalleryData }) {
 
       <nav className={`rail gbar${typing ? ' away' : ''}`} aria-label={t('barLabel')}>
         <div className="grp">
-          <button className="ri" aria-label={favs.size ? `${t('favs')} (${favs.size})` : t('favs')} aria-pressed={filter === 'favs'} onClick={() => setFilter(filter === 'favs' ? 'all' : 'favs')}>
+          <button className="ri" aria-label={favs.size ? `${t('favs')} (${favs.size})` : t('favs')} aria-pressed={filter === 'favs'} onClick={() => show(filter === 'favs' ? 'all' : 'favs')}>
             <span className="ic">
               <IconHeart />
-              {favs.size > 0 && <i className="badge">{favs.size}</i>}
+              {favs.size > 0 && <i className="badge" key={favs.size}>{favs.size}</i>}
             </span>
             <RailLabel label={t('favs')} hint={t('favsHint')} />
           </button>
@@ -677,7 +704,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
             <IconClose />
           </button>
           <div className="selinfo" aria-live="polite">
-            <strong>{t('selectedCount', { count: picked.length })}</strong>
+            <strong key={picked.length}>{t('selectedCount', { count: picked.length })}</strong>
             <small>{picked.length ? human(pickedBytes) : t('selectHint')}</small>
           </div>
           <div className="selacts">
@@ -710,6 +737,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
           index={lb}
           onIndex={setLb}
           onClose={closeViewer}
+          tileOf={tileOf}
           favs={favs}
           onFav={toggleFav}
           canDownload={canDownload}
