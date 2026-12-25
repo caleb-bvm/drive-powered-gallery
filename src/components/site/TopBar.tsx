@@ -13,13 +13,16 @@ export function TopBar() {
   const locale = useLocale();
   const pathname = usePathname();
   const params = useParams<{
+    id?: string;
     token?: string;
     slug?: string;
     coverage?: string;
   }>();
-  // Dynamic routes (the quote page, a series, a coverage) need their params to switch language; a coverage slug is translated
+  // Dynamic routes (a gallery, the quote page, a series, a coverage) need their params to switch language; a coverage slug is translated
   const hrefIn = (to: 'es' | 'en') =>
-    (params.token
+    (params.id
+      ? { pathname, params: { id: params.id } }
+      : params.token
       ? { pathname, params: { token: params.token } }
       : params.slug
         ? { pathname, params: { slug: params.slug } }

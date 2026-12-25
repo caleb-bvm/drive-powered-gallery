@@ -50,7 +50,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider>
           <Screen />
           <TopBar />
-          <Rail gallery={g ? { name: g.album.name, count: g.album.photoCount } : null} />
+          <Rail gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount } : null} />
           {children}
         </NextIntlClientProvider>
       </body>
