@@ -12,7 +12,7 @@ Three colours: black, white and red. There is no fourth: anything that needs to 
 | Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, every service card, the footer, the opening of the client's gallery, and the viewer |
 | White | `#ebeae6` | Paper; `#f1f0ec` for words on black |
 
-Two textures: a fine film grain (`--film`) on black and red, and recycled paper with fibres and dark specks (`--recycled`) on white grounds. Where small print sits straight on it (terms, quotes, the access card) the same paper goes without specks (`--paperclean`). Slips, plates and boxes that hold small print on paper stay plain.
+Two textures: a fine film grain (`--film`) on black and red, and recycled paper with fibres and dark specks (`--recycled`) on white grounds. Every page uses them, client galleries and the footer included. Where small print sits straight on it (terms, quotes, the access card) the same paper goes without specks (`--paperclean`). Slips, plates and boxes that hold small print on paper stay plain.
 
 Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`...), so components never name a colour.
 
@@ -26,7 +26,7 @@ Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`.
 
 ## Marks
 
-The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except `/sobre-mi`, right before the contact section (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone: it signs the about text and the footer. All in `src/components/site/retro/`.
+The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except `/sobre-mi`, right before the contact section (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone and only in the footer. All in `src/components/site/retro/`.
 
 ## Footer
 
