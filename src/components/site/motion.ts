@@ -81,7 +81,10 @@ export function flyIn(tile: HTMLElement, pane: HTMLElement, fit: DOMRect) {
   const y = from.top + from.height / 2 - base.top - (fit.top - base.top + fit.height / 2) * s;
   stage.style.overflow = 'visible';
   tile.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 300 });
-  const a = pane.animate([{ translate: `${x}px ${y}px`, scale: `${s}` }, { translate: '0px 0px', scale: '1' }], { duration: 520, easing: OUT });
+  // what the chapter bar covers of the photo stays covered at the start
+  const bar = document.querySelector('.bar')?.getBoundingClientRect().bottom ?? 0;
+  const cut = from.top < bar ? `inset(${(bar - base.top - y) / s}px -100vw -100vh)` : 'inset(-100vh -100vw)';
+  const a = pane.animate([{ translate: `${x}px ${y}px`, scale: `${s}`, clipPath: cut }, { translate: '0px 0px', scale: '1', clipPath: 'inset(-100vh -100vw)' }], { duration: 520, easing: OUT });
   const done = () => (stage.style.overflow = '');
   a.onfinish = done;
   a.oncancel = done;

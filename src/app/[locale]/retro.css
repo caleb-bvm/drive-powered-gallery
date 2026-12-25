@@ -2385,16 +2385,17 @@ a:hover > .pill.sm,
 .pane.ghost {
   pointer-events: none;
 }
+/* a photo going home passes under the chapters (15), the glass and the remote, like the grid it returns to */
 .veil {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 13;
   background: var(--film), var(--black);
   pointer-events: none;
 }
 .homing {
   position: fixed;
-  z-index: 51;
+  z-index: 14;
   object-fit: cover;
   pointer-events: none;
 }
