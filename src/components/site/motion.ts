@@ -90,17 +90,18 @@ export function flyIn(tile: HTMLElement, pane: HTMLElement, fit: DOMRect) {
 /** The viewer closes: the photo goes back to its place in the grid while the page comes up behind it. */
 export function flyBack(viewer: Element | null, tile: HTMLElement | null) {
   const img = viewer?.querySelector<HTMLImageElement>('.pane:not(.ghost) .full');
-  if (!viewer || !img || calm()) return;
+  if (!viewer || !img) return;
   const from = img.getBoundingClientRect();
+  // after moving through the set the photo may be far down the page: take the page to it
+  const seen = (r: DOMRect) => (Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 64)) / Math.min(r.height, window.innerHeight - 64);
+  if (tile && seen(tile.getBoundingClientRect()) < 0.4) tile.scrollIntoView({ block: 'center', behavior: 'instant' });
+  if (calm()) return;
   const veil = document.createElement('div');
   veil.className = 'veil';
   veil.setAttribute('aria-hidden', 'true');
   document.body.append(veil);
   veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => veil.remove();
   if (!tile || !from.width) return;
-  const seen = (r: DOMRect) => (Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 64)) / r.height;
-  // after moving through the set the photo may be far down the page: take the page to it
-  if (seen(tile.getBoundingClientRect()) < 0.4) tile.scrollIntoView({ block: 'center', behavior: 'instant' });
   const to = tile.getBoundingClientRect();
   const { x, y } = offset(from, to);
   const s = Math.max(from.width / to.width, from.height / to.height);
