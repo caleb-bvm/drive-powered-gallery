@@ -994,6 +994,25 @@ a:hover > .pill.sm,
 }
 
 /* ---- lightbox ----------------------------------------------------------- */
+/* the page behind an open photo: it does not scroll, and it keeps its width without the scrollbar */
+.held body {
+  overflow: hidden;
+  padding-right: var(--sb, 0px);
+}
+/* at once, also under reduced motion, where everything else gets a very short transition */
+body,
+.held :is(.top, .rail, .screen) {
+  transition: none !important;
+}
+.held .top {
+  right: var(--sb, 0px);
+}
+.held .screen {
+  width: calc(100% - var(--sb, 0px));
+}
+.held .rail {
+  margin-right: var(--sb, 0px);
+}
 .lb {
   position: fixed;
   inset: 0;

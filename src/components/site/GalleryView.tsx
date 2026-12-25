@@ -320,7 +320,11 @@ export function GalleryView({ data }: { data: GalleryData }) {
   /* viewer: opening it adds a history entry, so the phone's Back button closes it */
   const openAt = (n: number) => {
     try {
-      if (!window.history.state?.[VIEWER_STATE]) window.history.pushState({ ...window.history.state, [VIEWER_STATE]: true }, '');
+      if (!window.history.state?.[VIEWER_STATE]) {
+        // closing goes back in history: the page must stay at the photo, not where the browser remembers it
+        window.history.scrollRestoration = 'manual';
+        window.history.pushState({ ...window.history.state, [VIEWER_STATE]: true }, '');
+      }
     } catch {}
     setLb(n);
   };
@@ -334,6 +338,10 @@ export function GalleryView({ data }: { data: GalleryData }) {
     if (openNow.current !== null) flyBack(document.querySelector('.lb'), tileOf(openNow.current));
     openNow.current = null;
     setLb(null);
+    // once the step back is over, reloads remember the place again
+    setTimeout(() => {
+      if (!window.history.state?.[VIEWER_STATE]) window.history.scrollRestoration = 'auto';
+    }, 300);
   }, [tileOf]);
   const closeViewer = useCallback(() => {
     if (window.history.state?.[VIEWER_STATE]) window.history.back();
