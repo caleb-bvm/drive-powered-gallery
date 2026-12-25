@@ -7,6 +7,22 @@ const FLOW = 'flow';
 /** The visitor asked their device for less motion. */
 export const calm = () => typeof window === 'undefined' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/**
+ * While something covers the page, the page behind stays still. Hiding its scrollbar would make it wider,
+ * lay every row out again and lose the visitor's place, so the page keeps the room the scrollbar took.
+ */
+export function useHeldPage() {
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.style.setProperty('--sb', `${window.innerWidth - html.clientWidth}px`);
+    html.classList.add('held');
+    return () => {
+      html.classList.remove('held');
+      html.style.removeProperty('--sb');
+    };
+  }, []);
+}
+
 /** The move that makes something drawn at `to` look as if it were at `from`; both keep their own shape. */
 const offset = (from: DOMRect, to: DOMRect) => ({
   x: from.left + from.width / 2 - (to.left + to.width / 2),
@@ -90,6 +106,16 @@ export function flyIn(tile: HTMLElement, pane: HTMLElement, fit: DOMRect) {
   a.oncancel = done;
 }
 
+/** The dark that covered the page lifts. */
+export function lift(ms: number) {
+  if (calm()) return;
+  const veil = document.createElement('div');
+  veil.className = 'veil';
+  veil.setAttribute('aria-hidden', 'true');
+  document.body.append(veil);
+  veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: 'ease-out', fill: 'forwards' }).onfinish = () => veil.remove();
+}
+
 /** The viewer closes: the photo goes back to its place in the grid while the page comes up behind it. */
 export function flyBack(viewer: Element | null, tile: HTMLElement | null) {
   const img = viewer?.querySelector<HTMLImageElement>('.pane:not(.ghost) .full');
@@ -99,11 +125,7 @@ export function flyBack(viewer: Element | null, tile: HTMLElement | null) {
   const seen = (r: DOMRect) => (Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 64)) / Math.min(r.height, window.innerHeight - 64);
   if (tile && seen(tile.getBoundingClientRect()) < 0.4) tile.scrollIntoView({ block: 'center', behavior: 'instant' });
   if (calm()) return;
-  const veil = document.createElement('div');
-  veil.className = 'veil';
-  veil.setAttribute('aria-hidden', 'true');
-  document.body.append(veil);
-  veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 380, easing: 'ease-out', fill: 'forwards' }).onfinish = () => veil.remove();
+  lift(380);
   if (!tile || !from.width) return;
   const to = tile.getBoundingClientRect();
   const { x, y } = offset(from, to);

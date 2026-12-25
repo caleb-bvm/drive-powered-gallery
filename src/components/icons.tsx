@@ -82,3 +82,13 @@ export const IconMinus = () => (
 export const IconArrow = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg>
 );
+/* the show: a screen that plays, and the two ways of its fullscreen button */
+export const IconShow = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" /><path d="M10.2 8.2v5.1l4.2-2.55zM8.5 20h7" /></svg>
+);
+export const IconExpand = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4.5 9V5.5a1 1 0 0 1 1-1H9M15 4.5h3.5a1 1 0 0 1 1 1V9M19.5 15v3.5a1 1 0 0 1-1 1H15M9 19.5H5.5a1 1 0 0 1-1-1V15" /></svg>
+);
+export const IconShrink = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M9 4.5V8a1 1 0 0 1-1 1H4.5M19.5 9H16a1 1 0 0 1-1-1V4.5M15 19.5V16a1 1 0 0 1 1-1h3.5M4.5 15H8a1 1 0 0 1 1 1v3.5" /></svg>
+);
