@@ -1208,7 +1208,7 @@ a:hover > .pill.sm,
   line-height: 0.88;
   color: var(--red);
 }
-/* four across: "48 horas" keeps to one line */
+/* side by side: "48 horas" keeps to one line */
 @media (min-width: 901px) {
   .incl .money {
     font-size: clamp(42px, min(7vw, 10.2vw - 52.5px), 176px);
@@ -1491,8 +1491,7 @@ a:hover > .pill.sm,
   margin-bottom: var(--head);
   font-size: var(--h2);
 }
-.incl,
-.travel ul {
+.incl {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: var(--round);
@@ -1615,17 +1614,6 @@ a:hover > .pill.sm,
   .incl p {
     font-size: var(--say);
   }
-}
-
-.travel li,
-.travel > div p {
-  font-size: var(--say);
-}
-.travel ul {
-  padding: var(--s3) clamp(20px, 2.2vw, 52px);
-}
-.travel li:last-child {
-  border-bottom: 0;
 }
 
 /* ---- portfolio ---------------------------------------------------------- */
@@ -2907,9 +2895,6 @@ a:hover > .pill.sm,
 }
 .terms li {
   font-size: clamp(16px, 0.95vw, 21px);
-}
-.travel li .num {
-  flex: none;
 }
 .terms li::marker {
   color: var(--red);

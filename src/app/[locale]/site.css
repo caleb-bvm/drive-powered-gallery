@@ -1729,7 +1729,7 @@ html:not(.js) .hplay {
 /* ---- what every coverage includes ---- */
 .incl {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 .incl > div {
   padding: var(--s6) var(--s6) var(--s6) 0;
@@ -2002,6 +2002,7 @@ html:not(.js) .hplay {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .incl > div:nth-child(3) {
+    grid-column: 1 / -1;
     padding-left: 0;
     border-left: 0;
   }
@@ -2061,67 +2062,6 @@ html:not(.js) .hplay {
     margin-bottom: var(--s5);
   }
 }
-
-/* ---- travel zones (on-location portraits) ---- */
-.travel {
-  display: grid;
-  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
-  gap: var(--head) var(--s8);
-}
-.travel > div p {
-  margin: var(--s4) 0 0;
-  color: var(--mute);
-  font-size: 15px;
-  max-width: 36ch;
-}
-.travel ul {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--ink);
-}
-.travel li {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--s5);
-  padding: var(--s4) 0;
-  border-bottom: 1px solid var(--line);
-  font-size: 15px;
-}
-.travel li .num {
-  white-space: nowrap;
-}
-.fares dl {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s3) var(--s5);
-  flex: 0 1 460px;
-  margin: 0;
-}
-.fares dt {
-  color: var(--mute);
-  font-size: 14px;
-}
-.fares dd {
-  margin: 0;
-}
-@media (max-width: 600px) {
-  .fares li:has(dl) {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--s3);
-  }
-  .fares dl {
-    flex: none;
-  }
-}
-@media (max-width: 900px) {
-  .travel {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 
 /* ---- /portafolio: one wall of prints ---- */
 .wlead {

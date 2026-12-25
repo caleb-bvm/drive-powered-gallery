@@ -13,7 +13,7 @@ export default async function TravelPage() {
       <div className="head">
         <div>
           <h1>Travel</h1>
-          <p>One fixed fare for each municipality, from San Pedro Masahuat. Quotes use it, and the site shows it on each service’s page.</p>
+          <p>One fixed fare for each municipality, from San Pedro Masahuat. Only quotes use it: the site doesn’t show fares.</p>
         </div>
       </div>
       <SalesTabs current="/studio/services/travel" />

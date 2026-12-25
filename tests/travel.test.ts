@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { MUNICIPALITIES, fareOf, freeSanSalvador, normalizeTravel, raiseFares, travelLineId, travelLinePlace, travelList } from '../src/lib/travel.ts';
+import { MUNICIPALITIES, fareOf, freeSanSalvador, normalizeTravel, raiseFares, travelLineId, travelLinePlace } from '../src/lib/travel.ts';
 
 const t = normalizeTravel(null);
 
@@ -11,9 +11,9 @@ test('there are 44 municipalities, each with its own id and an agreed fare', () 
 });
 
 test('only La Paz and San Salvador are free', () => {
-  const { free, paid } = travelList(t);
-  assert.deepEqual(free, ['La Paz', 'San Salvador']);
-  assert.equal(paid.flatMap((d) => d.places).length, 36);
+  const free = MUNICIPALITIES.filter((m) => fareOf(m.id, t) === 0);
+  assert.deepEqual([...new Set(free.map((m) => m.dept))].sort(), ['La Paz', 'San Salvador']);
+  assert.equal(free.length, MUNICIPALITIES.filter((m) => ['La Paz', 'San Salvador'].includes(m.dept)).length);
   assert.equal(fareOf('chalatenango-sur', t), 4000);
   assert.equal(fareOf('nowhere', t), 0);
 });

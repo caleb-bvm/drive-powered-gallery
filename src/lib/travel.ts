@@ -77,13 +77,6 @@ export const freeSanSalvador = (raw: unknown): TravelSettings => ({
 
 export const fareOf = (id: string, t: TravelSettings) => t[id]?.cents ?? 0;
 
-/** The public list: departments that are free in every municipality, then the fare of each municipality in the rest. */
-export function travelList(t: TravelSettings): { free: string[]; paid: { dept: string; places: { id: string; part: string; cents: number }[] }[] } {
-  const rows = BY_DEPARTMENT.map((d) => ({ dept: d.name, places: d.places.map((m) => ({ id: m.id, part: m.part, cents: fareOf(m.id, t) })) }));
-  const isFree = (r: (typeof rows)[number]) => r.places.every((p) => p.cents === 0);
-  return { free: rows.filter(isFree).map((r) => r.dept), paid: rows.filter((r) => !isFree(r)) };
-}
-
 /* ---- the travel line of a quote ------------------------------------------ */
 
 const LINE = 'traslado:';

@@ -7,7 +7,6 @@ import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
-import { travelList, type TravelSettings } from '@/lib/travel';
 import { InfoTip } from './InfoTip';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
@@ -135,14 +134,14 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
 
 /* ------------------------------------------------------------ shared pieces */
 
-/** What every coverage includes, as four figures. */
+/** What every coverage includes, as three figures. */
 export async function Included() {
   const t = await getTranslations('services');
   return (
     <section className="block" aria-labelledby="incl-title">
       <h2 id="incl-title">{t('includesTitle')}</h2>
       <div className="incl">
-        {(['photos', 'days', 'travel', 'deposit'] as const).map((k) => (
+        {(['photos', 'days', 'deposit'] as const).map((k) => (
           <div key={k}>
             <span className="money">{t(`figures.${k}.n`)}</span>
             <p>
@@ -154,41 +153,6 @@ export async function Included() {
           </div>
         ))}
       </div>
-    </section>
-  );
-}
-
-/** Travel from San Pedro Masahuat: where it is free, then the fare of each municipality. */
-async function Travel({ lang, session, travel }: { lang: Lang; session: boolean; travel: TravelSettings }) {
-  const t = await getTranslations('services');
-  const { free, paid } = travelList(travel);
-  return (
-    <section className="block travel fares" aria-labelledby="travel-title">
-      <div>
-        <h2 id="travel-title">{t('travelTitle')}</h2>
-        <p>{t(session ? 'travelLede' : 'travelLedeEvents')}</p>
-      </div>
-      <ul>
-        {free.length > 0 && (
-          <li>
-            <span>{t('travelAll', { places: new Intl.ListFormat(lang, { type: 'conjunction' }).format(free) })}</span>
-            <span className="num">{t('travelFree')}</span>
-          </li>
-        )}
-        {paid.map((d) => (
-          <li key={d.dept}>
-            <span>{d.dept}</span>
-            <dl>
-              {d.places.map((p) => (
-                <div key={p.id}>
-                  <dt>{p.part}</dt>
-                  <dd className="num">{p.cents ? `+${formatUsd(p.cents)}` : t('travelFree')}</dd>
-                </div>
-              ))}
-            </dl>
-          </li>
-        ))}
-      </ul>
     </section>
   );
 }
@@ -250,15 +214,16 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
 /* ------------------------------------------------------ /servicios/[coverage] */
 
 /** One coverage: its packages side by side, its photos when there are any, what it includes and how I work. */
-export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel, travel }: Props & { id: CoverageId; notes: ValueNote[]; travel: TravelSettings }) {
+export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; notes: ValueNote[] }) {
   const t = await getTranslations('services');
   const list = services.filter((s) => s.group === id);
   const name = groupName(id, lang);
   const photos = COVERAGE_PHOTOS[id];
   const line = await coverageLine(id, list, lang);
-  // the notes these packages carry, in the order they are kept in the Studio
+  // the notes these packages carry, in the order they are kept in the Studio.
+  // Travel is quoted privately, so its note only goes on quotes
   const used = new Set(list.flatMap((s) => s.noteIds));
-  const how = notes.filter((n) => used.has(n.id));
+  const how = notes.filter((n) => used.has(n.id) && n.id !== 'traslado');
   const others = coverages(services).filter((c) => c.id !== id);
 
   return (
@@ -333,8 +298,6 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
 
       <div className="gut">
         <Included />
-
-        <Travel lang={lang} session={id === 'retratos'} travel={travel} />
 
         {how.length > 0 && (
           <section className="block how" aria-labelledby="how-title">

@@ -168,7 +168,6 @@
     "includes": {
       "photos": "No cap on photos: on average about 100 per hour of coverage.",
       "gallery": "A private online gallery with the originals, within 5 days.",
-      "travel": "No travel charge in La Paz and San Salvador.",
       "deposit": "A refundable 25% deposit holds your date."
     },
     "seePackages": "See packages and prices",
@@ -193,12 +192,6 @@
         "t": "with the originals.",
         "note": "This is the minimum time and it can vary with availability or workload."
       },
-      "travel": {
-        "n": "$0",
-        "b": "travel charge",
-        "t": "in La Paz and San Salvador.",
-        "note": "Every other department has a fixed fare by municipality, on each service's page."
-      },
       "deposit": {
         "n": "25%",
         "b": "refundable deposit",
@@ -211,11 +204,7 @@
     "allServices": "All services",
     "photoAlt": "{group}, photograph {n}",
     "coverageTitle": "Photography for {group} in El Salvador",
-    "travelTitle": "Travel",
-    "travelLede": "I leave from San Pedro Masahuat, La Paz. Travel is added once per session.",
-    "travelFree": "No charge",
-    "travelAll": "Every municipality in {places}",
-    "travelLedeEvents": "I leave from San Pedro Masahuat, La Paz. Travel is added once per event."
+    "travelFree": "No charge"
   },
   "units": {
     "flat": "",
@@ -268,7 +257,7 @@
       "The deposit is refundable: if you cancel or need to change the date, I give it back.",
       "You get every good photo, on average about 100 per hour of coverage. An average, not a guaranteed number.",
       "Photos are delivered in a private online gallery within 5 days. If my calendar is full, I confirm the exact date when you book.",
-      "No travel charge in La Paz and San Salvador. Every other department has a fixed fare by municipality, the same for all services and listed on each service's page.",
+      "Travel is quoted privately, depending on the place.",
       "No express delivery. Reels are made only on request and quoted separately."
     ],
     "contact": "Questions? Write to me before you accept."
