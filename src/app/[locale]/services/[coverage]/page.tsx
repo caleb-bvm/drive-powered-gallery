@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getContent } from '@/lib/content';
-import { getCosts, listNotes, listServices } from '@/lib/catalog';
+import { getCosts, getTravel, listNotes, listServices } from '@/lib/catalog';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { coverageFromSlug, inSentence } from '@/lib/coverage';
 import { CoverageDetail } from '@/components/site/Services';
@@ -35,11 +35,11 @@ export default async function CoveragePage({ params }: Params) {
   const c = coverageFromSlug(coverage);
   // each language has its own slug (/servicios/bodas, /en/services/weddings)
   if (!c || c[lang] !== coverage) notFound();
-  const [content, services, notes, costs] = await Promise.all([getContent(), listServices({ publicOnly: true }), listNotes(), getCosts()]);
+  const [content, services, notes, costs, travel] = await Promise.all([getContent(), listServices({ publicOnly: true }), listNotes(), getCosts(), getTravel()]);
   if (!services.some((s) => s.group === c.id)) notFound();
   return (
     <main>
-      <CoverageDetail id={c.id} services={services} notes={notes} lang={lang} phone={content.contact.phone} launchLabel={costs.launchLabel} />
+      <CoverageDetail id={c.id} services={services} notes={notes} lang={lang} phone={content.contact.phone} launchLabel={costs.launchLabel} travel={travel} />
       <SiteFooter />
     </main>
   );

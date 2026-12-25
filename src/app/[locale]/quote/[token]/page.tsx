@@ -23,6 +23,7 @@ import {
   type Lang,
 } from '@/lib/pricing';
 import { bi, splitLines } from '@/lib/sales-types';
+import { travelLinePlace } from '@/lib/travel';
 import { AcceptQuote, PrintButton } from '@/components/site/QuoteActions';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; token: string }> }): Promise<Metadata> {
@@ -41,7 +42,7 @@ export default async function QuotePage({ params }: { params: Promise<{ locale: 
   const L: Lang = locale === 'en' ? 'en' : 'es';
   const q = await quoteByToken(token);
   if (!q) notFound();
-  const [t, tu, content, admin] = await Promise.all([getTranslations('quote'), getTranslations('units'), getContent(), getAdmin()]);
+  const [t, tu, ts, content, admin] = await Promise.all([getTranslations('quote'), getTranslations('units'), getTranslations('services'), getContent(), getAdmin()]);
 
   // Michael checking his own link doesn't count as the client opening it
   if (!admin) after(() => markOpened(q.id));
@@ -112,7 +113,7 @@ export default async function QuotePage({ params }: { params: Promise<{ locale: 
               <div className="qtop">
                 <h3>{bi(l.nameEs, l.nameEn, L)}</h3>
                 <div className="qprice">
-                  <b>{formatUsd(total)}</b>
+                  <b>{total === 0 && travelLinePlace(l.serviceId) ? ts('travelFree') : formatUsd(total)}</b>
                   {(l.qty !== 1 || unit) && (
                     <small>
                       {l.qty !== 1 ? t('qty', { qty: l.qty, price: formatUsd(l.unitCents) }) : formatUsd(l.unitCents)}

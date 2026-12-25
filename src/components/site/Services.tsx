@@ -1,12 +1,13 @@
 import type { CSSProperties } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS, TRAVEL_ZONES } from '@/lib/catalog-seed';
+import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { COVERAGES, coverageSlug, inSentence, type CoverageId } from '@/lib/coverage';
 import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
+import { travelZones, type TravelKind, type TravelSettings } from '@/lib/travel';
 import { InfoTip } from './InfoTip';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
@@ -157,19 +158,20 @@ export async function Included({ local }: { local?: boolean }) {
   );
 }
 
-/** Travel for on-location portraits, by zone from San Pedro Masahuat. */
-async function Travel({ lang }: { lang: Lang }) {
+/** Travel from San Pedro Masahuat: the departments together by fare. */
+async function Travel({ lang, kind, travel }: { lang: Lang; kind: TravelKind; travel: TravelSettings }) {
   const t = await getTranslations('services');
+  const names = new Intl.ListFormat(lang, { type: 'conjunction' });
   return (
     <section className="block travel" aria-labelledby="travel-title">
       <div>
         <h2 id="travel-title">{t('travelTitle')}</h2>
-        <p>{t('travelLede')}</p>
+        <p>{t(kind === 'portrait' ? 'travelLede' : 'travelLedeEvents')}</p>
       </div>
       <ul>
-        {TRAVEL_ZONES.map((z) => (
-          <li key={z.es}>
-            <span>{z[lang]}</span>
+        {travelZones(kind, travel).map((z) => (
+          <li key={z.cents}>
+            <span>{names.format(z.departments)}</span>
             <span className="num">{z.cents ? `+${formatUsd(z.cents)}` : t('travelFree')}</span>
           </li>
         ))}
@@ -235,7 +237,7 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
 /* ------------------------------------------------------ /servicios/[coverage] */
 
 /** One coverage: its packages side by side, its photos when there are any, what it includes and how I work. */
-export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; notes: ValueNote[] }) {
+export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel, travel }: Props & { id: CoverageId; notes: ValueNote[]; travel: TravelSettings }) {
   const t = await getTranslations('services');
   const list = services.filter((s) => s.group === id);
   const name = groupName(id, lang);
@@ -319,7 +321,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
       <div className="gut">
         <Included local={id === 'retratos'} />
 
-        {id === 'retratos' && <Travel lang={lang} />}
+        <Travel lang={lang} kind={id === 'retratos' ? 'portrait' : 'event'} travel={travel} />
 
         {how.length > 0 && (
           <section className="block how" aria-labelledby="how-title">

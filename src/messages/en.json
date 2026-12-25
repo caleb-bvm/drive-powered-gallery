@@ -176,7 +176,8 @@
       "travel": {
         "n": "$0",
         "b": "travel charge",
-        "t": "for weddings, XV and events in the Central and Paracentral zones."
+        "t": "for weddings, XV and events in the Central and Paracentral zones.",
+        "note": "The rest of the country has a fixed fare by department, on each service's page."
       },
       "deposit": {
         "n": "25%",
@@ -197,7 +198,8 @@
     "coverageTitle": "Photography for {group} in El Salvador",
     "travelTitle": "Travel",
     "travelLede": "I leave from San Pedro Masahuat, La Paz. Travel is added once per session.",
-    "travelFree": "No charge"
+    "travelFree": "No charge",
+    "travelLedeEvents": "I leave from San Pedro Masahuat, La Paz. Travel is added once per event."
   },
   "units": {
     "flat": "",
@@ -250,7 +252,7 @@
       "The deposit is refundable: if you cancel or need to change the date, I give it back.",
       "You get every good photo, on average about 100 per hour of coverage. An average, not a guaranteed number.",
       "Photos are delivered in a private online gallery within 5 days. If my calendar is full, I confirm the exact date when you book.",
-      "No travel charge in the Central and Paracentral zones for weddings, XV and events. For on-location portraits, travel is free within La Paz and added by zone beyond it, as listed on their page.",
+      "No travel charge in the Central and Paracentral zones for weddings, XV and events. The rest of the country has a fixed fare by department, listed on each service's page. For on-location portraits, travel is free within La Paz and added by zone beyond it, as listed on their page.",
       "No express delivery. Reels are made only on request and quoted separately."
     ],
     "contact": "Questions? Write to me before you accept."

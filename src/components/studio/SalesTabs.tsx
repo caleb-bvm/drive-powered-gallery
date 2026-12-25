@@ -4,6 +4,7 @@ const TABS = [
   { href: '/studio/services', label: 'Services' },
   { href: '/studio/services/notes', label: '“Why” notes' },
   { href: '/studio/services/costs', label: 'Cost basis' },
+  { href: '/studio/services/travel', label: 'Travel' },
 ];
 
 export function SalesTabs({ current }: { current: string }) {
