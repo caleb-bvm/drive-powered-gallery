@@ -2087,28 +2087,6 @@ a:hover > .pill.sm,
 .grid:empty {
   padding-block: clamp(20px, 2vw, 48px) 0;
 }
-/* the gallery ends like every page: the horizon, and his signature */
-.gend {
-  position: relative;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--s6);
-  padding-block: clamp(56px, 5vw, 120px);
-  background: var(--black);
-}
-.gend p {
-  margin: 0;
-  max-width: 34ch;
-  font-size: var(--read);
-}
-.gend .sig {
-  display: block;
-  width: clamp(130px, 13vw, 260px);
-  height: auto;
-  margin-left: auto;
-}
 /* what is chosen, and what to do with it */
 .selbar {
   width: min(900px, calc(100vw - 32px));
@@ -2190,7 +2168,7 @@ a:hover > .pill.sm,
 .selecting {
   padding-bottom: 0;
 }
-.selecting .gend {
+.selecting ~ .sfoot {
   padding-bottom: 150px;
 }
 @media (max-width: 900px) {
@@ -2200,13 +2178,10 @@ a:hover > .pill.sm,
     mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
     -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
   }
-  .room:has(.gend) {
+  .room:has(.sfoot) {
     padding-bottom: 0;
   }
-  .gend {
-    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
-  }
-  .selecting .gend {
+  .selecting ~ .sfoot {
     padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 260px);
   }
 }

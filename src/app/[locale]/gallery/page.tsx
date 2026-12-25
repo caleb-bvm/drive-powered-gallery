@@ -9,6 +9,7 @@ import type { GalleryData } from '@/lib/gallery-types';
 import { allCategories } from '@/lib/categories-db';
 import { categoryLabel } from '@/lib/categories';
 import { GalleryView } from '@/components/site/GalleryView';
+import { SiteFooter } from '@/components/site/SiteFooter';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -55,6 +56,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
   return (
     <div className="room">
       <GalleryView data={data} />
+      <SiteFooter />
     </div>
   );
 }
