@@ -997,7 +997,7 @@ a:hover > .pill.sm,
 /* the page behind an open photo: it does not scroll, and it keeps its width without the scrollbar */
 .held body {
   overflow: hidden;
-  padding-right: var(--sb, 0px);
+  border-right: var(--sb, 0px) solid var(--black);
 }
 /* at once, also under reduced motion, where everything else gets a very short transition */
 body,
@@ -1439,7 +1439,8 @@ body,
 }
 
 .view-in {
-  animation: viewin 0.6s ease both;
+  /* not "both": a finished fade would keep the page in a layer of its own */
+  animation: viewin 0.6s ease backwards;
 }
 @keyframes viewin {
   from { opacity: 0; }
