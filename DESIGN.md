@@ -26,7 +26,7 @@ Each client gallery can leave black, white and red. In the Studio, when an album
 
 The ring and the star belong to the site and are where every gallery starts. A gallery can wear another drawing around its name, on its page and in its show, or none. They are listed in `src/lib/gallery-look.ts`, drawn in `NameMark.tsx` and moved in `src/app/name-marks.css`, which the Studio also loads so its preview is the real thing. Each one is measured in em, uses only `--mark`, `--star` and the ink, stays behind the words, plays once (only wings and stars keep a slow movement) and is complete without motion.
 
-The icon is a drawing or up to three initials on the main colour of the gallery. `/api/icon` serves it from what its address says, so it reveals nothing about any gallery. The letters are outlines of Imbue kept in `src/lib/icon-letters.ts`, because the server has no fonts. The site and the Studio keep the BVM logo.
+The icon is a drawing or up to three initials on the main colour of the gallery. `/api/icon` serves it from what its address says, so it reveals nothing about any gallery. The letters are outlines of Imbue kept in `src/lib/icon-letters.ts`, because the server has no fonts. The site and the Studio keep the BVM logo. In the side rail of the site only the drawing appears, without its background and in the colour of the other icons.
 
 ## Type
 

@@ -318,14 +318,10 @@ h3 {
 .ri:focus-visible {
   background: var(--g-wash, #f1f0ec24);
 }
-/* the icon a gallery chose, on the way back to it */
-.ri .gicon {
-  display: block;
-  width: 30px;
-  height: 30px;
-  /* its own corners, with an edge for the dark ones */
-  border-radius: 22%;
-  box-shadow: 0 0 0 1px var(--line);
+/* the drawing a gallery chose, on the way back to it */
+.ri .gglyph {
+  width: 24px;
+  height: 24px;
 }
 .rail :focus-visible {
   outline: 2px solid var(--ink);
@@ -2925,10 +2921,8 @@ a:hover > .pill.sm,
 
 /* ---- phones ------------------------------------------------------------- */
 @media (max-width: 900px) {
-  .ri .gicon {
-    width: 26px;
-    height: 26px;
-    margin-block: -3px;
+  .ri .gglyph {
+    margin-block: -2px;
   }
   .ri.key {
     color: var(--g-soft, #d6d3ce);

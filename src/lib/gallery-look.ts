@@ -115,6 +115,13 @@ export function iconSvg(icon: string, bg: string, ink: string, corner = 22): str
   return s.replaceAll('#bg', bg).replaceAll('currentColor', ink);
 }
 
+/** Only the drawing, in the colour of the text around it: what stood in the colour behind is left open. */
+export function iconGlyph(icon: string): string {
+  const art = icon.startsWith('=') ? initialsArt(icon.slice(1)) : (ICONS.find((i) => i.id === icon)?.art ?? '');
+  const cut = art.replaceAll('#bg', '#000').replaceAll('currentColor', '#fff');
+  return `<svg class="gglyph" viewBox="0 0 100 100" aria-hidden="true"><mask id="gglyph" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">${cut}</mask><rect width="100" height="100" fill="currentColor" stroke="none" mask="url(#gglyph)"/></svg>`;
+}
+
 export const iconColors = (p: Palette | null) => {
   const c = p ?? ORIGINAL;
   return { bg: c.accent, ink: p ? themeVars(c)['--a-ink'] : '#ffffff' };
