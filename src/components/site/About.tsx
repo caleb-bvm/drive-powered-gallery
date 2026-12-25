@@ -1,4 +1,3 @@
-import Image from 'next/image';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { pick, type SiteContent } from '@/lib/content-types';
@@ -16,7 +15,6 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
   const locale = await getLocale();
   const t = await getTranslations('home');
   const ts = await getTranslations('services');
-  const tf = await getTranslations('footer');
   const p = (b: Parameters<typeof pick>[0]) => pick(b, locale);
   const portrait = PORTRAIT ?? c.about.portrait;
   const Title = full ? 'h1' : 'h2';
@@ -49,7 +47,6 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
               <IconArrow />
             </Link>
           )}
-          <Image className="sign" src="/brand/bvm.png" alt={tf('signature')} width={480} height={322} sizes="(max-width: 860px) 150px, 13vw" />
         </div>
       </div>
     </section>

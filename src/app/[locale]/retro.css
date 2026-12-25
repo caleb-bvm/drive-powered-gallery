@@ -226,12 +226,30 @@ h3 {
   height: auto;
   translate: -50% -50%;
 }
-/* about is as black as the footer: the same grain runs through both, and only the light of the horizon is seen */
-.about + .sfoot {
-  background: var(--film), var(--black);
+/* whole pixels, or the grain on it would blur */
+@supports (width: round(1.5px, 1px)) {
+  .mk-horizon {
+    --rise: round(clamp(26px, 4.2vw, 108px), 1px);
+  }
 }
+/* the footer's grain goes on up to the light; the mask is the ground below it, as drawn in Marks.tsx */
+.mk-horizon::before {
+  --under: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 60' preserveAspectRatio='none'%3E%3Cpath d='M0 60Q800-31 1440 60Z'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat;
+  content: '';
+  position: absolute;
+  inset: 0 0 1px;
+  background: var(--film);
+  /* the tiles end where those of the footer start */
+  background-position: 0 100%;
+  -webkit-mask: var(--under);
+  mask: var(--under);
+}
+/* about is as black as the footer, with the same grain: only the light of the horizon is seen */
 .about + .sfoot .mk-horizon .ground {
   fill: none;
+}
+.about + .sfoot .mk-horizon::before {
+  content: none;
 }
 /* the about page is a single piece, with nothing drawn across it */
 .aboutmain .mk-horizon {
@@ -929,14 +947,6 @@ a:hover > .pill.sm,
 .about .in.solo > div {
   grid-template-columns: minmax(0, 7fr) minmax(0, 6fr);
 }
-/* he signs what he says */
-.about .sign {
-  display: block;
-  justify-self: end;
-  width: clamp(130px, 13vw, 300px);
-  height: auto;
-  margin: var(--s7) 0 0 auto;
-}
 @media (max-width: 860px) {
   .about .in.solo > div {
     grid-template-columns: minmax(0, 1fr);
@@ -959,7 +969,7 @@ a:hover > .pill.sm,
 .sfoot {
   position: relative;
   border: 0;
-  background: var(--black);
+  background: var(--film), var(--black);
   padding-top: calc(var(--section) + clamp(12px, 2vw, 48px));
   /* clear of the curve of the glass at the very end */
   padding-bottom: calc(var(--s7) + 12px);
@@ -1709,7 +1719,7 @@ a:hover > .pill.sm,
 
 /* ---- the reveal and the client's gallery -------------------------------- */
 .reveal {
-  background: var(--black);
+  background: var(--film), var(--black);
 }
 .rtext {
   background: linear-gradient(0deg, #0c0b0be6, #0c0b0b00);
@@ -1780,7 +1790,7 @@ a:hover > .pill.sm,
 }
 /* the chapters are channels: a lamp for each, lit on the one in view */
 .bar {
-  background: var(--black);
+  background: var(--film), var(--black);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
   border-block: 1px solid var(--line);
@@ -1861,7 +1871,7 @@ a:hover > .pill.sm,
 .menu button[aria-checked='true'] {
   font-weight: 600;
 }
-/* the photos lie on paper, as in the portfolio, without the specks that would compete with them */
+/* the photos lie on the same recycled paper as the portfolio */
 .roll {
   color-scheme: light;
   --bg: var(--bone);
@@ -1869,7 +1879,7 @@ a:hover > .pill.sm,
   --mute: #5a5855;
   --title: var(--red);
   color: var(--ink);
-  background: var(--paperclean), var(--bone);
+  background: var(--recycled), var(--bone);
   min-height: 60svh;
 }
 .rollhead {
