@@ -9,7 +9,7 @@ import { Rail } from '@/components/site/Rail';
 import { JsFlag } from '@/components/site/JsFlag';
 import { Screen } from '@/components/site/retro/Screen';
 import { currentGallery } from '@/lib/session';
-import { cleanIcon, iconUrl } from '@/lib/gallery-look';
+import { cleanIcon, iconGlyph } from '@/lib/gallery-look';
 import { env } from '@/lib/env';
 import '../tokens.css';
 import './site.css';
@@ -52,7 +52,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider>
           <Screen />
           <TopBar />
-          <Rail gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, icon: icon && iconUrl(icon, g.album.palette, 'svg') } : null} />
+          <Rail gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, glyph: icon && iconGlyph(icon) } : null} />
           {children}
         </NextIntlClientProvider>
       </body>
