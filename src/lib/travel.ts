@@ -29,19 +29,19 @@ const dept = (name: string, id: string, dollars: number, free: boolean, parts: s
  */
 export const MUNICIPALITIES: Municipality[] = [
   ...dept('La Paz', 'la-paz', 0, true, ['Oeste', 'Centro', 'Este']),
-  ...dept('San Salvador', 'san-salvador', 10, true, ['Norte', 'Oeste', 'Este', 'Centro', 'Sur']),
-  ...dept('La Libertad', 'la-libertad', 10, true, ['Norte', 'Centro', 'Oeste', 'Este', 'Costa', 'Sur']),
-  ...dept('San Vicente', 'san-vicente', 10, true, ['Norte', 'Sur']),
-  ...dept('Cuscatlán', 'cuscatlan', 10, true, ['Norte', 'Sur']),
-  ...dept('Usulután', 'usulutan', 10, false, ['Norte', 'Este', 'Oeste']),
-  ...dept('Sonsonate', 'sonsonate', 20, false, ['Norte', 'Centro', 'Este', 'Oeste']),
-  ...dept('Santa Ana', 'santa-ana', 20, false, ['Norte', 'Centro', 'Este', 'Oeste']),
-  ...dept('Ahuachapán', 'ahuachapan', 20, false, ['Norte', 'Centro', 'Sur']),
-  ...dept('Chalatenango', 'chalatenango', 20, true, ['Norte', 'Centro', 'Sur']),
-  ...dept('Cabañas', 'cabanas', 20, true, ['Este', 'Oeste']),
-  ...dept('San Miguel', 'san-miguel', 20, false, ['Norte', 'Centro', 'Oeste']),
-  ...dept('Morazán', 'morazan', 40, false, ['Norte', 'Sur']),
-  ...dept('La Unión', 'la-union', 40, false, ['Norte', 'Sur']),
+  ...dept('San Salvador', 'san-salvador', 20, true, ['Norte', 'Oeste', 'Este', 'Centro', 'Sur']),
+  ...dept('La Libertad', 'la-libertad', 20, true, ['Norte', 'Centro', 'Oeste', 'Este', 'Costa', 'Sur']),
+  ...dept('San Vicente', 'san-vicente', 20, true, ['Norte', 'Sur']),
+  ...dept('Cuscatlán', 'cuscatlan', 20, true, ['Norte', 'Sur']),
+  ...dept('Usulután', 'usulutan', 20, false, ['Norte', 'Este', 'Oeste']),
+  ...dept('Sonsonate', 'sonsonate', 40, false, ['Norte', 'Centro', 'Este', 'Oeste']),
+  ...dept('Santa Ana', 'santa-ana', 40, false, ['Norte', 'Centro', 'Este', 'Oeste']),
+  ...dept('Ahuachapán', 'ahuachapan', 40, false, ['Norte', 'Centro', 'Sur']),
+  ...dept('Chalatenango', 'chalatenango', 40, true, ['Norte', 'Centro', 'Sur']),
+  ...dept('Cabañas', 'cabanas', 40, true, ['Este', 'Oeste']),
+  ...dept('San Miguel', 'san-miguel', 40, false, ['Norte', 'Centro', 'Oeste']),
+  ...dept('Morazán', 'morazan', 60, false, ['Norte', 'Sur']),
+  ...dept('La Unión', 'la-union', 60, false, ['Norte', 'Sur']),
 ];
 
 /** The municipalities under their departments, in the order they are shown. */
@@ -61,6 +61,15 @@ export function normalizeTravel(raw: unknown): TravelSettings {
       return [m.id, { cents, free: typeof p?.free === 'boolean' ? p.free : m.free }];
     }),
   );
+}
+
+/** The starting fares until Dec 24, 2026, by the ones that replaced them. */
+const BEFORE: Record<number, number> = { 2000: 1000, 4000: 2000, 6000: 4000 };
+
+/** Saved fares that still had the old starting price move to the new one; any other fare was typed in the Studio and stays. */
+export function raiseFares(raw: unknown): TravelSettings {
+  const t = normalizeTravel(raw);
+  return Object.fromEntries(MUNICIPALITIES.map((m) => [m.id, { ...t[m.id], cents: t[m.id].cents === BEFORE[m.cents] ? m.cents : t[m.id].cents }]));
 }
 
 export type TravelKind = 'portrait' | 'event';

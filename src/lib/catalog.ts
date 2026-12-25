@@ -5,7 +5,7 @@ import { slugify } from '@/lib/categories';
 import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { normalizeCosts, type CostSettings } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
-import { normalizeTravel, type TravelSettings } from '@/lib/travel';
+import { normalizeTravel, raiseFares, type TravelSettings } from '@/lib/travel';
 
 export type { Service, ValueNote };
 
@@ -65,7 +65,7 @@ async function addPortraits() {
 }
 
 /** Bump when a one-time step is added to catalogSteps. */
-const CATALOG_VERSION = 2;
+const CATALOG_VERSION = 3;
 
 /**
  * One-time changes to a catalog that was seeded before them, each run once and
@@ -74,6 +74,8 @@ const CATALOG_VERSION = 2;
  *    deleted them) with no set price, typed on each quote, and off the site.
  * 2: free travel covers the Central and Paracentral zones, no longer the whole
  *    country. A note already reworded in the Studio is left alone.
+ * 3: travel starts at $20, $40 and $60 instead of $10, $20 and $40. Fares
+ *    changed in the Studio are left alone.
  */
 async function catalogSteps(version: number) {
   if (version >= CATALOG_VERSION) return;
@@ -104,6 +106,10 @@ async function catalogSteps(version: number) {
       .update(schema.valueNotes)
       .set({ textEn: now.textEn })
       .where(and(eq(id, now.id), eq(textEn, 'The price is the same anywhere in the country.')));
+  }
+  if (version < 3) {
+    const [row] = await db.select({ travel: schema.costSettings.travel }).from(schema.costSettings).where(eq(schema.costSettings.id, 1));
+    if (row?.travel) await db.update(schema.costSettings).set({ travel: raiseFares(row.travel) }).where(eq(schema.costSettings.id, 1));
   }
   await db.update(schema.costSettings).set({ catalogVersion: CATALOG_VERSION }).where(eq(schema.costSettings.id, 1));
 }
