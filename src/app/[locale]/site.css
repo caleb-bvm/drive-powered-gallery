@@ -140,7 +140,7 @@ img {
   display: grid;
   place-items: center;
 }
-/* labels under the icons: always in the gallery bar, in the dock on phones */
+/* labels under the icons, in the dock on phones */
 .ri .rl {
   display: none;
   font-size: 11px;
@@ -162,31 +162,13 @@ img {
   font-style: normal;
   text-align: center;
 }
-.gbar .grp {
-  border-radius: 24px;
-}
 .gbar form {
   display: contents;
 }
-.gbar .ri {
-  width: 66px;
-  height: 58px;
-  border: 0;
-  border-radius: 18px;
-  background: none;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--s2);
+:where(.gbar .ri) {
   padding: 0;
-}
-.gbar .ri .rl {
-  display: block;
-}
-.gbar .ri[aria-pressed='true'] {
-  color: var(--ink);
-  background: #ffffff1f;
+  border: 0;
+  background: none;
 }
 .rail {
   transition:
@@ -1157,15 +1139,6 @@ a:hover > .pill.sm,
 }
 
 /* ---- selection ---------------------------------------------------------- */
-.barend {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-  flex: none;
-}
-.barend .small {
-  white-space: nowrap;
-}
 .gnote {
   padding-bottom: var(--s7);
 }
@@ -1480,7 +1453,7 @@ a:hover > .pill.sm,
     gap: var(--s1);
   }
   .ri svg { width: 20px; height: 20px; }
-  .ri .rl, .gbar .ri .rl { display: block; font-size: 10.5px; }
+  .ri .rl { display: block; font-size: 10.5px; }
   .rail .nodock { display: none; }
   .ri.key { background: none; color: var(--mute); }
   .ri.key:hover, .ri.key:focus-visible { background: #ffffff14; color: var(--ink); }
@@ -1511,7 +1484,7 @@ a:hover > .pill.sm,
   .ghead .meta { margin-top: var(--s2); font-size: 14px; line-height: 1.4; }
   .ghead .acts { display: none; }
   .bar { padding-block: var(--s3); gap: var(--s2); }
-  .barend { display: none; }
+  .sortby { display: none; }
   .sortmenu { display: block; }
   .ov small { display: none; }
   .ib { width: 34px; height: 34px; }

@@ -10,11 +10,10 @@ export interface Box {
   h: number;
 }
 
-export function justify(items: { w: number; h: number }[], width: number, target: number, gap: number): Box[] {
+/** maxH: one or two photos alone don't make a giant row; past this height they are cropped instead. */
+export function justify(items: { w: number; h: number }[], width: number, target: number, gap: number, maxH = target * 2.4): Box[] {
   if (width <= 0 || !items.length) return [];
   const ratios = items.map(({ w, h }) => (w > 0 && h > 0 ? Math.min(4, Math.max(0.25, w / h)) : 1.5));
-  // One or two photos alone don't make a giant row: past this height they are cropped instead.
-  const maxH = target * 2.4;
   const out: Box[] = [];
   for (const row of photoRows(ratios, width / target)) {
     const room = width - gap * (row.items.length - 1);

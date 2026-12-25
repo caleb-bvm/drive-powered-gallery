@@ -9,7 +9,7 @@ import { sortForClient, type ClientSort } from '@/lib/photo-order';
 import { justify } from '@/lib/justify';
 import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
-import { IconCheck, IconClose, IconDown, IconHeart, IconLeave, IconSelect, IconSort } from '@/components/icons';
+import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSelect, IconSmall, IconSort } from '@/components/icons';
 import { Flash, Horizon, Orbit } from './retro/Marks';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
@@ -24,6 +24,12 @@ const SORTS: ClientSort[] = ['album', 'taken', 'name'];
 /** Row height of the justified grid: desktop (it grows with the page), phones (two or so per row). */
 const rowHeight = (w: number) => Math.min(420, Math.max(260, w * 0.15));
 const ROW_H_PHONE = 170;
+/** What the size slider multiplies that height by; the middle stop leaves it as it is. */
+const SIZES = [0.55, 0.75, 1, 1.4, 2.1];
+const SIZE_KEY = 'mg-size';
+const SIZE_DEFAULT = 2;
+/** Past this length the small preview (640px) would look soft, so the tile takes the large one. */
+const SM_MAX = 760;
 const PHONE = 600;
 const human = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB` : `${Math.max(0.1, b / 1024 ** 2).toFixed(0)} MB`);
 
@@ -35,6 +41,21 @@ function startDownload(href: string) {
   document.body.appendChild(a);
   a.click();
   a.remove();
+}
+
+/** As in the site's rail: the words show beside the button on hover, and under it in the phone dock. */
+function RailLabel({ label, hint }: { label: string; hint: string }) {
+  return (
+    <>
+      <span className="rl" aria-hidden="true">
+        {label}
+      </span>
+      <span className="tip" aria-hidden="true">
+        <b>{label}</b>
+        <small>{hint}</small>
+      </span>
+    </>
+  );
 }
 
 export function GalleryView({ data }: { data: GalleryData }) {
@@ -59,6 +80,20 @@ export function GalleryView({ data }: { data: GalleryData }) {
     try {
       if (s === 'album') localStorage.removeItem(SORT_KEY);
       else localStorage.setItem(SORT_KEY, s);
+    } catch {}
+  };
+  const [size, setSize] = useState(SIZE_DEFAULT);
+  useEffect(() => {
+    try {
+      const saved = Number(localStorage.getItem(SIZE_KEY) ?? NaN);
+      if (saved in SIZES) setSize(saved);
+    } catch {}
+  }, []);
+  const changeSize = (n: number) => {
+    setSize(n);
+    try {
+      if (n === SIZE_DEFAULT) localStorage.removeItem(SIZE_KEY);
+      else localStorage.setItem(SIZE_KEY, String(n));
     } catch {}
   };
   const [favs, setFavs] = useState<Set<string>>(() => new Set(data.favourites));
@@ -117,9 +152,11 @@ export function GalleryView({ data }: { data: GalleryData }) {
     ro.observe(grid);
     return () => ro.disconnect();
   }, []);
+  const baseH = phone ? ROW_H_PHONE : rowHeight(gridW);
+  const targetH = baseH * SIZES[size];
   const boxes = useMemo(
-    () => (gridW ? justify(shown, gridW, phone ? ROW_H_PHONE : rowHeight(gridW), gap) : []),
-    [shown, gridW, gap, phone],
+    () => (gridW ? justify(shown, gridW, targetH, gap, Math.max(baseH, targetH) * 2.4) : []),
+    [shown, gridW, gap, baseH, targetH],
   );
 
   /* the ring hugs the name: how much of its box the longest line leaves empty */
@@ -426,13 +463,13 @@ export function GalleryView({ data }: { data: GalleryData }) {
                 // one entry point: the sheet it opens chooses between all photos and favourites
                 <button className="pill solid" aria-haspopup="dialog" onClick={() => setZip('all')}>
                   <IconDown />
-                  {t('download')}
+                  {t('downloadAlbum')}
                 </button>
               )}
             </div>
           )}
         </header>
-        <div className={`bar gut${barHidden && !menu ? ' hid' : ''}`}>
+        <div className={`bar gut${barHidden ? ' hid' : ''}`}>
           <div className="chips" role="group">
             {chips.map((c) => (
               <button key={c.id} className="chip" aria-pressed={filter === c.id} onClick={() => setFilter(c.id)}>
@@ -440,50 +477,66 @@ export function GalleryView({ data }: { data: GalleryData }) {
               </button>
             ))}
           </div>
-          <div className="barend">
-            <label className="sortby">
-              <span className="sr">{t('sortLabel')}</span>
-              <select value={sortBy} onChange={(e) => changeSort(e.target.value as ClientSort)} aria-label={t('sortLabel')}>
-                {sorts.map((s) => (
-                  <option key={s} value={s}>
-                    {sortName(s)}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          <div className="sortmenu">
-            <button className="chip sortbtn" aria-expanded={menu} aria-haspopup="true" aria-label={t('sortLabel')} onClick={() => setMenu((m) => !m)}>
-              <IconSort />
-            </button>
-            {menu && (
-              <div className="menu" role="menu" aria-label={t('sortLabel')}>
-                <p className="small">{countLine}</p>
-                <b>{t('sortLabel')}</b>
-                {sorts.map((s) => (
-                  <button
-                    key={s}
-                    role="menuitemradio"
-                    aria-checked={sortBy === s}
-                    onClick={() => {
-                      changeSort(s);
-                      setMenu(false);
-                    }}
-                  >
-                    <IconCheck />
-                    {sortName(s)}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
         <div className="roll">
-          <div className="rollhead gut" aria-live="polite">
-            <h2>{filter === 'all' ? t('all') : filter === 'favs' ? t('favs') : chapterName(filter)}</h2>
-            {shown.length > 0 && <p>{t('showing', { count: shown.length })}</p>}
+          <div className="rollhead gut">
+            <div className="rollname" aria-live="polite">
+              <h2>{filter === 'all' ? t('all') : filter === 'favs' ? t('favs') : chapterName(filter)}</h2>
+              {shown.length > 0 && <p>{t('showing', { count: shown.length })}</p>}
+            </div>
+            <div className="tools">
+              <label className="sizer">
+                <IconSmall />
+                <input
+                  type="range"
+                  min={0}
+                  max={SIZES.length - 1}
+                  step={1}
+                  value={size}
+                  aria-label={t('sizeLabel')}
+                  aria-valuetext={t('of', { n: size + 1, total: SIZES.length })}
+                  onChange={(e) => changeSize(Number(e.target.value))}
+                />
+                <IconLarge />
+              </label>
+              <label className="sortby">
+                <span className="sr">{t('sortLabel')}</span>
+                <select value={sortBy} onChange={(e) => changeSort(e.target.value as ClientSort)} aria-label={t('sortLabel')}>
+                  {sorts.map((s) => (
+                    <option key={s} value={s}>
+                      {sortName(s)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="sortmenu">
+                <button className="chip sortbtn" aria-expanded={menu} aria-haspopup="true" aria-label={t('sortLabel')} onClick={() => setMenu((m) => !m)}>
+                  <IconSort />
+                </button>
+                {menu && (
+                  <div className="menu" role="menu" aria-label={t('sortLabel')}>
+                    <p className="small">{countLine}</p>
+                    <b>{t('sortLabel')}</b>
+                    {sorts.map((s) => (
+                      <button
+                        key={s}
+                        role="menuitemradio"
+                        aria-checked={sortBy === s}
+                        onClick={() => {
+                          changeSort(s);
+                          setMenu(false);
+                        }}
+                      >
+                        <IconCheck />
+                        {sortName(s)}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
-          <div className="grid gut" ref={gridRef}>
+          <div className="grid gut" ref={gridRef} data-dense={gridW > 0 && targetH < (phone ? 150 : 200) ? '' : undefined}>
             {shown.map((p, n) => {
               const faved = favs.has(p.id);
               const on = sel.has(p.id);
@@ -523,7 +576,7 @@ export function GalleryView({ data }: { data: GalleryData }) {
                     }
                   }}
                 >
-                  <img src={p.sm} style={{ objectPosition: focusPosition(p) }} width={p.w} height={p.h} alt={photoLabel(p, n)} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
+                  <img src={box && Math.max(box.w, box.h) > SM_MAX ? p.lg : p.sm} style={{ objectPosition: focusPosition(p) }} width={p.w} height={p.h} alt={photoLabel(p, n)} loading={n < 12 ? 'eager' : 'lazy'} decoding="async" draggable={false} />
                   <button
                     className="pick"
                     aria-label={t('selectPhoto', { name: photoLabel(p, n) })}
@@ -588,34 +641,36 @@ export function GalleryView({ data }: { data: GalleryData }) {
 
       <nav className={`rail gbar${typing ? ' away' : ''}`} aria-label={t('barLabel')}>
         <div className="grp">
-          <button className="ri" aria-pressed={filter === 'favs'} onClick={() => setFilter(filter === 'favs' ? 'all' : 'favs')}>
+          <button className="ri" aria-label={favs.size ? `${t('favs')} (${favs.size})` : t('favs')} aria-pressed={filter === 'favs'} onClick={() => setFilter(filter === 'favs' ? 'all' : 'favs')}>
             <span className="ic">
               <IconHeart />
               {favs.size > 0 && <i className="badge">{favs.size}</i>}
             </span>
-            <span className="rl">{t('favs')}</span>
+            <RailLabel label={t('favs')} hint={t('favsHint')} />
           </button>
-          <button className="ri" aria-pressed={selecting} onClick={() => (selecting ? exitSel() : setSelecting(true))}>
+          <button className="ri" aria-label={t('select')} aria-pressed={selecting} onClick={() => (selecting ? exitSel() : setSelecting(true))}>
             <span className="ic">
               <IconSelect />
             </span>
-            <span className="rl">{selecting ? t('selectDone') : t('select')}</span>
+            <RailLabel label={selecting ? t('selectDone') : t('select')} hint={selecting ? t('selectExit') : t('selectRailHint')} />
           </button>
           {canDownload && data.allowZip && (
-            <button className="ri" aria-haspopup="dialog" onClick={() => setZip('all')}>
+            <button className="ri" aria-label={t('downloadAlbum')} aria-haspopup="dialog" onClick={() => setZip('all')}>
               <span className="ic">
                 <IconDown />
               </span>
-              <span className="rl">{t('download')}</span>
+              <RailLabel label={t('downloadAlbum')} hint={t('downloadHint')} />
             </button>
           )}
+        </div>
+        <div className="grp">
           <form action={leaveGallery}>
             <input type="hidden" name="locale" value={locale} />
-            <button className="ri" type="submit" aria-label={t('leave')}>
+            <button className="ri key" type="submit" aria-label={t('leave')}>
               <span className="ic">
                 <IconLeave />
               </span>
-              <span className="rl">{t('leaveShort')}</span>
+              <RailLabel label={t('leaveShort')} hint={t('leaveHint')} />
             </button>
           </form>
         </div>
