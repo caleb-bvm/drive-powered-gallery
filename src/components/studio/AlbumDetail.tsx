@@ -3,10 +3,12 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, sync } from '@/app/studio/actions';
+import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, savePalette, sync } from '@/app/studio/actions';
 import { albumState, daysLeft, deliveryEmail, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
 import { categoryLabel, type Category } from '@/lib/categories';
+import { ORIGINAL, paletteName, samePalette, type NamedPalette, type Palette } from '@/lib/palette';
 import { CategorySelect } from './CategorySelect';
+import { PalettePicker, PalettePreview, Swatch } from './PalettePicker';
 import { CodeField } from './CodeField';
 import { PhotoOrder } from './PhotoOrder';
 import { useToast } from './Toast';
@@ -31,8 +33,10 @@ interface Props {
     driveFolderName: string;
     coverPhotoId: string | null;
     customOrder: boolean;
+    palette: Palette | null;
   };
   categories: Category[];
+  palettes: NamedPalette[];
   code: string;
   guestCode: string | null;
   counts: { unlocks: number; zips: number; singles: number };
@@ -65,17 +69,20 @@ const when = (iso: string) => {
   return `${fmt(day).replace(/ \d{4}$/, '')}, ${hm}`;
 };
 
-export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, counts, photos, chapters, favourites, events }: Props) {
+export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, guestCode, counts, photos, chapters, favourites, events }: Props) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
-  const [ask, setAsk] = useState<null | 'rotate' | 'revoke' | 'guest' | 'delete' | 'edit'>(null);
+  const [ask, setAsk] = useState<null | 'rotate' | 'revoke' | 'guest' | 'delete' | 'edit' | 'colours'>(null);
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
   const fresh = () => ({ name: a.name, eventType: a.eventType, eventDate: a.eventDate ?? '', place: a.place, coverPhotoId: a.coverPhotoId, allowZip: a.allowZip, emailLang: a.emailLang });
   const [edit, setEdit] = useState(fresh);
-  useUnsavedGuard(ask === 'edit' && JSON.stringify(edit) !== JSON.stringify(fresh()));
+  const worn = a.palette ?? ORIGINAL;
+  const [colours, setColours] = useState<Palette>(worn);
+  useUnsavedGuard((ask === 'edit' && JSON.stringify(edit) !== JSON.stringify(fresh())) || (ask === 'colours' && !samePalette(colours, worn)));
+  const cover = photos.find((p) => p.id === a.coverPhotoId)?.thumb;
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
   const mail = deliveryEmail(a, code, siteUrl);
@@ -178,6 +185,31 @@ export function AlbumDetail({ siteUrl, album: a, categories, code, guestCode, co
                 <span>{l}</span>
               </div>
             ))}
+          </div>
+          <div className="panel">
+            <div className="row">
+              <h2>Gallery colours</h2>
+              <button className="copy" onClick={() => (setColours(worn), setError(''), setAsk(ask === 'colours' ? null : 'colours'))}>
+                {ask === 'colours' ? 'Cancel' : 'Change'}
+              </button>
+            </div>
+            {ask === 'colours' ? (
+              <div className="palwork">
+                <PalettePicker value={colours} onChange={setColours} saved={palettes} toast={toast} />
+                <div className="stack palside">
+                  <PalettePreview colors={colours} name={a.name} photo={cover} />
+                  {error && <p className="err">{error}</p>}
+                  <button className="pill solid" disabled={pending || samePalette(colours, worn)} onClick={() => run(() => savePalette(a.id, colours), 'Colours saved. The client sees them the next time the gallery loads')}>
+                    Save colours
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <p className="small palnow">
+                <Swatch colors={worn} />
+                {paletteName(worn, palettes)}
+              </p>
+            )}
           </div>
           <PhotoOrder albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} toast={toast} />
           <div className="panel">

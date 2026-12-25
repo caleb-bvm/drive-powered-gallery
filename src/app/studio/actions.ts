@@ -15,6 +15,7 @@ import {
   logEvent,
   processAlbum,
   resetPhotoOrder,
+  setAlbumPalette,
   setCode,
   setPhotoOrder,
   syncAlbum,
@@ -23,6 +24,8 @@ import {
 } from '@/lib/albums';
 import { addCategory, CategoryError, deleteCategory, renameCategory, validCategory } from '@/lib/categories-db';
 import type { Category } from '@/lib/categories';
+import { createPalette, deletePalette, editPalette, PaletteError } from '@/lib/palettes-db';
+import { cleanPalette, paletteToStore, type NamedPalette, type Palette } from '@/lib/palette';
 import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
 import { slugify, type Img, type SiteContent } from '@/lib/content-types';
@@ -38,7 +41,7 @@ import { isBlocked, recordAttempt } from '@/lib/ratelimit';
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
 const fail = (e: unknown): { ok: false; error: string } => {
-  if (e instanceof CodeError || e instanceof CategoryError) return { ok: false, error: e.message };
+  if (e instanceof CodeError || e instanceof CategoryError || e instanceof PaletteError) return { ok: false, error: e.message };
   console.error('[studio]', e);
   return { ok: false, error: e instanceof Error ? e.message : 'Something went wrong.' };
 };
@@ -129,6 +132,8 @@ export async function scanFolder(id: string): Promise<
 
 /* ---- albums ------------------------------------------------------------ */
 
+const BAD_COLOURS = 'One of the colours is not complete. Write it as # and six letters or numbers.';
+
 export interface PublishInput {
   name: string;
   eventType: string;
@@ -142,12 +147,15 @@ export interface PublishInput {
   allowZip: boolean;
   reminder: boolean;
   emailLang: string;
+  palette: Palette;
 }
 
 export async function publishAlbum(input: PublishInput): Promise<Result<{ id: string }>> {
   try {
     await requireAdmin();
     if (!input.name.trim()) return { ok: false, error: 'Write the names for the reveal.' };
+    const palette = cleanPalette(input.palette);
+    if (!palette) return { ok: false, error: BAD_COLOURS };
     const days = [30, 60, 90, 180].includes(input.days) ? input.days : 90;
     const id = await createAlbum({
       name: input.name,
@@ -162,6 +170,7 @@ export async function publishAlbum(input: PublishInput): Promise<Result<{ id: st
       allowZip: input.allowZip,
       reminder: input.reminder,
       emailLang: input.emailLang === 'en' ? 'en' : 'es',
+      palette: paletteToStore(palette),
     });
     after(() => processAlbum(id));
     revalidatePath('/studio');
@@ -283,6 +292,43 @@ export async function removeAlbum(id: string): Promise<Result> {
     await requireAdmin();
     await deleteAlbum(id);
     revalidatePath('/studio');
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/* ---- colours ----------------------------------------------------------- */
+
+export async function savePalette(id: string, colors: Palette): Promise<Result> {
+  try {
+    await requireAdmin();
+    const palette = cleanPalette(colors);
+    if (!palette) return { ok: false, error: BAD_COLOURS };
+    await setAlbumPalette(id, paletteToStore(palette));
+    revalidatePath(`/studio/albums/${id}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Keep colours to use them again: a new entry, or an existing one with its name and colours changed. */
+export async function keepPalette(name: string, colors: Palette, id?: string): Promise<Result<{ palette: NamedPalette }>> {
+  try {
+    await requireAdmin();
+    const palette = cleanPalette(colors);
+    if (!palette) return { ok: false, error: BAD_COLOURS };
+    return { ok: true, palette: id ? await editPalette(id, name, palette) : await createPalette(name, palette) };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function removePalette(id: string): Promise<Result> {
+  try {
+    await requireAdmin();
+    await deletePalette(id);
     return { ok: true };
   } catch (e) {
     return fail(e);

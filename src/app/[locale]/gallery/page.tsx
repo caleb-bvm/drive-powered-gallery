@@ -1,6 +1,6 @@
 import { readFocus } from '@/lib/focus-store';
 import { previewKey } from '@/lib/storage';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { currentGallery, hadGallerySession, previewUrl } from '@/lib/session';
@@ -10,11 +10,18 @@ import { allCategories } from '@/lib/categories-db';
 import { categoryLabel } from '@/lib/categories';
 import { GalleryView } from '@/components/site/GalleryView';
 import { SiteFooter } from '@/components/site/SiteFooter';
+import { ORIGINAL, themeCss } from '@/lib/palette';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
   return { title: t('galleryTitle'), robots: { index: false, follow: false } };
+}
+
+/** The bar of the phone's browser takes the background of the gallery. */
+export async function generateViewport(): Promise<Viewport> {
+  const g = await currentGallery();
+  return { themeColor: (g?.album.palette ?? ORIGINAL).ground };
 }
 
 export default async function GalleryPage({ params }: { params: Promise<{ locale: string }> }) {
@@ -53,8 +60,11 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
     })),
     favourites: favourites.filter((id) => ready.some((p) => p.id === id)),
   };
+  const theme = themeCss(album.palette);
   return (
     <div className="room">
+      {/* the colours of this gallery, for as long as its page is open */}
+      {theme && <style>{theme}</style>}
       <GalleryView data={data} />
       <SiteFooter />
     </div>

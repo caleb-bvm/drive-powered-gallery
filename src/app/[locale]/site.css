@@ -186,13 +186,13 @@ img {
   background: #ffffff1f;
 }
 .ri.key {
-  color: #fff;
+  color: var(--a-ink, #fff);
   background: var(--red);
 }
 .ri.key:hover,
 .ri.key:focus-visible {
   background: var(--red-hover);
-  color: #fff;
+  color: var(--a-ink, #fff);
 }
 .tip {
   position: absolute;
@@ -1477,7 +1477,7 @@ body,
   .rail .nodock { display: none; }
   .ri.key { background: none; color: var(--mute); }
   .ri.key:hover, .ri.key:focus-visible { background: #ffffff14; color: var(--ink); }
-  .ri.key .ic { width: 28px; height: 28px; margin-block: -4px -1px; border-radius: 50%; background: var(--red); color: #fff; }
+  .ri.key .ic { width: 28px; height: 28px; margin-block: -4px -1px; border-radius: 50%; background: var(--red); color: var(--a-ink, #fff); }
   .ri.key .ic svg { width: 16px; height: 16px; }
   .gbar .ri { min-width: 60px; }
   .tip { display: none; }

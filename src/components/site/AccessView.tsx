@@ -203,6 +203,7 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
       {reveal &&
         createPortal(
         <div className={`reveal${developed ? ' d' : ''}`} role="dialog" aria-modal="true" aria-label={t('revealLabel')}>
+          {reveal.theme && <style>{reveal.theme}</style>}
           <div className="dev" style={reveal.cover ? { backgroundImage: `url(${reveal.cover})`, backgroundPosition: reveal.focus } : undefined} />
           <button className="skip" onClick={() => goIn(false)}>
             {t('skip')}

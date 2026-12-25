@@ -8,6 +8,7 @@ import { makePreviews, streamToBuffer } from '@/lib/images';
 import { decrypt, encrypt, hmac, randomId } from '@/lib/crypto';
 import { isValidCodeFormat, normalizeCode } from '@/lib/codes';
 import { manualOrder, syncedOrder } from '@/lib/photo-order';
+import type { Palette } from '@/lib/palette';
 
 export type AlbumRow = typeof schema.albums.$inferSelect;
 export type PhotoRow = typeof schema.photos.$inferSelect;
@@ -91,6 +92,8 @@ export interface NewAlbumInput {
   allowZip: boolean;
   reminder: boolean;
   emailLang: 'es' | 'en';
+  /** null = the site's own colours */
+  palette: Palette | null;
 }
 
 function photoRows(albumId: string, scan: FolderScan, chapterIds: Map<string, string>) {
@@ -147,6 +150,7 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
       allowZip: input.allowZip,
       reminder: input.reminder,
       emailLang: input.emailLang,
+      palette: input.palette,
       photoCount: rows.length,
     });
     await tx.insert(schema.accessCodes).values({ hash: codeHash(code), albumId: id, role: 'client', codeEnc: encrypt(code) });
@@ -370,6 +374,12 @@ export async function updateAlbumDetails(
     .update(schema.albums)
     .set({ ...data, name: data.name.trim().slice(0, 60), place: data.place.trim().slice(0, 80), updatedAt: new Date() })
     .where(eq(schema.albums.id, albumId));
+}
+
+/** The colours of the gallery. Clients see them the next time they load it; nobody is signed out. */
+export async function setAlbumPalette(albumId: string, palette: Palette | null) {
+  const db = await getDb();
+  await db.update(schema.albums).set({ palette, updatedAt: new Date() }).where(eq(schema.albums.id, albumId));
 }
 
 /* ---- reads ------------------------------------------------------------- */

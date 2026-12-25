@@ -16,6 +16,12 @@ Two textures: a fine film grain (`--film`) on black and red, and recycled paper 
 
 Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`...), so components never name a colour.
 
+### A gallery with its own colours
+
+Each client gallery can leave black, white and red. In the Studio, when an album is created or later in its page, Caleb picks a palette or any four colours: background, paper, main and second. The public site never changes, and an album without a palette looks as described here.
+
+`src/lib/palette.ts` holds the presets and works out every other tone (words, lines, plates, edges, the dark side of the background for the opening), keeping text at 4.5:1 and drawings and large titles at 3:1 whatever is chosen; `tests/palette.test.ts` checks it. The page gets them as variables: `--g-*` on the background, `--p-*` on paper, `--a-*` on the main colour. Any new rule for the gallery uses them with the original value as fallback, such as `var(--g-ink, #f1f0ec)`, and `--mark` and `--star` for drawings and stars.
+
 ## Type
 
 - Imbue, tall and narrow, for titles, names and prices. `opsz` stays at 42 or less so thin strokes hold on dark.

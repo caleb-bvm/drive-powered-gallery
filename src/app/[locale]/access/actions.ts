@@ -13,9 +13,10 @@ import { clientIp, describeVisitor } from '@/lib/request';
 import { previewUrl, startSession, type Role } from '@/lib/session';
 import { randomId } from '@/lib/crypto';
 import { env } from '@/lib/env';
+import { themeCss } from '@/lib/palette';
 
 export type UnlockResult =
-  | { status: 'ok'; reveal: { name: string; place: string; date: string | null; count: number; cover: string | null; focus: string } }
+  | { status: 'ok'; reveal: { name: string; place: string; date: string | null; count: number; cover: string | null; focus: string; theme: string } }
   | { status: 'wrong' | 'blocked' | 'preparing' | 'error' }
   | { status: 'expired'; closedOn: string };
 
@@ -75,7 +76,7 @@ export async function unlock(raw: string): Promise<UnlockResult> {
     }
     return {
       status: 'ok',
-      reveal: { name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover, focus },
+      reveal: { name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover, focus, theme: themeCss(album.palette) },
     };
   } catch (e) {
     console.error('[unlock]', e);

@@ -1,3 +1,4 @@
+import type { Palette } from '../palette.ts';
 import {
   pgTable,
   text,
@@ -34,12 +35,22 @@ export const albums = pgTable('albums', {
   allowZip: boolean('allow_zip').notNull().default(true),
   reminder: boolean('reminder').notNull().default(true),
   emailLang: text('email_lang').notNull().default('es'),
+  /** The colours of this gallery (src/lib/palette.ts); null = the site's own black, white and red. */
+  palette: jsonb('palette').$type<Palette>(),
   photoCount: integer('photo_count').notNull().default(0),
   processedCount: integer('processed_count').notNull().default(0),
   publishError: text('publish_error'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   publishedAt: timestamp('published_at', { withTimezone: true }),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** Colours Michael saved to use again. Albums keep their own copy, so changing or removing one never changes a gallery. */
+export const palettes = pgTable('palettes', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  colors: jsonb('colors').$type<Palette>().notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
 /**
