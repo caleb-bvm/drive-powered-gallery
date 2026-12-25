@@ -13,6 +13,7 @@ import { env } from '@/lib/env';
 import '../tokens.css';
 import './site.css';
 import './quote.css';
+import '../name-marks.css';
 import './retro.css';
 
 export const dynamic = 'force-dynamic';
@@ -30,6 +31,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: t('title'), template: `%s · ${t('title')}` },
     description: t('description'),
     alternates: { canonical: locale === 'es' ? '/' : '/en', languages: { es: '/', en: '/en' } },
+    icons: { icon: '/brand/icon.png', apple: '/brand/apple-icon.png' },
     openGraph: { title: t('title'), description: t('description'), images: ['/sample/hero1.jpg'], locale },
   };
 }

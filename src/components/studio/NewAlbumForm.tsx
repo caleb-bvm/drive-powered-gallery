@@ -5,9 +5,10 @@ import { useRouter } from 'next/navigation';
 import { albumProgress, publishAlbum, scanFolder } from '@/app/studio/actions';
 import { deliveryEmail, fmt, gb } from '@/lib/studio-format';
 import type { Category } from '@/lib/categories';
-import { ORIGINAL, type NamedPalette, type Palette } from '@/lib/palette';
+import { DEFAULT_HEADER } from '@/lib/gallery-look';
+import { ORIGINAL, type NamedPalette } from '@/lib/palette';
 import { CategorySelect } from './CategorySelect';
-import { PalettePicker, PalettePreview } from './PalettePicker';
+import { LookPicker, type Look } from './LookPicker';
 import { CodeField, type CodeStatus } from './CodeField';
 import { FolderBrowser } from './FolderBrowser';
 import { useToast } from './Toast';
@@ -39,7 +40,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
   const [allowZip, setAllowZip] = useState(true);
   const [reminder, setReminder] = useState(true);
   const [emailLang, setEmailLang] = useState<'es' | 'en'>('es');
-  const [palette, setPalette] = useState<Palette>(ORIGINAL);
+  const [look, setLook] = useState<Look>({ palette: ORIGINAL, header: DEFAULT_HEADER, icon: null });
   const [error, setError] = useState('');
   const [publishing, setPublishing] = useState<null | { id?: string; processed: number; total: number; status: string; err?: string | null }>(null);
   // A half-filled form asks before you leave; once publishing starts, leaving is fine
@@ -89,7 +90,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
       allowZip,
       reminder,
       emailLang,
-      palette,
+      ...look,
     });
     if (!r.ok) {
       setPublishing(null);
@@ -196,12 +197,9 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
         </section>
 
         <section className="step">
-          <h2>Colours</h2>
-          <p>How the client&apos;s gallery is dressed. Start from a palette and change any colour; you can do it again after publishing.</p>
-          <div className="palwork">
-            <PalettePicker value={palette} onChange={setPalette} saved={palettes} toast={toast} />
-            <PalettePreview colors={palette} name={name} photo={cover ? thumb(cover) : undefined} />
-          </div>
+          <h2>Look</h2>
+          <p>How the client&apos;s gallery is dressed: its colours, the animation of the name and its icon. You can change all of it after publishing.</p>
+          <LookPicker value={look} onChange={setLook} name={name} photo={cover ? thumb(cover) : undefined} saved={palettes} toast={toast} />
         </section>
 
         <section className="step">

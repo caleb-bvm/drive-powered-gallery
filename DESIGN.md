@@ -22,6 +22,12 @@ Each client gallery can leave black, white and red. In the Studio, when an album
 
 `src/lib/palette.ts` holds the presets and works out every other tone (words, lines, plates, edges, the dark side of the background for the opening), keeping text at 4.5:1 and drawings and large titles at 3:1 whatever is chosen; `tests/palette.test.ts` checks it. The page gets them as variables: `--g-*` on the background, `--p-*` on paper, `--a-*` on the main colour. Any new rule for the gallery uses them with the original value as fallback, such as `var(--g-ink, #f1f0ec)`, and `--mark` and `--star` for drawings and stars.
 
+### Its drawing and its icon
+
+The ring and the star belong to the site and are where every gallery starts. A gallery can wear another drawing around its name, on its page and in its show, or none. They are listed in `src/lib/gallery-look.ts`, drawn in `NameMark.tsx` and moved in `src/app/name-marks.css`, which the Studio also loads so its preview is the real thing. Each one is measured in em, uses only `--mark`, `--star` and the ink, stays behind the words, plays once (only wings and stars keep a slow movement) and is complete without motion.
+
+The icon is a drawing or up to three initials on the main colour of the gallery. `/api/icon` serves it from what its address says, so it reveals nothing about any gallery. The letters are outlines of Imbue kept in `src/lib/icon-letters.ts`, because the server has no fonts. The site and the Studio keep the BVM logo.
+
 ## Type
 
 - Imbue, tall and narrow, for titles, names and prices. `opsz` stays at 42 or less so thin strokes hold on dark.
@@ -49,7 +55,7 @@ The invitation on the left; on the right, three plates with every way to answer 
 - Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.
 - The curved glass covers every public page, client galleries included. Only quotes and an open photo stay clear of it.
 - In a client's gallery photos keep their identity as they move: a new size, order or chapter makes them travel to their new place, an opened photo grows from its place in the grid and goes back to it. Small answers (a heart, a tick, a lamp) play once. Reduced motion turns all of it off.
-- A client's gallery can be watched as a show, on a television (`Show`): it turns on like a tube, the ring is drawn around the name, each chapter opens on a red card with the flash turning behind it, and the photos pass whole, from black and white to colour, with a slow camera move. Two upright photos share a wide screen. The end sets behind the horizon and the show starts over. The buttons live on two black strips that leave when nobody touches them. Its sizes come from the shorter side of the screen.
+- A client's gallery can be watched as a show, on a television (`Show`): it turns on like a tube, the gallery's drawing appears around the name, each chapter opens on a red card with the flash turning behind it, and the photos pass whole, from black and white to colour, with a slow camera move. Two upright photos share a wide screen. The end sets behind the horizon and the show starts over. The buttons live on two black strips that leave when nobody touches them. Its sizes come from the shorter side of the screen.
 - The client's gallery opens in black, with the name of the event inside the ring. Its chapters are channels, each with a lamp that lights red; that strip holds nothing else. How the photos are shown (a size dial with a red knob, and their order) sits beside the title of the chapter. Its floating bar is the site's rail: round icons with a red label on hover, and leaving in red on its own. The photos lie on paper with nothing darkening them; each button over a photo has its own corner (choose at the upper right, favourite at the lower left, download at the lower right), all one size that grows with the photo; a chosen photo sits on red, and the page ends with the site's own footer.
 
 ## Motion

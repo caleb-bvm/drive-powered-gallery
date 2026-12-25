@@ -1,4 +1,5 @@
 import type { Focus } from '@/lib/content-types';
+import type { HeaderId } from '@/lib/gallery-look';
 
 export interface GPhoto {
   id: string;
@@ -24,6 +25,8 @@ export interface GalleryData {
   place: string;
   expiresAt: string;
   role: 'client' | 'guest';
+  /** What is drawn around the name */
+  header: HeaderId;
   allowZip: boolean;
   chapters: { id: string; name: string }[];
   photos: GPhoto[];

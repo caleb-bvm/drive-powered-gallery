@@ -15,7 +15,7 @@ import {
   logEvent,
   processAlbum,
   resetPhotoOrder,
-  setAlbumPalette,
+  setAlbumLook,
   setCode,
   setPhotoOrder,
   syncAlbum,
@@ -25,6 +25,7 @@ import {
 import { addCategory, CategoryError, deleteCategory, renameCategory, validCategory } from '@/lib/categories-db';
 import type { Category } from '@/lib/categories';
 import { createPalette, deletePalette, editPalette, PaletteError } from '@/lib/palettes-db';
+import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
 import { cleanPalette, paletteToStore, type NamedPalette, type Palette } from '@/lib/palette';
 import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
@@ -148,6 +149,8 @@ export interface PublishInput {
   reminder: boolean;
   emailLang: string;
   palette: Palette;
+  header: string;
+  icon: string | null;
 }
 
 export async function publishAlbum(input: PublishInput): Promise<Result<{ id: string }>> {
@@ -171,6 +174,8 @@ export async function publishAlbum(input: PublishInput): Promise<Result<{ id: st
       reminder: input.reminder,
       emailLang: input.emailLang === 'en' ? 'en' : 'es',
       palette: paletteToStore(palette),
+      header: cleanHeader(input.header),
+      icon: cleanIcon(input.icon),
     });
     after(() => processAlbum(id));
     revalidatePath('/studio');
@@ -298,14 +303,14 @@ export async function removeAlbum(id: string): Promise<Result> {
   }
 }
 
-/* ---- colours ----------------------------------------------------------- */
+/* ---- look: colours, animation of the name, icon ----------------------------------------------------------- */
 
-export async function savePalette(id: string, colors: Palette): Promise<Result> {
+export async function saveLook(id: string, look: Pick<PublishInput, 'palette' | 'header' | 'icon'>): Promise<Result> {
   try {
     await requireAdmin();
-    const palette = cleanPalette(colors);
+    const palette = cleanPalette(look.palette);
     if (!palette) return { ok: false, error: BAD_COLOURS };
-    await setAlbumPalette(id, paletteToStore(palette));
+    await setAlbumLook(id, { palette: paletteToStore(palette), header: cleanHeader(look.header), icon: cleanIcon(look.icon) });
     revalidatePath(`/studio/albums/${id}`);
     return { ok: true };
   } catch (e) {
