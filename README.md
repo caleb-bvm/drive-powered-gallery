@@ -16,10 +16,10 @@ client access key.
   public prices (USD, without IVA), a private cost basis (value of the hour, editing time per
   photo) that turns each package into hours of work, reusable "why" notes, and a quote builder.
   Each quote gets a private link (`/cotizacion/…`, `/en/quote/…`) that itemizes every line, what
-  it includes and the hours behind it, never the hourly rate. Sent by WhatsApp or email, valid 15
+  it includes and the hours behind it, never the hourly rate. Sent by WhatsApp, or by email from the Studio (docs/email-setup.md), valid 15
   days, 25% deposit to hold the date, Accept button, print to PDF. Prices also show on the main
   page, with a terms page at `/terminos` (`/en/terms`). Travel has one fixed fare per
-  department (`/studio/services/travel`), added to quotes and listed on each service page.
+  municipality (`/studio/services/travel`), added to quotes and listed on each service page.
 
 Photos stay in Michael's Google Drive. The site makes web previews once, and pulls
 originals from Drive only when someone downloads.

@@ -54,6 +54,13 @@ export const env = {
   googleClientId: str('GOOGLE_CLIENT_ID'),
   googleClientSecret: str('GOOGLE_CLIENT_SECRET'),
   adminPassword: str('ADMIN_PASSWORD'),
+  // The mailbox quotes are sent from. Google shows app passwords in groups of four; the spaces don't count.
+  mail: {
+    host: str('MAIL_HOST', 'smtp.gmail.com'),
+    port: Number(str('MAIL_PORT', '465')),
+    user: str('MAIL_USER').trim(),
+    password: str('MAIL_HOST') ? str('MAIL_PASSWORD') : str('MAIL_PASSWORD').replace(/\s/g, ''),
+  },
   driveMode: str('DRIVE_MODE', 'mock') as 'mock' | 'google',
   mockDriveDir: path.resolve(str('MOCK_DRIVE_DIR', '.data/mock-drive')),
   driveRootFolderId: str('DRIVE_ROOT_FOLDER_ID'),

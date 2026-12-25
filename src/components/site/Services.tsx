@@ -7,7 +7,7 @@ import { COVERAGE_PHOTOS } from '@/lib/photos';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
-import { travelZones, type TravelKind, type TravelSettings } from '@/lib/travel';
+import { travelList, type TravelKind, type TravelSettings } from '@/lib/travel';
 import { InfoTip } from './InfoTip';
 import { SiteImage } from './SiteImage';
 import { Develop } from './Develop';
@@ -158,21 +158,34 @@ export async function Included({ local }: { local?: boolean }) {
   );
 }
 
-/** Travel from San Pedro Masahuat: the departments together by fare. */
+/** Travel from San Pedro Masahuat: where it is free, then the fare of each municipality. */
 async function Travel({ lang, kind, travel }: { lang: Lang; kind: TravelKind; travel: TravelSettings }) {
   const t = await getTranslations('services');
-  const names = new Intl.ListFormat(lang, { type: 'conjunction' });
+  const { free, paid } = travelList(kind, travel);
   return (
-    <section className="block travel" aria-labelledby="travel-title">
+    <section className="block travel fares" aria-labelledby="travel-title">
       <div>
         <h2 id="travel-title">{t('travelTitle')}</h2>
         <p>{t(kind === 'portrait' ? 'travelLede' : 'travelLedeEvents')}</p>
       </div>
       <ul>
-        {travelZones(kind, travel).map((z) => (
-          <li key={z.cents}>
-            <span>{names.format(z.departments)}</span>
-            <span className="num">{z.cents ? `+${formatUsd(z.cents)}` : t('travelFree')}</span>
+        {free.length > 0 && (
+          <li>
+            <span>{t('travelAll', { places: new Intl.ListFormat(lang, { type: 'conjunction' }).format(free) })}</span>
+            <span className="num">{t('travelFree')}</span>
+          </li>
+        )}
+        {paid.map((d) => (
+          <li key={d.dept}>
+            <span>{d.dept}</span>
+            <dl>
+              {d.places.map((p) => (
+                <div key={p.id}>
+                  <dt>{p.part}</dt>
+                  <dd className="num">{p.cents ? `+${formatUsd(p.cents)}` : t('travelFree')}</dd>
+                </div>
+              ))}
+            </dl>
           </li>
         ))}
       </ul>

@@ -2,14 +2,13 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { quoteSent, quoteStatus, removeQuote, storeQuote } from '@/app/studio/sales-actions';
+import { emailQuote, quoteSent, quoteStatus, removeQuote, storeQuote } from '@/app/studio/sales-actions';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import {
   formatHours,
   formatUsd,
   isExpired,
   lineTotal,
-  mailtoLink,
   mergeParts,
   ON_CAMERA,
   parseUsd,
@@ -23,7 +22,8 @@ import {
   type CostSettings,
   type Lang,
 } from '@/lib/pricing';
-import { DEPARTMENTS, quoteFare, travelLineId, travelLinePlace, type TravelSettings } from '@/lib/travel';
+import { isEmail, isLocalUrl } from '@/lib/quote-email';
+import { BY_DEPARTMENT, MUNICIPALITIES, quoteFare, travelLineId, travelLinePlace, type TravelSettings } from '@/lib/travel';
 import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
 import { useToast } from './Toast';
@@ -52,6 +52,7 @@ export function QuoteBuilder({
   travel,
   clients,
   siteUrl,
+  mailReady,
 }: {
   initial: Quote;
   services: Service[];
@@ -60,6 +61,8 @@ export function QuoteBuilder({
   travel: TravelSettings;
   clients: Client[];
   siteUrl: string;
+  /** The mailbox is set up in deploy/.env, so the Studio can send the quote itself. */
+  mailReady: boolean;
 }) {
   const router = useRouter();
   const [toast, Toast] = useToast();
@@ -68,6 +71,7 @@ export function QuoteBuilder({
   const [dirty, setDirty] = useState(!initial.id);
   const [error, setError] = useState('');
   const [confirmDel, setConfirmDel] = useState(false);
+  const [confirmMail, setConfirmMail] = useState(false);
 
   const [client, setClient] = useState({
     id: initial.client?.id ?? '',
@@ -97,7 +101,7 @@ export function QuoteBuilder({
     toast('Changes discarded');
   };
 
-  const touch = () => setDirty(true);
+  const touch = () => (setDirty(true), setConfirmMail(false));
   const setC = (patch: Partial<typeof client>) => (setClient((c) => ({ ...c, ...patch })), touch());
   const setE = (patch: Partial<typeof ev>) => (setEv((e) => ({ ...e, ...patch })), touch());
   const setRow = (key: number, patch: Partial<Row>) => (setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r))), touch());
@@ -113,7 +117,7 @@ export function QuoteBuilder({
     touch();
   };
 
-  /* ---- travel: one line, priced from its department and what is being quoted ---- */
+  /* ---- travel: one line, priced from its municipality and what is being quoted ---- */
 
   const fareFor = (place: string, rs: Row[]) =>
     quoteFare(place, rs.flatMap((r) => services.filter((s) => s.id === r.serviceId && s.kind === 'package').map((s) => s.group)), travel);
@@ -129,7 +133,7 @@ export function QuoteBuilder({
   const setTravel = (id: string) => {
     setRows((rs) => {
       const rest = rs.filter((r) => !travelLinePlace(r.serviceId));
-      const name = DEPARTMENTS.find((x) => x.id === id)?.name;
+      const name = MUNICIPALITIES.find((x) => x.id === id)?.name;
       if (!name) return rest;
       const row = toRow({ kind: 'item', serviceId: travelLineId(id), nameEs: `Traslado a ${name}`, nameEn: `Travel to ${name}`, descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: fareFor(id, rest), unit: 'flat', parts: [], notes: [] });
       return [...rest, row];
@@ -219,6 +223,18 @@ export function QuoteBuilder({
       setSaved((q) => ({ ...q, status: q.status === 'draft' ? 'sent' : q.status, sentAt: new Date().toISOString() }));
       router.refresh();
     });
+  const expired = saved.status !== 'accepted' && isExpired(ev.validUntil || null);
+  const email = () =>
+    start(async () => {
+      setError('');
+      const r = await emailQuote(saved.id);
+      setConfirmMail(false);
+      if (!r.ok) return setError(r.error);
+      setSaved((q) => ({ ...q, status: q.status === 'draft' ? 'sent' : q.status, sentAt: new Date().toISOString() }));
+      toast(`Sent to ${r.to}`);
+      router.refresh();
+    });
+  const canMail = mailReady && !dirty && !expired && isEmail(client.email.trim());
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -243,7 +259,6 @@ export function QuoteBuilder({
       router.push('/studio/quotes');
     });
 
-  const expired = saved.status !== 'accepted' && isExpired(ev.validUntil || null);
   const L = client.lang;
 
   return (
@@ -314,19 +329,23 @@ export function QuoteBuilder({
               <input id="qplace" maxLength={160} value={ev.place} onChange={(e) => setE({ place: e.target.value })} />
             </div>
             <div className="f wide">
-              <label htmlFor="qdept">Department, for travel</label>
-              <select id="qdept" value={travelPlace} onChange={(e) => setTravel(e.target.value)}>
+              <label htmlFor="qmuni">Municipality, for travel</label>
+              <select id="qmuni" value={travelPlace} onChange={(e) => setTravel(e.target.value)}>
                 <option value="">No travel line</option>
-                {DEPARTMENTS.map((x) => {
-                  const cents = fareFor(x.id, rows);
-                  return (
-                    <option key={x.id} value={x.id}>
-                      {x.name} · {cents ? formatUsd(cents) : 'free'}
-                    </option>
-                  );
-                })}
+                {BY_DEPARTMENT.map((d) => (
+                  <optgroup key={d.name} label={d.name}>
+                    {d.places.map((m) => {
+                      const cents = fareFor(m.id, rows);
+                      return (
+                        <option key={m.id} value={m.id}>
+                          {m.name} · {cents ? formatUsd(cents) : 'free'}
+                        </option>
+                      );
+                    })}
+                  </optgroup>
+                ))}
               </select>
-              <span className="fhint">Adds a line with the fixed fare. The free departments don’t apply to a quote with only portraits.</span>
+              <span className="fhint">Adds a line with the fixed fare. The free municipalities don’t apply to a quote with only portraits.</span>
             </div>
             <div className="f">
               <label htmlFor="qvalid">Valid until</label>
@@ -573,15 +592,9 @@ export function QuoteBuilder({
               >
                 WhatsApp
               </a>
-              <a
-                className="pill"
-                aria-disabled={dirty || !client.email}
-                href={dirty || !client.email ? undefined : mailtoLink(client.email, msg.subject, msg.body)}
-                onClick={dirty || !client.email ? undefined : sent}
-                title={client.email ? undefined : 'Add the client’s email first'}
-              >
+              <button type="button" className="pill" disabled={!canMail || pending || confirmMail} onClick={() => setConfirmMail(true)}>
                 Email
-              </a>
+              </button>
               <button className="pill" onClick={copy} disabled={dirty}>
                 Copy link
               </button>
@@ -589,6 +602,27 @@ export function QuoteBuilder({
                 See it as the client
               </a>
             </div>
+            {confirmMail && (
+              <div className="mailask" role="group" aria-label="Send by email">
+                <p className="small">
+                  Send this quote to {client.email.trim()}?
+                  {isLocalUrl(siteUrl) && ' It goes complete but without the link, because this site has no public address yet (SITE_URL in deploy/.env).'}
+                </p>
+                <div className="acts">
+                  <button type="button" className="pill solid" disabled={pending} onClick={email}>
+                    {pending ? 'Sending…' : 'Send it'}
+                  </button>
+                  <button type="button" className="pill quiet" disabled={pending} onClick={() => setConfirmMail(false)}>
+                    Cancel
+                  </button>
+                </div>
+              </div>
+            )}
+            {!mailReady ? (
+              <p className="small">To send by email from here, add MAIL_USER and MAIL_PASSWORD to deploy/.env.</p>
+            ) : (
+              !isEmail(client.email.trim()) && <p className="small">Write the client’s email above to send it by email.</p>
+            )}
           </div>
         )}
 
