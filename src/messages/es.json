@@ -79,7 +79,7 @@
     "guestNote": "Vista de invitado: puedes ver y marcar favoritas, pero no descargar.",
     "all": "Todas",
     "favs": "Favoritas",
-    "showing": "{count} fotografías",
+    "showing": "{count, plural, one {# fotografía} other {# fotografías}}",
     "inChapter": "{count} en {chapter}",
     "empty": "Aún no tienes favoritas. Toca el corazón en cualquier fotografía para guardarla aquí.",
     "note": "Las descargas son los archivos originales, en máxima calidad.",

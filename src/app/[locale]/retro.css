@@ -1715,7 +1715,24 @@ a:hover > .pill.sm,
   background: linear-gradient(0deg, #0c0b0be6, #0c0b0b00);
 }
 .rtext .who {
-  font-size: clamp(72px, 13vw, 200px);
+  font-size: clamp(72px, 13vw, 260px);
+}
+.rtext .sub {
+  /* clear of the tails of the name */
+  margin-top: clamp(24px, 2.4vw, 56px);
+  color: var(--ink);
+  font-size: var(--read);
+}
+.skip {
+  background: var(--black);
+  border: 1.5px solid var(--ink);
+  font-weight: 500;
+  padding-inline: 20px;
+  transition: background 0.2s, color 0.2s;
+}
+.skip:hover {
+  background: var(--ink);
+  color: var(--bg);
 }
 .reveal .enter {
   background: var(--red);
@@ -1724,44 +1741,402 @@ a:hover > .pill.sm,
 }
 .room {
   min-height: 100svh;
-  background: var(--bg);
+  background: var(--film), var(--black);
 }
+/* the name of the event, inside the ring that opens the site */
 .ghead {
-  padding-top: calc(var(--case) + clamp(28px, 4vw, 64px));
+  position: relative;
+  z-index: 0;
+  padding-top: calc(var(--case) + clamp(48px, 3.8vw, 92px));
+  padding-bottom: clamp(36px, 2.6vw, 64px);
+  border: 0;
 }
 .ghead h1 {
-  font-size: clamp(60px, 9vw, 136px);
+  position: relative;
+  z-index: 0;
+  width: fit-content;
+  max-width: 100%;
+  font-size: var(--h1);
 }
+.ghead .mk-orbit {
+  /* --slack: the empty part of the box when the name takes several lines (GalleryView measures it) */
+  inset: -0.16em calc(max(-0.42em, 10px - var(--side)) + var(--slack, 0px)) -0.18em max(-0.3em, 10px - var(--side));
+  rotate: -4deg;
+}
+/* past the end of the words, whatever the name */
+.ghead .mk-orbit .mk-flash {
+  left: 95.5%;
+  top: 29%;
+}
+.ghead .meta {
+  margin-top: var(--s2);
+  font-size: var(--say);
+}
+.ghead .what {
+  margin-top: clamp(32px, 3vw, 72px);
+  color: var(--ink);
+  font-size: var(--read);
+  text-wrap: balance;
+}
+/* the chapters are channels: a lamp for each, lit on the one in view */
 .bar {
-  background: #0c0b0bf2;
+  background: var(--black);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
+  border-block: 1px solid var(--line);
+  padding-block: 10px;
 }
-.menu,
-.sheet,
-.selbar {
-  background: var(--panel);
+.room .chip {
+  gap: var(--s2);
+  min-height: 44px;
+  padding-inline: 14px;
+  border-color: transparent;
+  color: var(--mute);
+  font-size: 15px;
+  font-weight: 500;
+  font-stretch: 112%;
+  transition: color 0.2s;
 }
-.sheet {
-  border-radius: 14px;
+.room .chips {
+  margin-left: -14px;
 }
-.sheet h3 {
-  font-size: 44px;
+.room .chip:not(.sortbtn)::before {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--edge);
+  border-radius: 50%;
+  transition: border-color 0.2s;
+}
+.room .chip:hover {
+  color: var(--ink);
+}
+.room .chip:hover::before {
+  border-color: var(--ink);
+}
+.room .chip[aria-pressed='true'] {
+  background: none;
+  color: var(--ink);
+}
+.room .chip[aria-pressed='true']::before {
+  border-color: var(--red);
+  background: var(--red);
+  box-shadow: 0 0 10px 1px var(--red);
+}
+.room .chip:focus-visible {
+  outline-offset: -3px;
+}
+.sortby select {
+  min-height: 44px;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+  font-size: 15px;
+  background-color: var(--black);
 }
 .sortby option {
   background: var(--panel);
 }
+.room .sortbtn {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  border: 1.5px solid var(--ink);
+  color: var(--ink);
+}
+.menu {
+  background: var(--black);
+  border: 1px solid #f1f0ec3d;
+  border-radius: 14px;
+  box-shadow: var(--lift);
+}
+.menu button:hover {
+  background: #f1f0ec24;
+}
+.menu button[aria-checked='true'] {
+  font-weight: 600;
+}
+/* the photos lie on paper, as in the portfolio, without the specks that would compete with them */
+.roll {
+  color-scheme: light;
+  --bg: var(--bone);
+  --ink: #141312;
+  --mute: #5a5855;
+  --title: var(--red);
+  color: var(--ink);
+  background: var(--paperclean), var(--bone);
+  min-height: 60svh;
+}
+.rollhead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s2) var(--s5);
+  padding-top: clamp(32px, 3.6vw, 88px);
+}
+.rollhead h2 {
+  font-size: var(--h2);
+}
+.rollhead p {
+  margin: 0;
+  font-size: var(--read);
+}
+.grid {
+  gap: clamp(8px, 0.7vw, 18px);
+  padding-block: clamp(20px, 2vw, 48px) calc(var(--section) + clamp(26px, 4.2vw, 108px));
+}
+.tile {
+  --bg: var(--black);
+  --ink: #f1f0ec;
+  border-radius: clamp(10px, 0.8vw, 18px);
+}
+.tile:focus-visible {
+  outline: 3px solid var(--red);
+  outline-offset: 2px;
+}
+.tile img {
+  filter: grayscale(1) contrast(1.4);
+  transform: none;
+  transition: opacity 0.5s ease, filter 1.3s ease 0.25s, transform 0.25s var(--out);
+}
+.tile.in img {
+  filter: grayscale(0) contrast(1);
+}
+.selecting .tile.in img {
+  transition: opacity 0.5s ease, filter 1.3s ease 0.25s, transform 0.25s var(--out);
+}
+/* solid buttons, and nothing darkening the photo */
+.tile .ov {
+  background: none;
+}
+.room .ib {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid #f1f0ec;
+  background: var(--black);
+  color: #f1f0ec;
+  transition: background 0.2s, color 0.2s, scale 0.2s var(--out);
+}
+.room .ib:active {
+  scale: 0.94;
+}
+.room .ib.fav svg path {
+  fill: var(--red);
+  stroke: var(--red);
+}
+.tile .heart {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 50%;
+  background: var(--black);
+}
+.tile .heart path {
+  fill: var(--red);
+}
+.tile .pick {
+  width: 34px;
+  height: 34px;
+  background: #0c0b0b8c;
+  border-color: #f1f0ec;
+}
+/* a chosen photo sits on red */
 .tile[data-sel] {
-  background: #3a3836;
+  background: var(--red);
+}
+.tile.in[data-sel] img {
+  transform: scale(0.92);
 }
 .tile[data-sel] .pick {
   background: var(--red);
   border-color: #fff;
   color: #fff;
 }
+@media (hover: hover) {
+  .room .ib:hover {
+    background: #f1f0ec;
+    color: var(--black);
+  }
+}
 .badge {
   background: var(--red);
   color: #fff;
+}
+.empty {
+  display: grid;
+  justify-items: start;
+  gap: var(--s5);
+  max-width: none;
+  margin: 0;
+  padding: 0 var(--side) calc(var(--section) * 1.5);
+  color: var(--ink);
+  font-size: var(--read);
+  text-align: left;
+}
+.empty .mk-flash {
+  width: clamp(56px, 6vw, 140px);
+  height: auto;
+  color: var(--red);
+}
+.grid:empty {
+  padding-block: clamp(20px, 2vw, 48px) 0;
+}
+/* the gallery ends like every page: the horizon, and his signature */
+.gend {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s6);
+  padding-block: clamp(56px, 5vw, 120px);
+  background: var(--black);
+}
+.gend p {
+  margin: 0;
+  max-width: 34ch;
+  font-size: var(--read);
+}
+.gend .sig {
+  display: block;
+  width: clamp(130px, 13vw, 260px);
+  height: auto;
+  margin-left: auto;
+}
+/* what is chosen, and what to do with it */
+.selbar {
+  width: min(900px, calc(100vw - 32px));
+  background: var(--black);
+  border-color: #f1f0ec3d;
+  box-shadow: var(--lift);
+}
+.selinfo strong {
+  font: 400 28px/1 var(--display);
+  font-variation-settings: 'opsz' 24;
+}
+.selbar .pill.quiet {
+  border-color: currentColor;
+  color: var(--ink);
+}
+@media (hover: hover) {
+  .selbar .pill.quiet:hover {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+}
+/* the download slip, on the same paper as the card that asks for the code */
+.scrim {
+  background: #0c0b0bd9;
+}
+.sheet {
+  color-scheme: light;
+  --bg: var(--bone);
+  --ink: #141312;
+  --mute: #5a5855;
+  --line: #1413122e;
+  --edge: #74716d;
+  --title: var(--red);
+  width: min(600px, 100%);
+  color: var(--ink);
+  background: var(--paperclean), var(--bone);
+  border: 0;
+  border-radius: 14px;
+}
+.sheet h3 {
+  margin-bottom: var(--s4);
+  font-size: clamp(48px, 3.4vw, 76px);
+}
+.sheet .small,
+.parts li span small {
+  font-size: 15px;
+}
+.sheet .chip::before {
+  background: none;
+}
+.sheet .chip:hover::before {
+  border-color: var(--ink);
+}
+.sheet .chip[aria-pressed='true']::before {
+  box-shadow: none;
+}
+.parts {
+  gap: 0;
+  border-top: 1px solid var(--line);
+}
+.parts li {
+  padding: var(--s4) 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font-weight: 600;
+}
+.parts li span small {
+  font-weight: 400;
+}
+.toast {
+  padding: var(--s3) var(--s5);
+  background: var(--red);
+  color: #fff;
+  font-size: 15px;
+}
+/* room for the bars that float over the end of the page, on its own black */
+.selecting {
+  padding-bottom: 0;
+}
+.selecting .gend {
+  padding-bottom: 150px;
+}
+@media (max-width: 900px) {
+  .room:has(.gend) {
+    padding-bottom: 0;
+  }
+  .gend {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 128px);
+  }
+  .selecting .gend {
+    padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 260px);
+  }
+}
+@media (max-width: 600px) {
+  .ghead h1 {
+    font-size: clamp(60px, 19vw, 84px);
+  }
+  .bar {
+    padding-block: 4px;
+  }
+  .room .chip {
+    padding-inline: 10px;
+  }
+  .room .chips {
+    margin-left: -10px;
+  }
+  /* the row goes on: it fades before the sort button */
+  .bar .chips {
+    padding-right: 24px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+  }
+  .rollhead {
+    padding-top: var(--s6);
+  }
+  .selinfo strong {
+    font-size: 26px;
+  }
+  .selacts .pill {
+    flex: 1 1 auto;
+    padding-inline: 10px;
+    font-size: 14px;
+  }
+  .selacts .pill.tog {
+    width: 46px;
+    padding: 0;
+  }
+  /* the words need the width more than the arrow does */
+  .selacts .pill.solid svg {
+    display: none;
+  }
 }
 .arrow,
 .ib {
