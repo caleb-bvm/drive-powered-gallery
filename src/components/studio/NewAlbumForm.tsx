@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { albumProgress, publishAlbum, scanFolder } from '@/app/studio/actions';
-import { deliveryEmail, fmt, gb } from '@/lib/studio-format';
+import { fmt, gb } from '@/lib/studio-format';
 import type { Category } from '@/lib/categories';
 import { DEFAULT_HEADER } from '@/lib/gallery-look';
+import type { KnownClient } from '@/lib/mail-types';
 import { ORIGINAL, type NamedPalette } from '@/lib/palette';
 import { CategorySelect } from './CategorySelect';
 import { LookPicker, type Look } from './LookPicker';
 import { CodeField, type CodeStatus } from './CodeField';
 import { FolderBrowser } from './FolderBrowser';
+import { MailComposer } from './MailComposer';
 import { useToast } from './Toast';
 import { useUnsavedGuard } from './SaveBar';
 
@@ -18,13 +20,16 @@ type Scan = Extract<Awaited<ReturnType<typeof scanFolder>>, { ok: true }>;
 const thumb = (id: string) => `/api/studio/thumb?id=${encodeURIComponent(id)}`;
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
-export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { siteUrl: string; driveMode: string; categories: Category[]; palettes: NamedPalette[] }) {
+export function NewAlbumForm({ driveMode, categories, palettes, clients }: { driveMode: string; categories: Category[]; palettes: NamedPalette[]; clients: KnownClient[] }) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [name, setName] = useState('');
   const [eventType, setEventType] = useState('wedding');
   const [eventDate, setEventDate] = useState(today());
   const [place, setPlace] = useState('');
+  const [email, setEmail] = useState('');
+  const [mailing, setMailing] = useState(false);
+  const [sentTo, setSentTo] = useState('');
   const [folderErr, setFolderErr] = useState('');
   const [folder, setFolder] = useState<string | null>(null);
   const [folderPath, setFolderPath] = useState<string[]>([]);
@@ -90,6 +95,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
       allowZip,
       reminder,
       emailLang,
+      clientEmail: email,
       ...look,
     });
     if (!r.ok) {
@@ -108,9 +114,6 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
   };
 
   const expires = new Date(Date.now() + days * 864e5);
-  const mail = publishing?.id
-    ? deliveryEmail({ name, photoCount: publishing.total, eventDate, expiresAt: expires, emailLang }, code, siteUrl)
-    : '';
   const copy = (text: string, label: string) =>
     navigator.clipboard.writeText(text).then(
       () => toast(`${label} copied`),
@@ -141,6 +144,20 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
             <div className="f wide">
               <label htmlFor="pl">Place</label>
               <input id="pl" placeholder="Suchitoto, El Salvador" maxLength={80} value={place} onChange={(e) => setPlace(e.target.value)} />
+            </div>
+            <div className="f wide">
+              <label htmlFor="cem">Client’s email, optional</label>
+              <input id="cem" type="email" list="cknown" placeholder="ana@gmail.com" maxLength={160} value={email} onChange={(e) => setEmail(e.target.value)} />
+              <datalist id="cknown">
+                {clients
+                  .filter((c) => c.email)
+                  .map((c) => (
+                    <option key={c.email} value={c.email}>
+                      {c.name}
+                    </option>
+                  ))}
+              </datalist>
+              <span className="fhint">Nothing is sent now. You see the email first and send it when the gallery is ready.</span>
             </div>
           </div>
         </section>
@@ -252,7 +269,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
                 {guest && guest === code && <p className="small hint bad">Use a different code from the client&apos;s.</p>}
               </div>
             )}
-            <Toggle label="Reminder email" hint="7 days before the gallery closes (once email sending is set up)" on={reminder} set={setReminder} />
+            <Toggle label="Reminder email" hint="7 days before the gallery closes (kept for later, not sent yet)" on={reminder} set={setReminder} />
           </div>
           <div className="f">
             <span className="lbl">Email language</span>
@@ -329,16 +346,20 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
                   <p className="err">{publishing.err}</p>
                 ) : (
                   <p className="small">
-                    Send this to the client. The code works until {fmt(expires)}.
+                    {sentTo ? `Sent to ${sentTo}. ` : ''}The code works until {fmt(expires)}.
                   </p>
                 )}
                 <div className="codebox">
                   <span className="code">{code}</span>
                 </div>
-                <div className="mail">{mail}</div>
                 <div className="acts">
-                  <button className="pill solid" onClick={() => copy(mail, 'Email')}>
-                    Copy email
+                  {!publishing.err && !sentTo && (
+                    <button className="pill solid" onClick={() => setMailing(true)}>
+                      Send to the client
+                    </button>
+                  )}
+                  <button className="pill" onClick={() => copy(code, 'Code')}>
+                    Copy code
                   </button>
                   <button className="pill" onClick={() => router.push(`/studio/albums/${publishing.id}`)}>
                     Open album
@@ -351,6 +372,19 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
             )}
           </div>
         </div>
+      )}
+      {mailing && publishing?.id && (
+        <MailComposer
+          target={{ kind: 'delivery', id: publishing.id, note: '' }}
+          to={email.trim()}
+          clients={clients}
+          onClose={() => setMailing(false)}
+          onSent={(to) => {
+            setMailing(false);
+            setSentTo(to);
+            toast(`Sent to ${to}`);
+          }}
+        />
       )}
       {Toast}
     </div>

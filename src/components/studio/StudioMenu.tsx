@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IconArrow, IconLeave, IconPlus, IconTag } from '@/components/icons';
+import { IconArrow, IconLeave, IconMail, IconPlus, IconTag } from '@/components/icons';
 import { Flash } from '@/components/site/retro/Marks';
 
 const P = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
@@ -50,6 +50,10 @@ export function StudioMenu({ email, logout }: { email: string; logout: () => Pro
           ))}
         </nav>
         <div className="foot">
+          <Link className="mi" href="/studio/email" aria-current={current('/studio/email')}>
+            <IconMail />
+            Email
+          </Link>
           <a className="mi" href="/" target="_blank" rel="noopener">
             <span className="out">
               <IconArrow />
@@ -68,6 +72,9 @@ export function StudioMenu({ email, logout }: { email: string; logout: () => Pro
       <header className="mtop">
         {brand}
         <div className="acts">
+          <Link href="/studio/email" aria-label="Email">
+            <IconMail />
+          </Link>
           <a href="/" target="_blank" rel="noopener" aria-label="View site">
             <span className="out">
               <IconArrow />

@@ -57,6 +57,13 @@
       "when": 1798233704343,
       "tag": "0007_gallery_look",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798246321713,
+      "tag": "0008_mailbox",
+      "breakpoints": true
     }
   ]
 }

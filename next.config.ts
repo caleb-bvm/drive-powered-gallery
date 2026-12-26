@@ -8,6 +8,8 @@ const config: NextConfig = {
   output: 'standalone',
   outputFileTracingIncludes: { '/**': ['./drizzle/**/*'] },
   serverExternalPackages: ['sharp', '@electric-sql/pglite'],
+  // `next dev` prints the arguments of every action: passwords typed in the Studio must not reach the terminal
+  logging: { serverFunctions: false },
   images: {
     localPatterns: [{ pathname: '/sample/**' }, { pathname: '/photos/**' }, { pathname: '/brand/**' }, { pathname: '/api/media/**' }],
     formats: ['image/avif', 'image/webp'],

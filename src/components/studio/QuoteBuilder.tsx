@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { emailQuote, quoteSent, quoteStatus, removeQuote, storeQuote } from '@/app/studio/sales-actions';
+import { quoteSent, quoteStatus, removeQuote, storeQuote } from '@/app/studio/sales-actions';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import {
   formatHours,
@@ -22,10 +22,11 @@ import {
   type CostSettings,
   type Lang,
 } from '@/lib/pricing';
-import { isEmail, isLocalUrl } from '@/lib/quote-email';
+import { isEmail, isLocalUrl } from '@/lib/email/frame';
 import { BY_DEPARTMENT, MUNICIPALITIES, fareOf, travelLineId, travelLinePlace, type TravelSettings } from '@/lib/travel';
 import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
+import { MailComposer } from './MailComposer';
 import { useToast } from './Toast';
 import { SaveBar } from './SaveBar';
 
@@ -53,7 +54,6 @@ export function QuoteBuilder({
   travel,
   clients,
   siteUrl,
-  mailReady,
 }: {
   initial: Quote;
   services: Service[];
@@ -62,8 +62,6 @@ export function QuoteBuilder({
   travel: TravelSettings;
   clients: Client[];
   siteUrl: string;
-  /** The mailbox is set up in deploy/.env, so the Studio can send the quote itself. */
-  mailReady: boolean;
 }) {
   const router = useRouter();
   const [toast, Toast] = useToast();
@@ -72,7 +70,7 @@ export function QuoteBuilder({
   const [dirty, setDirty] = useState(!initial.id);
   const [error, setError] = useState('');
   const [confirmDel, setConfirmDel] = useState(false);
-  const [confirmMail, setConfirmMail] = useState(false);
+  const [mailing, setMailing] = useState(false);
 
   const [client, setClient] = useState({
     id: initial.client?.id ?? '',
@@ -102,7 +100,7 @@ export function QuoteBuilder({
     toast('Changes discarded');
   };
 
-  const touch = () => (setDirty(true), setConfirmMail(false));
+  const touch = () => setDirty(true);
   const setC = (patch: Partial<typeof client>) => (setClient((c) => ({ ...c, ...patch })), touch());
   const setE = (patch: Partial<typeof ev>) => (setEv((e) => ({ ...e, ...patch })), touch());
   const setRow = (key: number, patch: Partial<Row>) => (setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r))), touch());
@@ -216,17 +214,17 @@ export function QuoteBuilder({
       router.refresh();
     });
   const expired = saved.status !== 'accepted' && isExpired(ev.validUntil || null);
-  const email = () =>
-    start(async () => {
-      setError('');
-      const r = await emailQuote(saved.id);
-      setConfirmMail(false);
-      if (!r.ok) return setError(r.error);
-      setSaved((q) => ({ ...q, status: q.status === 'draft' ? 'sent' : q.status, sentAt: new Date().toISOString() }));
-      toast(`Sent to ${r.to}`);
-      router.refresh();
-    });
-  const canMail = mailReady && !dirty && !expired && isEmail(client.email.trim());
+  const emailed = (to: string) => {
+    setMailing(false);
+    setSaved((q) => ({ ...q, status: q.status === 'draft' ? 'sent' : q.status, sentAt: new Date().toISOString() }));
+    // the address typed for a client who had none is saved with them
+    if (!isEmail(client.email.trim())) {
+      setClient((c) => ({ ...c, email: to }));
+      setSnap((x) => ({ ...x, client: { ...x.client, email: to } }));
+    }
+    toast(`Sent to ${to}`);
+    router.refresh();
+  };
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url);
@@ -537,7 +535,7 @@ export function QuoteBuilder({
               >
                 WhatsApp
               </a>
-              <button type="button" className="pill" disabled={!canMail || pending || confirmMail} onClick={() => setConfirmMail(true)}>
+              <button type="button" className="pill" disabled={dirty || expired || pending} onClick={() => setMailing(true)}>
                 Email
               </button>
               <button className="pill" onClick={copy} disabled={dirty}>
@@ -547,27 +545,8 @@ export function QuoteBuilder({
                 See it as the client
               </a>
             </div>
-            {confirmMail && (
-              <div className="mailask" role="group" aria-label="Send by email">
-                <p className="small">
-                  Send this quote to {client.email.trim()}?
-                  {isLocalUrl(siteUrl) && ' It goes complete but without the link, because this site has no public address yet (SITE_URL in deploy/.env).'}
-                </p>
-                <div className="acts">
-                  <button type="button" className="pill solid" disabled={pending} onClick={email}>
-                    {pending ? 'Sending…' : 'Send it'}
-                  </button>
-                  <button type="button" className="pill quiet" disabled={pending} onClick={() => setConfirmMail(false)}>
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            )}
-            {!mailReady ? (
-              <p className="small">To send by email from here, add MAIL_USER and MAIL_PASSWORD to deploy/.env.</p>
-            ) : (
-              !isEmail(client.email.trim()) && <p className="small">Write the client’s email above to send it by email.</p>
-            )}
+            {isLocalUrl(siteUrl) && <p className="small">This site has no public address yet, so the email carries the whole quote without its link.</p>}
+            {mailing && <MailComposer target={{ kind: 'quote', id: saved.id }} to={client.email.trim()} onClose={() => setMailing(false)} onSent={emailed} />}
           </div>
         )}
 

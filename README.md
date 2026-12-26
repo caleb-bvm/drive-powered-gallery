@@ -144,6 +144,6 @@ chapter folders inside.
 - Previews go to local disk (the `gallery-data` Docker volume). Back it up with the
   database (see docs/deploy.md).
 - The reverse proxy must allow long requests and not buffer them, for ZIP downloads.
-- Email sending (delivery and the 7-day reminder) is not wired yet; the Studio gives a
-  ready-to-copy delivery email.
+- The 7-day reminder email is not wired yet; galleries and quotes are sent from the Studio
+  (docs/email-setup.md).
 - Replace the sample images in the Studio's Main page editor with real work and a portrait.

@@ -45,11 +45,3 @@ export function stateLabel(a: { status: string; expiresAt: Date | string }): str
 export function gb(bytes: number) {
   return bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(1)} GB` : `${Math.round(bytes / 1024 ** 2)} MB`;
 }
-
-export function deliveryEmail(a: { name: string; photoCount: number; eventDate: string | null; expiresAt: Date | string; emailLang: string }, code: string, siteUrl: string) {
-  const host = siteUrl.replace(/^https?:\/\//, '');
-  if (a.emailLang === 'en') {
-    return `Hi ${a.name},\n\nYour photographs are ready: ${a.photoCount} of them${a.eventDate ? `, from ${fmt(a.eventDate)}` : ''}.\n\nOpen your gallery: ${host}/en/access#${code}\nYour code: ${code}\n\nYou can download every original in full resolution until ${fmt(a.expiresAt)}.\n\nCaleb`;
-  }
-  return `Hola, ${a.name}:\n\nTus fotografías están listas. Son ${a.photoCount}${a.eventDate ? `, del ${fmtEs(a.eventDate)}` : ''}.\n\nAbre tu galería: ${host}/acceso#${code}\nTu código: ${code}\n\nPuedes descargar todos los originales en resolución completa hasta el ${fmtEs(a.expiresAt)}.\n\nCaleb`;
-}

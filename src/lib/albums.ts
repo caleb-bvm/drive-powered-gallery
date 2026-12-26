@@ -93,6 +93,7 @@ export interface NewAlbumInput {
   allowZip: boolean;
   reminder: boolean;
   emailLang: 'es' | 'en';
+  clientEmail: string;
   /** null = the site's own colours */
   palette: Palette | null;
   header: HeaderId;
@@ -154,6 +155,7 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
       allowZip: input.allowZip,
       reminder: input.reminder,
       emailLang: input.emailLang,
+      clientEmail: input.clientEmail,
       palette: input.palette,
       header: input.header,
       icon: input.icon,
