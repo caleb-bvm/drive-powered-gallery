@@ -57,8 +57,8 @@ export function PortfolioPanel({
     });
   const own = c.portfolio.photos;
 
-  const addButton = (label: string) => (
-    <label className="pill solid">
+  const addButton = (label: string, main = false) => (
+    <label className={main ? 'pill solid' : 'pill'}>
       {busy ? 'Uploading…' : label}
       <input
         type="file"
@@ -91,7 +91,7 @@ export function PortfolioPanel({
             </p>
           </div>
           <div className="acts">
-            {addButton('Add photos')}
+            {addButton('Add photos', true)}
             <a className="pill" href="/portafolio" target="_blank" rel="noopener">
               View page
             </a>

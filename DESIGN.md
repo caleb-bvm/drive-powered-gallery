@@ -1,6 +1,6 @@
 # Design
 
-The public site is a retro-futurist broadcast: pages seen through the curved glass of an old tube, on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio keeps its own plain dark look.
+The public site is a retro-futurist broadcast: pages seen through the curved glass of an old tube, on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio shares the look with rules of its own (see The Studio).
 
 ## Colour
 
@@ -57,6 +57,19 @@ The invitation on the left; on the right, three plates with every way to answer 
 - In a client's gallery photos keep their identity as they move: a new size, order or chapter makes them travel to their new place, an opened photo grows from its place in the grid and goes back to it. Small answers (a heart, a tick, a lamp) play once. Reduced motion turns all of it off.
 - A client's gallery can be watched as a show, on a television (`Show`): it turns on like a tube, the gallery's drawing appears around the name, each chapter opens on a red card with the flash turning behind it, and the photos pass whole, from black and white to colour, with a slow camera move. Two upright photos share a wide screen. The end sets behind the horizon and the show starts over. The buttons live on two black strips that leave when nobody touches them. Its sizes come from the shorter side of the screen.
 - The client's gallery opens in black, with the name of the event inside the ring. Its chapters are channels, each with a lamp that lights red; that strip holds nothing else. How the photos are shown (a size dial with a red knob, and their order) sits beside the title of the chapter. Its floating bar is the site's rail: round icons with a red label on hover, and leaving in red on its own. The photos lie on paper with nothing darkening them; each button over a photo has its own corner (choose at the upper right, favourite at the lower left, download at the lower right), all one size that grows with the photo; a chosen photo sits on red, and the page ends with the site's own footer.
+
+## The Studio
+
+The control room of the same broadcast, in `src/app/studio/studio.css` (it does not load `retro.css`). Working comes first: where the look gets in the way of reading, typing or finding something, the look gives way.
+
+- The case is at the left and holds a menu with its names always in sight; on phones the case goes on top and the menu under the thumb. The glass is flatter than the site's and never covers the work.
+- The work lies on the paper without specks, softened. Fields are white with a dark edge, 16 px or more, and red while in use. Labels are ink, never grey.
+- Red is for the title of the page, the main button, what is chosen and what needs attention. Black plates (`.dark`) hold what is final or private: totals, codes, hours of work.
+- A lamp says what is on (`.lamp`): lit for an open gallery or a quote that waits, a red ring for something still to finish, unlit for what is over. A word always goes with it.
+- Imbue only for titles, names and figures from 24 px. Everything read or typed is Archivo. Sizes are in rem and grow a little on large screens.
+- Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.
+- What changes is saved from one bar at the bottom. Sections of a page stay at the top as it scrolls.
+- Nothing waits for an animation: buttons answer in 0.15 s, the bar slides in, and that is all. The previews of a client's gallery keep their real drawings.
 
 ## Motion
 

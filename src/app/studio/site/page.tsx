@@ -14,7 +14,7 @@ export default async function SitePage({ searchParams }: { searchParams: Promise
       <div className="head">
         <div>
           <h1>Site</h1>
-          <p>Edit the public site: cover, work, portfolio, About and contact. Spanish is the main language; leave English empty and it falls back to Spanish.</p>
+          <p>Spanish is the main language. Where English is empty, the site shows the Spanish text.</p>
         </div>
       </div>
       <SiteEditor initial={content} categories={categories} pagePhotos={coveragePagePhotos()} initialTab={tab} />

@@ -21,7 +21,7 @@ function NoteFields({ d, set, idp }: { d: Draft; set: (d: Draft) => void; idp: s
       </div>
       <div className="f">
         <label htmlFor={`${idp}-ten`}>
-          <b>EN</b> Title
+          <b className="en">EN</b> Title
         </label>
         <input id={`${idp}-ten`} maxLength={80} value={d.titleEn} onChange={(e) => set({ ...d, titleEn: e.target.value })} placeholder="Falls back to Spanish" />
       </div>
@@ -33,7 +33,7 @@ function NoteFields({ d, set, idp }: { d: Draft; set: (d: Draft) => void; idp: s
       </div>
       <div className="f">
         <label htmlFor={`${idp}-xen`}>
-          <b>EN</b> Text
+          <b className="en">EN</b> Text
         </label>
         <textarea id={`${idp}-xen`} rows={3} maxLength={500} value={d.textEn} onChange={(e) => set({ ...d, textEn: e.target.value })} />
       </div>
