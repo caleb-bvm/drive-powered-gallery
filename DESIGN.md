@@ -71,6 +71,16 @@ The control room of the same broadcast, in `src/app/studio/studio.css` (it does 
 - What changes is saved from one bar at the bottom. Sections of a page stay at the top as it scrolls.
 - Nothing waits for an animation: buttons answer in 0.15 s, the bar slides in, and that is all. The previews of a client's gallery keep their real drawings.
 
+## Emails
+
+The delivery of a gallery and a quote (`src/lib/email/`). Mail programs load no fonts and their dark modes repaint every colour, so the look travels in two pictures and the rest is plain:
+
+- The picture at the top is the television's case: for a gallery, its cover behind the curved glass and its name inside the ring, in its own colours and with its icon; for a quote, what it is for, large, with the flash. The one at the end is the horizon with his signature. Both fill their rectangle with their own background, so no dark mode leaves a hole around them.
+- The letters of those pictures are outlines of Imbue and Archivo (`letters.json`, made by `scripts/email-letters.mjs`).
+- What must be read, copied or pressed is real text in Arial: the code and the total on a plate, one red button, never a word that exists only in a picture.
+- Pictures travel inside the message, at twice their size. The message stays under the 102 KB where Gmail cuts.
+- Any palette goes through `toneOf`, which takes its readable tones from `palette.ts`.
+
 ## Motion
 
 Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. The star of the horizon lights up as the end of the page comes into view. With reduced motion everything is still.

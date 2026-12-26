@@ -35,6 +35,11 @@ export const albums = pgTable('albums', {
   allowZip: boolean('allow_zip').notNull().default(true),
   reminder: boolean('reminder').notNull().default(true),
   emailLang: text('email_lang').notNull().default('es'),
+  /** Where the delivery email goes, and what he adds to it by hand. */
+  clientEmail: text('client_email').notNull().default(''),
+  deliveryNote: text('delivery_note').notNull().default(''),
+  /** The last time the delivery was emailed from the Studio. */
+  deliveredAt: timestamp('delivered_at', { withTimezone: true }),
   /** The colours of this gallery (src/lib/palette.ts); null = the site's own black, white and red. */
   palette: jsonb('palette').$type<Palette>(),
   /** What is drawn around the name (HEADERS in src/lib/gallery-look.ts). */
@@ -162,6 +167,14 @@ export const attempts = pgTable(
 export const siteContent = pgTable('site_content', {
   id: integer('id').primaryKey(),
   data: jsonb('data').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The mailbox emails are sent from (single row, id = 1). The app password is encrypted and never leaves the server. */
+export const mailbox = pgTable('mailbox', {
+  id: integer('id').primaryKey(),
+  address: text('address').notNull(),
+  passwordEnc: text('password_enc').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 

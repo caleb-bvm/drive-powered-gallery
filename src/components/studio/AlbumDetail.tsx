@@ -4,15 +4,18 @@ import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, saveLook, sync } from '@/app/studio/actions';
-import { albumState, daysLeft, deliveryEmail, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
+import { albumState, daysLeft, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
 import { categoryLabel, type Category } from '@/lib/categories';
+import { deliveryEmail } from '@/lib/email/delivery';
 import type { HeaderId } from '@/lib/gallery-look';
+import type { KnownClient } from '@/lib/mail-types';
 import { ORIGINAL, paletteName, type NamedPalette, type Palette } from '@/lib/palette';
 import { CategorySelect } from './CategorySelect';
 import { GalleryIcon, headerName, iconName, LookPicker, sameLook, type Look } from './LookPicker';
 import { Swatch } from './PalettePicker';
 import { CodeField } from './CodeField';
 import { PhotoOrder } from './PhotoOrder';
+import { MailComposer } from './MailComposer';
 import { useToast } from './Toast';
 import { useUnsavedGuard } from './SaveBar';
 import { IconLeft } from '@/components/icons';
@@ -38,7 +41,11 @@ interface Props {
     palette: Palette | null;
     header: HeaderId;
     icon: string | null;
+    clientEmail: string;
+    deliveryNote: string;
+    deliveredAt: string | null;
   };
+  clients: KnownClient[];
   categories: Category[];
   palettes: NamedPalette[];
   code: string;
@@ -57,6 +64,7 @@ const EVENT_NAMES: Record<string, string> = {
   favourite: 'Favourited',
   unfavourite: 'Removed favourite',
   published: 'Published',
+  emailed: 'Sent by email',
   synced: 'Synced from Drive',
   extended: 'Extended',
   reopened: 'Reopened',
@@ -73,7 +81,7 @@ const when = (iso: string) => {
   return `${fmt(day).replace(/ \d{4}$/, '')}, ${hm}`;
 };
 
-export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, guestCode, counts, photos, chapters, favourites, events }: Props) {
+export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, code, guestCode, counts, photos, chapters, favourites, events }: Props) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
@@ -89,7 +97,8 @@ export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, gue
   const cover = photos.find((p) => p.id === a.coverPhotoId)?.thumb;
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
-  const mail = deliveryEmail(a, code, siteUrl);
+  const [mailing, setMailing] = useState(false);
+  const text = () => deliveryEmail({ ...a, lang: a.emailLang === 'en' ? 'en' : 'es', until: local(a.expiresAt), code, note: a.deliveryNote }, siteUrl, { phone: '', instagram: '' }).text;
 
   // While previews are being made, refresh every few seconds
   useEffect(() => {
@@ -395,11 +404,34 @@ export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, gue
           </div>
 
           <div className="panel">
-            <h2>Delivery email</h2>
-            <div className="mail">{mail}</div>
-            <button className="copy" onClick={() => copy(mail, 'Email')}>
-              Copy email
-            </button>
+            <div className="row">
+              <h2>Delivery</h2>
+              <span className={`lamp${a.deliveredAt ? ' done' : ' half'}`}>{a.deliveredAt ? 'Sent' : 'Not sent yet'}</span>
+            </div>
+            <p className="small">
+              {a.deliveredAt ? `${when(a.deliveredAt)}, to ${a.clientEmail}.` : 'The code, the link and the cover, in the colours of this gallery.'}
+            </p>
+            <div className="acts">
+              <button className={`pill${a.deliveredAt ? '' : ' solid'}`} disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing(true)}>
+                {a.deliveredAt ? 'Send again' : 'Send by email'}
+              </button>
+              <button className="pill quiet" onClick={() => copy(text(), 'Message')}>
+                Copy as text
+              </button>
+            </div>
+            {mailing && (
+              <MailComposer
+                target={{ kind: 'delivery', id: a.id, note: a.deliveryNote }}
+                to={a.clientEmail}
+                clients={clients}
+                onClose={() => setMailing(false)}
+                onSent={(to) => {
+                  setMailing(false);
+                  toast(`Sent to ${to}`);
+                  router.refresh();
+                }}
+              />
+            )}
           </div>
 
           <div className="panel">

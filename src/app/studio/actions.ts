@@ -35,6 +35,7 @@ import { getStore, mediaKey } from '@/lib/storage';
 import { randomId } from '@/lib/crypto';
 import { makeSiteVariants } from '@/lib/images';
 import { SITE_WIDTHS } from '@/lib/site-images';
+import { isEmail } from '@/lib/email/frame';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/request';
 import { isBlocked, recordAttempt } from '@/lib/ratelimit';
@@ -148,6 +149,7 @@ export interface PublishInput {
   allowZip: boolean;
   reminder: boolean;
   emailLang: string;
+  clientEmail: string;
   palette: Palette;
   header: string;
   icon: string | null;
@@ -173,6 +175,7 @@ export async function publishAlbum(input: PublishInput): Promise<Result<{ id: st
       allowZip: input.allowZip,
       reminder: input.reminder,
       emailLang: input.emailLang === 'en' ? 'en' : 'es',
+      clientEmail: isEmail(input.clientEmail.trim()) ? input.clientEmail.trim() : '',
       palette: paletteToStore(palette),
       header: cleanHeader(input.header),
       icon: cleanIcon(input.icon),
