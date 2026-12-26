@@ -107,6 +107,7 @@ export interface Picture {
   cid: string;
   filename: string;
   content: Buffer;
+  contentType: 'image/jpeg' | 'image/png';
 }
 
 /** A document that goes with the message. */
@@ -128,7 +129,7 @@ export async function sendMail(m: { to: string; subject: string; text: string; h
       text: m.text,
       html: m.html,
       attachments: [
-        ...m.pictures.map((p) => ({ cid: p.cid, filename: p.filename, content: p.content, contentType: 'image/jpeg', contentDisposition: 'inline' as const })),
+        ...m.pictures.map((p) => ({ cid: p.cid, filename: p.filename, content: p.content, contentType: p.contentType, contentDisposition: 'inline' as const })),
         ...m.files.map((f) => ({ ...f, contentDisposition: 'attachment' as const })),
       ],
     });

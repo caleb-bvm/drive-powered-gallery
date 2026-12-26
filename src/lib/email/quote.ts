@@ -92,5 +92,5 @@ export function quoteEmail(q: Quote, siteUrl: string, contact: Contact = { phone
 
   const head = quoteHead(q);
   const preview = [`${t.total}: ${total}`, facts.find(([k]) => k === t.until)?.join(' ')].filter(Boolean).join('. ');
-  return { subject, text, html: frame({ lang: L, subject, preview, topAlt: [head.title, head.label].filter(Boolean).join('. '), topHref: url || undefined, body, tone, contact }) };
+  return { subject, text, html: frame({ lang: L, subject, preview, topAlt: [head.title, head.label].filter(Boolean).join('. '), topHref: url || undefined, body, tone, contact, end: 'signature' }) };
 }

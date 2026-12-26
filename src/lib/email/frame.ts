@@ -142,9 +142,11 @@ export interface FrameInput {
   body: string;
   tone: Tone;
   contact: Contact;
+  /** What closes it: the picture of the horizon, or only his signature on the colour of the message. */
+  end?: 'horizon' | 'signature';
 }
 
-export function frame({ lang, subject, preview, topAlt, topHref, body, tone: t, contact }: FrameInput): string {
+export function frame({ lang, subject, preview, topAlt, topHref, body, tone: t, contact, end = 'horizon' }: FrameInput): string {
   const img = (cid: string, alt: string) =>
     `<img src="cid:${cid}" width="600" alt="${esc(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;background:${t.art};color:${t.artInk};font:bold 26px/1.3 ${SANS};text-align:center">`;
   const ways = [
@@ -163,7 +165,11 @@ export function frame({ lang, subject, preview, topAlt, topHref, body, tone: t, 
 <tr><td class="pad" style="padding:36px 40px 16px;font:17px/1.55 ${SANS};color:${t.ink}">
 ${body}
 </td></tr>
-<tr><td bgcolor="${t.art}" style="background:${t.art};font-size:0;line-height:0">${img(END, 'Caleb')}</td></tr>
+${
+  end === 'signature'
+    ? `<tr><td align="center" style="padding:20px 20px 12px;font-size:0;line-height:0"><img src="cid:${END}" width="150" alt="Caleb" style="display:block;width:150px;height:auto;border:0;color:${t.ink};font:bold 26px/1.3 ${SANS};text-align:center"></td></tr>`
+    : `<tr><td bgcolor="${t.art}" style="background:${t.art};font-size:0;line-height:0">${img(END, 'Caleb')}</td></tr>`
+}
 ${ways.length ? `<tr><td align="center" style="padding:20px 20px 32px;font:15px/1.5 ${SANS};color:${t.mute}">${ways.map(([href, label]) => `<a href="${esc(href)}" style="color:${t.ink};text-decoration:underline">${label}</a>`).join('&nbsp;&nbsp;&nbsp;&nbsp;')}</td></tr>` : ''}
 </table>
 </td></tr></table>

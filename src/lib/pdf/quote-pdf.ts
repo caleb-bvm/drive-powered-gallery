@@ -31,7 +31,7 @@ const LABELS = {
 export interface PdfArt {
   /** Film grain on black, W by `high` points. */
   film?: (high: number) => Promise<Buffer>;
-  /** His signature, white on nothing. */
+  /** His signature, black on nothing. */
   sign?: Buffer;
 }
 
@@ -123,15 +123,12 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
   /* ---- the head ---------------------------------------------------------- */
 
   const name = drawable(q.title.trim()) || t('fallbackTitle');
-  const f = fit(name, { width: 440, max: 3, largest: 88, smallest: 34, track: -14 });
+  const f = fit(name, { width: INNER, max: 3, largest: 88, smallest: 34, track: -14 });
   const step = f.size * 0.92;
   const first = 92 + f.size * 0.72;
   const last = first + step * (f.lines.length - 1);
   const head = last + 58;
   await black(0, head);
-  doc.save().rect(0, 0, W, head).clip();
-  star(W - 62, head - 24, 210, RED);
-  doc.restore();
   star(M + 8, 34, 17, RED);
   set({ face: 'display', size: 25, color: BONE });
   doc.text('Caleb’s Gallery', M + 24, 42, { baseline: 'alphabetic', lineBreak: false });
@@ -317,7 +314,7 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     }
   }
 
-  /* ---- the end: the horizon and his signature, or a plain foot ------------- */
+  /* ---- the end: his signature alone on the page, or a plain foot ------------- */
 
   const wa = whatsapp(contact.phone);
   const ig = contact.instagram.trim().replace(/^@/, '');
@@ -326,21 +323,18 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
   if (/^[\w.]+$/.test(ig)) ways.push([`@${ig}`, `https://www.instagram.com/${ig}/`]);
 
   const { count } = doc.bufferedPageRange();
-  const band = 104;
+  const band = 92;
   const signed = y + 8 <= H - band;
   for (let i = 0; i < count; i++) {
     doc.switchToPage(i);
     if (i === count - 1 && signed) {
       const top = H - band;
-      await black(top, band);
-      doc.path(`M0 ${top + 36}Q${W / 2} ${top - 8} ${W} ${top + 36}Q${W / 2} ${top - 1} 0 ${top + 36}Z`).fill(RED);
-      star(W / 2, top + 16, 32, RED);
-      if (art.sign) doc.image(art.sign, W / 2 - 45, top + 44, { fit: [90, 44], align: 'center', valign: 'center' });
+      if (art.sign) doc.image(art.sign, W / 2 - 45, top + 12, { fit: [90, 44], align: 'center', valign: 'center' });
       ways.forEach(([text, href], k) => {
-        const s: Style = { size: 10, color: BONE, width: 190, align: k ? 'right' : 'left' };
+        const s: Style = { size: 10, color: MUTE, width: 190, align: k ? 'right' : 'left' };
         const x = k ? W - M - 190 : M;
-        write(text, x, top + 62, s);
-        doc.link(x, top + 56, 190, 24, href);
+        write(text, x, top + 28, s);
+        doc.link(x, top + 22, 190, 24, href);
       });
       continue;
     }

@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { albumCodes, getAlbum, listAlbums, logEvent } from '@/lib/albums';
 import { getContent } from '@/lib/content';
 import { getDb, schema } from '@/lib/db';
-import { closing, deliveryTop, filmBand, quoteTop, signature } from '@/lib/email/art';
+import { closing, deliveryTop, filmBand, quoteTop, signature, signatureLight } from '@/lib/email/art';
 import { deliveryEmail, reminderEmail, type Delivery } from '@/lib/email/delivery';
 import { END, isEmail, isLocalUrl, TOP, type EmailText } from '@/lib/email/frame';
 import { quoteEmail, quoteHead } from '@/lib/email/quote';
@@ -44,9 +44,9 @@ async function contact() {
   return { phone, instagram };
 }
 
-const pictures = async (top: Promise<Buffer>, end: Promise<Buffer>): Promise<Picture[]> => [
-  { cid: TOP, filename: 'calebs-gallery.jpg', content: await top },
-  { cid: END, filename: 'caleb.jpg', content: await end },
+const pictures = async (top: Promise<Buffer>, end: Promise<Buffer>, alone = false): Promise<Picture[]> => [
+  { cid: TOP, filename: 'calebs-gallery.jpg', content: await top, contentType: 'image/jpeg' },
+  { cid: END, filename: alone ? 'caleb.png' : 'caleb.jpg', content: await end, contentType: alone ? 'image/png' : 'image/jpeg' },
 ];
 
 async function coverOf(album: Album) {
@@ -95,7 +95,7 @@ export async function pdfOf(q: Quote): Promise<Attachment> {
 
 async function quote(q: Quote): Promise<Built> {
   const blocked = q.status !== 'accepted' && isExpired(q.validUntil) ? 'This quote has expired. Move “Valid until” forward and save it first.' : '';
-  return { ...quoteEmail(q, env.siteUrl, await contact()), to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), closing(null)), files: [await pdfOf(q)], blocked };
+  return { ...quoteEmail(q, env.siteUrl, await contact()), to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), signatureLight(), true), files: [await pdfOf(q)], blocked };
 }
 
 /* ---- examples, for the Email page: the latest real one, or an invented one ---- */
@@ -140,7 +140,7 @@ export async function buildMail(ref: MailRef): Promise<Built> {
 /** The message as a page of its own: the pictures inside it, and links that lead nowhere. */
 export function asPage(m: Built): string {
   let html = m.html.replace('</style>', 'a{pointer-events:none}</style>');
-  for (const p of m.pictures) html = html.replaceAll(`cid:${p.cid}`, `data:image/jpeg;base64,${p.content.toString('base64')}`);
+  for (const p of m.pictures) html = html.replaceAll(`cid:${p.cid}`, `data:${p.contentType};base64,${p.content.toString('base64')}`);
   return html;
 }
 

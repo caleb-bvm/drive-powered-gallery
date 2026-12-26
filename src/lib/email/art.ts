@@ -83,9 +83,31 @@ async function crop(photo: Buffer, w: number, h: number, focus: Focus | null): P
     .toBuffer();
 }
 
-/** The two pictures of the PDF of a quote: grain on black for a band this high, in points of a Letter page, and his signature. */
+/** The two pictures of the PDF of a quote: grain on black for a band this high, in points of a Letter page, and his signature in black, both without anything else. */
 export const filmBand = (high: number) => keep(`film ${high}`, () => paint((high * W) / 612, tones(null), []));
-export const signature = () => keep('sign', () => sharp(fs.readFileSync(publicFile('brand', 'bvm.png'))).ensureAlpha().trim().resize({ width: 400 }).png().toBuffer());
+export const signature = () => keep('sign', async () => sharp(await bareSign(400)).negate({ alpha: false }).png().toBuffer());
+
+const bareSign = (width: number) => sharp(fs.readFileSync(publicFile('brand', 'bvm.png'))).ensureAlpha().trim().resize({ width }).png().toBuffer();
+
+/**
+ * His signature alone on a transparent ground, white, for the end of a quote's
+ * email. A thin black edge, unseen on black, keeps it in sight where a mail
+ * program turns the black of the message into white.
+ */
+export const signatureLight = () =>
+  keep('sign light', async () => {
+    const pad = 8;
+    const white = await sharp(await bareSign(320)).extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    const { width, height } = await sharp(white).metadata();
+    const ink = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${ORIGINAL.ground}"/></svg>`);
+    const shape = await sharp(ink).composite([{ input: white, blend: 'dest-in' }]).png().toBuffer();
+    const around = Array.from({ length: 16 }, (_, i) => [Math.round(Math.cos((i * Math.PI) / 8) * 5), Math.round(Math.sin((i * Math.PI) / 8) * 5)]);
+    const wide = await sharp(shape).extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
+    return sharp({ create: { width: width + pad * 2, height: height + pad * 2, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
+      .composite([...around.map(([x, y]) => ({ input: shape, left: pad + x, top: pad + y })), { input: wide }, { input: white, left: pad, top: pad }])
+      .png()
+      .toBuffer();
+  });
 
 export interface DeliveryArt {
   name: string;
@@ -137,18 +159,18 @@ export function deliveryTop(a: DeliveryArt): Promise<Buffer> {
   });
 }
 
-/** The head of a quote: what it is for, large, over the flash. */
+/** The head of a quote: what it is for, large. */
 export function quoteTop(q: { title: string; label: string }): Promise<Buffer> {
   return keep(JSON.stringify(['quote', q]), async () => {
     const c = tones(null);
     const title = drawable(q.title);
-    const t = fit(title || drawable(q.label), { width: 940, max: 3, largest: 230, smallest: 96, track: -14 });
+    const t = fit(title || drawable(q.label), { width: 1104, max: 3, largest: 230, smallest: 96, track: -14 });
     const step = t.size * 0.9;
     const top = CASE + 96;
     const base = top + t.size * 0.72;
     const last = base + step * (t.lines.length - 1);
     const h = last + (title ? 158 : 96);
-    let body = star(W - 110, h - 40, 480, c.mark) + brand(c);
+    let body = brand(c);
     t.lines.forEach((l, i) => {
       body += line('display', l, { x: 48, y: base + step * i, size: t.size, fill: c.ink, track: -14 });
     });
