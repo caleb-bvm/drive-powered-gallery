@@ -93,7 +93,7 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
         </section>
       </div>
       <aside className="side">
-        <div className="panel">
+        <div className="panel dark">
           <h2>What it means</h2>
           <p className="small">Packages with these numbers, before you save.</p>
           <table className="hours">

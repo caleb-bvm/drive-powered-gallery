@@ -43,14 +43,13 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   }
   return (
     <main className="gut">
-      <Link className="pill sm back" href="/studio/services">
+      <Link className="back" href="/studio/services">
         <IconLeft />
         Services
       </Link>
       <div className="head">
         <div>
           <h1>{service.id ? service.nameEs : 'New service'}</h1>
-          <p>What the client gets, the price, and the work behind it. The hours turn into the breakdown on every quote.</p>
         </div>
       </div>
       <ServiceEditor initial={service} notes={notes} costs={costs} />

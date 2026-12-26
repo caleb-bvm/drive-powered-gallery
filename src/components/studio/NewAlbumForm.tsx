@@ -64,12 +64,12 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
   };
 
   const guestReady = !guestOn || (guestOk && guest !== code);
-  const checks: [boolean, string][] = [
-    [!!name.trim(), 'Names'],
-    [!!scan?.photoCount, 'Drive folder'],
-    [!!cover, 'Cover photo'],
-    [codeOk, 'Access code'],
-    ...(guestOn ? ([[guestReady, 'Guest code']] as [boolean, string][]) : []),
+  const checks: [boolean, string, string][] = [
+    [!!name.trim(), 'Names', 'client'],
+    [!!scan?.photoCount, 'Drive folder', 'folder'],
+    [!!cover, 'Cover photo', 'cover'],
+    [codeOk, 'Access code', 'access'],
+    ...(guestOn ? ([[guestReady, 'Guest code', 'access']] as [boolean, string, string][]) : []),
   ];
   const ready = checks.every((c) => c[0]);
 
@@ -120,9 +120,9 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
   const coverName = scan?.candidates.find((c) => c.id === cover)?.name;
 
   return (
-    <div className="cols">
+    <div className="cols steps">
       <form onSubmit={(e) => e.preventDefault()} autoComplete="off" noValidate>
-        <section className="step">
+        <section className="step" id="client">
           <h2>Client and event</h2>
           <p>Shown on the reveal and in the delivery email.</p>
           <div className="fgrid">
@@ -145,7 +145,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
           </div>
         </section>
 
-        <section className="step">
+        <section className="step" id="folder">
           <h2>Drive folder</h2>
           <p>
             Browse your photo library and open the folder with this client&apos;s photos. Photos directly inside it and in its
@@ -186,7 +186,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
           )}
         </section>
 
-        <section className="step">
+        <section className="step" id="cover">
           <h2>Cover</h2>
           <p>The photo that develops out of black when the client opens the gallery.</p>
           {!scan ? (
@@ -196,13 +196,13 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
           )}
         </section>
 
-        <section className="step">
+        <section className="step" id="look">
           <h2>Look</h2>
           <p>How the client&apos;s gallery is dressed: its colours, the animation of the name and its icon. You can change all of it after publishing.</p>
           <LookPicker value={look} onChange={setLook} name={name} photo={cover ? thumb(cover) : undefined} saved={palettes} toast={toast} />
         </section>
 
-        <section className="step">
+        <section className="step" id="access">
           <h2>Access</h2>
           <p>Write the code the client will type: 6 letters or numbers, different from every other album.</p>
           <CodeField
@@ -277,9 +277,12 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, palettes }: { sit
           <div className="cap">How the reveal will look{coverName ? `: ${coverName}` : ''}</div>
         </div>
         <ul className="check">
-          {checks.map(([v, l]) => (
+          {checks.map(([v, l, at]) => (
             <li key={l} className={v ? 'ok' : ''}>
-              {l}
+              <a href={`#${at}`}>
+                {l}
+                <span>{v ? 'Ready' : 'Missing'}</span>
+              </a>
             </li>
           ))}
         </ul>

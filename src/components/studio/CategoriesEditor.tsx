@@ -79,7 +79,7 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
           </div>
           <div className="f">
             <label htmlFor="cen">
-              <b>EN</b> Name
+              <b className="en">EN</b> Name
             </label>
             <input id="cen" placeholder="Falls back to Spanish" maxLength={40} value={en} onChange={(e) => setEn(e.target.value)} />
           </div>
@@ -115,7 +115,7 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
                     </div>
                     <div className="f">
                       <label htmlFor={`e-en-${c.id}`}>
-                        <b>EN</b> Name
+                        <b className="en">EN</b> Name
                       </label>
                       <input id={`e-en-${c.id}`} maxLength={40} value={editing.en} placeholder="Falls back to Spanish" onChange={(e) => setEditing({ ...editing, en: e.target.value })} />
                     </div>

@@ -125,7 +125,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, gue
 
   return (
     <main className="gut">
-      <Link className="pill sm back" href="/studio">
+      <Link className="back" href="/studio">
         <IconLeft />
         All albums
       </Link>
@@ -135,7 +135,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, gue
           <p>
             {categoryLabel(a.eventType, 'en', categories)}
             {a.eventDate ? `, ${fmt(a.eventDate)}` : ''}
-            {a.place ? `. ${a.place}` : ''}. {stateLabel(a)}.
+            {a.place ? `. ${a.place}` : ''}. <span className={`lamp${s === 'live' ? ' on' : s === 'closed' ? '' : ' half'}`}>{stateLabel(a)}</span>
           </p>
         </div>
         <div className="acts">
@@ -273,7 +273,7 @@ export function AlbumDetail({ siteUrl, album: a, categories, palettes, code, gue
         </div>
 
         <div className="dside">
-          <div className="panel">
+          <div className="panel dark">
             <h2>Access code</h2>
             <div className="codebox">
               <span className="code" style={{ textDecoration: s === 'closed' ? 'line-through' : 'none' }}>

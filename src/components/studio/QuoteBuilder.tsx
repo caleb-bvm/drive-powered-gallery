@@ -38,6 +38,7 @@ interface Row extends QuoteLine {
   open: boolean;
 }
 
+/** Keys of the lines added here. Those already in the quote count down from -1, so the server and the browser agree. */
 let seq = 0;
 const money = (cents: number) => (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
 const toRow = (l: QuoteLine, extra: Partial<Row> = {}): Row => ({ ...l, key: ++seq, price: money(l.unitCents), fromCents: null, open: false, ...extra });
@@ -88,7 +89,7 @@ export function QuoteBuilder({
     validUntil: initial.validUntil ?? '',
     depositPercent: initial.depositPercent,
   });
-  const [rows, setRows] = useState<Row[]>(() => initial.lines.map((l) => toRow(l)));
+  const [rows, setRows] = useState<Row[]>(() => initial.lines.map((l, i) => toRow(l, { key: -1 - i })));
   const [pick, setPick] = useState('');
   // What was last saved, for Discard
   const [snap, setSnap] = useState(() => ({ client, ev, rows }));
@@ -403,7 +404,7 @@ export function QuoteBuilder({
                       <div className="bi qtext">
                         <div className="f">
                           <label htmlFor={`ne-${r.key}`}>
-                            <b>EN</b> {disc ? 'Reason' : 'Name'}
+                            <b className="en">EN</b> {disc ? 'Reason' : 'Name'}
                           </label>
                           <input id={`ne-${r.key}`} maxLength={120} value={r.nameEn} onChange={(e) => setRow(r.key, { nameEn: e.target.value })} placeholder="Falls back to Spanish" />
                         </div>
@@ -416,7 +417,7 @@ export function QuoteBuilder({
                         </div>
                         <div className="f">
                           <label htmlFor={`dn-${r.key}`}>
-                            <b>EN</b> Description
+                            <b className="en">EN</b> Description
                           </label>
                           <textarea id={`dn-${r.key}`} rows={2} maxLength={600} value={r.descEn} onChange={(e) => setRow(r.key, { descEn: e.target.value })} />
                         </div>
@@ -430,7 +431,7 @@ export function QuoteBuilder({
                             </div>
                             <div className="f">
                               <label htmlFor={`in-${r.key}`}>
-                                <b>EN</b> Includes, one per line
+                                <b className="en">EN</b> Includes, one per line
                               </label>
                               <textarea id={`in-${r.key}`} rows={3} maxLength={1500} value={r.includesEn} onChange={(e) => setRow(r.key, { includesEn: e.target.value })} />
                             </div>
@@ -478,8 +479,7 @@ export function QuoteBuilder({
       </div>
 
       <aside className="side">
-        <div className="panel">
-          <h2>Total</h2>
+        <div className="panel dark">
           <dl className="tot">
             {totals.discount > 0 && (
               <>
@@ -507,52 +507,6 @@ export function QuoteBuilder({
             </div>
           </dl>
           <p className="small">USD, without IVA.</p>
-        </div>
-
-        <div className="panel">
-          <h2>Only you see this</h2>
-          {allParts.length ? (
-            <table className="hours">
-              <tbody>
-                {allParts.map((p) => (
-                  <tr key={p.key}>
-                    <td>{partLabel(p, 'en')}</td>
-                    <td className="t">{formatHours(p.hours, 'en')} h</td>
-                  </tr>
-                ))}
-                <tr className="sum">
-                  <td>Hours of work</td>
-                  <td className="t">{formatHours(hours, 'en')} h</td>
-                </tr>
-              </tbody>
-            </table>
-          ) : (
-            <p className="small">Add a package to see the hours.</p>
-          )}
-          {hours > 0 && (
-            <dl className="priv">
-              <div>
-                <dt>Suggested ({formatUsd(costs.hourCents)}/h)</dt>
-                <dd>{formatUsd(sug)}</dd>
-              </div>
-              <div>
-                <dt>Difference</dt>
-                <dd>
-                  {forWork - sug >= 0 ? '+' : '−'}
-                  {formatUsd(Math.abs(forWork - sug))}
-                </dd>
-              </div>
-              <div>
-                <dt>You earn per hour</dt>
-                <dd>{formatUsd(Math.round(forWork / hours))}</dd>
-              </div>
-            </dl>
-          )}
-          {onCamera > 0 && (
-            <p className="small">
-              The client reads: “{L === 'en' ? `You see me for ${formatHours(onCamera, L)} hours; this job takes ${formatHours(hours, L)}.` : `Me ves ${formatHours(onCamera, L)} horas; este trabajo toma ${formatHours(hours, L)}.`}”
-            </p>
-          )}
         </div>
 
         {error && (
@@ -640,6 +594,52 @@ export function QuoteBuilder({
             </div>
           </div>
         )}
+        <div className="panel dark">
+          <h2>Only you see this</h2>
+          {allParts.length ? (
+            <table className="hours">
+              <tbody>
+                {allParts.map((p) => (
+                  <tr key={p.key}>
+                    <td>{partLabel(p, 'en')}</td>
+                    <td className="t">{formatHours(p.hours, 'en')} h</td>
+                  </tr>
+                ))}
+                <tr className="sum">
+                  <td>Hours of work</td>
+                  <td className="t">{formatHours(hours, 'en')} h</td>
+                </tr>
+              </tbody>
+            </table>
+          ) : (
+            <p className="small">Add a package to see the hours.</p>
+          )}
+          {hours > 0 && (
+            <dl className="priv">
+              <div>
+                <dt>Suggested ({formatUsd(costs.hourCents)}/h)</dt>
+                <dd>{formatUsd(sug)}</dd>
+              </div>
+              <div>
+                <dt>Difference</dt>
+                <dd>
+                  {forWork - sug >= 0 ? '+' : '−'}
+                  {formatUsd(Math.abs(forWork - sug))}
+                </dd>
+              </div>
+              <div>
+                <dt>You earn per hour</dt>
+                <dd>{formatUsd(Math.round(forWork / hours))}</dd>
+              </div>
+            </dl>
+          )}
+          {onCamera > 0 && (
+            <p className="small">
+              The client reads: “{L === 'en' ? `You see me for ${formatHours(onCamera, L)} hours; this job takes ${formatHours(hours, L)}.` : `Me ves ${formatHours(onCamera, L)} horas; este trabajo toma ${formatHours(hours, L)}.`}”
+            </p>
+          )}
+        </div>
+
         {saved.id && (
           <div className="panel">
             <h2>Delete quote</h2>

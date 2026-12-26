@@ -17,11 +17,12 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const on = authMethods();
   return (
     <main className="login">
+      <span className="star" aria-hidden="true" />
+      <div>
+        <h1>Studio</h1>
+        <p>Caleb&apos;s Gallery, private.</p>
+      </div>
       <div className="sheet">
-        <h3>Studio</h3>
-        <p className="small">
-          Caleb&apos;s Gallery, private.
-        </p>
         {e && ERRORS[e] && <p className="err">{ERRORS[e]}</p>}
         {on.google && (
           <a className="pill solid" href="/api/auth/google">

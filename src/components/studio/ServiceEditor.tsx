@@ -31,8 +31,8 @@ export function WorkPanel({ work, priceCents, costs }: { work: WorkSpec; priceCe
   const hours = sumHours(parts);
   const sug = suggestedCents(hours, costs);
   return (
-    <div className="panel">
-      <h2>The work behind it</h2>
+    <div className="panel dark">
+      <h2>Only you see this</h2>
       {parts.length ? (
         <table className="hours">
           <tbody>
@@ -167,7 +167,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
             </div>
             <div className="f">
               <label htmlFor="nen">
-                <b>EN</b> Name
+                <b className="en">EN</b> Name
               </label>
               <input id="nen" maxLength={60} value={s.nameEn} onChange={(e) => set('nameEn', e.target.value)} placeholder="Falls back to Spanish" />
             </div>
@@ -179,7 +179,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
             </div>
             <div className="f">
               <label htmlFor="den">
-                <b>EN</b> Short description
+                <b className="en">EN</b> Short description
               </label>
               <textarea id="den" rows={2} maxLength={400} value={s.descEn} onChange={(e) => set('descEn', e.target.value)} />
             </div>
@@ -191,7 +191,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
             </div>
             <div className="f">
               <label htmlFor="ien">
-                <b>EN</b> What it includes, one per line
+                <b className="en">EN</b> What it includes, one per line
               </label>
               <textarea id="ien" maxLength={1200} value={s.includesEn} onChange={(e) => set('includesEn', e.target.value)} placeholder={'5 hours of coverage\nPrivate online gallery'} />
             </div>

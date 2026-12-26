@@ -80,7 +80,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
     <>
       <div className="tabs">
         {TABS.map(([k, l]) => (
-          <button key={k} className="chip" aria-pressed={tab === k} onClick={() => setTab(k)}>
+          <button key={k} type="button" className={`tab lamp${tab === k ? ' on' : ''}`} aria-pressed={tab === k} onClick={() => setTab(k)}>
             {l}
           </button>
         ))}
@@ -263,7 +263,7 @@ export function Pair({ label, v, on, area, list }: { label: string; v: Bi; on: (
     return (
       <div className="f">
         <label htmlFor={id}>
-          <b>{lang.toUpperCase()}</b>
+          <b className={lang === 'en' ? 'en' : undefined}>{lang.toUpperCase()}</b>
           {label}
         </label>
         {area ? <textarea {...props} /> : <input {...props} list={list ? `${list}-${lang}` : undefined} />}

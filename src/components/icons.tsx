@@ -92,3 +92,6 @@ export const IconExpand = () => (
 export const IconShrink = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M9 4.5V8a1 1 0 0 1-1 1H4.5M19.5 9H16a1 1 0 0 1-1-1V4.5M15 19.5V16a1 1 0 0 1 1-1h3.5M4.5 15H8a1 1 0 0 1 1 1v3.5" /></svg>
 );
+export const IconCopy = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 5.5a1 1 0 0 0-1-1h-8a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1" /></svg>
+);

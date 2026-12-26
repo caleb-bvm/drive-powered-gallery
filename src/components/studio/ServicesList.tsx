@@ -44,11 +44,11 @@ export function ServicesList({ services, costs }: { services: Service[]; costs: 
               <table className="svct">
                 <colgroup>
                   <col />
-                  <col style={{ width: 200 }} />
-                  <col style={{ width: 130 }} />
-                  <col style={{ width: 130 }} />
-                  <col style={{ width: 150 }} />
-                  <col style={{ width: 84 }} />
+                  <col style={{ width: '20%' }} />
+                  <col style={{ width: '14%' }} />
+                  <col style={{ width: '14%' }} />
+                  <col style={{ width: '16%' }} />
+                  <col style={{ width: 92 }} />
                 </colgroup>
                 <thead>
                   <tr>

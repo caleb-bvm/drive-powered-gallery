@@ -1,9 +1,9 @@
 'use client';
 
-import { Fragment, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { updateTravel } from '@/app/studio/sales-actions';
-import { formatUsd, parseUsd } from '@/lib/pricing';
+import { parseUsd } from '@/lib/pricing';
 import { BY_DEPARTMENT, MUNICIPALITIES, type TravelSettings } from '@/lib/travel';
 import { useToast } from './Toast';
 import { SaveBar } from './SaveBar';
@@ -42,38 +42,30 @@ export function TravelEditor({ initial }: { initial: TravelSettings }) {
       <section className="step">
         <h2>Fares</h2>
         <p>Every service pays the same fare. Write 0 where travel is free.</p>
-        <table className="faretable">
-          <thead>
-            <tr>
-              <th>Municipality</th>
-              <th>Fare ($)</th>
-              <th>Client pays</th>
-            </tr>
-          </thead>
-          <tbody>
-            {BY_DEPARTMENT.map((dept) => (
-              <Fragment key={dept.name}>
-                <tr className="dept">
-                  <th colSpan={3} scope="rowgroup">
-                    {dept.name}
-                  </th>
-                </tr>
+        <div className="fares">
+          {BY_DEPARTMENT.map((dept) => (
+            <table key={dept.name} className="faretable">
+              <caption>{dept.name}</caption>
+              <tbody>
                 {dept.places.map(({ id, name, part }) => {
                   const cents = parseUsd(d[id]);
                   return (
                     <tr key={id}>
-                      <th scope="row">{part}</th>
+                      <th scope="row">
+                        {part}
+                        {cents === 0 && <span className="small"> · free</span>}
+                      </th>
                       <td>
-                        <input inputMode="decimal" aria-label={`Fare for ${name}`} value={d[id]} aria-invalid={cents === null} onChange={(e) => set(id, e.target.value)} />
+                        ${' '}
+                        <input className={cents === 0 ? 'free' : undefined} inputMode="decimal" aria-label={`Fare for ${name}`} value={d[id]} aria-invalid={cents === null} onFocus={(e) => e.currentTarget.select()} onChange={(e) => set(id, e.target.value)} />
                       </td>
-                      <td>{cents === 0 ? 'Free' : cents === null ? '—' : formatUsd(cents)}</td>
                     </tr>
                   );
                 })}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
+              </tbody>
+            </table>
+          ))}
+        </div>
       </section>
       <SaveBar error={error} dirty={dirty} pending={pending} onSave={save} onDiscard={() => (setD(toDraft(saved)), setError(''))} />
       {Toast}

@@ -16,8 +16,7 @@ export default async function ServicesPage() {
         <div>
           <h1>Services</h1>
           <p>
-            Everything you sell, with what it includes and the work behind it. Prices are in USD, without IVA. Hours of work and the suggested price
-            ({formatUsd(costs.hourCents)} an hour) stay here; clients only see hours and what each part includes.
+            Prices in USD, without IVA. The suggested price, at {formatUsd(costs.hourCents)} an hour, is only for you.
           </p>
         </div>
         <Link className="pill solid" href="/studio/services/new">
