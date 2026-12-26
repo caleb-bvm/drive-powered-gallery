@@ -27,6 +27,8 @@ import { BY_DEPARTMENT, MUNICIPALITIES, fareOf, travelLineId, travelLinePlace, t
 import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
 import { MailComposer } from './MailComposer';
+import { Area, Both, Card, Choice, Confirm, Down, Fields, LANGS, Num, Pick, Text, Up, Wrong } from './form';
+import { IconClose } from '@/components/icons';
 import { useToast } from './Toast';
 import { SaveBar } from './SaveBar';
 
@@ -253,105 +255,57 @@ export function QuoteBuilder({
 
   return (
     <div className="cols">
-      <div>
-        <section className="step">
-          <h2>Client</h2>
-          <p>Pick someone you already quoted, or write a new client. The quote goes out in their language.</p>
-          <div className="fgrid">
-            <div className="f wide">
-              <label htmlFor="qcl">Client</label>
-              <select
-                id="qcl"
-                value={client.id}
-                onChange={(e) => {
-                  const c = clients.find((x) => x.id === e.target.value);
-                  setC(c ? { id: c.id, name: c.name, phone: c.phone, email: c.email, lang: c.lang } : { id: '', name: '', phone: '', email: '' });
-                }}
-              >
-                <option value="">New client</option>
-                {clients.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                    {c.phone ? ` · ${c.phone}` : ''}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="f">
-              <label htmlFor="qname">Name</label>
-              <input id="qname" maxLength={120} value={client.name} onChange={(e) => setC({ name: e.target.value })} placeholder="Ana Martínez" />
-            </div>
-            <div className="f">
-              <span className="lbl">Language</span>
-              <div className="seg">
-                <button type="button" aria-pressed={L === 'es'} onClick={() => setC({ lang: 'es' })}>
-                  Español
-                </button>
-                <button type="button" aria-pressed={L === 'en'} onClick={() => setC({ lang: 'en' })}>
-                  English
-                </button>
-              </div>
-            </div>
-            <div className="f">
-              <label htmlFor="qphone">WhatsApp</label>
-              <input id="qphone" type="tel" maxLength={40} value={client.phone} onChange={(e) => setC({ phone: e.target.value })} placeholder="7000 0000" />
-            </div>
-            <div className="f">
-              <label htmlFor="qemail">Email</label>
-              <input id="qemail" type="email" maxLength={160} value={client.email} onChange={(e) => setC({ email: e.target.value })} />
-            </div>
-          </div>
-        </section>
+      <div className="cards">
+        <Card title="Client" hint="The quote goes out in their language.">
+          <Fields>
+            <Pick
+              wide
+              label="Someone you already quoted"
+              value={client.id}
+              onChange={(id) => {
+                const c = clients.find((x) => x.id === id);
+                setC(c ? { id: c.id, name: c.name, phone: c.phone, email: c.email, lang: c.lang } : { id: '', name: '', phone: '', email: '' });
+              }}
+            >
+              <option value="">New client</option>
+              {clients.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.name}
+                  {c.phone ? ` · ${c.phone}` : ''}
+                </option>
+              ))}
+            </Pick>
+            <Text label="Name" maxLength={120} value={client.name} onChange={(name) => setC({ name })} placeholder="Ana Martínez" />
+            <Choice label="Language" options={LANGS} value={L} onChange={(lang) => setC({ lang })} />
+            <Text label="WhatsApp" type="tel" maxLength={40} value={client.phone} onChange={(phone) => setC({ phone })} placeholder="7000 0000" />
+            <Text label="Email" type="email" maxLength={160} value={client.email} onChange={(email) => setC({ email })} placeholder="ana@gmail.com" />
+          </Fields>
+        </Card>
 
-        <section className="step">
-          <h2>Event</h2>
-          <div className="fgrid">
-            <div className="f wide">
-              <label htmlFor="qtitle">What it is, as the client reads it</label>
-              <input id="qtitle" maxLength={120} value={ev.title} onChange={(e) => setE({ title: e.target.value })} placeholder={L === 'en' ? 'Ana and Luis’s wedding' : 'Boda de Ana y Luis'} />
-            </div>
-            <div className="f">
-              <label htmlFor="qdate">Date</label>
-              <input id="qdate" type="date" value={ev.eventDate} onChange={(e) => setE({ eventDate: e.target.value })} />
-            </div>
-            <div className="f">
-              <label htmlFor="qplace">Place</label>
-              <input id="qplace" maxLength={160} value={ev.place} onChange={(e) => setE({ place: e.target.value })} />
-            </div>
-            <div className="f wide">
-              <label htmlFor="qmuni">Municipality, for travel</label>
-              <select id="qmuni" value={travelPlace} onChange={(e) => setTravel(e.target.value)}>
-                <option value="">No travel line</option>
-                {BY_DEPARTMENT.map((d) => (
-                  <optgroup key={d.name} label={d.name}>
-                    {d.places.map((m) => {
-                      const cents = fareOf(m.id, travel);
-                      return (
-                        <option key={m.id} value={m.id}>
-                          {m.name} · {cents ? formatUsd(cents) : 'free'}
-                        </option>
-                      );
-                    })}
-                  </optgroup>
-                ))}
-              </select>
-              <span className="fhint">Adds a line with the fixed fare. It is the same for every service.</span>
-            </div>
-            <div className="f">
-              <label htmlFor="qvalid">Valid until</label>
-              <input id="qvalid" type="date" value={ev.validUntil} onChange={(e) => setE({ validUntil: e.target.value })} />
-              <span className="fhint">{costs.validityDays} days by default.</span>
-            </div>
-            <div className="f">
-              <label htmlFor="qdep">Deposit that holds the date (%)</label>
-              <input id="qdep" type="number" min={0} max={100} step={5} value={ev.depositPercent} onChange={(e) => setE({ depositPercent: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })} />
-            </div>
-          </div>
-        </section>
+        <Card title="Event">
+          <Fields>
+            <Text wide label="What it is, as the client reads it" maxLength={120} value={ev.title} onChange={(title) => setE({ title })} placeholder={L === 'en' ? 'Ana and Luis’s wedding' : 'Boda de Ana y Luis'} />
+            <Text label="Date" type="date" value={ev.eventDate} onChange={(eventDate) => setE({ eventDate })} />
+            <Text id="qplace" label="Place" maxLength={160} value={ev.place} onChange={(place) => setE({ place })} />
+            <Pick label="Municipality, for travel" hint="Adds a line with its fixed fare." value={travelPlace} onChange={setTravel}>
+              <option value="">No travel line</option>
+              {BY_DEPARTMENT.map((d) => (
+                <optgroup key={d.name} label={d.name}>
+                  {d.places.map((m) => {
+                    const cents = fareOf(m.id, travel);
+                    return (
+                      <option key={m.id} value={m.id}>
+                        {m.name} · {cents ? formatUsd(cents) : 'free'}
+                      </option>
+                    );
+                  })}
+                </optgroup>
+              ))}
+            </Pick>
+          </Fields>
+        </Card>
 
-        <section className="step">
-          <h2>Lines</h2>
-          <p>Each line keeps its own copy of the text, price and hours. Changing your catalog later never changes this quote.</p>
+        <Card title="Lines" hint="Each one keeps its own text, price and hours: changing a service later never changes this quote.">
           {rows.length > 0 && (
             <ol className="qlines">
               {rows.map((r, i) => {
@@ -359,92 +313,55 @@ export function QuoteBuilder({
                 const h = sumHours(r.parts) * (r.qty || 0);
                 const disc = r.kind === 'discount';
                 const low = r.fromCents !== null && (cents === null || cents < r.fromCents);
+                const set = (patch: Partial<Row>) => setRow(r.key, patch);
                 return (
                   <li key={r.key} className={disc ? 'disc' : undefined}>
-                    <div className="qhead">
-                      <div className="f qn">
-                        <label htmlFor={`n-${r.key}`}>{disc ? 'Discount, with its reason' : 'Line'}</label>
-                        <input id={`n-${r.key}`} maxLength={120} value={r.nameEs} onChange={(e) => setRow(r.key, { nameEs: e.target.value })} placeholder={disc ? 'Descuento por segundo evento' : 'Nombre'} />
-                      </div>
-                      {!disc && (
-                        <div className="f qq">
-                          <label htmlFor={`q-${r.key}`}>Qty</label>
-                          <input id={`q-${r.key}`} type="number" min={0} step={r.unit === 'each' ? 1 : 0.5} value={r.qty} onChange={(e) => setRow(r.key, { qty: Math.max(0, Number(e.target.value) || 0) })} />
-                        </div>
-                      )}
-                      <div className="f qp">
-                        <label htmlFor={`p-${r.key}`}>{disc ? 'Amount ($)' : 'Price ($)'}</label>
-                        <input id={`p-${r.key}`} inputMode="decimal" value={r.price} onChange={(e) => setRow(r.key, { price: e.target.value })} placeholder={r.fromCents !== null ? `from ${money(r.fromCents)}` : '0'} aria-invalid={cents === null || low} />
-                      </div>
-                      <div className="qt">{cents === null ? '—' : `${disc ? '−' : ''}${formatUsd(Math.abs(lineTotal({ kind: r.kind, qty: disc ? 1 : r.qty, unitCents: cents })))}`}</div>
-                    </div>
-                    <div className="qsub">
-                      <span>
-                        {disc ? 'Shown as its own line, so the full value stays on the page.' : h > 0 ? `${formatHours(h, 'en')} h of work` : 'No hours'}
-                        {low && r.fromCents !== null && ` · Type the real price (from ${formatUsd(r.fromCents)}) and describe it below.`}
+                    <div className="qtop">
+                      <span className="small">
+                        {i + 1}. {disc ? 'Discount' : h > 0 ? `${formatHours(h, 'en')} h of work` : travelLinePlace(r.serviceId) ? 'Travel' : 'No hours'}
                       </span>
                       <span className="acts">
-                        <button type="button" className="pill sm" onClick={() => setRow(r.key, { open: !r.open })} aria-expanded={r.open}>
-                          {r.open ? 'Close text' : 'Edit text'}
-                        </button>
                         <button type="button" className="ib" aria-label="Move up" disabled={i === 0} onClick={() => move(r.key, -1)}>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 15l6-6 6 6" /></svg>
+                          <Up />
                         </button>
                         <button type="button" className="ib" aria-label="Move down" disabled={i === rows.length - 1} onClick={() => move(r.key, 1)}>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+                          <Down />
                         </button>
                         <button type="button" className="ib" aria-label="Remove line" onClick={() => (setRows((rs) => rs.filter((x) => x.key !== r.key)), touch())}>
-                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                          <IconClose />
                         </button>
                       </span>
                     </div>
+                    <Both label={disc ? 'Reason' : 'Name'} maxLength={120} placeholder={disc ? 'Descuento por segundo evento' : 'Nombre'} v={{ es: r.nameEs, en: r.nameEn }} on={(v) => set({ nameEs: v.es, nameEn: v.en })} />
+                    <div className="qnums">
+                      <Text
+                        label={disc ? 'Amount' : 'Price'}
+                        prefix="$"
+                        inputMode="decimal"
+                        value={r.price}
+                        onChange={(price) => set({ price })}
+                        placeholder={r.fromCents !== null ? `from ${money(r.fromCents)}` : '0'}
+                        bad={low ? `From ${formatUsd(r.fromCents!)}: type the real price.` : cents === null && 'Write a number.'}
+                      />
+                      {!disc && <Num label="Quantity" step={r.unit === 'each' ? 1 : 0.5} value={r.qty} onChange={(n) => set({ qty: n ?? 0 })} />}
+                      <button type="button" className="copy" onClick={() => set({ open: !r.open })} aria-expanded={r.open}>
+                        {r.open ? 'Close text' : 'Edit text'}
+                      </button>
+                      <output>{cents === null ? '—' : `${disc ? '−' : ''}${formatUsd(Math.abs(lineTotal({ kind: r.kind, qty: disc ? 1 : r.qty, unitCents: cents })))}`}</output>
+                    </div>
                     {r.open && (
-                      <div className="bi qtext">
-                        <div className="f">
-                          <label htmlFor={`ne-${r.key}`}>
-                            <b className="en">EN</b> {disc ? 'Reason' : 'Name'}
-                          </label>
-                          <input id={`ne-${r.key}`} maxLength={120} value={r.nameEn} onChange={(e) => setRow(r.key, { nameEn: e.target.value })} placeholder="Falls back to Spanish" />
-                        </div>
-                        <div />
-                        <div className="f">
-                          <label htmlFor={`de-${r.key}`}>
-                            <b>ES</b> Description
-                          </label>
-                          <textarea id={`de-${r.key}`} rows={2} maxLength={600} value={r.descEs} onChange={(e) => setRow(r.key, { descEs: e.target.value })} />
-                        </div>
-                        <div className="f">
-                          <label htmlFor={`dn-${r.key}`}>
-                            <b className="en">EN</b> Description
-                          </label>
-                          <textarea id={`dn-${r.key}`} rows={2} maxLength={600} value={r.descEn} onChange={(e) => setRow(r.key, { descEn: e.target.value })} />
-                        </div>
-                        {!disc && (
-                          <>
-                            <div className="f">
-                              <label htmlFor={`ie-${r.key}`}>
-                                <b>ES</b> Includes, one per line
-                              </label>
-                              <textarea id={`ie-${r.key}`} rows={3} maxLength={1500} value={r.includesEs} onChange={(e) => setRow(r.key, { includesEs: e.target.value })} />
-                            </div>
-                            <div className="f">
-                              <label htmlFor={`in-${r.key}`}>
-                                <b className="en">EN</b> Includes, one per line
-                              </label>
-                              <textarea id={`in-${r.key}`} rows={3} maxLength={1500} value={r.includesEn} onChange={(e) => setRow(r.key, { includesEn: e.target.value })} />
-                            </div>
-                          </>
-                        )}
-                      </div>
+                      <>
+                        <Both label="Description" area maxLength={600} v={{ es: r.descEs, en: r.descEn }} on={(v) => set({ descEs: v.es, descEn: v.en })} />
+                        {!disc && <Both label="What it includes" hint="One thing on each line." area maxLength={1500} v={{ es: r.includesEs, en: r.includesEn }} on={(v) => set({ includesEs: v.es, includesEn: v.en })} />}
+                      </>
                     )}
                   </li>
                 );
               })}
             </ol>
           )}
-          <div className="f">
-            <label htmlFor="qadd">Add a line</label>
-            <select id="qadd" value={pick} onChange={(e) => add(e.target.value)}>
+          <Fields>
+            <Pick wide id="qadd" label="Add a line" value={pick} onChange={add}>
               <option value="">Choose a service…</option>
               {SERVICE_GROUPS.map((g) => {
                 const list = services.filter((s) => s.group === g.id);
@@ -463,21 +380,21 @@ export function QuoteBuilder({
                 <option value="__custom">A line of my own</option>
                 <option value="__discount">A discount, with its reason</option>
               </optgroup>
-            </select>
-          </div>
-        </section>
+            </Pick>
+          </Fields>
+        </Card>
 
-        <section className="step">
-          <h2>A note to the client</h2>
-          <p>Optional, shown at the top of the quote. Write it in {L === 'en' ? 'English' : 'Spanish'}.</p>
-          <div className="f">
-            <textarea id="qmsg" aria-label="Note to the client" maxLength={2000} value={ev.message} onChange={(e) => setE({ message: e.target.value })} />
-          </div>
-        </section>
+        <Card title="Terms and note">
+          <Fields>
+            <Text label="Valid until" type="date" hint={`${costs.validityDays} days by default.`} value={ev.validUntil} onChange={(validUntil) => setE({ validUntil })} />
+            <Num label="Deposit that holds the date" suffix="%" max={100} step={5} value={ev.depositPercent} onChange={(n) => setE({ depositPercent: n ?? 0 })} />
+            <Area label="Note to the client" hint={`Optional, at the top of the quote. Write it in ${L === 'en' ? 'English' : 'Spanish'}.`} maxLength={2000} value={ev.message} onChange={(message) => setE({ message })} />
+          </Fields>
+        </Card>
       </div>
 
       <aside className="side">
-        <div className="panel dark">
+        <section className="card dark">
           <dl className="tot">
             {totals.discount > 0 && (
               <>
@@ -504,25 +421,19 @@ export function QuoteBuilder({
               <dd>{formatUsd(totals.balance)}</dd>
             </div>
           </dl>
-          <p className="small">USD, without IVA.</p>
-        </div>
+          <p className="small">In US dollars, without IVA.</p>
+        </section>
 
-        {error && (
-          <p className="err" role="alert">
-            {error}
-          </p>
-        )}
-        {saved.id && !dirty && <p className="small savedline">All changes saved</p>}
+        {!dirty && <Wrong>{error}</Wrong>}
 
         {saved.id && saved.token && (
-          <div className="panel">
-            <h2>Send</h2>
+          <Card title="Send">
             <p className="small">
               {expired ? 'Expired. Move “Valid until” forward and save to send it again.' : STATUS[saved.status]}
               {saved.sentAt && ` · last sent ${fmt(saved.sentAt)}`}
               {saved.openedAt && ` · opened ${fmt(saved.openedAt)}${saved.openCount > 1 ? `, ${saved.openCount} times` : ''}`}
             </p>
-            {dirty && <p className="hint bad">Save your changes before sending.</p>}
+            {dirty && <p className="fhint bad">Save your changes before sending.</p>}
             <input className="bsearch" readOnly value={url} aria-label="Private link" onFocus={(e) => e.currentTarget.select()} />
             <div className="acts">
               <a
@@ -550,13 +461,11 @@ export function QuoteBuilder({
             </div>
             {isLocalUrl(siteUrl) && <p className="small">This site has no public address yet, so the email goes with the PDF but without a link.</p>}
             {mailing && <MailComposer target={{ kind: 'quote', id: saved.id }} to={client.email.trim()} onClose={() => setMailing(false)} onSent={emailed} />}
-          </div>
+          </Card>
         )}
 
         {saved.id && (
-          <div className="panel">
-            <h2>Answer</h2>
-            <p className="small">The client can accept on their link. If they answer by WhatsApp, mark it here.</p>
+          <Card title="Answer" hint="The client can accept on their link. If they answer by WhatsApp, mark it here.">
             <div className="acts">
               {saved.status !== 'accepted' && (
                 <button className="pill" disabled={pending} onClick={() => status('accepted')}>
@@ -574,10 +483,9 @@ export function QuoteBuilder({
                 </button>
               )}
             </div>
-          </div>
+          </Card>
         )}
-        <div className="panel dark">
-          <h2>Only you see this</h2>
+        <Card dark title="Only you see this">
           {allParts.length ? (
             <table className="hours">
               <tbody>
@@ -620,29 +528,22 @@ export function QuoteBuilder({
               The client reads: “{L === 'en' ? `You see me for ${formatHours(onCamera, L)} hours; this job takes ${formatHours(hours, L)}.` : `Me ves ${formatHours(onCamera, L)} horas; este trabajo toma ${formatHours(hours, L)}.`}”
             </p>
           )}
-        </div>
+        </Card>
 
         {saved.id && (
-          <div className="panel">
-            <h2>Delete quote</h2>
-            <p className="small">The client’s link stops working.</p>
-            <div className="acts">
-              {confirmDel ? (
-                <>
-                  <button className="pill" onClick={del} disabled={pending}>
-                    Delete for good
-                  </button>
-                  <button className="pill quiet" onClick={() => setConfirmDel(false)}>
-                    Keep
-                  </button>
-                </>
-              ) : (
-                <button className="pill quiet" onClick={() => setConfirmDel(true)}>
+          <Card title="Delete quote" hint="The client’s link stops working.">
+            {confirmDel ? (
+              <Confirm yes="Delete it" pending={pending} onYes={del} onNo={() => setConfirmDel(false)}>
+                <p>This can’t be undone.</p>
+              </Confirm>
+            ) : (
+              <div className="acts">
+                <button type="button" className="pill quiet" onClick={() => setConfirmDel(true)}>
                   Delete
                 </button>
-              )}
-            </div>
-          </div>
+              </div>
+            )}
+          </Card>
         )}
       </aside>
       <SaveBar

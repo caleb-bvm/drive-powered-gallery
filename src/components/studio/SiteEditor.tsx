@@ -2,36 +2,90 @@
 
 import { useId, useMemo, useState, useTransition } from 'react';
 import { saveSite, uploadImage } from '@/app/studio/actions';
-import { slugify, type Bi, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
-import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
+import { slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
 import type { Category } from '@/lib/categories';
-import { useToast } from './Toast';
+import type { PagePhoto } from '@/lib/portfolio';
+import { ratioOf } from '@/lib/photo-rows';
+import { IconLeft, IconRight } from '@/components/icons';
+import { Both, Card, Dialog, Fields, Text } from './form';
+import { AddPhotos, Cut, FocusStage, HeroScreen, ShotGrid, small } from './photos';
 import { PortfolioPanel } from './PortfolioPanel';
 import { SaveBar } from './SaveBar';
-import type { PagePhoto } from '@/lib/portfolio';
-import { ratioVar } from '@/components/site/PhotoRows';
+import { SitePreview } from './SitePreview';
+import { useToast } from './Toast';
+import { moved } from './useSortable';
 
 const TABS = [
-  ['hero', 'Hero'],
+  ['hero', 'Home'],
   ['work', 'Selected work'],
   ['portfolio', 'Portfolio'],
   ['about', 'About'],
   ['contact', 'Contact'],
 ] as const;
-type Tab = (typeof TABS)[number][0];
+export type Tab = (typeof TABS)[number][0];
 
-const up = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6" /></svg>;
-const dn = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M6 10l6 6 6-6" /></svg>;
-const rm = <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>;
-
+/** How many pieces the home page shows. */
+const ON_HOME = 5;
+const EMPTY = { es: '', en: '' };
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
-const move = <T,>(arr: T[], i: number, d: number) => {
-  const a = [...arr];
-  const j = i + d;
-  if (j < 0 || j >= a.length) return a;
-  [a[i], a[j]] = [a[j], a[i]];
-  return a;
-};
+
+/** A photo in the window that edits it: replace it, take it out, go to the next one. */
+export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, onClose, children }: { title: string; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: (f: File) => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** how the site cuts it */ frames?: React.ReactNode; onClose: () => void; children?: React.ReactNode }) {
+  return (
+    <Dialog
+      title={title}
+      size="wide"
+      onClose={onClose}
+      foot={
+        <>
+          <div className="acts">
+            {onReplace && <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy} onFiles={(f) => onReplace(f[0])} />}
+            {onRemove && (
+              <button type="button" className="pill quiet" onClick={onRemove}>
+                {removeLabel}
+              </button>
+            )}
+          </div>
+          <div className="acts">
+            {onGo && at !== undefined && of !== undefined && of > 1 && (
+              <>
+                <button type="button" className="ib" aria-label="Previous photo" disabled={at === 0} onClick={() => onGo(at - 1)}>
+                  <IconLeft />
+                </button>
+                <span className="small t">
+                  {at + 1} of {of}
+                </span>
+                <button type="button" className="ib" aria-label="Next photo" disabled={at === of - 1} onClick={() => onGo(at + 1)}>
+                  <IconRight />
+                </button>
+              </>
+            )}
+            <button type="button" className="pill solid" onClick={onClose}>
+              Done
+            </button>
+          </div>
+        </>
+      }
+    >
+      <div className="framing">
+        <div className="stack">
+          {onFocus ? <FocusStage img={img} onFocus={onFocus} busy={!!busy} /> : <img className="whole" src={small(img, 1280)} alt="" />}
+          {onFocus && <p className="small">Press the face or the subject: that point always stays in view.</p>}
+        </div>
+        {frames && <div className="cuts">{frames}</div>}
+      </div>
+      {children}
+    </Dialog>
+  );
+}
+
+/** A frame with its name, inside the window of a photo. */
+export const Frame = ({ name, children }: { name: string; children: React.ReactNode }) => (
+  <figure>
+    {children}
+    <figcaption>{name}</figcaption>
+  </figure>
+);
 
 export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { initial: SiteContent; categories: Category[]; pagePhotos: PagePhoto[]; initialTab?: string }) {
   const [saved, setSaved] = useState(() => clone(initial));
@@ -40,8 +94,11 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
   const [toast, Toast] = useToast();
   const listId = useId();
   const [pending, start] = useTransition();
-  const [uploading, setUploading] = useState('');
+  /** What is uploading, and how far it is. */
+  const [up, setUp] = useState<{ key: string; text: string } | null>(null);
   const [error, setError] = useState('');
+  const [open, setOpen] = useState<number | null>(null);
+  const [slide, setSlide] = useState(0);
   const dirty = useMemo(() => JSON.stringify(c) !== JSON.stringify(saved), [c, saved]);
 
   const set = (fn: (d: SiteContent) => void) =>
@@ -51,17 +108,26 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
       return d;
     });
 
-  const upload = async (key: string, file: File | undefined, apply: (img: Img) => void) => {
-    if (!file) return;
-    setUploading(key);
+  const busy = (key: string) => (up?.key === key ? up.text : undefined);
+  // one after another; each one shows as soon as it is ready
+  const upload = async (key: string, files: File[], apply: (img: Img) => void) => {
+    if (up) return toast('Wait for the photos that are uploading');
     setError('');
-    const fd = new FormData();
-    fd.set('file', file);
-    const r = await uploadImage(fd);
-    setUploading('');
-    if (!r.ok) return setError(r.error);
-    apply(r.img);
-    toast('Image uploaded. Publish to put it live');
+    let done = 0;
+    let wrong = '';
+    for (const [i, file] of files.entries()) {
+      setUp({ key, text: files.length > 1 ? `Uploading ${i + 1} of ${files.length}…` : 'Uploading…' });
+      const fd = new FormData();
+      fd.set('file', file);
+      const r = await uploadImage(fd).catch(() => ({ ok: false as const, error: 'the upload was cut off' }));
+      if (r.ok) {
+        apply(r.img);
+        done++;
+      } else wrong = `${file.name}: ${r.error}`;
+    }
+    setUp(null);
+    if (wrong) setError(wrong);
+    if (done) toast(`${done === 1 ? 'Photo' : `${done} photos`} uploaded. Publish to put ${done === 1 ? 'it' : 'them'} live`);
   };
 
   const publish = () =>
@@ -69,174 +135,219 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
       setError('');
       const r = await saveSite(c);
       if (!r.ok) return setError(r.error);
-      // the server fills in series slugs
+      // the server fills in the addresses of the series
       const next = r.content ?? c;
       setSaved(clone(next));
       setC(clone(next));
       toast('Published. The site is updated');
     });
 
+  const go = (t: Tab) => (setTab(t), setOpen(null));
+  const slides = c.hero.slides;
+  const pieces = c.work.pieces;
+  const s = tab === 'hero' && open !== null ? slides[open] : undefined;
+  const w = tab === 'work' && open !== null ? pieces[open] : undefined;
+  const portrait = c.about.portrait;
+
   return (
     <>
       <div className="tabs">
         {TABS.map(([k, l]) => (
-          <button key={k} type="button" className={`tab lamp${tab === k ? ' on' : ''}`} aria-pressed={tab === k} onClick={() => setTab(k)}>
+          <button key={k} type="button" className={`tab lamp${tab === k ? ' on' : ''}`} aria-pressed={tab === k} onClick={() => go(k)}>
             {l}
           </button>
         ))}
       </div>
-      {error && <p className="err">{error}</p>}
-      <div className="editor">
-        {tab === 'hero' && (
-          <>
-            <section className="step">
-              <h2>Opening text</h2>
-              <p>Large title over the slideshow.</p>
-              <Pair label="Title" v={c.hero.title} on={(v) => set((d) => (d.hero.title = v))} />
-              <Pair label="Line under the title" area v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
-            </section>
-            <section className="step">
-              <h2>Slideshow</h2>
-              <p>Crossfades every 6 seconds, in this order. Photos always fill the screen: vertical ones share it side by side on computers, horizontal ones are stacked on phones. The site finds the faces or subject on its own; click a photo to move the dot if it picked the wrong spot.</p>
-              {c.hero.slides.map((s, i) => (
-                <div className="item" key={s.img.src + i}>
-                  <ImageSlot
-                    img={s.img}
-                    busy={uploading === `hero${i}`}
-                    onFile={(f) => upload(`hero${i}`, f, (img) => set((d) => (d.hero.slides[i].img = img)))}
-                    onFocus={(focus) => set((d) => (d.hero.slides[i].img.focus = focus))}
-                  />
-                  <Pair label="Caption" v={s.caption} on={(v) => set((d) => (d.hero.slides[i].caption = v))} />
-                  <Order i={i} n={c.hero.slides.length} onMove={(dd) => set((d) => (d.hero.slides = move(d.hero.slides, i, dd)))} onRemove={c.hero.slides.length > 1 ? () => set((d) => d.hero.slides.splice(i, 1)) : undefined} />
-                </div>
-              ))}
-              <div>
-                <label className="pill">
-                  {uploading === 'hero-new' ? 'Uploading…' : 'Add a slide'}
-                  <input type="file" accept="image/*" hidden onChange={(e) => upload('hero-new', e.target.files?.[0], (img) => set((d) => d.hero.slides.push({ img, caption: { es: '', en: '' } })))} />
-                </label>
-              </div>
-            </section>
-          </>
-        )}
+      <div className="cols">
+        <div className="cards">
+          {error && !dirty && (
+            <p className="err" role="alert">
+              {error}
+            </p>
+          )}
 
-        {tab === 'work' && (
-          <section className="step">
-            <h2>Selected work</h2>
-            <p>The first 5 pieces show on the home page, in rows that adapt to their proportions. Click a photo to choose what stays in view when it&apos;s cropped. Every piece and its series photos also go on the Portfolio.</p>
-            <Pair label="Line beside the heading on the home page" v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
-            {c.work.pieces.map((w, i) => (
-              <div className="item" key={w.img.src + i}>
-                <ImageSlot
-                  img={w.img}
-                  busy={uploading === `work${i}`}
-                  onFile={(f) => upload(`work${i}`, f, (img) => set((d) => (d.work.pieces[i].img = img)))}
-                  onFocus={(focus) => set((d) => (d.work.pieces[i].img.focus = focus))}
+          {tab === 'hero' && (
+            <>
+              <Card title="Words over the photos">
+                <Both label="Title" v={c.hero.title} on={(v) => set((d) => (d.hero.title = v))} />
+                <Both label="Line under the title" area v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
+              </Card>
+              <Card title="Slideshow" hint="Drag to change the order. Press a photo to frame it, caption it or replace it.">
+                <ShotGrid
+                  label="Slides, in order"
+                  captions
+                  shots={slides.map((x) => ({ id: x.img.src, src: small(x.img), name: x.caption.es || x.caption.en || 'No caption' }))}
+                  onMove={(from, to) => (set((d) => (d.hero.slides = moved(d.hero.slides, from, to))), setSlide(to))}
+                  onOpen={(i) => (setOpen(i), setSlide(i))}
+                  add={<AddPhotos label="Add photos" busy={busy('hero')} onFiles={(f) => upload('hero', f, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
                 />
-                <div className="stack">
-                  <Pair label="Title" v={w.title} on={(v) => set((d) => (d.work.pieces[i].title = v))} />
-                  <Pair label="Type and year" v={w.meta} list={listId} on={(v) => set((d) => (d.work.pieces[i].meta = v))} />
-                  <SeriesFields
-                    piece={w}
-                    busy={uploading === `series${i}`}
-                    onChange={(fn) => set((d) => fn(d.work.pieces[i]))}
-                    onFiles={async (files) => {
-                      for (const f of files) await upload(`series${i}`, f, (img) => set((d) => (d.work.pieces[i].photos = [...(d.work.pieces[i].photos ?? []), img])));
-                    }}
-                  />
-                </div>
-                <Order i={i} n={c.work.pieces.length} onMove={(dd) => set((d) => (d.work.pieces = move(d.work.pieces, i, dd)))} onRemove={c.work.pieces.length > 1 ? () => set((d) => d.work.pieces.splice(i, 1)) : undefined} />
-              </div>
-            ))}
-            <div>
-              <label className="pill">
-                {uploading === 'work-new' ? 'Uploading…' : 'Add a piece'}
-                <input
-                  type="file"
-                  accept="image/*"
-                  hidden
-                  onChange={(e) => upload('work-new', e.target.files?.[0], (img) => set((d) => d.work.pieces.push({ img, title: { es: '', en: '' }, meta: { es: '', en: '' } })))}
+                <p className="small">Photos always fill the screen. On a computer the upright ones share it side by side; on a phone the wide ones go one above the other.</p>
+              </Card>
+            </>
+          )}
+
+          {tab === 'work' && (
+            <>
+              <Card title="Words beside the heading">
+                <Both label="Line on the home page" v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
+              </Card>
+              <Card title="Pieces" hint={`The first ${ON_HOME} show on the home page. Every piece, with its series, is also on the portfolio. Drag to change the order; press one to edit it.`}>
+                <ShotGrid
+                  label="Pieces, in order"
+                  captions
+                  shots={pieces.map((x, i) => ({
+                    id: x.img.src,
+                    src: small(x.img),
+                    name: x.title.es || x.title.en || 'Untitled',
+                    note: x.photos?.length ? `${x.photos.length} photos in its series` : x.meta.es || x.meta.en,
+                    badge: i < ON_HOME ? 'Home' : undefined,
+                  }))}
+                  onMove={(from, to) => set((d) => (d.work.pieces = moved(d.work.pieces, from, to)))}
+                  onOpen={setOpen}
+                  add={<AddPhotos label="Add photos" busy={busy('work')} onFiles={(f) => upload('work', f, (img) => set((d) => d.work.pieces.push({ img, title: { ...EMPTY }, meta: { ...EMPTY } })))} />}
                 />
-              </label>
-            </div>
-          </section>
-        )}
+              </Card>
+            </>
+          )}
 
-        {tab === 'portfolio' && (
-          <PortfolioPanel
-            c={c}
-            set={set}
-            pagePhotos={pagePhotos}
-            busy={uploading === 'portfolio'}
-            onTab={setTab}
-            onFiles={async (files) => {
-              for (const f of files) await upload('portfolio', f, (img) => set((d) => d.portfolio.photos.push({ img, caption: { es: '', en: '' } })));
-            }}
-          />
-        )}
+          {tab === 'portfolio' && (
+            <PortfolioPanel
+              c={c}
+              set={set}
+              pagePhotos={pagePhotos}
+              busy={busy('portfolio')}
+              onTab={go}
+              onFiles={(files) => upload('portfolio', files, (img) => set((d) => d.portfolio.photos.push({ img, caption: { ...EMPTY } })))}
+              replacing={busy('replace')}
+              onReplace={(src, file) =>
+                upload('replace', [file], (img) =>
+                  set((d) => {
+                    const o = d.portfolio.photos.find((x) => x.img.src === src);
+                    if (o) o.img = img;
+                    d.portfolio.hidden = d.portfolio.hidden.map((x) => (x === src ? img.src : x));
+                    if (d.portfolio.lead === src) d.portfolio.lead = img.src;
+                  }),
+                )
+              }
+            />
+          )}
 
-        {tab === 'about' && (
-          <section className="step">
-            <h2>About</h2>
-            <p>Your photo and two short paragraphs.</p>
-            <div className="portrait">
-              <div className="ph" style={{ '--r': 0.8 } as React.CSSProperties}>{c.about.portrait ? <img src={c.about.portrait.src} alt="" style={{ objectPosition: focusPosition(c.about.portrait) }} /> : 'No photo yet'}</div>
-              <div className="stack">
-                <div className="acts">
-                <label className="pill">
-                  {uploading === 'portrait' ? 'Uploading…' : c.about.portrait ? 'Replace portrait' : 'Upload portrait'}
-                  <input type="file" accept="image/*" hidden onChange={(e) => upload('portrait', e.target.files?.[0], (img) => set((d) => (d.about.portrait = img)))} />
-                </label>
-                {c.about.portrait && (
-                  <button className="pill" onClick={() => set((d) => (d.about.portrait = null))}>
-                    Remove
-                  </button>
+          {tab === 'about' && (
+            <>
+              <Card title="Your portrait" hint={portrait ? 'Press your face in the photo, so it stays in view.' : 'Any proportion works.'}>
+                {portrait ? (
+                  <>
+                    <div className="framing">
+                      <FocusStage img={portrait} busy={!!busy('portrait')} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))} />
+                      <div className="cuts">
+                        <Frame name="On the site">
+                          <Cut img={portrait} ratio={0.8} />
+                        </Frame>
+                      </div>
+                    </div>
+                    <div className="acts">
+                      <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={(f) => upload('portrait', f, (img) => set((d) => (d.about.portrait = img)))} />
+                      <button type="button" className="pill quiet" onClick={() => set((d) => (d.about.portrait = null))}>
+                        Remove
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="shots">
+                    <AddPhotos multiple={false} label="Add your photo" busy={busy('portrait')} onFiles={(f) => upload('portrait', f, (img) => set((d) => (d.about.portrait = img)))} />
+                  </div>
                 )}
-                </div>
-                <p className="small">
-                  Any proportion works: it fills a 4:5 frame, centered on your face. It&apos;s resized for the web; the original stays with you.
-                </p>
-              </div>
-            </div>
-            <Pair label="Title" v={c.about.title} on={(v) => set((d) => (d.about.title = v))} />
-            <Pair label="First paragraph" area v={c.about.p1} on={(v) => set((d) => (d.about.p1 = v))} />
-            <Pair label="Second paragraph" area v={c.about.p2} on={(v) => set((d) => (d.about.p2 = v))} />
-          </section>
-        )}
+              </Card>
+              <Card title="Your words">
+                <Both label="Title" v={c.about.title} on={(v) => set((d) => (d.about.title = v))} />
+                <Both label="First paragraph" hint="Also on the home page." area v={c.about.p1} on={(v) => set((d) => (d.about.p1 = v))} />
+                <Both label="Second paragraph" hint="Only on the About page." area v={c.about.p2} on={(v) => set((d) => (d.about.p2 = v))} />
+              </Card>
+            </>
+          )}
 
-        {tab === 'contact' && (
-          <section className="step">
-            <h2>Contact</h2>
-            <p>Shown at the foot of every page. The Contact button opens WhatsApp with this phone number.</p>
-            <Pair label="Heading" v={c.contact.heading} on={(v) => set((d) => (d.contact.heading = v))} />
-            <div className="fgrid">
-              {(
-                [
-                  ['email', 'Email', 'email'],
-                  ['phone', 'Phone and WhatsApp', 'tel'],
-                  ['instagram', 'Instagram', 'text'],
-                  ['location', 'Based in', 'text'],
-                ] as const
-              ).map(([k, l, type]) => (
-                <div className="f" key={k}>
-                  <label htmlFor={`ct-${k}`}>{l}</label>
-                  <input id={`ct-${k}`} type={type} value={c.contact[k]} onChange={(e) => set((d) => (d.contact[k] = e.target.value))} />
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+          {tab === 'contact' && (
+            <Card title="Contact" hint="At the foot of every page.">
+              <Both label="Heading" v={c.contact.heading} on={(v) => set((d) => (d.contact.heading = v))} />
+              <Fields>
+                <Text label="Phone and WhatsApp" type="tel" value={c.contact.phone} hint="The Contact button writes to this number." onChange={(v) => set((d) => (d.contact.phone = v))} />
+                <Text label="Email" type="email" value={c.contact.email} onChange={(v) => set((d) => (d.contact.email = v))} />
+                <Text label="Instagram" value={c.contact.instagram} hint="With or without the @." onChange={(v) => set((d) => (d.contact.instagram = v))} />
+                <Text label="Based in" value={c.contact.location} onChange={(v) => set((d) => (d.contact.location = v))} />
+              </Fields>
+            </Card>
+          )}
+        </div>
+        <SitePreview c={c} tab={tab} pagePhotos={pagePhotos} slide={slide} onSlide={setSlide} />
       </div>
+
+      {s && open !== null && (
+        <PhotoDialog
+          title="Slide"
+          img={s.img}
+          at={open}
+          of={slides.length}
+          onGo={(i) => (setOpen(i), setSlide(i))}
+          busy={busy('replace')}
+          onClose={() => setOpen(null)}
+          onFocus={(f) => set((d) => (d.hero.slides[open].img.focus = f))}
+          onReplace={(file) => upload('replace', [file], (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; }))}
+          onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null), setSlide(0)) : undefined}
+          frames={
+            <>
+              <Frame name="Computer">
+                <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" />
+              </Frame>
+              <Frame name="Phone">
+                <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" />
+              </Frame>
+            </>
+          }
+        >
+          <Both label="Caption" v={s.caption} on={(v) => set((d) => (d.hero.slides[open].caption = v))} />
+        </PhotoDialog>
+      )}
+
+      {w && open !== null && (
+        <PhotoDialog
+          title="Piece"
+          img={w.img}
+          at={open}
+          of={pieces.length}
+          onGo={setOpen}
+          busy={busy('replace')}
+          onClose={() => setOpen(null)}
+          onFocus={(f) => set((d) => (d.work.pieces[open].img.focus = f))}
+          onReplace={(file) => upload('replace', [file], (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.img = img; }))}
+          onRemove={pieces.length > 1 ? () => (set((d) => d.work.pieces.splice(open, 1)), setOpen(null)) : undefined}
+          removeLabel={w.photos?.length ? 'Remove with its series' : 'Remove'}
+          frames={
+            <Frame name="When it is cut">
+              <Cut img={w.img} ratio={ratioOf(w.img) >= 1 ? 1 : 1.2} />
+            </Frame>
+          }
+        >
+          <Both label="Title" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
+          <Both label="Type and year" v={w.meta} list={listId} on={(v) => set((d) => (d.work.pieces[open].meta = v))} />
+          <SeriesFields
+            key={w.img.src}
+            piece={w}
+            busy={busy(`series-${w.img.src}`)}
+            onChange={(fn) => set((d) => fn(d.work.pieces[open]))}
+            onFiles={(files) => upload(`series-${w.img.src}`, files, (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.photos = [...(x.photos ?? []), img]; }))}
+          />
+        </PhotoDialog>
+      )}
 
       <SaveBar
         error={error}
         dirty={dirty}
         pending={pending}
-        canSave={!uploading}
+        canSave={!up}
         onSave={publish}
-        onDiscard={() => (setC(clone(saved)), toast('Changes discarded'))}
+        onDiscard={() => (setC(clone(saved)), setOpen(null), setSlide(0), setError(''), toast('Changes discarded'))}
         label="Publish"
-        note="Unsaved changes. Publish puts them on the site."
+        note={up?.text ?? 'Not on the site yet'}
       />
       {(['es', 'en'] as const).map((lang) => (
         <datalist key={lang} id={`${listId}-${lang}`}>
@@ -250,128 +361,27 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
   );
 }
 
-export function Pair({ label, v, on, area, list }: { label: string; v: Bi; on: (v: Bi) => void; area?: boolean; list?: string }) {
-  const uid = useId();
-  const field = (lang: 'es' | 'en') => {
-    const id = `${uid}-${lang}`;
-    const props = {
-      id,
-      value: v[lang],
-      placeholder: lang === 'en' ? 'Falls back to Spanish' : '',
-      onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => on({ ...v, [lang]: e.target.value }),
-    };
-    return (
-      <div className="f">
-        <label htmlFor={id}>
-          <b className={lang === 'en' ? 'en' : undefined}>{lang.toUpperCase()}</b>
-          {label}
-        </label>
-        {area ? <textarea {...props} /> : <input {...props} list={list ? `${list}-${lang}` : undefined} />}
-      </div>
-    );
-  };
-  return (
-    <div className="bi">
-      {field('es')}
-      {field('en')}
-    </div>
-  );
-}
-
-function ImageSlot({ img, busy, onFile, onFocus }: { img: Img; busy: boolean; onFile: (f: File | undefined) => void; onFocus: (f: Focus) => void }) {
-  const f = img.focus ?? { x: 50, y: 50 };
-  const pick = (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (!e.detail) return; // keyboard presses have no position
-    const r = e.currentTarget.getBoundingClientRect();
-    onFocus({ x: Math.round(((e.clientX - r.left) / r.width) * 100), y: Math.round(((e.clientY - r.top) / r.height) * 100) });
-  };
-  return (
-    <div className="slot">
-      <button type="button" className="im" style={ratioVar(img)} onClick={pick} title="Click what must stay in view" aria-label="Choose what stays in view">
-        <img src={isMediaSrc(img.src) ? mediaUrl(img.src, 640) : img.src} alt="" style={{ opacity: busy ? 0.3 : 1 }} />
-        <span className="dot" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
-      </button>
-      <label className="pill sm">
-        {busy ? 'Uploading…' : 'Replace photo'}
-        <input type="file" accept="image/*" hidden onChange={(e) => onFile(e.target.files?.[0])} />
-      </label>
-    </div>
-  );
-}
-
-/** The piece's own page: address, one-line intro and the series photos. Without photos the piece stays a plain picture. */
-function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy: boolean; onChange: (fn: (p: Piece) => void) => void; onFiles: (files: File[]) => Promise<void> }) {
-  const uid = useId();
+/** The page of a piece: its photos, address and line. Without photos the piece stays a picture that doesn't open. */
+function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy?: string; onChange: (fn: (p: Piece) => void) => void; onFiles: (files: File[]) => void }) {
   const photos = piece.photos ?? [];
   const auto = slugify(piece.title.es || piece.title.en);
   return (
-    <details className="series" open={photos.length > 0 || undefined}>
-      <summary>
-        Series page <span className="small">{photos.length ? `${photos.length} photo${photos.length === 1 ? '' : 's'}, opens at /obra/${piece.slug || auto}` : 'add photos to make this piece clickable'}</span>
-      </summary>
-      <div className="f">
-        <label htmlFor={`${uid}-slug`}>Address</label>
-        <input
-          id={`${uid}-slug`}
-          value={piece.slug ?? ''}
-          placeholder={auto || 'from the title'}
-          onChange={(e) => onChange((p) => (p.slug = e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-')))}
-        />
-      </div>
-      <Pair label="One line under the title" v={piece.intro ?? { es: '', en: '' }} on={(v) => onChange((p) => (p.intro = v))} />
+    <section className="group">
+      <h3>Its series</h3>
+      <p className="small">{photos.length ? 'The piece opens a page with these photos, in this order.' : 'Add photos and the piece opens a page of its own.'}</p>
+      <ShotGrid
+        label="Photos of the series, in order"
+        shots={photos.map((img, i) => ({ id: img.src, src: small(img), name: `Photo ${i + 1}` }))}
+        onMove={(from, to) => onChange((p) => (p.photos = moved(p.photos ?? [], from, to)))}
+        onRemove={(i) => onChange((p) => p.photos?.splice(i, 1))}
+        add={<AddPhotos label="Add photos" busy={busy} onFiles={onFiles} />}
+      />
       {photos.length > 0 && (
-        <ul className="sphotos">
-          {photos.map((img, j) => (
-            <li key={img.src + j}>
-              <img src={isMediaSrc(img.src) ? mediaUrl(img.src, 640) : img.src} alt="" />
-              <span className="ord">
-                <button className="ib" disabled={j === 0} aria-label="Move earlier" onClick={() => onChange((p) => (p.photos = move(p.photos ?? [], j, -1)))}>
-                  {up}
-                </button>
-                <button className="ib" disabled={j === photos.length - 1} aria-label="Move later" onClick={() => onChange((p) => (p.photos = move(p.photos ?? [], j, 1)))}>
-                  {dn}
-                </button>
-                <button className="ib" aria-label="Remove photo" onClick={() => onChange((p) => p.photos?.splice(j, 1))}>
-                  {rm}
-                </button>
-              </span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <Both label="Line under the title" v={piece.intro ?? EMPTY} on={(v) => onChange((p) => (p.intro = v))} />
+          <Text label="Address" prefix="/obra/" value={piece.slug ?? ''} placeholder={auto || 'from-the-title'} hint="Empty: made from the title." onChange={(v) => onChange((p) => (p.slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
+        </>
       )}
-      <label className="pill sm">
-        {busy ? 'Uploading…' : 'Add series photos'}
-        <input
-          type="file"
-          accept="image/*"
-          multiple
-          hidden
-          onChange={(e) => {
-            const files = [...(e.target.files ?? [])];
-            e.target.value = '';
-            void onFiles(files);
-          }}
-        />
-      </label>
-      <p className="small">Shown in this order, in rows that fill the page. Any proportion works.</p>
-    </details>
-  );
-}
-
-function Order({ i, n, onMove, onRemove }: { i: number; n: number; onMove: (d: number) => void; onRemove?: () => void }) {
-  return (
-    <div className="ord">
-      <button className="ib" disabled={i === 0} aria-label="Move up" onClick={() => onMove(-1)}>
-        {up}
-      </button>
-      <button className="ib" disabled={i === n - 1} aria-label="Move down" onClick={() => onMove(1)}>
-        {dn}
-      </button>
-      {onRemove && (
-        <button className="ib" aria-label="Remove" onClick={onRemove}>
-          {rm}
-        </button>
-      )}
-    </div>
+    </section>
   );
 }

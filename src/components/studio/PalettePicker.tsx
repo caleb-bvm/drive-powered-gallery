@@ -4,6 +4,7 @@ import { useEffect, useId, useState, useTransition } from 'react';
 import { keepPalette, removePalette } from '@/app/studio/actions';
 import { NameMark } from '@/components/site/retro/NameMark';
 import type { HeaderId } from '@/lib/gallery-look';
+import { Field, Fields, Wrong } from './form';
 import { adjusted, cleanHex, PRESETS, samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
 
 const PARTS: { key: keyof Palette; name: string; hint: string }[] = [
@@ -30,9 +31,8 @@ function ColourField({ name, hint, value, onChange }: { name: string; hint: stri
   useEffect(() => setText((t) => (cleanHex(t) === value ? t : value)), [value]);
   const bad = !cleanHex(text);
   return (
-    <div className="f colour">
-      <label htmlFor={id}>{name}</label>
-      <div>
+    <Field id={id} label={name} hint={hint} bad={bad && 'Write it like #a84a62'}>
+      <div className="colour">
         <input type="color" value={value} aria-label={`Choose: ${name}`} onChange={(e) => onChange(e.target.value)} />
         <input
           id={id}
@@ -54,8 +54,7 @@ function ColourField({ name, hint, value, onChange }: { name: string; hint: stri
           }}
         />
       </div>
-      <span className="fhint">{bad ? 'Write it like #a84a62' : hint}</span>
-    </div>
+    </Field>
   );
 }
 
@@ -118,22 +117,21 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
   );
 
   return (
-    <div className="stack">
+    <div className="looks">
       {list('Palettes', PRESETS, false)}
       {mine.length > 0 && list('My palettes', mine, true)}
-      <div className="colours">
+      <Fields>
         {PARTS.map((p) => (
           <ColourField key={p.key} name={p.name} hint={p.hint} value={value[p.key]} onChange={(c) => onChange({ ...value, [p.key]: c })} />
         ))}
-      </div>
+      </Fields>
       {notes.map((n) => (
         <p key={n} className="small">
           {n}
         </p>
       ))}
       {(!known || own) && (
-        <div className="f">
-          <label htmlFor={nameId}>{own ? 'Name of this palette' : 'Save these colours to use them again (optional)'}</label>
+        <Field id={nameId} label={own ? 'Name of this palette' : 'Save these colours to use them again, optional'}>
           <div className="palsave">
             <input
               id={nameId}
@@ -167,12 +165,8 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
               </button>
             )}
           </div>
-          {error && (
-            <p className="err" role="alert">
-              {error}
-            </p>
-          )}
-        </div>
+          <Wrong>{error}</Wrong>
+        </Field>
       )}
     </div>
   );
@@ -181,7 +175,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
 const STAR = 'M50 0 52.5 44 69 31 56 47.5 100 50 56 52.5 69 69 52.5 56 50 100 47.5 56 31 69 44 52.5 0 50 44 47.5 31 31 47.5 44Z';
 
 /** The gallery in small, with the very tones its page will use. */
-export function PalettePreview({ colors, name, photo, header, icon }: { colors: Palette; name: string; photo?: string; header: HeaderId; icon: React.ReactNode }) {
+export function PalettePreview({ colors, name, photo, header, icon, line }: { colors: Palette; name: string; photo?: string; header: HeaderId; icon: React.ReactNode; /** What goes under the name. With it, the cover is behind the name and the phone is left out. */ line?: string }) {
   const star = (
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <path d={STAR} fill="currentColor" />
@@ -195,13 +189,13 @@ export function PalettePreview({ colors, name, photo, header, icon }: { colors: 
         <span>{title}</span>
       </div>
       <div className="mini" style={themeVars(colors) as React.CSSProperties}>
-        <div className="mhead">
+        <div className={`mhead${line && photo ? ' lit' : ''}`} style={line && photo ? ({ '--cover': `url(${photo})` } as React.CSSProperties) : undefined}>
           <b className="mname">
             {title}
             {/* a new key plays the new choice */}
             <NameMark key={header} kind={header} />
           </b>
-          <small>The event, its place and its date</small>
+          <small>{line ?? 'The event, its place and its date'}</small>
           <span className="mbtns">
             <span>Show</span>
             <span className="on">Download</span>
@@ -227,10 +221,12 @@ export function PalettePreview({ colors, name, photo, header, icon }: { colors: 
           <b>Chapter</b>
         </div>
       </div>
-      <div className="mphone">
-        {icon}
-        <span>The browser tab is above; this is its shortcut on a phone.</span>
-      </div>
+      {!line && (
+        <div className="mphone">
+          {icon}
+          <span>The browser tab is above; this is its shortcut on a phone.</span>
+        </div>
+      )}
     </div>
   );
 }

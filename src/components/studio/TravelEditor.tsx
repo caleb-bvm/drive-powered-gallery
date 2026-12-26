@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { updateTravel } from '@/app/studio/sales-actions';
 import { parseUsd } from '@/lib/pricing';
 import { BY_DEPARTMENT, MUNICIPALITIES, type TravelSettings } from '@/lib/travel';
+import { Card } from './form';
 import { useToast } from './Toast';
 import { SaveBar } from './SaveBar';
 
@@ -38,10 +39,8 @@ export function TravelEditor({ initial }: { initial: TravelSettings }) {
     });
 
   return (
-    <div className="travelpage">
-      <section className="step">
-        <h2>Fares</h2>
-        <p>Every service pays the same fare. Write 0 where travel is free.</p>
+    <div className="cards">
+      <Card title="Fares" hint="Every service pays the same fare. Write 0 where travel is free.">
         <div className="fares">
           {BY_DEPARTMENT.map((dept) => (
             <table key={dept.name} className="faretable">
@@ -56,8 +55,10 @@ export function TravelEditor({ initial }: { initial: TravelSettings }) {
                         {cents === 0 && <span className="small"> · free</span>}
                       </th>
                       <td>
-                        ${' '}
-                        <input className={cents === 0 ? 'free' : undefined} inputMode="decimal" aria-label={`Fare for ${name}`} value={d[id]} aria-invalid={cents === null} onFocus={(e) => e.currentTarget.select()} onChange={(e) => set(id, e.target.value)} />
+                        <span className={`affix${cents === 0 ? ' free' : ''}`}>
+                          <span aria-hidden="true">$</span>
+                          <input inputMode="decimal" aria-label={`Fare for ${name}`} value={d[id]} aria-invalid={cents === null} onFocus={(e) => e.currentTarget.select()} onChange={(e) => set(id, e.target.value)} />
+                        </span>
                       </td>
                     </tr>
                   );
@@ -66,7 +67,7 @@ export function TravelEditor({ initial }: { initial: TravelSettings }) {
             </table>
           ))}
         </div>
-      </section>
+      </Card>
       <SaveBar error={error} dirty={dirty} pending={pending} onSave={save} onDiscard={() => (setD(toDraft(saved)), setError(''))} />
       {Toast}
     </div>

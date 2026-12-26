@@ -4,8 +4,8 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createCategory, removeCategory, updateCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
+import { Both, Card, Confirm, Dialog, Wrong } from './form';
 import { useToast } from './Toast';
-import { useUnsavedGuard } from './SaveBar';
 
 const used = (n: number) => (n ? `${n} album${n === 1 ? '' : 's'}` : 'Not used yet');
 
@@ -14,37 +14,32 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
   const [list, setList] = useState(initial);
-  const [es, setEs] = useState('');
-  const [en, setEn] = useState('');
   const [error, setError] = useState('');
+  /** The category in the window: a new one has no id. */
   const [editing, setEditing] = useState<{ id: string; es: string; en: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
 
-  const was = editing && list.find((x) => x.id === editing.id);
-  const editChanged = !!editing && (!was || was.es !== editing.es || was.en !== editing.en);
-  useUnsavedGuard(editChanged || !!es.trim() || !!en.trim(), editing ? () => save() : undefined);
-
-  const add = () =>
-    start(async () => {
-      setError('');
-      const r = await createCategory(es, en);
-      if (!r.ok) return setError(r.error);
-      setList((l) => [...l, r.category]);
-      setEs('');
-      setEn('');
-      toast(`Added "${r.category.es}"`);
-      router.refresh();
-    });
+  const was = editing && (list.find((x) => x.id === editing.id) ?? { es: '', en: '' });
+  const changed = !!editing && !!was && (was.es !== editing.es || was.en !== editing.en);
+  const edit = (c: { id: string; es: string; en: string }) => (setConfirmDel(null), setError(''), setEditing({ id: c.id, es: c.es, en: c.en }));
 
   const save = () =>
-    editing &&
+    editing?.es.trim() &&
     start(async () => {
       setError('');
-      const r = await updateCategory(editing.id, editing.es, editing.en);
-      if (!r.ok) return setError(r.error);
-      setList((l) => l.map((x) => (x.id === editing.id ? { ...x, es: editing.es.trim(), en: editing.en.trim() } : x)));
+      const { id, es, en } = editing;
+      if (id) {
+        const r = await updateCategory(id, es, en);
+        if (!r.ok) return setError(r.error);
+        setList((l) => l.map((x) => (x.id === id ? { ...x, es: es.trim(), en: en.trim() } : x)));
+        toast('Saved');
+      } else {
+        const r = await createCategory(es, en);
+        if (!r.ok) return setError(r.error);
+        setList((l) => [...l, r.category]);
+        toast(`Added "${r.category.es}"`);
+      }
       setEditing(null);
-      toast('Saved');
       router.refresh();
     });
 
@@ -60,113 +55,46 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
     });
 
   return (
-    <div className="cats">
-      <section className="step">
-        <h2>Add a category</h2>
-        <p>Spanish is the main name. Leave English empty and it falls back to Spanish.</p>
-        <form
-          className="fgrid"
-          onSubmit={(e) => {
-            e.preventDefault();
-            add();
-          }}
-        >
-          <div className="f">
-            <label htmlFor="ces">
-              <b>ES</b> Name
-            </label>
-            <input id="ces" placeholder="Fotografía de autos clásicos" maxLength={40} value={es} onChange={(e) => setEs(e.target.value)} />
-          </div>
-          <div className="f">
-            <label htmlFor="cen">
-              <b className="en">EN</b> Name
-            </label>
-            <input id="cen" placeholder="Falls back to Spanish" maxLength={40} value={en} onChange={(e) => setEn(e.target.value)} />
-          </div>
-          <div className="f wide">
-            <div>
-              <button className="pill solid" type="submit" disabled={pending || !es.trim()}>
-                Add category
-              </button>
-            </div>
-          </div>
-        </form>
-        {error && (
-          <p className="hint bad" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
-
-      <section className="step">
-        <h2>My categories</h2>
-        <p>{list.length ? 'Yours to rename or remove. A category in use by an album cannot be removed.' : 'Nothing added yet. New ones show up here and in every album dropdown.'}</p>
+    <div className="cards">
+      <Card
+        title="My categories"
+        hint={list.length ? 'One in use by an album can be renamed, but not removed.' : 'None yet. New ones show up here and in the list of every album.'}
+        aside={
+          <button type="button" className="pill solid" onClick={() => edit({ id: '', es: '', en: '' })}>
+            New category
+          </button>
+        }
+      >
+        {!editing && <Wrong>{error}</Wrong>}
         {list.length > 0 && (
           <ul className="catlist">
-            {list.map((c) =>
-              editing?.id === c.id ? (
-                <li key={c.id} className="editing">
-                  <div className="fgrid">
-                    <div className="f">
-                      <label htmlFor={`e-es-${c.id}`}>
-                        <b>ES</b> Name
-                      </label>
-                      <input id={`e-es-${c.id}`} maxLength={40} value={editing.es} onChange={(e) => setEditing({ ...editing, es: e.target.value })} autoFocus />
-                    </div>
-                    <div className="f">
-                      <label htmlFor={`e-en-${c.id}`}>
-                        <b className="en">EN</b> Name
-                      </label>
-                      <input id={`e-en-${c.id}`} maxLength={40} value={editing.en} placeholder="Falls back to Spanish" onChange={(e) => setEditing({ ...editing, en: e.target.value })} />
-                    </div>
-                  </div>
-                  <div className="acts">
-                    <button className="pill solid" onClick={save} disabled={pending || !editing.es.trim()}>
-                      Save
-                    </button>
-                    <button className="pill quiet" onClick={() => setEditing(null)}>
-                      Cancel
-                    </button>
-                  </div>
-                </li>
-              ) : (
-                <li key={c.id}>
-                  <div>
-                    <b>{c.es}</b>
-                    <span>{c.en || 'No English name'}</span>
-                  </div>
-                  <small>{used(usage[c.id] ?? 0)}</small>
-                  <div className="acts">
-                    {confirmDel === c.id ? (
-                      <>
-                        <button className="pill solid" onClick={() => del(c.id)} disabled={pending}>
-                          Remove
-                        </button>
-                        <button className="pill quiet" onClick={() => setConfirmDel(null)}>
-                          Keep
-                        </button>
-                      </>
-                    ) : (
-                      <>
-                        <button className="pill" onClick={() => (setConfirmDel(null), setEditing({ id: c.id, es: c.es, en: c.en }))}>
-                          Rename
-                        </button>
-                        <button className="pill quiet" onClick={() => setConfirmDel(c.id)} disabled={!!usage[c.id]} title={usage[c.id] ? 'In use by an album' : undefined}>
-                          Remove
-                        </button>
-                      </>
-                    )}
-                  </div>
-                </li>
-              ),
-            )}
+            {list.map((c) => (
+              <li key={c.id}>
+                <div>
+                  <b>{c.es}</b>
+                  <span>{c.en || 'No English name'}</span>
+                </div>
+                <small>{used(usage[c.id] ?? 0)}</small>
+                <div className="acts">
+                  <button type="button" className="copy" onClick={() => edit(c)}>
+                    Rename
+                  </button>
+                  <button type="button" className="copy quiet" onClick={() => setConfirmDel(c.id)} disabled={!!usage[c.id]} title={usage[c.id] ? 'In use by an album' : undefined}>
+                    Remove
+                  </button>
+                </div>
+                {confirmDel === c.id && (
+                  <Confirm yes="Remove it" pending={pending} onYes={() => del(c.id)} onNo={() => setConfirmDel(null)}>
+                    <p>It leaves the list of categories.</p>
+                  </Confirm>
+                )}
+              </li>
+            ))}
           </ul>
         )}
-      </section>
+      </Card>
 
-      <section className="step">
-        <h2>Built in</h2>
-        <p>{builtin.length} categories that come with the site. Numbers show how many albums use each.</p>
+      <Card title="Built in" hint={`${builtin.length} categories that come with the site. A number says how many albums use one.`}>
         {groupCategories(builtin).map((g) => (
           <div key={g.id} className="chaps">
             <span className="lbl">{g.en}</span>
@@ -178,7 +106,27 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
             ))}
           </div>
         ))}
-      </section>
+      </Card>
+
+      {editing && (
+        <Dialog
+          title={editing.id ? 'Rename category' : 'New category'}
+          dirty={changed}
+          onSave={save}
+          onClose={() => setEditing(null)}
+          foot={
+            <>
+              <span className="small">{changed ? 'Unsaved' : ''}</span>
+              <button type="button" className="pill solid" onClick={save} disabled={pending || !changed || !editing.es.trim()}>
+                {pending ? 'Saving…' : editing.id ? 'Save' : 'Add category'}
+              </button>
+            </>
+          }
+        >
+          <Both label="Name" maxLength={40} placeholder="Autos clásicos" v={editing} on={(v) => setEditing({ ...editing, ...v })} />
+          <Wrong>{error}</Wrong>
+        </Dialog>
+      )}
       {Toast}
     </div>
   );

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { updateCosts } from '@/app/studio/sales-actions';
 import { formatHours, formatUsd, parseUsd, suggestedCents, sumHours, workParts, type CostSettings } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
+import { Card, Fields, Num, Switch, Text } from './form';
 import { useToast } from './Toast';
 import { SaveBar } from './SaveBar';
 
@@ -20,7 +21,7 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
   const hourCents = parseUsd(hour);
   const live: CostSettings = { ...c, hourCents: hourCents ?? c.hourCents };
 
-  const num = (k: keyof CostSettings) => (e: React.ChangeEvent<HTMLInputElement>) => setC((x) => ({ ...x, [k]: e.target.value === '' ? 0 : Number(e.target.value) }));
+  const num = (k: 'photosPerHour' | 'editSeconds' | 'retouchSeconds' | 'selectRatio' | 'depositPercent' | 'validityDays') => ({ value: c[k], onChange: (n: number | null) => setC((x) => ({ ...x, [k]: n ?? 0 })) });
 
   const save = () =>
     start(async () => {
@@ -37,65 +38,28 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
 
   return (
     <div className="cols">
-      <div>
-        <section className="step">
-          <h2>Your time</h2>
-          <p>Every price is hours of work × the value of your hour, rounded.</p>
-          <div className="fgrid">
-            <div className="f">
-              <label htmlFor="chour">Value of your hour ($)</label>
-              <input id="chour" inputMode="decimal" value={hour} onChange={(e) => setHour(e.target.value)} />
-              <span className="fhint">Never shown to clients.</span>
-            </div>
-            <div className="f">
-              <label htmlFor="cpph">Photos per hour of coverage, on average</label>
-              <input id="cpph" type="number" min={0} step={10} value={c.photosPerHour} onChange={num('photosPerHour')} />
-              <span className="fhint">Used for the “about N photos” lines. An average, never a promise.</span>
-            </div>
-            <div className="f">
-              <label htmlFor="cedit">Editing, seconds per photo</label>
-              <input id="cedit" type="number" min={0} step={5} value={c.editSeconds} onChange={num('editSeconds')} />
-              <span className="fhint">Your preset adjusted per scene, synced, small fixes.</span>
-            </div>
-            <div className="f">
-              <label htmlFor="cret">Retouching, seconds per portrait</label>
-              <input id="cret" type="number" min={0} step={5} value={c.retouchSeconds} onChange={num('retouchSeconds')} />
-            </div>
-            <div className="f">
-              <label htmlFor="csel">Choosing the best shots, hours per hour on camera</label>
-              <input id="csel" type="number" min={0} step={0.1} value={c.selectRatio} onChange={num('selectRatio')} />
-            </div>
-          </div>
-        </section>
-        <section className="step">
-          <h2>Quotes</h2>
-          <p>Defaults for every new quote. You can change both on a single quote.</p>
-          <div className="fgrid">
-            <div className="f">
-              <label htmlFor="cdep">Deposit that holds the date (%)</label>
-              <input id="cdep" type="number" min={0} max={100} step={5} value={c.depositPercent} onChange={num('depositPercent')} />
-            </div>
-            <div className="f">
-              <label htmlFor="cval">Days a quote stays valid</label>
-              <input id="cval" type="number" min={1} max={365} value={c.validityDays} onChange={num('validityDays')} />
-            </div>
-          </div>
-        </section>
-        <section className="step">
-          <h2>Public site</h2>
-          <div className="toggle">
-            <span>
-              Show “Precio de lanzamiento”
-              <small>A small label next to the prices on the site. Still to decide; off for now.</small>
-            </span>
-            <button type="button" className="sw" role="switch" aria-checked={c.launchLabel} aria-label="Show launch price label" onClick={() => setC((x) => ({ ...x, launchLabel: !x.launchLabel }))} />
-          </div>
-        </section>
+      <div className="cards">
+        <Card title="Your time" hint="Every price is hours of work × the value of your hour, rounded.">
+          <Fields>
+            <Text label="Value of your hour" prefix="$" inputMode="decimal" hint="Never shown to clients." value={hour} onChange={setHour} bad={hourCents === null && 'Write a number, like 20.'} />
+            <Num label="Photos in each hour of coverage" suffix="photos" step={10} hint="An average, never a promise." {...num('photosPerHour')} />
+            <Num label="Editing a photo" suffix="seconds" step={5} hint="Your preset adjusted by scene, and small fixes." {...num('editSeconds')} />
+            <Num label="Retouching a portrait" suffix="seconds" step={5} {...num('retouchSeconds')} />
+            <Num label="Choosing the best shots" suffix="hours" step={0.1} hint="For each hour on camera." {...num('selectRatio')} />
+          </Fields>
+        </Card>
+        <Card title="New quotes" hint="What they start with. You can change both on a single quote.">
+          <Fields>
+            <Num label="Deposit that holds the date" suffix="%" max={100} step={5} {...num('depositPercent')} />
+            <Num label="A quote stays valid" suffix="days" min={1} max={365} {...num('validityDays')} />
+          </Fields>
+        </Card>
+        <Card title="Public site">
+          <Switch label="Show “Precio de lanzamiento”" hint="A small label next to the prices on the site." on={c.launchLabel} set={(v) => setC((x) => ({ ...x, launchLabel: v }))} />
+        </Card>
       </div>
       <aside className="side">
-        <div className="panel dark">
-          <h2>What it means</h2>
-          <p className="small">Packages with these numbers, before you save.</p>
+        <Card dark title="What it means" hint="Your packages with these numbers, before you save.">
           <table className="hours">
             <thead>
               <tr>
@@ -119,13 +83,7 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
               })}
             </tbody>
           </table>
-        </div>
-        {error && (
-          <p className="err" role="alert">
-            {error}
-          </p>
-        )}
-        {!dirty && <p className="small savedline">All changes saved</p>}
+        </Card>
       </aside>
       <SaveBar error={error} dirty={dirty} pending={pending} onSave={save} onDiscard={() => (setC(saved), setHour(String(saved.hourCents / 100)), setError(''))} />
       {Toast}

@@ -6,6 +6,7 @@ import { connectMail, disconnectMail, previewMail, testMail } from '@/app/studio
 import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
+import { Card, Confirm, LANGS, Seg, Text, Wrong } from './form';
 import { useToast } from './Toast';
 
 type Status = { address: string; source: 'studio' | 'settings' | null; lost: boolean };
@@ -43,12 +44,8 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
 
   return (
     <div className="mailpage">
-      <div className="stack">
-        <section className="panel">
-          <div className="row">
-            <h2>Your mailbox</h2>
-            <span className={`lamp${status.source ? ' on' : ' half'}`}>{status.source ? 'Connected' : 'Not connected'}</span>
-          </div>
+      <div className="cards">
+        <Card title="Your mailbox" aside={<span className={`lamp${status.source ? ' on' : ' half'}`}>{status.source ? 'Connected' : 'Not connected'}</span>}>
           {status.source && (
             <p>
               Emails leave from <b>{status.address}</b>, stay in your Sent folder, and clients reply to you there.
@@ -64,22 +61,19 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
                 connect();
               }}
             >
-              <div className="f">
-                <label htmlFor="mbaddr">Gmail address</label>
-                <input id="mbaddr" type="email" autoComplete="off" maxLength={160} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="name@gmail.com" />
-              </div>
-              <div className="f">
-                <label htmlFor="mbpass">App password</label>
-                <input id="mbpass" type="password" autoComplete="new-password" spellCheck={false} maxLength={80} value={password} onChange={(e) => setPassword(e.target.value)} aria-describedby="mbhint" />
-                <span className="fhint" id="mbhint">
-                  16 letters that Google gives you, with or without the spaces. It is kept encrypted and never shown again.
-                </span>
-              </div>
-              {error && (
-                <p className="err" role="alert">
-                  {error}
-                </p>
-              )}
+              <Text id="mbaddr" label="Gmail address" type="email" autoComplete="off" maxLength={160} value={address} onChange={setAddress} placeholder="name@gmail.com" />
+              <Text
+                id="mbpass"
+                label="App password"
+                type="password"
+                autoComplete="new-password"
+                spellCheck={false}
+                maxLength={80}
+                hint="16 letters that Google gives you, with or without the spaces. It is kept encrypted and never shown again."
+                value={password}
+                onChange={setPassword}
+              />
+              <Wrong>{error}</Wrong>
               <div className="acts">
                 <button type="submit" className="pill solid" disabled={pending || !address.trim() || !password}>
                   {pending ? 'Checking with Google…' : 'Connect'}
@@ -104,26 +98,17 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
                 )}
               </div>
               {leaving && (
-                <div className="confirm">
+                <Confirm yes="Disconnect it" pending={pending} error={error} onYes={disconnect} onNo={() => setLeaving(false)}>
                   <p>The Studio forgets the password and stops sending emails.</p>
-                  <div className="acts">
-                    <button type="button" className="pill solid" disabled={pending} onClick={disconnect}>
-                      Disconnect it
-                    </button>
-                    <button type="button" className="pill quiet" disabled={pending} onClick={() => setLeaving(false)}>
-                      Cancel
-                    </button>
-                  </div>
-                </div>
+                </Confirm>
               )}
-              {error && <p className="err">{error}</p>}
+              {!leaving && <Wrong>{error}</Wrong>}
             </>
           )}
-        </section>
+        </Card>
 
         {open && (
-          <section className="panel">
-            <h2>Get the app password</h2>
+          <Card title="Get the app password">
             <ol className="how">
               <li>
                 Turn on{' '}
@@ -142,13 +127,12 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
               <li>Copy the 16 letters and paste them here. Google shows them only once.</li>
             </ol>
             <p className="small">Changing the password of your Google account cancels it. Then create another one and save it here.</p>
-          </section>
+          </Card>
         )}
         {!sendsLinks && (
-          <section className="panel">
-            <h2>Before writing to clients</h2>
+          <Card title="Before writing to clients">
             <p>This site still has no public address (SITE_URL in deploy/.env). Until it does, galleries can’t be emailed to clients and quotes go without their link. Tests to yourself work.</p>
-          </section>
+          </Card>
         )}
       </div>
       <Templates connected={!!status.source} toast={toast} />
@@ -189,37 +173,30 @@ function Templates({ connected, toast }: { connected: boolean; toast: (s: string
     });
 
   return (
-    <section className="panel">
-      <div className="row">
-        <h2>What clients receive</h2>
+    <Card
+      title="What clients receive"
+      hint={`Drawn with your latest ${what === 'quote' ? 'quote' : 'gallery'}, or an example if there is none.`}
+      aside={
         <button type="button" className="pill" disabled={!connected || pending || busy} onClick={test}>
           {pending ? 'Sending…' : 'Send me a test'}
         </button>
-      </div>
+      }
+    >
       <div className="acts">
-        <div className="seg">
-          <button type="button" aria-pressed={what === 'delivery'} onClick={() => setWhat('delivery')}>
-            Gallery
-          </button>
-          <button type="button" aria-pressed={what === 'reminder'} onClick={() => setWhat('reminder')}>
-            Reminder
-          </button>
-          <button type="button" aria-pressed={what === 'quote'} onClick={() => setWhat('quote')}>
-            Quote
-          </button>
-        </div>
-        <div className="seg">
-          <button type="button" aria-pressed={lang === 'es'} onClick={() => setLang('es')}>
-            Español
-          </button>
-          <button type="button" aria-pressed={lang === 'en'} onClick={() => setLang('en')}>
-            English
-          </button>
-        </div>
+        <Seg
+          label="Email"
+          value={what}
+          onChange={setWhat}
+          options={[
+            { id: 'delivery', name: 'Gallery' },
+            { id: 'reminder', name: 'Reminder' },
+            { id: 'quote', name: 'Quote' },
+          ]}
+        />
+        <Seg label="Language" options={LANGS} value={lang} onChange={setLang} />
       </div>
-      <p className="small">Drawn with your latest {what === 'quote' ? 'quote' : 'gallery'}, or an example if there is none.</p>
-      {error && <p className="err">{error}</p>}
+      <Wrong>{error}</Wrong>
       <MailPreview page={mail?.page ?? ''} subject={mail?.subject ?? 'Email'} busy={busy} />
-    </section>
+    </Card>
   );
 }

@@ -1,9 +1,10 @@
 'use client';
 
-import { useId, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { NameMark } from '@/components/site/retro/NameMark';
 import { cleanInitials, HEADERS, iconColors, ICONS, iconSvg, initialsOf, type HeaderId } from '@/lib/gallery-look';
 import { samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
+import { Text } from './form';
 import { PalettePicker, PalettePreview } from './PalettePicker';
 
 export interface Look {
@@ -63,7 +64,6 @@ function HeaderPicker({ value, onChange, name, palette }: { value: HeaderId; onC
 }
 
 function IconPicker({ value, onChange, name, palette }: { value: string | null; onChange: (i: string | null) => void; name: string; palette: Palette }) {
-  const id = useId();
   const isText = !!value?.startsWith('=');
   const [text, setText] = useState(isText ? value!.slice(1) : '');
   const suggested = initialsOf(name) || 'VG';
@@ -89,21 +89,20 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
         ))}
       </div>
       {isText && (
-        <div className="f initials">
-          <label htmlFor={id}>Initials</label>
-          <input
-            id={id}
+        <div className="initials">
+          <Text
+            label="Initials"
+            hint="Up to 3: letters, numbers or &"
             value={text}
             autoComplete="off"
             spellCheck={false}
-            onChange={(e) => {
-              const t = cleanInitials(e.target.value);
+            onChange={(v) => {
+              const t = cleanInitials(v);
               setText(t);
               // an empty field keeps showing the ones of the name
               onChange(`=${t || suggested}`);
             }}
           />
-          <span className="fhint">Up to 3: letters, numbers or &amp;</span>
         </div>
       )}
     </div>
@@ -118,7 +117,7 @@ export function LookPicker({
   photo,
   saved,
   toast,
-  children,
+  bare,
 }: {
   value: Look;
   onChange: (l: Look) => void;
@@ -126,19 +125,21 @@ export function LookPicker({
   photo?: string;
   saved: NamedPalette[];
   toast: (s: string) => void;
-  children?: React.ReactNode;
+  /** Without the preview, for a form that has it beside. */
+  bare?: boolean;
 }) {
   return (
     <div className="palwork">
-      <div className="stack looks">
+      <div className="looks">
         <PalettePicker value={value.palette} onChange={(palette) => onChange({ ...value, palette })} saved={saved} toast={toast} />
         <HeaderPicker value={value.header} onChange={(header) => onChange({ ...value, header })} name={name} palette={value.palette} />
         <IconPicker value={value.icon} onChange={(icon) => onChange({ ...value, icon })} name={name} palette={value.palette} />
       </div>
-      <div className="stack palside">
+      {!bare && (
+      <div className="palside">
         <PalettePreview colors={value.palette} name={name} photo={photo} header={value.header} icon={<GalleryIcon icon={value.icon} palette={value.palette} />} />
-        {children}
       </div>
+      )}
     </div>
   );
 }
