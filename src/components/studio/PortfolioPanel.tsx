@@ -1,178 +1,150 @@
 'use client';
 
-import type { Img, SiteContent } from '@/lib/content-types';
-import { wallItems, type PagePhoto, type WallSource } from '@/lib/portfolio';
-import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
-import { Pair } from './SiteEditor';
-import { ratioVar } from '@/components/site/PhotoRows';
+import { useState } from 'react';
+import type { SiteContent } from '@/lib/content-types';
+import { visibleWall, wallItems, type PagePhoto, type WallSource } from '@/lib/portfolio';
+import { Both, Card, Seg, Switch } from './form';
+import { AddPhotos, Cut, ShotGrid, small } from './photos';
+import { Frame, PhotoDialog } from './SiteEditor';
+import { moved } from './useSortable';
 
 const SOURCE: Record<WallSource, string> = {
   work: 'Selected work',
   series: 'Series',
-  own: 'Portfolio only',
+  own: 'Only here',
   page: 'Services page',
   hero: 'Slideshow',
 };
 
-const thumb = (img: Img) => (isMediaSrc(img.src) ? mediaUrl(img.src, 640) : img.src);
-
 /**
- * The portfolio tab of the site editor: the wall as visitors will see it, in
- * order, where any photo can open the page or be left off, plus the photos
- * that are only on the portfolio.
+ * The portfolio: the wall as visitors see it, where each photo is shown or
+ * hidden with one press, and the photos that are only here.
  */
-export function PortfolioPanel({
-  c,
-  set,
-  pagePhotos,
-  busy,
-  onFiles,
-  onTab,
-}: {
-  c: SiteContent;
-  set: (fn: (d: SiteContent) => void) => void;
-  pagePhotos: PagePhoto[];
-  busy: boolean;
-  onFiles: (files: File[]) => Promise<void>;
-  onTab: (tab: 'hero' | 'work') => void;
-}) {
+export function PortfolioPanel({ c, set, pagePhotos, busy, onFiles, replacing, onReplace, onTab }: { c: SiteContent; set: (fn: (d: SiteContent) => void) => void; pagePhotos: PagePhoto[]; busy?: string; onFiles: (files: File[]) => void; replacing?: string; onReplace: (src: string, file: File) => void; onTab: (tab: 'hero' | 'work') => void }) {
+  const [view, setView] = useState<'all' | 'shown' | 'hidden'>('all');
+  const [open, setOpen] = useState<string | null>(null);
   const all = wallItems(c, pagePhotos);
   const hidden = new Set(c.portfolio.hidden);
-  const shown = all.filter((w) => !hidden.has(w.img.src));
-  let leadAt = c.portfolio.lead ? shown.findIndex((w) => w.img.src === c.portfolio.lead) : -1;
-  if (leadAt < 0) leadAt = Math.max(0, shown.findIndex((w) => w.img.w >= w.img.h));
-  const lead = shown[leadAt]?.img.src;
-  // Wall order, opening photo first; hidden photos stay where they would be
-  const order = lead ? [all.find((w) => w.img.src === lead)!, ...all.filter((w) => w.img.src !== lead)] : all;
-
-  const toggle = (src: string) =>
-    set((d) => {
-      const h = new Set(d.portfolio.hidden);
-      if (h.has(src)) h.delete(src);
-      else {
-        h.add(src);
-        if (d.portfolio.lead === src) delete d.portfolio.lead;
-      }
-      d.portfolio.hidden = [...h];
-    });
+  const shown = visibleWall(c, pagePhotos);
+  const lead = shown[0]?.img.src;
+  // in the order of the wall, the opening photo first; hidden ones stay where they would be
+  const order = [...all].sort((a, b) => Number(b.img.src === lead) - Number(a.img.src === lead));
+  const list = order.filter((w) => view === 'all' || (view === 'hidden') === hidden.has(w.img.src));
   const own = c.portfolio.photos;
+  const now = order.find((w) => w.img.src === open);
+  const ownAt = own.findIndex((o) => o.img.src === open);
 
-  const addButton = (label: string, main = false) => (
-    <label className={main ? 'pill solid' : 'pill'}>
-      {busy ? 'Uploading…' : label}
-      <input
-        type="file"
-        accept="image/*"
-        multiple
-        hidden
-        onChange={(e) => {
-          const files = [...(e.target.files ?? [])];
-          e.target.value = '';
-          void onFiles(files);
-        }}
-      />
-    </label>
-  );
+  const show = (src: string, on: boolean) =>
+    set((d) => {
+      d.portfolio.hidden = d.portfolio.hidden.filter((s) => s !== src);
+      if (on) return;
+      d.portfolio.hidden.push(src);
+      if (d.portfolio.lead === src) delete d.portfolio.lead;
+    });
+  const drop = (src: string) =>
+    set((d) => {
+      d.portfolio.photos = d.portfolio.photos.filter((o) => o.img.src !== src);
+      d.portfolio.hidden = d.portfolio.hidden.filter((s) => s !== src);
+      if (d.portfolio.lead === src) delete d.portfolio.lead;
+    });
 
   return (
     <>
-      <section className="step">
-        <h2>Opening text</h2>
-        <p>Over the first photo, under the title &ldquo;Portafolio&rdquo;.</p>
-        <Pair label="Line under the title" v={c.portfolio.intro} on={(v) => set((d) => (d.portfolio.intro = v))} />
-      </section>
+      <Card title="Words over the first photo">
+        <Both label="Line under “Portafolio”" v={c.portfolio.intro} on={(v) => set((d) => (d.portfolio.intro = v))} />
+      </Card>
 
-      <section className="step">
-        <div className="phead">
-          <div>
-            <h2>The wall</h2>
-            <p>
-              {shown.length} of {all.length} photos shown, in this order. The first one opens the page.
-            </p>
-          </div>
-          <div className="acts">
-            {addButton('Add photos', true)}
-            <a className="pill" href="/portafolio" target="_blank" rel="noopener">
-              View page
-            </a>
-          </div>
-        </div>
-        {all.length === 0 ? (
-          <p className="small">No photos yet. Add some here, or in Selected work.</p>
-        ) : (
-          <ul className="pwall">
-            {order.map((w) => {
+      <Card title="Photos only on the portfolio" hint="For work that isn’t in a series or on the cover. Drag to change the order; press one to frame it or caption it.">
+        <ShotGrid
+          label="Photos only on the portfolio, in order"
+          captions
+          shots={own.map((o) => ({ id: o.img.src, src: small(o.img), name: o.caption.es || o.caption.en || 'No caption' }))}
+          onMove={(from, to) => set((d) => (d.portfolio.photos = moved(d.portfolio.photos, from, to)))}
+          onOpen={(i) => setOpen(own[i].img.src)}
+          add={<AddPhotos label="Add photos" busy={busy} onFiles={onFiles} />}
+        />
+      </Card>
+
+      <Card title="The whole wall" hint="What visitors see, in order. Press Shown to take a photo off the portfolio; it stays in the other places." aside={
+        <Seg
+          label="Which photos"
+          value={view}
+          onChange={setView}
+          options={[
+            { id: 'all', name: 'All', n: all.length },
+            { id: 'shown', name: 'Shown', n: shown.length },
+            { id: 'hidden', name: 'Hidden', n: all.length - shown.length },
+          ]}
+        />
+      }>
+        {list.length ? (
+          <div className="shots">
+            {list.map((w) => {
               const off = hidden.has(w.img.src);
-              const isLead = w.img.src === lead;
               return (
-                <li key={w.img.src} className={off ? 'off' : isLead ? 'lead' : undefined}>
-                  <div className="pph">
-                    <img src={thumb(w.img)} style={{ objectPosition: focusPosition(w.img) }} alt="" loading="lazy" />
-                    {isLead && <span className="badge">Opens the page</span>}
-                    {off && <span className="badge draft">Hidden</span>}
-                  </div>
-                  <div className="pmeta">
-                    <b>{w.title.es || w.title.en || 'Untitled'}</b>
-                    <span>{SOURCE[w.source]}</span>
-                  </div>
-                  <div className="pacts">
-                    <button className="copy" aria-pressed={!off} onClick={() => toggle(w.img.src)}>
-                      {off ? 'Show' : 'Hide'}
-                    </button>
-                    {!off && !isLead && (
-                      <button className="copy" onClick={() => set((d) => (d.portfolio.lead = w.img.src))}>
-                        Open with this
-                      </button>
-                    )}
-                  </div>
-                </li>
+                <div key={w.img.src} className={`cell${off ? ' off' : ''}`}>
+                  <button type="button" className="shot" aria-label={`Open ${w.title.es || w.title.en || 'photo'}`} onClick={() => setOpen(w.img.src)}>
+                    <img src={small(w.img)} alt="" loading="lazy" />
+                    {w.img.src === lead && <em>Opens the page</em>}
+                  </button>
+                  <span className="cname">
+                    {w.title.es || w.title.en || 'Untitled'}
+                    <small>{SOURCE[w.source]}</small>
+                  </span>
+                  <button type="button" className={`copy lamp${off ? '' : ' on'}`} aria-pressed={!off} onClick={() => show(w.img.src, off)}>
+                    {off ? 'Hidden' : 'Shown'}
+                  </button>
+                </div>
               );
             })}
-          </ul>
-        )}
-        <p className="small">
-          Photos also come from{' '}
-          <button className="linkish" onClick={() => onTab('work')}>
-            Selected work
-          </button>{' '}
-          (with their series) and the{' '}
-          <button className="linkish" onClick={() => onTab('hero')}>
-            slideshow
-          </button>
-          ; change them there. Services page photos are fixed files. Hiding a photo here only takes it off the portfolio.
-        </p>
-      </section>
-
-      <section className="step">
-        <h2>Photos only on the portfolio</h2>
-        <p>For work that isn&apos;t a series or on the cover. They follow the selected work on the wall.</p>
-        {own.map((o, i) => (
-          <div className="item" key={o.img.src}>
-            <div className="im" style={ratioVar(o.img)}>
-              <img src={thumb(o.img)} style={{ objectPosition: focusPosition(o.img) }} alt="" />
-            </div>
-            <Pair label="Caption" v={o.caption} on={(v) => set((d) => (d.portfolio.photos[i].caption = v))} />
-            <div className="ord">
-              <button
-                className="ib"
-                aria-label="Remove from the portfolio"
-                onClick={() =>
-                  set((d) => {
-                    d.portfolio.photos.splice(i, 1);
-                    d.portfolio.hidden = d.portfolio.hidden.filter((s) => s !== o.img.src);
-                    if (d.portfolio.lead === o.img.src) delete d.portfolio.lead;
-                  })
-                }
-              >
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
-            </div>
           </div>
-        ))}
-        <div>{addButton(own.length ? 'Add more photos' : 'Add photos')}</div>
-      </section>
+        ) : (
+          <p className="small">{view === 'hidden' ? 'Nothing is hidden.' : 'No photos yet.'}</p>
+        )}
+      </Card>
+
+      {now && (
+        <PhotoDialog
+          title={ownAt >= 0 ? 'Portfolio photo' : now.title.es || now.title.en || 'Photo'}
+          img={now.img}
+          at={order.indexOf(now)}
+          of={order.length}
+          onGo={(i) => setOpen(order[i].img.src)}
+          onClose={() => setOpen(null)}
+          busy={replacing}
+          onFocus={ownAt >= 0 ? (f) => set((d) => (d.portfolio.photos[ownAt].img.focus = f)) : undefined}
+          onReplace={ownAt >= 0 ? (file) => (setOpen(null), onReplace(now.img.src, file)) : undefined}
+          onRemove={ownAt >= 0 ? () => (setOpen(null), drop(now.img.src)) : undefined}
+          frames={
+            <>
+              <Frame name="Opening a computer">
+                <Cut img={now.img} ratio={1.6} />
+              </Frame>
+              <Frame name="Opening a phone">
+                <Cut img={now.img} ratio={0.75} />
+              </Frame>
+            </>
+          }
+        >
+          {ownAt >= 0 ? (
+            <Both label="Caption" v={own[ownAt].caption} on={(v) => set((d) => (d.portfolio.photos[ownAt].caption = v))} />
+          ) : now.source === 'page' ? (
+            <p className="small">A fixed photo of the Services pages. Here you choose if it is on the portfolio.</p>
+          ) : (
+            <p className="small">
+              Its words and framing are in{' '}
+              <button type="button" className="linkish" onClick={() => onTab(now.source === 'hero' ? 'hero' : 'work')}>
+                {now.source === 'hero' ? 'Home' : 'Selected work'}
+              </button>
+              .
+            </p>
+          )}
+          <div>
+            <Switch label="On the portfolio" on={!hidden.has(now.img.src)} set={(on) => show(now.img.src, on)} />
+            <Switch label="Opens the page" hint={now.img.src === lead ? 'To change it, choose another photo.' : 'The large photo behind the title.'} on={now.img.src === lead} disabled={now.img.src === lead || hidden.has(now.img.src)} set={() => set((d) => (d.portfolio.lead = now.img.src))} />
+          </div>
+        </PhotoDialog>
+      )}
     </>
   );
 }

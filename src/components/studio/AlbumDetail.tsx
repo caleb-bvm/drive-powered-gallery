@@ -18,8 +18,9 @@ import { Swatch } from './PalettePicker';
 import { CodeField } from './CodeField';
 import { PhotoOrder } from './PhotoOrder';
 import { MailComposer } from './MailComposer';
+import { Card, Choice, Confirm, Dialog, Fields, LANGS, Switch, Text, Wrong } from './form';
+import { PhotoChooser } from './photos';
 import { useToast } from './Toast';
-import { useUnsavedGuard } from './SaveBar';
 import { IconLeft } from '@/components/icons';
 
 interface Props {
@@ -99,7 +100,8 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
   const [edit, setEdit] = useState(fresh);
   const worn: Look = { palette: a.palette ?? ORIGINAL, header: a.header, icon: a.icon };
   const [look, setLook] = useState<Look>(worn);
-  useUnsavedGuard((ask === 'edit' && JSON.stringify(edit) !== JSON.stringify(fresh())) || (ask === 'look' && !sameLook(look, worn)));
+  const [choosing, setChoosing] = useState(false);
+  const edited = JSON.stringify(edit) !== JSON.stringify(fresh());
   const cover = photos.find((p) => p.id === a.coverPhotoId)?.thumb;
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
@@ -140,13 +142,11 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
       () => toast('Select and copy it manually'),
     );
 
-  const confirmBox = (key: typeof ask, body: React.ReactNode) =>
-    ask === key && (
-      <div className="confirm on">
-        {body}
-        {error && <p className="err">{error}</p>}
-      </div>
-    );
+  const askFor = (what: typeof ask) => (setError(''), setNewCode(''), setNewOk(false), setAsk(what));
+  const no = () => setAsk(null);
+  const saveEdit = () => run(() => saveDetails(a.id, edit), 'Details saved');
+  const saveWorn = () => run(() => saveLook(a.id, look), 'Look saved. The client sees it the next time the gallery loads');
+  const coverNow = photos.find((p) => p.id === edit.coverPhotoId);
 
   return (
     <main className="gut">
@@ -172,19 +172,18 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
           </a>
         </div>
       </div>
-        {error && !ask && (
-          <div className="err alert" role="alert">
-            <span>{error}</span>
-            <button className="copy" onClick={() => setError('')}>
-              Dismiss
-            </button>
-          </div>
-        )}
+      {error && !ask && (
+        <div className="err alert" role="alert">
+          <span>{error}</span>
+          <button className="copy" onClick={() => setError('')}>
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="dgrid">
         <div>
           {(s === 'processing' || s === 'error') && (
-            <div className="panel">
-              <h2>{s === 'processing' ? 'Making previews' : 'Needs attention'}</h2>
+            <Card title={s === 'processing' ? 'Making previews' : 'Needs attention'}>
               <div className="prog">
                 <i style={{ width: `${Math.round((a.processed / Math.max(1, a.photoCount)) * 100)}%` }} />
               </div>
@@ -195,11 +194,11 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
               </div>
               {a.publishError && <p className="err">{a.publishError}</p>}
               {s === 'error' && (
-                <button className="pill" disabled={pending} onClick={() => run(() => retryProcessing(a.id), 'Retrying the failed photos')}>
+                <button className="pill start" disabled={pending} onClick={() => run(() => retryProcessing(a.id), 'Retrying the failed photos')}>
                   Retry
                 </button>
               )}
-            </div>
+            </Card>
           )}
           <div className="figs">
             {[
@@ -215,58 +214,48 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
               </div>
             ))}
           </div>
-          <div className="panel">
-            <div className="row">
-              <h2>Gallery look</h2>
-              <button className="copy" onClick={() => (setLook(worn), setError(''), setAsk(ask === 'look' ? null : 'look'))}>
-                {ask === 'look' ? 'Cancel' : 'Change'}
+          <Card
+            title="Gallery look"
+            aside={
+              <button type="button" className="pill" onClick={() => (setLook(worn), askFor('look'))}>
+                Change
               </button>
+            }
+          >
+            <div className="palnow">
+              <GalleryIcon icon={worn.icon} palette={worn.palette} />
+              <Swatch colors={worn.palette} />
+              <span>
+                {paletteName(worn.palette, palettes)} · {headerName(worn.header)} · {iconName(worn.icon)}
+              </span>
             </div>
-            {ask === 'look' ? (
-              <LookPicker value={look} onChange={setLook} name={a.name} photo={cover} saved={palettes} toast={toast}>
-                {error && <p className="err">{error}</p>}
-                <button className="pill solid" disabled={pending || sameLook(look, worn)} onClick={() => run(() => saveLook(a.id, look), 'Look saved. The client sees it the next time the gallery loads')}>
-                  Save look
-                </button>
-              </LookPicker>
-            ) : (
-              <p className="small palnow">
-                <GalleryIcon icon={worn.icon} palette={worn.palette} />
-                <Swatch colors={worn.palette} />
-                <span>
-                  {paletteName(worn.palette, palettes)} · {headerName(worn.header)} · {iconName(worn.icon)}
-                </span>
-              </p>
-            )}
-          </div>
+          </Card>
           <PhotoOrder albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} toast={toast} />
-          <div className="panel">
-            <div className="row">
-              <h2>Client favourites</h2>
-              <button className="copy" disabled={!favPhotos.length} onClick={() => copy(favPhotos.map((p) => p.name).join('\n'), 'File names')}>
+          <Card
+            title="Client favourites"
+            hint="Useful for prints or an album layout."
+            aside={
+              <button type="button" className="pill" disabled={!favPhotos.length} onClick={() => copy(favPhotos.map((p) => p.name).join('\n'), 'File names')}>
                 Copy file names
               </button>
-            </div>
-            <p className="small">
-              Useful for prints or an album layout.
-            </p>
+            }
+          >
             {favPhotos.length ? (
-              <div className="favs">
+              <div className="shots">
                 {favPhotos.map((p) => (
-                  <figure key={p.id}>
-                    <div className="fi">
+                  <div key={p.id} className="cell">
+                    <div className="shot">
                       <img src={p.thumb} alt="" loading="lazy" />
                     </div>
-                    <figcaption>{p.name}</figcaption>
-                  </figure>
+                    <span className="cname small">{p.name}</span>
+                  </div>
                 ))}
               </div>
             ) : (
               <p className="small">No favourites yet.</p>
             )}
-          </div>
-          <div className="panel">
-            <h2>Activity</h2>
+          </Card>
+          <Card title="Activity">
             <div className="scroll">
               <table>
                 <thead>
@@ -294,17 +283,16 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
                 </tbody>
               </table>
             </div>
-          </div>
+          </Card>
         </div>
 
         <div className="dside">
-          <div className="panel dark">
-            <h2>Access code</h2>
+          <Card dark title="Access code">
             <div className="codebox">
               <span className="code" style={{ textDecoration: s === 'closed' ? 'line-through' : 'none' }}>
                 {code}
               </span>
-              <button className="copy" onClick={() => copy(code, 'Code')}>
+              <button type="button" className="copy" onClick={() => copy(code, 'Code')}>
                 Copy
               </button>
             </div>
@@ -314,64 +302,44 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
                 : `Works until ${fmt(a.expiresAt)}, ${daysLeft(a.expiresAt)} days from today.`}
             </p>
             <div className="acts">
-              <button className="pill" disabled={pending} onClick={() => run(() => extend(a.id, 30), s === 'closed' ? 'Gallery reopened for 30 days' : 'Extended 30 days')}>
+              <button type="button" className="pill" disabled={pending} onClick={() => run(() => extend(a.id, 30), s === 'closed' ? 'Gallery reopened for 30 days' : 'Extended 30 days')}>
                 {s === 'closed' ? 'Reopen for 30 days' : 'Extend 30 days'}
               </button>
-              <button className="pill" onClick={() => (setAsk('rotate'), setError(''))}>
+              <button type="button" className="pill quiet" onClick={() => askFor('rotate')}>
                 Change code
               </button>
-              <button className="pill" disabled={s === 'closed'} onClick={() => (setAsk('revoke'), setError(''))}>
+              <button type="button" className="pill quiet" disabled={s === 'closed'} onClick={() => askFor('revoke')}>
                 Close gallery
               </button>
             </div>
-            {confirmBox(
-              'rotate',
-              <>
-                The current code stops working on every device that used it. Send the client the new one.
-                <div>
-                  <CodeField
-                    id="rcode"
-                    label="New code"
-                    albumId={a.id}
-                    idle="6 letters or numbers."
-                    value={newCode}
-                    onChange={(v, st) => {
-                      setNewCode(v);
-                      setNewOk(st.ok);
-                    }}
-                  />
-                </div>
-                <div className="acts">
-                  <button className="pill solid" disabled={!newOk || pending} onClick={() => run(() => changeCode(a.id, 'client', newCode), 'Code changed. The old one no longer works')}>
-                    Save new code
-                  </button>
-                  <button className="pill quiet" onClick={() => setAsk(null)}>
-                    Cancel
-                  </button>
-                </div>
-              </>,
+            {ask === 'rotate' && (
+              <Confirm yes="Save new code" ready={newOk} pending={pending} error={error} onNo={no} onYes={() => run(() => changeCode(a.id, 'client', newCode), 'Code changed. The old one no longer works')}>
+                <p>The current code stops working on every device that used it. Send the client the new one.</p>
+                <CodeField
+                  id="rcode"
+                  label="New code"
+                  albumId={a.id}
+                  idle="6 letters or numbers."
+                  value={newCode}
+                  onChange={(v, st) => {
+                    setNewCode(v);
+                    setNewOk(st.ok);
+                  }}
+                />
+              </Confirm>
             )}
-            {confirmBox(
-              'revoke',
-              <>
-                The client loses access right away. Photos stay in Drive and you can reopen it later.
-                <div className="acts">
-                  <button className="pill solid" disabled={pending} onClick={() => run(() => close(a.id), 'Gallery closed')}>
-                    Close it
-                  </button>
-                  <button className="pill quiet" onClick={() => setAsk(null)}>
-                    Cancel
-                  </button>
-                </div>
-              </>,
+            {ask === 'revoke' && (
+              <Confirm yes="Close it" pending={pending} error={error} onNo={no} onYes={() => run(() => close(a.id), 'Gallery closed')}>
+                <p>The client loses access right away. Photos stay in Drive and you can reopen it later.</p>
+              </Confirm>
             )}
-            <div className="sub stack">
+            <div className="group">
               <div className="row">
-                <span className="lbl">Guest code (view only)</span>
+                <span className="lbl">Guest code, only to look</span>
                 {guestCode ? (
-                  <span className="row">
+                  <span className="acts">
                     <span className="code">{guestCode}</span>
-                    <button className="copy" onClick={() => copy(guestCode, 'Guest code')}>
+                    <button type="button" className="copy" onClick={() => copy(guestCode, 'Guest code')}>
                       Copy
                     </button>
                   </span>
@@ -380,187 +348,169 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
                 )}
               </div>
               <div className="acts">
-                <button className="pill quiet" onClick={() => (setAsk('guest'), setError(''))}>
+                <button type="button" className="pill quiet" onClick={() => askFor('guest')}>
                   {guestCode ? 'Change guest code' : 'Add guest code'}
                 </button>
                 {guestCode && (
-                  <button className="pill quiet" disabled={pending} onClick={() => run(() => changeCode(a.id, 'guest', null), 'Guest code removed')}>
+                  <button type="button" className="pill quiet" disabled={pending} onClick={() => run(() => changeCode(a.id, 'guest', null), 'Guest code removed')}>
                     Remove
                   </button>
                 )}
               </div>
-              {confirmBox(
-                'guest',
-                <>
-                  Guests can look and heart favourites, but not download.
-                  <div>
-                    <CodeField
-                      id="gcode"
-                      label="Guest code"
-                      albumId={a.id}
-                      idle="6 letters or numbers, different from the client code."
-                      value={newCode}
-                      onChange={(v, st) => {
-                        setNewCode(v);
-                        setNewOk(st.ok && v !== code);
-                      }}
-                    />
-                  </div>
-                  <div className="acts">
-                    <button className="pill solid" disabled={!newOk || pending} onClick={() => run(() => changeCode(a.id, 'guest', newCode), 'Guest code saved')}>
-                      Save guest code
-                    </button>
-                    <button className="pill quiet" onClick={() => setAsk(null)}>
-                      Cancel
-                    </button>
-                  </div>
-                </>,
+              {ask === 'guest' && (
+                <Confirm yes="Save guest code" ready={newOk && newCode !== code} pending={pending} error={error} onNo={no} onYes={() => run(() => changeCode(a.id, 'guest', newCode), 'Guest code saved')}>
+                  <p>Guests can look and heart favourites, but not download.</p>
+                  <CodeField
+                    id="gcode"
+                    label="Guest code"
+                    albumId={a.id}
+                    idle="6 letters or numbers."
+                    bad={newCode && newCode === code ? 'Use a different code from the client’s.' : undefined}
+                    value={newCode}
+                    onChange={(v, st) => {
+                      setNewCode(v);
+                      setNewOk(st.ok);
+                    }}
+                  />
+                </Confirm>
               )}
             </div>
-          </div>
+          </Card>
 
-          <div className="panel">
-            <div className="row">
-              <h2>Delivery</h2>
-              <span className={`lamp${a.deliveredAt ? ' done' : ' half'}`}>{a.deliveredAt ? 'Sent' : 'Not sent yet'}</span>
-            </div>
-            <p className="small">
-              {a.deliveredAt ? `${when(a.deliveredAt)}, to ${a.clientEmail}.` : 'The code, the link and the cover, in the colours of this gallery.'}
-            </p>
+          <Card title="Delivery" aside={<span className={`lamp${a.deliveredAt ? ' done' : ' half'}`}>{a.deliveredAt ? 'Sent' : 'Not sent yet'}</span>}>
+            <p className="small">{a.deliveredAt ? `${when(a.deliveredAt)}, to ${a.clientEmail}.` : 'The code, the link and the cover, in the colours of this gallery.'}</p>
             <div className="acts">
-              <button className={`pill${a.deliveredAt ? '' : ' solid'}`} disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing('delivery')}>
+              <button type="button" className={`pill${a.deliveredAt ? '' : ' solid'}`} disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing('delivery')}>
                 {a.deliveredAt ? 'Send again' : 'Send by email'}
               </button>
-              <button className="pill quiet" onClick={() => copy(text(), 'Message')}>
+              <button type="button" className="pill quiet" onClick={() => copy(text(), 'Message')}>
                 Copy as text
               </button>
             </div>
-            <div className="sub stack">
-              <div className="toggle">
-                <span>
-                  Reminder before it closes<small>{reminderNote}</small>
-                </span>
-                <button type="button" className="sw" role="switch" aria-label="Reminder before it closes" aria-checked={a.reminder} disabled={pending || s === 'closed'} onClick={() => run(() => switchReminder(a.id, !a.reminder), a.reminder ? 'Reminder off' : 'Reminder on')} />
-              </div>
+            <div className="group">
+              <Switch label="Reminder before it closes" hint={reminderNote} on={a.reminder} disabled={pending || s === 'closed'} set={(on) => run(() => switchReminder(a.id, on), on ? 'Reminder on' : 'Reminder off')} />
               <div className="acts">
-                <button className="pill quiet" disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing('reminder')}>
+                <button type="button" className="pill quiet" disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing('reminder')}>
                   See or send it now
                 </button>
               </div>
             </div>
-            {mailing && (
-              <MailComposer
-                key={mailing}
-                target={mailing === 'reminder' ? { kind: 'reminder', id: a.id } : { kind: 'delivery', id: a.id, note: a.deliveryNote }}
-                to={a.clientEmail}
-                clients={clients}
-                onClose={() => setMailing(false)}
-                onSent={(to) => {
-                  setMailing(false);
-                  toast(`Sent to ${to}`);
-                  router.refresh();
-                }}
-              />
-            )}
-          </div>
+          </Card>
 
-          <div className="panel">
-            <div className="row">
-              <h2>Details</h2>
-              <button className="copy" onClick={() => (setEdit(fresh()), setError(''), setAsk(ask === 'edit' ? null : 'edit'))}>
-                {ask === 'edit' ? 'Cancel' : 'Edit'}
+          <Card
+            title="Details"
+            aside={
+              <button type="button" className="pill" onClick={() => (setEdit(fresh()), askFor('edit'))}>
+                Edit
               </button>
-            </div>
-            {ask === 'edit' ? (
-              <div className="stack">
-                <div className="f">
-                  <label htmlFor="enm">Names on the reveal</label>
-                  <input id="enm" value={edit.name} maxLength={60} onChange={(e) => setEdit({ ...edit, name: e.target.value })} />
-                </div>
-                <div className="f">
-                  <label htmlFor="eev">Category</label>
-                  <CategorySelect id="eev" value={edit.eventType} categories={categories} onChange={(v) => setEdit({ ...edit, eventType: v })} />
-                </div>
-                <div className="f">
-                  <label htmlFor="edt">Date</label>
-                  <input id="edt" type="date" value={edit.eventDate} onChange={(e) => setEdit({ ...edit, eventDate: e.target.value })} />
-                </div>
-                <div className="f">
-                  <label htmlFor="epl">Place</label>
-                  <input id="epl" value={edit.place} maxLength={80} onChange={(e) => setEdit({ ...edit, place: e.target.value })} />
-                </div>
-                <div className="toggle">
-                  <span>
-                    Allow &quot;Download all&quot;<small>Full ZIP in parts of about 2 GB</small>
-                  </span>
-                  <button type="button" className="sw" role="switch" aria-checked={edit.allowZip} onClick={() => setEdit({ ...edit, allowZip: !edit.allowZip })} />
-                </div>
-                <div className="f">
-                  <span className="lbl">Email language</span>
-                  <div className="seg">
-                    <button type="button" aria-pressed={edit.emailLang === 'es'} onClick={() => setEdit({ ...edit, emailLang: 'es' })}>
-                      Español
-                    </button>
-                    <button type="button" aria-pressed={edit.emailLang === 'en'} onClick={() => setEdit({ ...edit, emailLang: 'en' })}>
-                      English
-                    </button>
-                  </div>
-                </div>
-                <div className="f">
-                  <span className="lbl">Cover</span>
-                  <div className="covers">
-                    {photos.map((p) => (
-                      <button key={p.id} type="button" className="thumb" aria-pressed={edit.coverPhotoId === p.id} aria-label={`Use ${p.name} as cover`} onClick={() => setEdit({ ...edit, coverPhotoId: p.id })}>
-                        <img src={p.thumb} alt="" loading="lazy" />
-                      </button>
-                    ))}
-                  </div>
-                </div>
-                {error && <p className="err">{error}</p>}
-                <button className="pill solid" disabled={pending} onClick={() => run(() => saveDetails(a.id, edit), 'Details saved')}>
-                  Save details
+            }
+          >
+            <p className="small">
+              Drive folder &quot;{a.driveFolderName}&quot;. Emails in {a.emailLang === 'en' ? 'English' : 'Spanish'}. {a.allowZip ? 'ZIP downloads on.' : 'ZIP downloads off.'}
+            </p>
+          </Card>
+
+          <Card title="Delete album" hint="Takes the album and its codes off the site. Your photos in Drive stay.">
+            {ask === 'delete' ? (
+              <Confirm
+                yes="Delete it"
+                pending={pending}
+                error={error}
+                onNo={no}
+                onYes={() =>
+                  start(async () => {
+                    const r = await removeAlbum(a.id);
+                    if (!r.ok) return setError(r.error);
+                    router.push('/studio');
+                  })
+                }
+              >
+                <p>Its previews, favourites and activity are deleted too. This can’t be undone.</p>
+              </Confirm>
+            ) : (
+              <div className="acts">
+                <button type="button" className="pill quiet" onClick={() => askFor('delete')}>
+                  Delete
                 </button>
               </div>
-            ) : (
-              <p className="small">
-                Drive folder &quot;{a.driveFolderName}&quot;. Email in {a.emailLang === 'en' ? 'English' : 'Spanish'}. {a.allowZip ? 'ZIP downloads on.' : 'ZIP downloads off.'}
-              </p>
             )}
-          </div>
-
-          <div className="panel">
-            <h2>Delete album</h2>
-            <p className="small">Takes the album and its codes off the site. Your photos in Drive stay.</p>
-            <button className="pill quiet" onClick={() => (setAsk('delete'), setError(''))}>
-              Delete album
-            </button>
-            {confirmBox(
-              'delete',
-              <>
-                Deletes the album, its codes, previews, favourites and activity from the site. Your photos in Drive are not touched.
-                <div className="acts">
-                  <button
-                    className="pill solid"
-                    disabled={pending}
-                    onClick={() =>
-                      start(async () => {
-                        const r = await removeAlbum(a.id);
-                        if (!r.ok) return setError(r.error);
-                        router.push('/studio');
-                      })
-                    }
-                  >
-                    Delete it
-                  </button>
-                  <button className="pill quiet" onClick={() => setAsk(null)}>
-                    Cancel
-                  </button>
-                </div>
-              </>,
-            )}
-          </div>
+          </Card>
         </div>
       </div>
+
+      {ask === 'look' && (
+        <Dialog
+          title="Gallery look"
+          size="wide"
+          dirty={!sameLook(look, worn)}
+          onSave={saveWorn}
+          onClose={no}
+          foot={
+            <>
+              <Wrong>{error}</Wrong>
+              <span className="small">{sameLook(look, worn) ? 'As the client sees it now' : 'Unsaved'}</span>
+              <button type="button" className="pill solid" disabled={pending || sameLook(look, worn)} onClick={saveWorn}>
+                {pending ? 'Saving…' : 'Save look'}
+              </button>
+            </>
+          }
+        >
+          <LookPicker value={look} onChange={setLook} name={a.name} photo={cover} saved={palettes} toast={toast} />
+        </Dialog>
+      )}
+
+      {ask === 'edit' && (
+        <Dialog
+          title="Details"
+          dirty={edited}
+          onSave={saveEdit}
+          onClose={no}
+          foot={
+            <>
+              <Wrong>{error}</Wrong>
+              <span className="small">{edited ? 'Unsaved' : ''}</span>
+              <button type="button" className="pill solid" disabled={pending || !edited || !edit.name.trim()} onClick={saveEdit}>
+                {pending ? 'Saving…' : 'Save details'}
+              </button>
+            </>
+          }
+        >
+          <Fields>
+            <Text wide id="enm" label="Names" value={edit.name} maxLength={60} onChange={(name) => setEdit({ ...edit, name })} />
+            <CategorySelect id="eev" value={edit.eventType} categories={categories} onChange={(eventType) => setEdit({ ...edit, eventType })} />
+            <Text label="Date" type="date" value={edit.eventDate} onChange={(eventDate) => setEdit({ ...edit, eventDate })} />
+            <Text label="Place" value={edit.place} maxLength={80} onChange={(place) => setEdit({ ...edit, place })} />
+            <Choice label="Language of the emails" options={LANGS} value={edit.emailLang === 'en' ? 'en' : 'es'} onChange={(emailLang) => setEdit({ ...edit, emailLang })} />
+          </Fields>
+          <div className="covernow">
+            <span className="lbl">Cover</span>
+            {coverNow && <img src={coverNow.thumb} alt="" />}
+            <div>
+              <span className="small">{coverNow?.name ?? 'None'}</span>
+              <button type="button" className="pill" disabled={!photos.length} onClick={() => setChoosing(true)}>
+                Choose another
+              </button>
+            </div>
+          </div>
+          <Switch label="Download all" hint="The whole gallery as ZIP files of about 2 GB." on={edit.allowZip} set={(allowZip) => setEdit({ ...edit, allowZip })} />
+          {choosing && <PhotoChooser title="Choose the cover" photos={photos} value={edit.coverPhotoId} onPick={(coverPhotoId) => setEdit((e) => ({ ...e, coverPhotoId }))} onClose={() => setChoosing(false)} />}
+        </Dialog>
+      )}
+
+      {mailing && (
+        <MailComposer
+          key={mailing}
+          target={mailing === 'reminder' ? { kind: 'reminder', id: a.id } : { kind: 'delivery', id: a.id, note: a.deliveryNote }}
+          to={a.clientEmail}
+          clients={clients}
+          onClose={() => setMailing(false)}
+          onSent={(to) => {
+            setMailing(false);
+            toast(`Sent to ${to}`);
+            router.refresh();
+          }}
+        />
+      )}
       {Toast}
     </main>
   );

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { previewMail, sendToClient, testMail } from '@/app/studio/mail-actions';
+import { Area, Seg, Text, Wrong } from './form';
 import { isEmail } from '@/lib/email/frame';
 import type { KnownClient, MailRef } from '@/lib/mail-types';
 
@@ -15,14 +16,15 @@ export function MailPreview({ page, subject, busy }: { page: string; subject: st
     <div className="mailview">
       <div className="row">
         <span className="small">{busy ? 'Drawing the email…' : 'As it arrives'}</span>
-        <div className="seg">
-          <button type="button" aria-pressed={!phone} onClick={() => setPhone(false)}>
-            Computer
-          </button>
-          <button type="button" aria-pressed={phone} onClick={() => setPhone(true)}>
-            Phone
-          </button>
-        </div>
+        <Seg
+          label="Screen"
+          value={phone ? 'phone' : 'computer'}
+          onChange={(v) => setPhone(v === 'phone')}
+          options={[
+            { id: 'computer', name: 'Computer' },
+            { id: 'phone', name: 'Phone' },
+          ]}
+        />
       </div>
       <div className={`mailframe${phone ? ' phone' : ''}`}>{page ? <iframe title={subject} srcDoc={page} sandbox="" /> : <p className="loading">Drawing the email…</p>}</div>
     </div>
@@ -100,25 +102,17 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
         }}
       >
         <h2>{{ quote: 'Send the quote', delivery: 'Send the gallery', reminder: 'Send the reminder' }[target.kind]}</h2>
-        <div className="f">
-          <label htmlFor="mto">Client’s email</label>
-          <input id="mto" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={(e) => setTo(e.target.value)} placeholder="ana@gmail.com" autoFocus={!initialTo} />
-          {known.length > 0 && (
-            <datalist id="mknown">
-              {known.map((c) => (
-                <option key={c.email} value={c.email}>
-                  {c.name}
-                </option>
-              ))}
-            </datalist>
-          )}
-        </div>
-        {target.kind === 'delivery' && (
-          <div className="f">
-            <label htmlFor="mnote">A note from you, optional</label>
-            <textarea id="mnote" rows={4} maxLength={1200} value={note} onChange={(e) => setNote(e.target.value)} />
-          </div>
+        <Text id="mto" label="Client’s email" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={setTo} placeholder="ana@gmail.com" autoFocus={!initialTo} />
+        {known.length > 0 && (
+          <datalist id="mknown">
+            {[...new Map(known.map((c) => [c.email, c])).values()].map((c) => (
+              <option key={c.email} value={c.email}>
+                {c.name}
+              </option>
+            ))}
+          </datalist>
         )}
+        {target.kind === 'delivery' && <Area label="A note from you, optional" maxLength={1200} value={note} onChange={setNote} />}
         {mail && (
           <dl className="mailhead">
             <div>
@@ -144,12 +138,8 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
             Your mailbox isn’t connected yet. <Link href="/studio/email">Connect it</Link>, it takes two minutes.
           </p>
         )}
-        {mail?.blocked && <p className="err">{mail.blocked}</p>}
-        {error && (
-          <p className="err" role="alert">
-            {error}
-          </p>
-        )}
+        <Wrong>{mail?.blocked}</Wrong>
+        <Wrong>{error}</Wrong>
         {said && (
           <p className="small" role="status">
             {said}
