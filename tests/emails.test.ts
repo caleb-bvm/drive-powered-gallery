@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deliveryEmail, type Delivery } from '../src/lib/email/delivery.ts';
-import { isEmail, isLocalUrl } from '../src/lib/email/frame.ts';
+import { deliveryEmail, reminderEmail, type Delivery } from '../src/lib/email/delivery.ts';
+import { galleryTone, isEmail, isLocalUrl, QUOTE_TONE, type Tone } from '../src/lib/email/frame.ts';
 import { drawable, fit, widthOf } from '../src/lib/email/lettering.ts';
 import { quoteEmail } from '../src/lib/email/quote.ts';
-import { PRESETS } from '../src/lib/palette.ts';
+import { contrast, PRESETS, type Palette } from '../src/lib/palette.ts';
 import type { Quote, QuoteLine } from '../src/lib/sales-types.ts';
 
 const line = (x: Partial<QuoteLine>): QuoteLine => ({ kind: 'item', serviceId: null, nameEs: '', nameEn: '', descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: 0, unit: 'flat', parts: [], notes: [], ...x });
@@ -19,11 +19,12 @@ const quote: Quote = {
   ],
 };
 
-test('the email carries the whole quote and its link', () => {
+test('the email of a quote is short: the total, the PDF and its link', () => {
   const m = quoteEmail(quote, 'https://fotos.example.com');
   assert.match(m.subject, /Q-2026-001/);
-  for (const s of ['Clásica: $295', '- 5 horas de cobertura', 'Traslado a Santa Ana Oeste: $20', 'Descuento: −$15', 'sin IVA): $300', '(25%): $75', '8 de enero de 2027', 'https://fotos.example.com/cotizacion/tok_1234567890123456']) assert.ok(m.text.includes(s), s);
+  for (const s of ['PDF adjunto', 'sin IVA): $300', '(25%): $75', '8 de enero de 2027', 'https://fotos.example.com/cotizacion/tok_1234567890123456']) assert.ok(m.text.includes(s), s);
   assert.ok(m.html.includes('href="https://fotos.example.com/cotizacion/'));
+  assert.ok(!m.text.includes('horas de cobertura'));
 });
 
 test('text typed in the Studio is never read as HTML', () => {
@@ -32,10 +33,10 @@ test('text typed in the Studio is never read as HTML', () => {
   assert.ok(html.includes('Con gusto &lt;3'));
 });
 
-test('without a public address the quote goes whole, with no link', () => {
+test('without a public address the quote goes with no link', () => {
   const m = quoteEmail({ ...quote, lang: 'en' }, 'http://localhost:3000');
   assert.ok(!m.html.includes('href') && !m.text.includes('localhost'));
-  assert.ok(m.text.includes('Travel to Santa Ana Oeste: $20') && m.text.includes('reply to this email'));
+  assert.ok(m.text.includes('attached PDF') && m.text.includes('reply to this email'));
 });
 
 test('addresses', () => {
@@ -69,8 +70,7 @@ test('his note goes as text, in the colours of any gallery', () => {
 });
 
 test('Gmail cuts messages over 102 KB', () => {
-  const many = { ...quote, lines: Array.from({ length: 30 }, () => line({ nameEs: 'Clásica', includesEs: Array(8).fill('Una línea de lo que incluye el paquete').join('\n'), unitCents: 29500 })) };
-  assert.ok(Buffer.byteLength(quoteEmail(many, 'https://x.com', contact).html) < 100_000);
+  assert.ok(Buffer.byteLength(quoteEmail({ ...quote, message: 'ñ'.repeat(2000) }, 'https://x.com', contact).html) < 100_000);
   assert.ok(Buffer.byteLength(deliveryEmail(delivery, 'https://x.com', contact).html) < 20_000);
 });
 
@@ -81,4 +81,31 @@ test('names are drawn to fit, whatever is written', () => {
     const t = fit(name, { width: 800, max: 2, largest: 190, smallest: 84 });
     assert.ok(t.lines.length <= 2 && t.lines.every((l) => widthOf('display', l, t.size) <= 801), name);
   }
+});
+
+test('everything in an email can be read, whatever the four colours', () => {
+  const ok = (t: Tone, name: string) => {
+    for (const [ink, bg, min] of [['ink', 'body', 4.5], ['mute', 'body', 4.5], ['slipInk', 'slip', 4.5], ['plateInk', 'plate', 4.5], ['plateMute', 'plate', 4.5], ['btnInk', 'btn', 4.5]] as const)
+      assert.ok(contrast(t[ink], t[bg]) >= min, `${name}: ${ink} ${t[ink]} on ${bg} ${t[bg]} is ${contrast(t[ink], t[bg]).toFixed(2)}`);
+  };
+  ok(QUOTE_TONE, 'quote');
+  ok(galleryTone(null), 'original');
+  for (const p of PRESETS) ok(galleryTone(p.colors), p.name);
+  const steps = ['00', '66', 'aa', 'ff'];
+  const all = steps.flatMap((r) => steps.flatMap((g) => steps.map((b) => `#${r}${g}${b}`)));
+  for (const accent of all)
+    for (const ground of all.filter((_, i) => i % 5 === 0))
+      for (const paper of all.filter((_, i) => i % 7 === 0)) {
+        const p: Palette = { ground, paper, accent, second: '#ffffff' };
+        const t = galleryTone(p);
+        ok(t, JSON.stringify(p));
+        assert.ok(contrast(t.btn, t.body) >= 3 && contrast(t.plate, t.body) >= 1.6, `${JSON.stringify(p)}: the button and the code stand out`);
+      }
+});
+
+test('the reminder says when it closes and how to get in', () => {
+  const m = reminderEmail(delivery, 'https://fotos.example.com', contact);
+  assert.equal(m.subject, 'Tu galería cierra el 14 de febrero de 2027 · Sofía & Andrés');
+  for (const s of ['14 de febrero de 2027', 'SOFI22', 'https://fotos.example.com/acceso#SOFI22', 'más tiempo']) assert.ok(m.text.includes(s) && (s.startsWith('https') || m.html.includes(s)), s);
+  assert.match(reminderEmail({ ...delivery, lang: 'en' }, 'https://x.com', contact).text, /need more time/);
 });

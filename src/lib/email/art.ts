@@ -53,7 +53,7 @@ async function paint(height: number, c: Tones, layers: OverlayOptions[]): Promis
   const h = Math.round(height);
   const film = c.light ? 'film-light.avif' : 'film.png';
   return sharp({ create: { width: W, height: h, channels: 3, background: c.ground } })
-    .composite([{ input: await sharp(publicFile('textures', film)).resize(256, 256).png().toBuffer(), tile: true }, ...layers])
+    .composite([{ input: await sharp(publicFile('textures', film)).resize(256, 256).extract({ left: 0, top: 0, width: 256, height: Math.min(256, h) }).png().toBuffer(), tile: true }, ...layers])
     .jpeg({ quality: 84, mozjpeg: true, chromaSubsampling: '4:4:4' })
     .toBuffer();
 }
@@ -82,6 +82,10 @@ async function crop(photo: Buffer, w: number, h: number, focus: Focus | null): P
     .resize(w, h)
     .toBuffer();
 }
+
+/** The two pictures of the PDF of a quote: grain on black for a band this high, in points of a Letter page, and his signature. */
+export const filmBand = (high: number) => keep(`film ${high}`, () => paint((high * W) / 612, tones(null), []));
+export const signature = () => keep('sign', () => sharp(fs.readFileSync(publicFile('brand', 'bvm.png'))).ensureAlpha().trim().resize({ width: 400 }).png().toBuffer());
 
 export interface DeliveryArt {
   name: string;

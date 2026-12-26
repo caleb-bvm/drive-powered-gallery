@@ -269,7 +269,7 @@ export function NewAlbumForm({ driveMode, categories, palettes, clients }: { dri
                 {guest && guest === code && <p className="small hint bad">Use a different code from the client&apos;s.</p>}
               </div>
             )}
-            <Toggle label="Reminder email" hint="7 days before the gallery closes (kept for later, not sent yet)" on={reminder} set={setReminder} />
+            <Toggle label="Reminder email" hint="Goes on its own 7 days before the gallery closes, if you sent it by email" on={reminder} set={setReminder} />
           </div>
           <div className="f">
             <span className="lbl">Email language</span>

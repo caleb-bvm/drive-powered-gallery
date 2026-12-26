@@ -3,10 +3,12 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, saveLook, sync } from '@/app/studio/actions';
+import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, saveLook, switchReminder, sync } from '@/app/studio/actions';
 import { albumState, daysLeft, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
 import { categoryLabel, type Category } from '@/lib/categories';
 import { deliveryEmail } from '@/lib/email/delivery';
+import { isLocalUrl } from '@/lib/email/frame';
+import { remindAt, reminderState } from '@/lib/reminder';
 import type { HeaderId } from '@/lib/gallery-look';
 import type { KnownClient } from '@/lib/mail-types';
 import { ORIGINAL, paletteName, type NamedPalette, type Palette } from '@/lib/palette';
@@ -44,6 +46,8 @@ interface Props {
     clientEmail: string;
     deliveryNote: string;
     deliveredAt: string | null;
+    reminder: boolean;
+    remindedFor: string | null;
   };
   clients: KnownClient[];
   categories: Category[];
@@ -65,6 +69,8 @@ const EVENT_NAMES: Record<string, string> = {
   unfavourite: 'Removed favourite',
   published: 'Published',
   emailed: 'Sent by email',
+  reminded: 'Reminder sent',
+  reminder_failed: 'Reminder not sent',
   synced: 'Synced from Drive',
   extended: 'Extended',
   reopened: 'Reopened',
@@ -97,7 +103,17 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
   const cover = photos.find((p) => p.id === a.coverPhotoId)?.thumb;
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
-  const [mailing, setMailing] = useState(false);
+  const [mailing, setMailing] = useState<false | 'delivery' | 'reminder'>(false);
+  const remind = reminderState(a);
+  const day = (d: Date) => fmt(d).replace(/ \d{4}$/, '');
+  const reminderNote = {
+    off: 'The client gets no reminder.',
+    closed: 'The gallery is closed.',
+    sent: `Sent. Closes on ${day(new Date(a.expiresAt))}. If you extend the gallery, another one goes for the new date.`,
+    undelivered: 'Goes 7 days before it closes, once you have sent the gallery by email.',
+    late: 'Not needed: you sent the gallery in its last week, with its closing date.',
+    waiting: isLocalUrl(siteUrl) ? 'Waits until this site has a public address.' : remindAt(a.expiresAt) > new Date() ? `Goes on ${day(remindAt(a.expiresAt))} to ${a.clientEmail}.` : `Goes the next time it is between 8:00 and 19:00, to ${a.clientEmail}.`,
+  }[remind];
   const text = () => deliveryEmail({ ...a, lang: a.emailLang === 'en' ? 'en' : 'es', until: local(a.expiresAt), code, note: a.deliveryNote }, siteUrl, { phone: '', instagram: '' }).text;
 
   // While previews are being made, refresh every few seconds
@@ -412,16 +428,30 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
               {a.deliveredAt ? `${when(a.deliveredAt)}, to ${a.clientEmail}.` : 'The code, the link and the cover, in the colours of this gallery.'}
             </p>
             <div className="acts">
-              <button className={`pill${a.deliveredAt ? '' : ' solid'}`} disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing(true)}>
+              <button className={`pill${a.deliveredAt ? '' : ' solid'}`} disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing('delivery')}>
                 {a.deliveredAt ? 'Send again' : 'Send by email'}
               </button>
               <button className="pill quiet" onClick={() => copy(text(), 'Message')}>
                 Copy as text
               </button>
             </div>
+            <div className="sub stack">
+              <div className="toggle">
+                <span>
+                  Reminder before it closes<small>{reminderNote}</small>
+                </span>
+                <button type="button" className="sw" role="switch" aria-label="Reminder before it closes" aria-checked={a.reminder} disabled={pending || s === 'closed'} onClick={() => run(() => switchReminder(a.id, !a.reminder), a.reminder ? 'Reminder off' : 'Reminder on')} />
+              </div>
+              <div className="acts">
+                <button className="pill quiet" disabled={s === 'closed' || s === 'processing'} onClick={() => setMailing('reminder')}>
+                  See or send it now
+                </button>
+              </div>
+            </div>
             {mailing && (
               <MailComposer
-                target={{ kind: 'delivery', id: a.id, note: a.deliveryNote }}
+                key={mailing}
+                target={mailing === 'reminder' ? { kind: 'reminder', id: a.id } : { kind: 'delivery', id: a.id, note: a.deliveryNote }}
                 to={a.clientEmail}
                 clients={clients}
                 onClose={() => setMailing(false)}

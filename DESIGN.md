@@ -73,13 +73,19 @@ The control room of the same broadcast, in `src/app/studio/studio.css` (it does 
 
 ## Emails
 
-The delivery of a gallery and a quote (`src/lib/email/`). Mail programs load no fonts and their dark modes repaint every colour, so the look travels in two pictures and the rest is plain:
+The delivery of a gallery, the reminder that it closes and a quote (`src/lib/email/`). Mail programs load no fonts and their dark modes repaint every colour, so the look travels in two pictures and the rest is plain:
 
 - The picture at the top is the television's case: for a gallery, its cover behind the curved glass and its name inside the ring, in its own colours and with its icon; for a quote, what it is for, large, with the flash. The one at the end is the horizon with his signature. Both fill their rectangle with their own background, so no dark mode leaves a hole around them.
 - The letters of those pictures are outlines of Imbue and Archivo (`letters.json`, made by `scripts/email-letters.mjs`).
+- The body has one colour from end to end. A gallery lies on its main colour, with its background as the plate of the code and its paper as the button and the slip of a note. A quote is black, with the red button.
 - What must be read, copied or pressed is real text in Arial: the code and the total on a plate, one red button, never a word that exists only in a picture.
 - Pictures travel inside the message, at twice their size. The message stays under the 102 KB where Gmail cuts.
-- Any palette goes through `toneOf`, which takes its readable tones from `palette.ts`.
+- Any palette goes through `galleryTone`, which takes its readable tones from `palette.ts`; `tests/emails.test.ts` checks that any four colours can be read.
+- The email of a quote is short: greeting, note, total and button. The detail is in the PDF.
+
+## The PDF of a quote
+
+Letter size (`src/lib/pdf/quote-pdf.ts`). The head is black with the title large and the flash, and the last page ends in the horizon with his signature. Everything between them is black on white, so it reads and prints well: red only for titles, bullets and the button, and the total on a black plate. Its words are the ones of the client's private page, and its letters are Imbue and Archivo from `assets/fonts`.
 
 ## Motion
 

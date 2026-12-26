@@ -37,11 +37,11 @@ export async function disconnectMail(): Promise<Result> {
   }
 }
 
-export async function previewMail(ref: MailRef): Promise<Result<{ subject: string; page: string; to: string; from: string; blocked: string }>> {
+export async function previewMail(ref: MailRef): Promise<Result<{ subject: string; page: string; to: string; from: string; blocked: string; files: { name: string; kb: number }[] }>> {
   try {
     await requireAdmin();
     const [m, s] = await Promise.all([buildMail(ref), mailStatus()]);
-    return { ok: true, subject: m.subject, page: asPage(m), to: m.to, from: s.address, blocked: m.blocked };
+    return { ok: true, subject: m.subject, page: asPage(m), to: m.to, from: s.address, blocked: m.blocked, files: m.files.map((f) => ({ name: f.filename, kb: Math.ceil(f.content.length / 1024) })) };
   } catch (e) {
     return fail(e);
   }

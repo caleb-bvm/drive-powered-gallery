@@ -541,11 +541,14 @@ export function QuoteBuilder({
               <button className="pill" onClick={copy} disabled={dirty}>
                 Copy link
               </button>
+              <a className="pill" aria-disabled={dirty} href={dirty ? undefined : `/api/studio/quotes/${saved.id}/pdf?download`} download={dirty ? undefined : ''}>
+                Download PDF
+              </a>
               <a className="pill quiet" href={quotePath(saved.token, L)} target="_blank" rel="noopener">
                 See it as the client
               </a>
             </div>
-            {isLocalUrl(siteUrl) && <p className="small">This site has no public address yet, so the email carries the whole quote without its link.</p>}
+            {isLocalUrl(siteUrl) && <p className="small">This site has no public address yet, so the email goes with the PDF but without a link.</p>}
             {mailing && <MailComposer target={{ kind: 'quote', id: saved.id }} to={client.email.trim()} onClose={() => setMailing(false)} onSent={emailed} />}
           </div>
         )}

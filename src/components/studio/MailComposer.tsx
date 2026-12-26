@@ -29,7 +29,7 @@ export function MailPreview({ page, subject, busy }: { page: string; subject: st
   );
 }
 
-type Target = { kind: 'delivery'; id: string; note: string } | { kind: 'quote'; id: string };
+type Target = { kind: 'delivery'; id: string; note: string } | { kind: 'reminder'; id: string } | { kind: 'quote'; id: string };
 
 /**
  * Send an email without leaving the page: who it goes to, a note, and the real
@@ -99,7 +99,7 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
           if (ready && !pending) act('send');
         }}
       >
-        <h2>{target.kind === 'quote' ? 'Send the quote' : 'Send the gallery'}</h2>
+        <h2>{{ quote: 'Send the quote', delivery: 'Send the gallery', reminder: 'Send the reminder' }[target.kind]}</h2>
         <div className="f">
           <label htmlFor="mto">Client’s email</label>
           <input id="mto" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={(e) => setTo(e.target.value)} placeholder="ana@gmail.com" autoFocus={!initialTo} />
@@ -131,6 +131,12 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
                 <dd>{mail.from}</dd>
               </div>
             )}
+            {mail.files.map((f) => (
+              <div key={f.name}>
+                <dt>Attached</dt>
+                <dd>{target.kind === 'quote' ? <a href={`/api/studio/quotes/${target.id}/pdf`} target="_blank" rel="noopener">{f.name}</a> : f.name}, {f.kb} KB</dd>
+              </div>
+            ))}
           </dl>
         )}
         {mail && !mail.from && (
