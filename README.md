@@ -21,8 +21,8 @@ client access key.
   public prices (USD, without IVA), a private cost basis (value of the hour, editing time per
   photo) that turns each package into hours of work, reusable "why" notes, and a quote builder.
   Each quote gets a private link (`/cotizacion/…`, `/en/quote/…`) that itemizes every line, what
-  it includes and the hours behind it, never the hourly rate. Sent by WhatsApp, or by email from the Studio (docs/email-setup.md), valid 15
-  days, 25% deposit to hold the date, Accept button, print to PDF. Prices also show on the main
+  it includes and the hours behind it, never the hourly rate. Sent by WhatsApp, or by email from the Studio with its PDF (docs/email-setup.md), valid 15
+  days, 25% deposit to hold the date, Accept button, PDF to download from the Studio. Prices also show on the main
   page, with a terms page at `/terminos` (`/en/terms`). Travel has one fixed fare per
   municipality (`/studio/services/travel`), added to quotes and not shown on the site.
 
@@ -144,6 +144,6 @@ chapter folders inside.
 - Previews go to local disk (the `gallery-data` Docker volume). Back it up with the
   database (see docs/deploy.md).
 - The reverse proxy must allow long requests and not buffer them, for ZIP downloads.
-- The 7-day reminder email is not wired yet; galleries and quotes are sent from the Studio
-  (docs/email-setup.md).
+- Set `SITE_URL` to the public address: until then galleries can't be emailed to clients and
+  the 7-day reminder waits (docs/email-setup.md).
 - Replace the sample images in the Studio's Main page editor with real work and a portrait.

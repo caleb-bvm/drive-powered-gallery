@@ -6,8 +6,8 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const config: NextConfig = {
   // Self-contained server bundle for the Docker image
   output: 'standalone',
-  outputFileTracingIncludes: { '/**': ['./drizzle/**/*'] },
-  serverExternalPackages: ['sharp', '@electric-sql/pglite'],
+  outputFileTracingIncludes: { '/**': ['./drizzle/**/*', './assets/fonts/**/*'] },
+  serverExternalPackages: ['sharp', '@electric-sql/pglite', 'pdfkit'],
   // `next dev` prints the arguments of every action: passwords typed in the Studio must not reach the terminal
   logging: { serverFunctions: false },
   images: {

@@ -1,10 +1,10 @@
 /*
  * The email that hands a private gallery over: its cover and its name, the
- * code, the way in and until when, in the colours of that gallery.
+ * code, the way in and until when, on the main colour of that gallery.
  */
 import type { Palette } from '../palette.ts';
 import { formatDate, type Lang } from '../pricing.ts';
-import { button, esc, frame, heading, isLocalUrl, para, plate, slip, toneOf, type Contact, type EmailText } from './frame.ts';
+import { button, esc, frame, heading, isLocalUrl, para, plate, slip, galleryTone, type Contact, type EmailText } from './frame.ts';
 
 export interface Delivery {
   lang: Lang;
@@ -35,6 +35,13 @@ const TEXT = {
     one: 'Descargar los originales en resolución completa.',
     until: (d: string) => `Tu galería estará abierta hasta el ${d}. Descarga tus fotografías antes de esa fecha.`,
     reply: 'Si necesitas algo, responde a este correo.',
+    soon: {
+      subject: (n: string, d: string) => `Tu galería cierra el ${d} · ${n}`,
+      title: 'Tu galería cierra pronto',
+      intro: (d: string) => `¡Hola! Tu galería privada estará abierta hasta el ${d}. Descarga tus fotografías antes de esa fecha.`,
+      done: 'Si ya las descargaste, no tienes que hacer nada.',
+      more: 'Si necesitas más tiempo, responde a este correo.',
+    },
   },
   en: {
     subject: (n: string) => `Your photographs are ready · ${n}`,
@@ -49,16 +56,41 @@ const TEXT = {
     one: 'Download the originals in full resolution.',
     until: (d: string) => `Your gallery stays open until ${d}. Download your photographs before then.`,
     reply: 'If you need anything, reply to this email.',
+    soon: {
+      subject: (n: string, d: string) => `Your gallery closes on ${d} · ${n}`,
+      title: 'Your gallery closes soon',
+      intro: (d: string) => `Hi! Your private gallery stays open until ${d}. Download your photographs before then.`,
+      done: 'If you already have them, there is nothing to do.',
+      more: 'If you need more time, reply to this email.',
+    },
   },
 };
 
-export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): EmailText {
+/** The parts both emails of a gallery share: its code and the way in. */
+function wayIn(d: Pick<Delivery, 'lang' | 'code' | 'palette'>, siteUrl: string) {
   const t = TEXT[d.lang];
-  const tone = toneOf(d.palette);
+  const tone = galleryTone(d.palette);
   const door = isLocalUrl(siteUrl) ? '' : `${siteUrl}${d.lang === 'en' ? '/en/access' : '/acceso'}`;
   // what follows # is never sent to a server, so the code stays out of its logs
   const url = door && `${door}#${d.code}`;
   const at = door.replace(/^https?:\/\//, '');
+  const html = [
+    plate(
+      `<span style="font-size:15px;color:${tone.plateMute}">${t.code}</span><br><span style="display:inline-block;padding-top:6px;font-size:38px;line-height:1.15;font-weight:bold;letter-spacing:7px;margin-right:-7px;color:${tone.plateInk}">${esc(d.code)}</span>`,
+      tone,
+      'center',
+    ),
+    url && button(url, t.open, tone),
+    door && para(esc(t.how(at)), { size: 14, color: tone.mute, gap: 30 }),
+  ];
+  const text = [`${t.code}: ${d.code}`, ...(url ? [`${t.open}: ${url}`] : [])];
+  return { tone, url, html, text };
+}
+
+export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): EmailText {
+  const t = TEXT[d.lang];
+  const way = wayIn(d, siteUrl);
+  const { tone, url } = way;
   const subject = t.subject(d.name);
   const intro = t.intro(d.photoCount, d.eventDate ? formatDate(d.eventDate, d.lang) : '', d.place.trim());
   const can = [t.fav, d.allowZip ? t.zip : t.one];
@@ -68,15 +100,9 @@ export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): E
     heading(t.title, tone),
     para(esc(intro), { gap: 24 }),
     slip(d.note, tone),
-    plate(
-      `<span style="font-size:15px;color:${tone.plateMute}">${t.code}</span><br><span style="display:inline-block;padding-top:6px;font-size:38px;line-height:1.15;font-weight:bold;letter-spacing:7px;margin-right:-7px;color:${tone.plateInk}">${esc(d.code)}</span>`,
-      tone,
-      'center',
-    ),
-    url && button(url, t.open, tone),
-    door && para(esc(t.how(at)), { size: 14, color: tone.mute, gap: 30 }),
+    ...way.html,
     para(`<b>${t.does}</b>`, { gap: 8 }),
-    `<ul style="margin:0 0 24px;padding:0 0 0 20px">${can.map((c) => `<li style="margin:0 0 6px;font:17px/1.5 Arial,Helvetica,sans-serif">${c}</li>`).join('')}</ul>`,
+    `<ul style="margin:0 0 24px;padding:0 0 0 20px">${can.map((c) => `<li style="margin:0 0 6px;font:17px/1.5 Arial,Helvetica,sans-serif;color:${tone.ink}">${c}</li>`).join('')}</ul>`,
     para(esc(until)),
     para(t.reply, { gap: 24 }),
   ]
@@ -89,8 +115,7 @@ export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): E
     intro,
     ...(d.note.trim() ? ['', d.note.trim()] : []),
     '',
-    `${t.code}: ${d.code}`,
-    ...(url ? [`${t.open}: ${url}`] : []),
+    ...way.text,
     '',
     `${t.does}:`,
     ...can.map((c) => `- ${c}`),
@@ -103,4 +128,19 @@ export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): E
   ].join('\n');
 
   return { subject, text, html: frame({ lang: d.lang, subject, preview: until, topAlt: d.name, topHref: url || undefined, body, tone, contact }) };
+}
+
+/** A week before a gallery closes: short, with the same way in. */
+export function reminderEmail(d: Delivery, siteUrl: string, contact: Contact): EmailText {
+  const t = TEXT[d.lang].soon;
+  const { tone, url, html, text } = wayIn(d, siteUrl);
+  const day = formatDate(d.until, d.lang);
+  const subject = t.subject(d.name, day);
+  const intro = t.intro(day);
+  const body = [heading(t.title, tone), para(esc(intro), { gap: 24 }), ...html, para(t.done), para(t.more, { gap: 24 })].filter(Boolean).join('\n');
+  return {
+    subject,
+    text: [`${t.title}: ${d.name}`, '', intro, '', ...text, '', t.done, t.more, '', 'Caleb'].join('\n'),
+    html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact }),
+  };
 }

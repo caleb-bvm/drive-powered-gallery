@@ -132,7 +132,7 @@ export function visibleOn(color: string, bg: string, min = MARK): string {
 }
 
 /** Ink let down towards bg, as far as `t`, while it can still be read. */
-function quiet(ink: string, bg: string, t: number, min = TEXT): string {
+export function quiet(ink: string, bg: string, t: number, min = TEXT): string {
   for (; t > 0; t -= 0.03) {
     const c = mix(ink, bg, t);
     if (contrast(c, bg) >= min) return c;

@@ -1,20 +1,21 @@
 import 'server-only';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { albumCodes, getAlbum, listAlbums, logEvent } from '@/lib/albums';
 import { getContent } from '@/lib/content';
 import { getDb, schema } from '@/lib/db';
-import { closing, deliveryTop, quoteTop } from '@/lib/email/art';
-import { deliveryEmail, type Delivery } from '@/lib/email/delivery';
+import { closing, deliveryTop, filmBand, quoteTop, signature } from '@/lib/email/art';
+import { deliveryEmail, reminderEmail, type Delivery } from '@/lib/email/delivery';
 import { END, isEmail, isLocalUrl, TOP, type EmailText } from '@/lib/email/frame';
 import { quoteEmail, quoteHead } from '@/lib/email/quote';
 import { env } from '@/lib/env';
 import { focusOf } from '@/lib/focus-store';
 import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
-import { MailError, sendMail, type Picture } from '@/lib/mail';
-import type { MailRef } from '@/lib/mail-types';
+import { MailError, sendMail, type Attachment, type Picture } from '@/lib/mail';
+import type { MailRef, SampleKind } from '@/lib/mail-types';
 import { addDays, isExpired, todaySV, type Lang } from '@/lib/pricing';
+import { quotePdf, quotePdfName } from '@/lib/pdf/quote-pdf';
 import { getQuote, listQuotes, markSent } from '@/lib/quotes';
-import type { Quote, QuoteLine } from '@/lib/sales-types';
+import { quotePath, type Quote, type QuoteLine } from '@/lib/sales-types';
 import { albumIsOpen, type Album } from '@/lib/session';
 import { getStore, previewKey } from '@/lib/storage';
 import { local } from '@/lib/studio-format';
@@ -30,6 +31,8 @@ interface Built extends EmailText {
   /** The address saved for this client. */
   to: string;
   pictures: Picture[];
+  /** Documents to keep: the PDF of a quote. */
+  files: Attachment[];
   /** Why it can't go to the client yet; a test still can. */
   blocked: string;
 }
@@ -56,7 +59,7 @@ async function coverOf(album: Album) {
   return { key, focus: await focusOf(previewKey(album.id, p.id, 'sm', p.previewVersion)), read };
 }
 
-async function delivery(album: Album, note: string, lang?: Lang): Promise<Built> {
+async function delivery(album: Album, note: string, lang?: Lang, write = deliveryEmail): Promise<Built> {
   const { client } = await albumCodes(album.id);
   const data: Delivery = {
     lang: lang ?? (album.emailLang === 'en' ? 'en' : 'es'),
@@ -80,24 +83,32 @@ async function delivery(album: Album, note: string, lang?: Lang): Promise<Built>
         : isLocalUrl(env.siteUrl)
           ? NO_ADDRESS
           : '';
-  return { ...deliveryEmail(data, env.siteUrl, await contact()), to: album.clientEmail, pictures: await pictures(art, closing(album.palette)), blocked };
+  return { ...write(data, env.siteUrl, await contact()), to: album.clientEmail, pictures: await pictures(art, closing(album.palette)), files: [], blocked };
+}
+
+/** The quote as a document, the same one that goes with its email. */
+export async function pdfOf(q: Quote): Promise<Attachment> {
+  const url = isLocalUrl(env.siteUrl) ? '' : `${env.siteUrl}${quotePath(q.token, q.lang)}`;
+  const content = await quotePdf(q, { url, contact: await contact(), art: { film: filmBand, sign: await signature() } });
+  return { filename: quotePdfName(q), content, contentType: 'application/pdf' };
 }
 
 async function quote(q: Quote): Promise<Built> {
   const blocked = q.status !== 'accepted' && isExpired(q.validUntil) ? 'This quote has expired. Move “Valid until” forward and save it first.' : '';
-  return { ...quoteEmail(q, env.siteUrl, await contact()), to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), closing(null)), blocked };
+  return { ...quoteEmail(q, env.siteUrl, await contact()), to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), closing(null)), files: [await pdfOf(q)], blocked };
 }
 
 /* ---- examples, for the Email page: the latest real one, or an invented one ---- */
 
 const exampleLine = (nameEs: string, nameEn: string, unitCents: number, includesEs = '', includesEn = ''): QuoteLine => ({ kind: 'item', serviceId: null, nameEs, nameEn, descEs: '', descEn: '', includesEs, includesEn, qty: 1, unitCents, unit: 'flat', parts: [], notes: [] });
 
-async function sample(what: 'delivery' | 'quote', lang: Lang): Promise<Built> {
-  if (what === 'delivery') {
+async function sample(what: SampleKind, lang: Lang): Promise<Built> {
+  if (what !== 'quote') {
+    const write = what === 'reminder' ? reminderEmail : deliveryEmail;
     const [latest] = (await listAlbums()).filter((a) => a.status === 'live');
-    if (latest) return { ...(await delivery(latest, latest.deliveryNote, lang)), to: '' };
+    if (latest) return { ...(await delivery(latest, latest.deliveryNote, lang, write)), to: '' };
     const d: Delivery = { lang, name: 'Sofía & Andrés', eventDate: todaySV(), place: 'Suchitoto', photoCount: 312, code: 'SOFI22', until: addDays(todaySV(), 90), allowZip: true, note: '', palette: null };
-    return { ...deliveryEmail(d, env.siteUrl, await contact()), to: '', blocked: '', pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), closing(null)) };
+    return { ...write(d, env.siteUrl, await contact()), to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), closing(null)) };
   }
   const [latest] = await listQuotes();
   const real = latest && (await getQuote(latest.id));
@@ -115,11 +126,11 @@ async function sample(what: 'delivery' | 'quote', lang: Lang): Promise<Built> {
 /* ------------------------------------------------------------------------- */
 
 export async function buildMail(ref: MailRef): Promise<Built> {
-  if (ref.kind === 'sample') return sample(ref.what === 'quote' ? 'quote' : 'delivery', ref.lang === 'en' ? 'en' : 'es');
-  if (ref.kind === 'delivery') {
+  if (ref.kind === 'sample') return sample(ref.what === 'quote' || ref.what === 'reminder' ? ref.what : 'delivery', ref.lang === 'en' ? 'en' : 'es');
+  if (ref.kind === 'delivery' || ref.kind === 'reminder') {
     const album = await getAlbum(ref.id);
     if (!album) throw new MailError('That album no longer exists.');
-    return delivery(album, String(ref.note ?? ''));
+    return ref.kind === 'reminder' ? delivery(album, '', undefined, reminderEmail) : delivery(album, String(ref.note ?? ''));
   }
   const q = await getQuote(ref.id);
   if (!q) throw new MailError('That quote no longer exists.');
@@ -144,6 +155,10 @@ export async function deliver(ref: Exclude<MailRef, { kind: 'sample' }>, rawTo: 
   if (ref.kind === 'delivery') {
     await db.update(schema.albums).set({ clientEmail: to, deliveryNote: String(ref.note ?? '').trim().slice(0, NOTE_MAX), deliveredAt: new Date() }).where(eq(schema.albums.id, ref.id));
     await logEvent(ref.id, 'emailed', to);
+  } else if (ref.kind === 'reminder') {
+    // sent by hand: the automatic one has nothing left to do for this closing date
+    await db.update(schema.albums).set({ remindedFor: sql`${schema.albums.expiresAt}` }).where(eq(schema.albums.id, ref.id));
+    await logEvent(ref.id, 'reminded', to);
   } else {
     await markSent(ref.id);
     // a client without an address keeps this one for the next quote

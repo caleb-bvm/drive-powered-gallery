@@ -13,7 +13,15 @@ import { env } from '@/lib/env';
  * gives it to a page.
  */
 
-export class MailError extends Error {}
+export class MailError extends Error {
+  /** `unsent`: it surely did not go, so trying again can't send it twice. */
+  constructor(
+    message: string,
+    readonly unsent = false,
+  ) {
+    super(message);
+  }
+}
 
 interface Mailbox {
   user: string;
@@ -101,10 +109,17 @@ export interface Picture {
   content: Buffer;
 }
 
-export async function sendMail(m: { to: string; subject: string; text: string; html: string; pictures: Picture[] }) {
+/** A document that goes with the message. */
+export interface Attachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
+export async function sendMail(m: { to: string; subject: string; text: string; html: string; pictures: Picture[]; files: Attachment[] }) {
   const s = await stored();
   const box = s && s !== 'unreadable' ? s : fromSettings();
-  if (!box) throw new MailError('Connect your mailbox first, in Email.');
+  if (!box) throw new MailError('Connect your mailbox first, in Email.', true);
   try {
     await transport(box).sendMail({
       from: { name: 'Caleb’s Gallery', address: box.user },
@@ -112,13 +127,17 @@ export async function sendMail(m: { to: string; subject: string; text: string; h
       subject: m.subject,
       text: m.text,
       html: m.html,
-      attachments: m.pictures.map((p) => ({ cid: p.cid, filename: p.filename, content: p.content, contentType: 'image/jpeg', contentDisposition: 'inline' as const })),
+      attachments: [
+        ...m.pictures.map((p) => ({ cid: p.cid, filename: p.filename, content: p.content, contentType: 'image/jpeg', contentDisposition: 'inline' as const })),
+        ...m.files.map((f) => ({ ...f, contentDisposition: 'attachment' as const })),
+      ],
     });
   } catch (e) {
     const code = codeOf(e);
     console.error('[mail]', code, e instanceof Error ? e.message : e);
-    if (code === 'EAUTH') throw new MailError('Your mailbox refused the app password. Create a new one and save it in Email.');
+    if (code === 'EAUTH') throw new MailError('Your mailbox refused the app password. Create a new one and save it in Email.', true);
     if (code === 'EENVELOPE') throw new MailError('The mailbox refused that address. Check it.');
+    if (['ECONNECTION', 'ECONNREFUSED', 'EDNS', 'ENOTFOUND', 'ETLS'].includes(code)) throw new MailError('The mail server did not answer, so it was not sent. Try again in a moment.', true);
     throw new MailError('The email may not have been sent. Check your Sent folder before trying again.');
   }
 }

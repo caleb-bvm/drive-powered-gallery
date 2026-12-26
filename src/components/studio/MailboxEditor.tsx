@@ -3,6 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { connectMail, disconnectMail, previewMail, testMail } from '@/app/studio/mail-actions';
+import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
 import { useToast } from './Toast';
@@ -157,7 +158,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
 }
 
 function Templates({ connected, toast }: { connected: boolean; toast: (s: string) => void }) {
-  const [what, setWhat] = useState<'delivery' | 'quote'>('delivery');
+  const [what, setWhat] = useState<SampleKind>('delivery');
   const [lang, setLang] = useState<Lang>('es');
   const [mail, setMail] = useState<Preview | null>(null);
   const [busy, setBusy] = useState(true);
@@ -199,6 +200,9 @@ function Templates({ connected, toast }: { connected: boolean; toast: (s: string
         <div className="seg">
           <button type="button" aria-pressed={what === 'delivery'} onClick={() => setWhat('delivery')}>
             Gallery
+          </button>
+          <button type="button" aria-pressed={what === 'reminder'} onClick={() => setWhat('reminder')}>
+            Reminder
           </button>
           <button type="button" aria-pressed={what === 'quote'} onClick={() => setWhat('quote')}>
             Quote

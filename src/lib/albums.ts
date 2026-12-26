@@ -384,6 +384,12 @@ export async function updateAlbumDetails(
     .where(eq(schema.albums.id, albumId));
 }
 
+/** Whether the client hears about it a week before it closes. */
+export async function setReminder(albumId: string, on: boolean) {
+  const db = await getDb();
+  await db.update(schema.albums).set({ reminder: on, updatedAt: new Date() }).where(eq(schema.albums.id, albumId));
+}
+
 /** Its colours, the drawing around the name and its icon. Clients see them the next time they load it; nobody is signed out. */
 export async function setAlbumLook(albumId: string, look: Pick<NewAlbumInput, 'palette' | 'header' | 'icon'>) {
   const db = await getDb();

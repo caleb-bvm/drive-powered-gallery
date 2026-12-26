@@ -16,6 +16,7 @@ import {
   processAlbum,
   resetPhotoOrder,
   setAlbumLook,
+  setReminder,
   setCode,
   setPhotoOrder,
   syncAlbum,
@@ -288,6 +289,17 @@ export async function saveDetails(
       allowZip: d.allowZip,
       emailLang: d.emailLang === 'en' ? 'en' : 'es',
     });
+    revalidatePath(`/studio/albums/${id}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function switchReminder(id: string, on: boolean): Promise<Result> {
+  try {
+    await requireAdmin();
+    await setReminder(id, on === true);
     revalidatePath(`/studio/albums/${id}`);
     return { ok: true };
   } catch (e) {

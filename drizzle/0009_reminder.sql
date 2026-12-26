@@ -1,0 +1,1 @@
+ALTER TABLE "albums" ADD COLUMN "reminded_for" timestamp with time zone;

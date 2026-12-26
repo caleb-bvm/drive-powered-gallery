@@ -40,6 +40,8 @@ export const albums = pgTable('albums', {
   deliveryNote: text('delivery_note').notNull().default(''),
   /** The last time the delivery was emailed from the Studio. */
   deliveredAt: timestamp('delivered_at', { withTimezone: true }),
+  /** The closing date the client was reminded of (src/lib/reminder.ts). Extending the gallery makes it another date. */
+  remindedFor: timestamp('reminded_for', { withTimezone: true }),
   /** The colours of this gallery (src/lib/palette.ts); null = the site's own black, white and red. */
   palette: jsonb('palette').$type<Palette>(),
   /** What is drawn around the name (HEADERS in src/lib/gallery-look.ts). */

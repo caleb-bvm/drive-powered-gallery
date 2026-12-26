@@ -53,6 +53,8 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
         clientEmail: album.clientEmail,
         deliveryNote: album.deliveryNote,
         deliveredAt: album.deliveredAt?.toISOString() ?? null,
+        reminder: album.reminder,
+        remindedFor: album.remindedFor?.toISOString() ?? null,
       }}
       clients={clients.map(({ name, email }) => ({ name, email }))}
       categories={categories}
