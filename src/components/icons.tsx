@@ -12,11 +12,17 @@ export const IconPerson = () => (
 export const IconMail = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="M4.5 7.5l7.5 5.5 7.5-5.5" /></svg>
 );
+export const IconInstagram = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" /><circle cx="12" cy="12" r="3.6" /><path d="M16.6 7.4h.01" /></svg>
+);
 export const IconTag = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M3.5 12.6V5a1.5 1.5 0 0 1 1.5-1.5h7.6a1.5 1.5 0 0 1 1.06.44l6.9 6.9a1.5 1.5 0 0 1 0 2.12l-7.6 7.6a1.5 1.5 0 0 1-2.12 0l-6.9-6.9a1.5 1.5 0 0 1-.44-1.06z" /><circle cx="8.5" cy="8.5" r="1.5" /></svg>
 );
 export const IconPhoto = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2" /><circle cx="9" cy="10" r="1.6" /><path d="M4 17l5-4.5 4 3.5 2.5-2 4.5 4" /></svg>
+);
+export const IconInfo = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="M12 11.2v5M12 7.8h.01" /></svg>
 );
 export const IconKey = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><circle cx="8.5" cy="15.5" r="4" /><path d="M11.4 12.6L19.5 4.5M16.5 7.5l2.5 2.5M14.3 9.7l1.6 1.6" /></svg>
@@ -48,6 +54,13 @@ export const IconSelect = () => (
 export const IconLeave = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M14 4.5H6.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H14" /><path d="M11 12h9m-3.5-3.5L20 12l-3.5 3.5" /></svg>
 );
+/* the two ends of the photo size slider */
+export const IconSmall = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="8" y="9" width="8" height="6" rx="1.2" /></svg>
+);
+export const IconLarge = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /></svg>
+);
 export const IconSort = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 7h10M4 12h7M4 17h4M17 5v14m-3-3l3 3 3-3" /></svg>
 );
@@ -68,4 +81,17 @@ export const IconMinus = () => (
 );
 export const IconArrow = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4.5 12h15M13.5 6l6 6-6 6" /></svg>
+);
+/* the show: a screen that plays, and the two ways of its fullscreen button */
+export const IconShow = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3" y="4.5" width="18" height="12.5" rx="2.5" /><path d="M10.2 8.2v5.1l4.2-2.55zM8.5 20h7" /></svg>
+);
+export const IconExpand = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4.5 9V5.5a1 1 0 0 1 1-1H9M15 4.5h3.5a1 1 0 0 1 1 1V9M19.5 15v3.5a1 1 0 0 1-1 1H15M9 19.5H5.5a1 1 0 0 1-1-1V15" /></svg>
+);
+export const IconShrink = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M9 4.5V8a1 1 0 0 1-1 1H4.5M19.5 9H16a1 1 0 0 1-1-1V4.5M15 19.5V16a1 1 0 0 1 1-1h3.5M4.5 15H8a1 1 0 0 1 1 1v3.5" /></svg>
+);
+export const IconCopy = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="8.5" y="8.5" width="11" height="11" rx="2.5" /><path d="M15.5 5.5a1 1 0 0 0-1-1h-8a2 2 0 0 0-2 2v8a1 1 0 0 0 1 1" /></svg>
 );

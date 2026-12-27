@@ -91,10 +91,10 @@ export const SEED_NOTES: SeedNote[] = [
   },
   {
     id: 'traslado',
-    titleEs: 'Sin costo de traslado.',
-    titleEn: 'No travel charge.',
-    textEs: 'El precio es el mismo en cualquier parte del país.',
-    textEn: 'The price is the same anywhere in the country.',
+    titleEs: 'Sin costo de traslado en La Paz y San Salvador.',
+    titleEn: 'No travel charge in La Paz and San Salvador.',
+    textEs: 'En los demás departamentos se suma una tarifa fija según el municipio.',
+    textEn: 'Everywhere else has a fixed fare by municipality.',
   },
   {
     id: 'entrega',
@@ -122,8 +122,8 @@ const base = { descEs: '', descEn: '', priceMode: 'fixed' as PriceMode, unit: 'f
 
 /*
  * On-location portraits, agreed with Michael on 2026-12-13: priced by time,
- * no photo cap, places included by length. Travel inside La Paz is free;
- * farther zones are listed on the portraits page (TRAVEL_ZONES).
+ * no photo cap, places included by length. Travel is charged as in every
+ * other service (see travel.ts).
  * Added after the first seeding, so ensureCatalog writes them to catalogs
  * that have no portrait services yet.
  */
@@ -178,14 +178,6 @@ export const PORTRAIT_SERVICES: SeedService[] = variablePrices([
     noteIds: [],
   },
 ]);
-
-/** Travel for on-location portraits, leaving from San Pedro Masahuat (La Paz). Other coverages travel free. */
-export const TRAVEL_ZONES: { cents: number; es: string; en: string }[] = [
-  { cents: 0, es: 'La Paz', en: 'La Paz' },
-  { cents: 1000, es: 'San Salvador, La Libertad, San Vicente, Cuscatlán y Usulután', en: 'San Salvador, La Libertad, San Vicente, Cuscatlán and Usulután' },
-  { cents: 2000, es: 'Sonsonate, Santa Ana, Ahuachapán, Chalatenango, Cabañas y San Miguel', en: 'Sonsonate, Santa Ana, Ahuachapán, Chalatenango, Cabañas and San Miguel' },
-  { cents: 3000, es: 'Morazán y La Unión', en: 'Morazán and La Unión' },
-];
 
 export const SEED_SERVICES: SeedService[] = variablePrices([
   /* ---- weddings: 3 fixed hours (planning, setup, backup, delivery) */

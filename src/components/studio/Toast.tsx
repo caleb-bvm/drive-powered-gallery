@@ -8,7 +8,8 @@ export function useToast(): [(s: string) => void, React.ReactElement] {
   const say = (s: string) => {
     setMsg(s);
     clearTimeout(t.current);
-    t.current = setTimeout(() => setMsg(''), 2000);
+    // long messages stay long enough to read
+    t.current = setTimeout(() => setMsg(""), Math.min(8000, Math.max(2500, 1200 + s.length * 55)));
   };
   return [
     say,

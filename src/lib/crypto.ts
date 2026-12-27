@@ -11,17 +11,17 @@ export function hmac(purpose: string, value: string): string {
   return crypto.createHmac('sha256', key(purpose)).update(value).digest('base64url');
 }
 
-/** AES-256-GCM. Output: iv.tag.ciphertext (base64url). */
-export function encrypt(plain: string): string {
+/** AES-256-GCM. Output: iv.tag.ciphertext (base64url). Each kind of secret has a key of its own. */
+export function encrypt(plain: string, purpose = 'code-encryption'): string {
   const iv = crypto.randomBytes(12);
-  const c = crypto.createCipheriv('aes-256-gcm', key('code-encryption'), iv);
+  const c = crypto.createCipheriv('aes-256-gcm', key(purpose), iv);
   const data = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
   return [iv, c.getAuthTag(), data].map((b) => b.toString('base64url')).join('.');
 }
 
-export function decrypt(token: string): string {
+export function decrypt(token: string, purpose = 'code-encryption'): string {
   const [iv, tag, data] = token.split('.').map((p) => Buffer.from(p, 'base64url'));
-  const d = crypto.createDecipheriv('aes-256-gcm', key('code-encryption'), iv);
+  const d = crypto.createDecipheriv('aes-256-gcm', key(purpose), iv);
   d.setAuthTag(tag);
   return Buffer.concat([d.update(data), d.final()]).toString('utf8');
 }

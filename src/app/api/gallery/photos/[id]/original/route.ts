@@ -1,6 +1,6 @@
 import { and, eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
-import { currentGallery } from '@/lib/session';
+import { galleryFor } from '@/lib/session';
 import { getDrive } from '@/lib/drive';
 import { logEvent } from '@/lib/albums';
 import { describeVisitor } from '@/lib/request';
@@ -9,9 +9,9 @@ import { attachment, nodeToWeb } from '@/lib/http';
 export const maxDuration = 300;
 
 /** One untouched original, streamed from Drive through the server. */
-export async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const g = await currentGallery();
+  const g = await galleryFor(new URL(req.url).searchParams.get('g'));
   if (!g || g.role !== 'client') return new Response('Unauthorized', { status: 401 });
   const db = await getDb();
   const [p] = await db

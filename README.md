@@ -12,13 +12,19 @@ client access key.
   ~2 GB parts).
 - **Studio** (`/studio`, English): albums from Drive folders, codes, expiry, activity,
   photography categories, and editing the main page in both languages.
+- **Gallery name and icon**: beside its colours, each album chooses what is drawn around the name when it
+  opens (ring, crown, butterflies, comet...) and its own icon or initials for the browser tab and the
+  shortcut on a phone.
+- **Gallery colours**: each album has its own palette, from presets or any four colours, set when
+  it is created and changed any time from its page; palettes can be saved to use again.
 - **Services and quotes** (`/studio/services`, `/studio/quotes`): the services catalog with
   public prices (USD, without IVA), a private cost basis (value of the hour, editing time per
   photo) that turns each package into hours of work, reusable "why" notes, and a quote builder.
   Each quote gets a private link (`/cotizacion/…`, `/en/quote/…`) that itemizes every line, what
-  it includes and the hours behind it, never the hourly rate. Sent by WhatsApp or email, valid 15
-  days, 25% deposit to hold the date, Accept button, print to PDF. Prices also show on the main
-  page, with a terms page at `/terminos` (`/en/terms`).
+  it includes and the hours behind it, never the hourly rate. Sent by WhatsApp, or by email from the Studio with its PDF (docs/email-setup.md), valid 15
+  days, 25% deposit to hold the date, Accept button, PDF to download from the Studio. Prices also show on the main
+  page, with a terms page at `/terminos` (`/en/terms`). Travel has one fixed fare per
+  municipality (`/studio/services/travel`), added to quotes and not shown on the site.
 
 Photos stay in Michael's Google Drive. The site makes web previews once, and pulls
 originals from Drive only when someone downloads.
@@ -35,6 +41,28 @@ With no settings at all the app uses an embedded Postgres (PGlite, in `.data/db`
 the mock Drive. Open `http://localhost:3000/studio`, choose **Enter the Studio**
 (development sign-in), create an album from one of the sample folders with any code,
 then open `http://localhost:3000/acceso` and type that code.
+
+### One content for `npm run dev` and Docker
+
+On a computer that also runs the site in Docker, both can share texts, albums and photos.
+Create `deploy/compose.override.yaml` (git ignores it; never put it on the server):
+
+```yaml
+services:
+  app:
+    ports:
+      - "[::1]:3000:3000"
+    volumes:
+      - ../.data/storage:/data/storage
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
+```
+
+Then set `DOCKER_DB_PORT=5433` in `.env.local` and run `docker compose up -d` in `deploy/`.
+Docker has to be running for `npm run dev` to open. Only one site shows at a time, at both
+`http://localhost:3000` and `http://127.0.0.1:3000`: `npm run dev` closes the Docker site first, and
+`docker compose up -d --build` brings it back on both addresses.
 
 Other commands: `npm test` (unit tests), `npm run lint` (type check), `npm run build`.
 
@@ -70,14 +98,14 @@ order (`01 Preparativos`, `02 Ceremonia`); the number is hidden on the site.
 
 ```
 src/
-  app/[locale]/        public site, /acceso (/en/access), /galeria (/en/gallery)
+  app/[locale]/        public site, /acceso (/en/access), /galeria/<album id> (/en/gallery/...)
   app/studio/          Studio pages and server actions
   app/api/             previews (signed URLs), originals, ZIP streaming, favourites, auth
   lib/albums.ts        create, publish job (previews), sync from Drive, codes, lifecycle
   lib/drive/           Drive interface: google.ts (service account) and mock.ts (disk)
   lib/storage/         preview store (local disk now; S3/R2 slot for hosting)
   lib/zip.ts           streaming ZIP writer (stored, no recompression)
-  lib/session.ts       signed gallery session cookie + signed preview URLs
+  lib/session.ts       one signed session cookie per open gallery + signed preview URLs
   messages/            Spanish and English text
 ```
 
@@ -116,6 +144,6 @@ chapter folders inside.
 - Previews go to local disk (the `gallery-data` Docker volume). Back it up with the
   database (see docs/deploy.md).
 - The reverse proxy must allow long requests and not buffer them, for ZIP downloads.
-- Email sending (delivery and the 7-day reminder) is not wired yet; the Studio gives a
-  ready-to-copy delivery email.
+- Set `SITE_URL` to the public address: until then galleries can't be emailed to clients and
+  the 7-day reminder waits (docs/email-setup.md).
 - Replace the sample images in the Studio's Main page editor with real work and a portrait.

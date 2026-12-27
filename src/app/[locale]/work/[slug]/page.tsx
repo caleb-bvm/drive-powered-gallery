@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { getContent } from '@/lib/content';
 import { hasSeries, pick } from '@/lib/content-types';
 import { SeriesPhotos } from '@/components/site/SeriesPhotos';
+import { IconLeft } from '@/components/icons';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
 type Params = { params: Promise<{ locale: string; slug: string }> };
@@ -43,7 +44,8 @@ export default async function SeriesPage({ params }: Params) {
     <>
       <main className="seriespage gut view-in">
         <header className="shead">
-          <Link className="back small" href="/work">
+          <Link className="pill sm" href="/work">
+            <IconLeft />
             {t('back')}
           </Link>
           <h1>{title}</h1>

@@ -44,6 +44,8 @@
     "contactText": "Hola Caleb, te escribo desde tu sitio.",
     "seeAllWork": "Ver más fotos",
     "aboutMore": "Conóceme",
+    "street": "Street",
+    "landscapes": "Paisajes",
     "photoCount": "{n, plural, one {# fotografía} other {# fotografías}}",
     "seriesLabel": "Series",
     "openPhoto": "Ver en pantalla completa"
@@ -75,9 +77,29 @@
     "metaNoPlace": "{event}, {date}.",
     "openUntil": "Disponible hasta el {date}.",
     "guestNote": "Vista de invitado: puedes ver y marcar favoritas, pero no descargar.",
-    "all": "Todas",
+    "all": "Todas las fotos",
+    "sizeLabel": "Tamaño de las fotos",
+    "show": "Presentación",
+    "showOpen": "Ver presentación",
+    "showHint": "A pantalla completa",
+    "showAgain": "Ver otra vez",
+    "showBack": "Volver a la galería",
+    "showKeys": "Las fotos pasan solas. Espacio para pausar, flechas para cambiar, F para pantalla completa, Esc para salir.",
+    "play": "Continuar",
+    "pause": "Pausar",
+    "pace": "Ritmo",
+    "pace0": "Lento",
+    "pace1": "Normal",
+    "pace2": "Rápido",
+    "fullOn": "Pantalla completa",
+    "fullOff": "Salir de pantalla completa",
+    "downloadAlbum": "Descargar álbum",
+    "favsHint": "Solo las que guardaste",
+    "selectRailHint": "Elige varias a la vez",
+    "downloadHint": "Los originales, en ZIP",
+    "leaveHint": "Cierra tu galería",
     "favs": "Favoritas",
-    "showing": "{count} fotografías",
+    "showing": "{count, plural, one {# fotografía} other {# fotografías}}",
     "inChapter": "{count} en {chapter}",
     "empty": "Aún no tienes favoritas. Toca el corazón en cualquier fotografía para guardarla aquí.",
     "note": "Las descargas son los archivos originales, en máxima calidad.",
@@ -136,7 +158,6 @@
   },
   "services": {
     "title": "Servicios y precios",
-    "lede": "Precios en dólares, sin IVA. Cada cotización detalla lo que incluye y las horas de trabajo detrás de cada parte.",
     "from": "desde {price}",
     "launch": "Precio de lanzamiento",
     "cta": "Pide tu cotización",
@@ -147,11 +168,9 @@
     "includes": {
       "photos": "Fotos sin límite: en promedio unas 100 por hora de cobertura.",
       "gallery": "Una galería privada en línea con los originales, en un máximo de 5 días.",
-      "travel": "Traslado sin costo dentro de El Salvador.",
       "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
     },
     "seePackages": "Ver paquetes y precios",
-    "closeText": "¿No sabes cuál elegir? Cuéntame la fecha, el lugar y cuántas horas imaginas, y te armo una cotización con cada línea detallada.",
     "ask": "Pedir {name}",
     "askText": "Hola Caleb, me interesa el paquete {name} de {group}.",
     "hoursLine": "{hours} horas de cobertura",
@@ -159,31 +178,24 @@
       "xv": "Sesión, fiesta o ambas",
       "retratos": "30 minutos, 1 hora o 2 horas"
     },
+    "more": "Más información: {name}",
     "figures": {
       "photos": {
         "n": "≈100",
         "b": "fotos por hora",
-        "t": "de cobertura, sin límite."
+        "t": "de cobertura, sin límite.",
+        "note": "Es un promedio: varía con cada evento."
       },
       "days": {
-        "n": "5 días",
-        "b": "como máximo",
-        "t": "para tu galería privada con los originales."
-      },
-      "travel": {
-        "n": "$0",
-        "b": "de traslado",
-        "t": "a bodas, XV y eventos en todo el país."
+        "n": "48 horas",
+        "b": "para tu galería privada",
+        "t": "con los originales.",
+        "note": "Es el tiempo mínimo y puede variar según disponibilidad o carga laboral."
       },
       "deposit": {
         "n": "25%",
         "b": "de anticipo reembolsable",
         "t": "para apartar tu fecha."
-      },
-      "travelLocal": {
-        "n": "$0",
-        "b": "de traslado",
-        "t": "dentro de La Paz."
       }
     },
     "packages": "Paquetes",
@@ -192,8 +204,6 @@
     "allServices": "Todos los servicios",
     "photoAlt": "{group}, fotografía {n}",
     "coverageTitle": "Fotografía de {group} en El Salvador",
-    "travelTitle": "Traslado",
-    "travelLede": "Salgo desde San Pedro Masahuat, La Paz. El traslado se suma una vez por sesión.",
     "travelFree": "Sin costo"
   },
   "units": {
@@ -247,7 +257,7 @@
       "El anticipo es reembolsable: si cancelas o necesitas cambiar la fecha, te lo devuelvo.",
       "Entrego todas las fotos buenas, en promedio unas 100 por hora de cobertura. Es un promedio, no una cifra garantizada.",
       "Las fotos se entregan en una galería privada en línea en un máximo de 5 días. Si mi agenda está llena, te confirmo la fecha exacta al reservar.",
-      "No hay costo de traslado dentro de El Salvador para bodas, XV y eventos. En retratos en locación el traslado es gratis dentro de La Paz; fuera del departamento se suma según la zona, como indica su página.",
+      "El traslado se cotiza de forma privada, según el lugar.",
       "No ofrezco entrega exprés. Los reels se hacen solo bajo pedido y se cotizan aparte."
     ],
     "contact": "¿Dudas? Escríbeme antes de aceptar."
@@ -266,7 +276,7 @@
     "access": "Acceso clientes"
   },
   "footer": {
-    "lede": "Cuéntame la fecha, el lugar y lo que imaginas, y te preparo una cotización.",
+    "lede": "Cuéntame la fecha, el lugar y lo que imaginas, y lo haremos realidad.",
     "nav": "Enlaces del pie de página",
     "signature": "BVM, la firma de Caleb"
   },

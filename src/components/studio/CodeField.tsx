@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { checkCode } from '@/app/studio/actions';
 import { normalizeCode } from '@/lib/codes';
+import { Text } from './form';
 
 export type CodeStatus = { ok: boolean; msg: string; bad: boolean };
 
@@ -17,6 +18,7 @@ export function CodeField({
   albumId,
   placeholder,
   idle = IDLE,
+  bad,
 }: {
   id: string;
   label: string;
@@ -25,6 +27,8 @@ export function CodeField({
   albumId?: string;
   placeholder?: string;
   idle?: string;
+  /** Wrong for a reason the form knows, such as being the other code. */
+  bad?: string;
 }) {
   const [status, setStatus] = useState<CodeStatus>({ ok: false, msg: idle, bad: false });
 
@@ -63,27 +67,19 @@ export function CodeField({
   }, [value, albumId]);
 
   return (
-    <div>
-      <div className="f" style={{ maxWidth: 340 }}>
-        <label htmlFor={id}>{label}</label>
-        <input
-          id={id}
-          className="codein"
-          maxLength={6}
-          placeholder={placeholder}
-          autoCapitalize="characters"
-          autoComplete="off"
-          spellCheck={false}
-          value={value}
-          onChange={(e) => {
-            const v = normalizeCode(e.target.value);
-            onChange(v, { ok: false, msg: '', bad: false });
-          }}
-        />
-      </div>
-      <p className={`small hint${status.bad ? ' bad' : ''}`} aria-live="polite">
-        {status.msg}
-      </p>
-    </div>
+    <Text
+      id={id}
+      label={label}
+      className="codein"
+      maxLength={6}
+      placeholder={placeholder}
+      autoCapitalize="characters"
+      autoComplete="off"
+      spellCheck={false}
+      value={value}
+      hint={<span aria-live="polite">{status.msg}</span>}
+      bad={status.bad || bad ? <span aria-live="polite">{status.bad ? status.msg : bad}</span> : undefined}
+      onChange={(v) => onChange(normalizeCode(v), { ok: false, msg: '', bad: false })}
+    />
   );
 }

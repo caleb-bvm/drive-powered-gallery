@@ -31,9 +31,22 @@ export interface Piece {
   photos?: Img[];
 }
 
+/** The portfolio wall (/portafolio). Its photos come from the rest of the site plus its own. */
+export interface PortfolioContent {
+  /** Line under the title on the opening photo. */
+  intro: Bi;
+  /** Photos that are only on the portfolio. */
+  photos: { img: Img; caption: Bi }[];
+  /** Addresses (img.src) of photos left off the wall. */
+  hidden: string[];
+  /** Address of the opening photo; empty means the first landscape. */
+  lead?: string;
+}
+
 export interface SiteContent {
   hero: { title: Bi; line: Bi; slides: { img: Img; caption: Bi }[] };
   work: { intro: Bi; pieces: Piece[] };
+  portfolio: PortfolioContent;
   about: { title: Bi; p1: Bi; p2: Bi; portrait: Img | null };
   contact: { heading: Bi; email: string; phone: string; instagram: string; location: string };
 }
@@ -80,6 +93,14 @@ export const DEFAULT_CONTENT: SiteContent = {
       { img: s('w2.jpg', 1000, 666), title: { es: 'Arcos de Antigua', en: 'Arcos de Antigua' }, meta: { es: 'Arquitectura, 2025', en: 'Architecture, 2025' } },
       { img: s('w5.jpg', 666, 866), title: { es: 'Bosque nuboso', en: 'Cloud forest' }, meta: { es: 'Paisaje, 2025', en: 'Landscape, 2025' } },
     ],
+  },
+  portfolio: {
+    intro: {
+      es: 'Cinco series recientes, de retratos a paisajes.',
+      en: 'Five recent series, from portraits to landscapes.',
+    },
+    photos: [],
+    hidden: [],
   },
   about: {
     title: { es: 'Las fotografías siempre han sido magia para mí.', en: 'Photographs have always been magic to me.' },

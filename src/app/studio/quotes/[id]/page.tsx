@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { requireAdminPage } from '@/lib/admin';
-import { getCosts, listNotes, listServices } from '@/lib/catalog';
+import { getCosts, getTravel, listNotes, listServices } from '@/lib/catalog';
 import { getQuote, listClients } from '@/lib/quotes';
 import { env } from '@/lib/env';
 import { addDays, todaySV } from '@/lib/pricing';
 import type { Quote } from '@/lib/sales-types';
 import { QuoteBuilder } from '@/components/studio/QuoteBuilder';
+import { IconLeft } from '@/components/icons';
 
 export const metadata = { title: 'Quote' };
 
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
   await requireAdminPage();
   const { id } = await params;
-  const [costs, services, notes, clients] = await Promise.all([getCosts(), listServices(), listNotes(), listClients()]);
+  const [costs, services, notes, clients, travel] = await Promise.all([getCosts(), listServices(), listNotes(), listClients(), getTravel()]);
   let quote: Quote | null;
   if (id === 'new') {
     const now = new Date().toISOString();
@@ -47,15 +48,16 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   return (
     <main className="gut">
       <Link className="back" href="/studio/quotes">
-        ← Quotes
+        <IconLeft />
+        Quotes
       </Link>
       <div className="head">
         <div>
           <h1>{quote.id ? `${quote.number}${quote.version > 1 ? ` · v${quote.version}` : ''}` : 'New quote'}</h1>
-          <p>Every line shows the client what it includes and the hours behind it. The value of your hour and the suggested price stay on this side.</p>
+          {quote.id && <p>{[quote.client?.name, quote.title].filter(Boolean).join('. ')}</p>}
         </div>
       </div>
-      <QuoteBuilder initial={quote} services={services.filter((s) => s.active)} notes={notes} costs={costs} clients={clients} siteUrl={env.siteUrl} />
+      <QuoteBuilder initial={quote} services={services.filter((s) => s.active)} notes={notes} costs={costs} travel={travel} clients={clients} siteUrl={env.siteUrl} />
     </main>
   );
 }

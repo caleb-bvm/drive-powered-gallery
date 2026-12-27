@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/predev.mjs",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -22,6 +23,8 @@
     "google-auth-library": "^11.3.4",
     "next": "^16.4.6",
     "next-intl": "^4.16.2",
+    "nodemailer": "^11.1.0",
+    "pdfkit": "^0.21.0",
     "postgres": "^3.4.9",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
@@ -30,6 +33,7 @@
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "@types/pdfkit": "^0.17.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "drizzle-kit": "^0.31.11",

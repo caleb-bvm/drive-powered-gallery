@@ -7,7 +7,8 @@ import { focusPosition, isMediaSrc, mediaLoader } from '@/lib/site-images';
 /**
  * A Studio image filling its frame. Uploads are served from their pre-encoded
  * sizes (no resizing on request); the bundled samples go through next/image.
- * The focus point decides which part stays in frame when the photo is cropped.
+ * The frame can have any shape: the photo covers it, with no gaps and nothing
+ * outside, and stays on its subject (img.focus, found when it is uploaded).
  */
 export function SiteImage({ img, style, ...rest }: Omit<ImageProps, 'src' | 'fill'> & { img: Img }) {
   const media = isMediaSrc(img.src);
@@ -18,7 +19,7 @@ export function SiteImage({ img, style, ...rest }: Omit<ImageProps, 'src' | 'fil
       fill
       loader={media ? mediaLoader : undefined}
       placeholder={img.blur ? (img.blur as `data:image/${string}`) : 'empty'}
-      style={{ objectPosition: focusPosition(img.focus), ...style }}
+      style={{ objectFit: 'cover', objectPosition: focusPosition(img), ...style }}
     />
   );
 }

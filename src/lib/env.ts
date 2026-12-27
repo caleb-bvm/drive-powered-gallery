@@ -15,6 +15,10 @@ if (process.env.NODE_ENV !== 'production') {
   if (fs.existsSync(file)) {
     for (const [k, v] of Object.entries(parseEnv(fs.readFileSync(file, 'utf8')))) if (!process.env[k]) process.env[k] = v;
   }
+  // DOCKER_DB_PORT in .env.local: use the database of the site running in Docker on this computer
+  if (!process.env.DATABASE_URL && process.env.DOCKER_DB_PORT && process.env.POSTGRES_PASSWORD) {
+    process.env.DATABASE_URL = `postgres://gallery:${encodeURIComponent(process.env.POSTGRES_PASSWORD)}@127.0.0.1:${process.env.DOCKER_DB_PORT}/gallery`;
+  }
   const key = path.join(root, 'deploy', 'secrets', 'drive-key.json');
   if (!process.env.GOOGLE_SERVICE_ACCOUNT_FILE && !process.env.GOOGLE_SERVICE_ACCOUNT_JSON && fs.existsSync(key)) process.env.GOOGLE_SERVICE_ACCOUNT_FILE = key;
 }
@@ -50,6 +54,13 @@ export const env = {
   googleClientId: str('GOOGLE_CLIENT_ID'),
   googleClientSecret: str('GOOGLE_CLIENT_SECRET'),
   adminPassword: str('ADMIN_PASSWORD'),
+  // The mailbox quotes are sent from. Google shows app passwords in groups of four; the spaces don't count.
+  mail: {
+    host: str('MAIL_HOST', 'smtp.gmail.com'),
+    port: Number(str('MAIL_PORT', '465')),
+    user: str('MAIL_USER').trim(),
+    password: str('MAIL_HOST') ? str('MAIL_PASSWORD') : str('MAIL_PASSWORD').replace(/\s/g, ''),
+  },
   driveMode: str('DRIVE_MODE', 'mock') as 'mock' | 'google',
   mockDriveDir: path.resolve(str('MOCK_DRIVE_DIR', '.data/mock-drive')),
   driveRootFolderId: str('DRIVE_ROOT_FOLDER_ID'),

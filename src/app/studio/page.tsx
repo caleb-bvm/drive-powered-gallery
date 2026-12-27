@@ -39,9 +39,8 @@ export default async function AlbumsPage() {
       <div className="head">
         <div>
           <h1>Albums</h1>
-          <p>Every client gallery, its code and how it&apos;s being used. Click an album to manage it.</p>
         </div>
-        <Link className="pill solid" href="/studio/new">
+        <Link className="pill solid only-narrow" href="/studio/new">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
           New album
         </Link>

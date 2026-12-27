@@ -1,0 +1,97 @@
+# Design
+
+The public site is a retro-futurist broadcast: pages seen through the curved glass of an old tube, on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio shares the look with rules of its own (see The Studio).
+
+## Colour
+
+Three colours: black, white and red. There is no fourth: anything that needs to stand out uses another of the three. Greys are only for small secondary text, thin lines and disabled states, and they carry no tint. The dark blue of the first version was dropped because four colours were too many to look at.
+
+| Name | Value | Use |
+| --- | --- | --- |
+| Red | `#c9180e` | Titles on paper, the main button, the services section, client access |
+| Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, every service card, the footer, the opening of the client's gallery, and the viewer |
+| White | `#ebeae6` | Paper; `#f1f0ec` for words on black |
+
+Two textures: a fine film grain (`--film`) on black and red, and recycled paper with fibres and dark specks (`--recycled`) on white grounds. Every page uses them, client galleries and the footer included. Where small print sits straight on it (terms, quotes, the access card) the same paper goes without specks (`--paperclean`). Slips, plates and boxes that hold small print on paper stay plain.
+
+Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`...), so components never name a colour.
+
+### A gallery with its own colours
+
+Each client gallery can leave black, white and red. In the Studio, when an album is created or later in its page, Caleb picks a palette or any four colours: background, paper, main and second. The public site never changes, and an album without a palette looks as described here.
+
+`src/lib/palette.ts` holds the presets and works out every other tone (words, lines, plates, edges, the dark side of the background for the opening), keeping text at 4.5:1 and drawings and large titles at 3:1 whatever is chosen; `tests/palette.test.ts` checks it. The page gets them as variables: `--g-*` on the background, `--p-*` on paper, `--a-*` on the main colour. Any new rule for the gallery uses them with the original value as fallback, such as `var(--g-ink, #f1f0ec)`, and `--mark` and `--star` for drawings and stars.
+
+### Its drawing and its icon
+
+The ring and the star belong to the site and are where every gallery starts. A gallery can wear another drawing around its name, on its page and in its show, or none. They are listed in `src/lib/gallery-look.ts`, drawn in `NameMark.tsx` and moved in `src/app/name-marks.css`, which the Studio also loads so its preview is the real thing. Each one is measured in em, uses only `--mark`, `--star` and the ink, stays behind the words, plays once (only wings and stars keep a slow movement) and is complete without motion.
+
+The icon is a drawing or up to three initials on the main colour of the gallery. `/api/icon` serves it from what its address says, so it reveals nothing about any gallery. The letters are outlines of Imbue kept in `src/lib/icon-letters.ts`, because the server has no fonts. The site and the Studio keep the BVM logo. In the side rail of the site only the drawing appears, without its background and in the colour of the other icons.
+
+## Type
+
+- Imbue, tall and narrow, for titles, names and prices. `opsz` stays at 42 or less so thin strokes hold on dark.
+- Archivo for text; its wide cut (`font-stretch: 125%`) for the ticker and small labels.
+
+- Titles fill the space they have. A service card sizes its name and price from its own width (`cqi`), and a service page sizes its title from the letters in the name (`--fit`, set in `Services.tsx`), so neither leaves a hole on a large screen.
+- Reading text grows with the screen through `--read` and `--say`.
+
+## Marks
+
+The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except `/sobre-mi`, right before the contact section (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone and only in the footer. All in `src/components/site/retro/`.
+
+## Footer
+
+The invitation on the left; on the right, three plates with every way to answer (`.fways`): WhatsApp on the light one, mail and Instagram on dark ones, each address in the display face at a size that fits it on one line, and red under the pointer. Then the signature and the access key. The last row holds the links to the rest of the site and, at the other end, the small print; on narrow screens the small print goes above the links.
+
+## Photos
+
+- A photo starts in black and white, then tunes in to its own colours as it comes into view, like the hero. It never stays without colour, and no photo is tinted red.
+- The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The curved screen starts below it, and nothing in it floats over the content.
+- On a service page every kind of information has its own title and shape (`.block`): the packages are black cards with white prices, what is included is a slip of paper, how he works is a black plate, the other coverages are small black doors.
+- Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
+- A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a black plate joined to its lower edge (`.piece`), never loose on the paper.
+- An open photo (`.lb`, on the site and in client galleries) is shown whole on film grain, between two flat black strips: close and the count, with the red star, at the upper left, the zoom at the right, its name in the display face below and, in a client's gallery, favourite and download in the middle of that lower strip. Its corners are square on phones and while zoomed, so nothing is lost. A favourite has a red heart.
+- Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.
+- The curved glass covers every public page, client galleries included. Only quotes and an open photo stay clear of it.
+- In a client's gallery photos keep their identity as they move: a new size, order or chapter makes them travel to their new place, an opened photo grows from its place in the grid and goes back to it. Small answers (a heart, a tick, a lamp) play once. Reduced motion turns all of it off.
+- A client's gallery can be watched as a show, on a television (`Show`): it turns on like a tube, the gallery's drawing appears around the name, each chapter opens on a red card with the flash turning behind it, and the photos pass whole, from black and white to colour, with a slow camera move. Two upright photos share a wide screen. The end sets behind the horizon and the show starts over. The buttons live on two black strips that leave when nobody touches them. Its sizes come from the shorter side of the screen.
+- The client's gallery opens in black, with the name of the event inside the ring. Its chapters are channels, each with a lamp that lights red; that strip holds nothing else. How the photos are shown (a size dial with a red knob, and their order) sits beside the title of the chapter. Its floating bar is the site's rail: round icons with a red label on hover, and leaving in red on its own. The photos lie on paper with nothing darkening them; each button over a photo has its own corner (choose at the upper right, favourite at the lower left, download at the lower right), all one size that grows with the photo; a chosen photo sits on red, and the page ends with the site's own footer.
+
+## The Studio
+
+The control room of the same broadcast, in `src/app/studio/studio.css` (it does not load `retro.css`). Working comes first: where the look gets in the way of reading, typing or finding something, the look gives way.
+
+- The case is at the left and holds a menu with its names always in sight; on phones the case goes on top and the menu under the thumb. The glass is flatter than the site's and never covers the work.
+- The work lies on the paper without specks, softened. Fields are white with a dark edge, 16 px or more, and red while in use. Labels are ink, never grey.
+- Red is for the title of the page, the main button, what is chosen and what needs attention. Black plates (`.dark`) hold what is final or private: totals, codes, hours of work.
+- A lamp says what is on (`.lamp`): lit for an open gallery or a quote that waits, a red ring for something still to finish, unlit for what is over. A word always goes with it.
+- Imbue only for titles, names and figures from 24 px. Everything read or typed is Archivo. Sizes are in rem and grow a little on large screens.
+- A form is a column of cards (`form.tsx`). Four distances and no others: `--gap` between cards and between the parts of a card, 16 px between fields of a row, 6 px from a label to its field and from the field to its help. Fields of a row share their three lines, so they stay level whatever their labels say.
+- A text for the public is one field with two boxes, ES and EN. The empty English shows in grey the Spanish that visitors will read. Texts grow with what is written; nothing is cut.
+- Photos are always seen whole, as on a contact sheet (`photos.tsx`): drag to order, press to open. The window of a photo has its focus point and, beside it, how the site cuts it on a computer and on a phone.
+- What edits one thing opens in a window (`Dialog`); what can’t be undone asks in place (`Confirm`). New forms use these pieces instead of their own fields, switches or icons.
+- The site editor and a new album show beside the form a small version of what is being made.
+- Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.
+- What changes is saved from one bar at the bottom. Sections of a page stay at the top as it scrolls.
+- Nothing waits for an animation: buttons answer in 0.15 s, the bar slides in, and that is all. The previews of a client's gallery keep their real drawings.
+
+## Emails
+
+The delivery of a gallery, the reminder that it closes and a quote (`src/lib/email/`). Mail programs load no fonts and their dark modes repaint every colour, so the look travels in two pictures and the rest is plain:
+
+- The picture at the top is the television's case: for a gallery, its cover behind the curved glass and its name inside the ring, in its own colours and with its icon; for a quote, what it is for, large, and no flash. The one at the end of a gallery is the horizon with his signature; both fill their rectangle with their own background, so no dark mode leaves a hole around them. A quote ends in his signature alone, on a transparent ground, with a thin black edge that keeps it in sight if the black of the message turns white.
+- The letters of those pictures are outlines of Imbue and Archivo (`letters.json`, made by `scripts/email-letters.mjs`).
+- The body has one colour from end to end. A gallery lies on its main colour, with its background as the plate of the code and its paper as the button and the slip of a note. A quote is black, with the red button.
+- What must be read, copied or pressed is real text in Arial: the code and the total on a plate, one red button, never a word that exists only in a picture.
+- Pictures travel inside the message, at twice their size. The message stays under the 102 KB where Gmail cuts.
+- Any palette goes through `galleryTone`, which takes its readable tones from `palette.ts`; `tests/emails.test.ts` checks that any four colours can be read.
+- The email of a quote is short: greeting, note, total and button. The detail is in the PDF.
+
+## The PDF of a quote
+
+Letter size (`src/lib/pdf/quote-pdf.ts`). The head is black with the title large, without the flash, and the last page ends in his signature alone, black on the bare page. Everything after the head is black on white, so it reads and prints well: red only for titles, bullets and the button, and the total on a black plate. Its words are the ones of the client's private page, and its letters are Imbue and Archivo from `assets/fonts`.
+
+## Motion
+
+Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. The star of the horizon lights up as the end of the page comes into view. With reduced motion everything is still.

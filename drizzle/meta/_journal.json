@@ -36,6 +36,41 @@
       "when": 1797194281012,
       "tag": "0004_catalog_version",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798156526052,
+      "tag": "0005_travel",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1798231738337,
+      "tag": "0006_palettes",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798233704343,
+      "tag": "0007_gallery_look",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1798246321713,
+      "tag": "0008_mailbox",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1798254791223,
+      "tag": "0009_reminder",
+      "breakpoints": true
     }
   ]
 }

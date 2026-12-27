@@ -2,9 +2,10 @@
 
 import { revalidatePath } from 'next/cache';
 import { requireAdmin } from '@/lib/admin';
-import { CatalogError, deleteNote, deleteService, moveService, saveCosts, saveNote, saveService, type ServiceInput } from '@/lib/catalog';
+import { CatalogError, deleteNote, deleteService, moveService, saveCosts, saveNote, saveService, saveTravel, type ServiceInput } from '@/lib/catalog';
 import { QuoteError, deleteQuote, markSent, saveQuote, setStatus, type QuoteInput } from '@/lib/quotes';
 import type { CostSettings } from '@/lib/pricing';
+import type { TravelSettings } from '@/lib/travel';
 import type { QuoteStatus, Service, ValueNote } from '@/lib/sales-types';
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
@@ -28,6 +29,17 @@ export async function updateCosts(input: Partial<CostSettings>): Promise<Result<
     const costs = await saveCosts(input);
     refreshCatalog();
     return { ok: true, costs };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+export async function updateTravel(input: TravelSettings): Promise<Result<{ travel: TravelSettings }>> {
+  try {
+    await requireAdmin();
+    const travel = await saveTravel(input);
+    refreshCatalog();
+    return { ok: true, travel };
   } catch (e) {
     return fail(e);
   }

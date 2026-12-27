@@ -1,15 +1,16 @@
-import { Archivo, Castoro } from 'next/font/google';
+import { Archivo, Imbue } from 'next/font/google';
 
-export const display = Castoro({
+/* The site and the Studio: a tall, narrow display serif, and Archivo with its wide cut for labels */
+export const siteDisplay = Imbue({
   subsets: ['latin'],
-  weight: '400',
-  style: ['normal', 'italic'],
+  axes: ['opsz'],
   variable: '--font-display',
   display: 'swap',
 });
 
-export const text = Archivo({
+export const siteText = Archivo({
   subsets: ['latin'],
+  axes: ['wdth'],
   variable: '--font-text',
   display: 'swap',
 });

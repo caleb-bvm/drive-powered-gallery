@@ -10,6 +10,7 @@ export const routing = defineRouting({
     '/': '/',
     '/access': { es: '/acceso', en: '/access' },
     '/gallery': { es: '/galeria', en: '/gallery' },
+    '/gallery/[id]': { es: '/galeria/[id]', en: '/gallery/[id]' },
     '/quote/[token]': { es: '/cotizacion/[token]', en: '/quote/[token]' },
     '/terms': { es: '/terminos', en: '/terms' },
     '/services': { es: '/servicios', en: '/services' },

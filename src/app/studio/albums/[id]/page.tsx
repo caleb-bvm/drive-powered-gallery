@@ -4,6 +4,9 @@ import { albumCodes, albumEvents, eventCounts, getAlbum, getAlbumPhotos } from '
 import { previewUrl } from '@/lib/session';
 import { env } from '@/lib/env';
 import { allCategories } from '@/lib/categories-db';
+import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
+import { savedPalettes } from '@/lib/palettes-db';
+import { listClients } from '@/lib/quotes';
 import { AlbumDetail } from '@/components/studio/AlbumDetail';
 
 export const metadata = { title: 'Album' };
@@ -13,12 +16,14 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const album = await getAlbum(id);
   if (!album) notFound();
-  const [codes, { photos, chapters, favourites }, events, counts, categories] = await Promise.all([
+  const [codes, { photos, chapters, favourites }, events, counts, categories, palettes, clients] = await Promise.all([
     albumCodes(id),
     getAlbumPhotos(id),
     albumEvents(id),
     eventCounts(id),
     allCategories(),
+    savedPalettes(),
+    listClients(),
   ]);
   const ready = photos.filter((p) => p.previewVersion > 0);
   const thumbs = Object.fromEntries(ready.map((p) => [p.id, previewUrl(p.id, 'sm', p.previewVersion)]));
@@ -42,8 +47,18 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
         driveFolderName: album.driveFolderName,
         coverPhotoId: album.coverPhotoId,
         customOrder: album.customOrder,
+        palette: album.palette,
+        header: cleanHeader(album.header),
+        icon: cleanIcon(album.icon),
+        clientEmail: album.clientEmail,
+        deliveryNote: album.deliveryNote,
+        deliveredAt: album.deliveredAt?.toISOString() ?? null,
+        reminder: album.reminder,
+        remindedFor: album.remindedFor?.toISOString() ?? null,
       }}
+      clients={clients.map(({ name, email }) => ({ name, email }))}
       categories={categories}
+      palettes={palettes}
       code={codes.client ?? ''}
       guestCode={codes.guest}
       counts={{ unlocks: counts.unlock ?? 0, zips: counts.zip ?? 0, singles: counts.download ?? 0 }}

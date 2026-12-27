@@ -3,16 +3,28 @@ import { cache } from 'react';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { DEFAULT_CONTENT, type SiteContent } from '@/lib/content-types';
+import { withFocus } from '@/lib/focus-store';
+import { tidyContent } from '@/lib/tidy';
 
 export const getContent = cache(async (): Promise<SiteContent> => {
   const db = await getDb();
   const [row] = await db.select().from(schema.siteContent).where(eq(schema.siteContent.id, 1));
   if (!row) return DEFAULT_CONTENT;
   const data = row.data as Partial<SiteContent>;
-  return { ...DEFAULT_CONTENT, ...data };
+  const merged = { ...DEFAULT_CONTENT, ...data };
+  // Saved before the portfolio had its own section: it used the selected work's line
+  const pf = data.portfolio;
+  merged.portfolio = {
+    intro: pf?.intro ?? merged.work.intro,
+    photos: pf?.photos ?? [],
+    hidden: pf?.hidden ?? [],
+    ...(pf?.lead ? { lead: pf.lead } : {}),
+  };
+  return withFocus(tidyContent(merged));
 });
 
-export async function saveContent(data: SiteContent) {
+export async function saveContent(content: SiteContent) {
+  const data = tidyContent(content);
   const db = await getDb();
   await db
     .insert(schema.siteContent)

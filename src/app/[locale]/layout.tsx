@@ -1,21 +1,26 @@
 import type { Metadata, Viewport } from 'next';
-import Script from 'next/script';
 import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { display, text } from '@/app/fonts';
+import { siteDisplay, siteText } from '@/app/fonts';
 import { TopBar } from '@/components/site/TopBar';
 import { Rail } from '@/components/site/Rail';
+import { JsFlag } from '@/components/site/JsFlag';
+import { Screen } from '@/components/site/retro/Screen';
 import { currentGallery } from '@/lib/session';
+import { cleanIcon, iconGlyph } from '@/lib/gallery-look';
 import { env } from '@/lib/env';
+import '../tokens.css';
 import './site.css';
 import './quote.css';
+import '../name-marks.css';
+import './retro.css';
 
 export const dynamic = 'force-dynamic';
 
 export const viewport: Viewport = {
-  themeColor: '#0a0a0a',
+  themeColor: '#0c0b0b',
   viewportFit: 'cover',
 };
 
@@ -27,6 +32,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: t('title'), template: `%s · ${t('title')}` },
     description: t('description'),
     alternates: { canonical: locale === 'es' ? '/' : '/en', languages: { es: '/', en: '/en' } },
+    icons: { icon: '/brand/icon.png', apple: '/brand/apple-icon.png' },
     openGraph: { title: t('title'), description: t('description'), images: ['/sample/hero1.jpg'], locale },
   };
 }
@@ -36,17 +42,17 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const g = await currentGallery();
+  const icon = cleanIcon(g?.album.icon);
 
   return (
-    // The inline script marks that JS runs, so photos only start dark when they can develop.
-    <html lang={locale} className={`${display.variable} ${text.variable}`} suppressHydrationWarning>
+    // JsFlag adds a class to <html> before React starts
+    <html lang={locale} className={`${siteDisplay.variable} ${siteText.variable}`} suppressHydrationWarning>
       <body>
-        <Script id="js-flag" strategy="beforeInteractive">
-          {"document.documentElement.classList.add('js')"}
-        </Script>
+        <JsFlag locale={locale} />
         <NextIntlClientProvider>
-          <TopBar gallery={g ? { name: g.album.name, count: g.album.photoCount } : null} />
-          <Rail gallery={g ? { name: g.album.name, count: g.album.photoCount } : null} />
+          <Screen />
+          <TopBar />
+          <Rail gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, glyph: icon && iconGlyph(icon) } : null} />
           {children}
         </NextIntlClientProvider>
       </body>

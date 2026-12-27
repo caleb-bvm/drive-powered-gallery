@@ -303,7 +303,3 @@ export function whatsappLink(phone: string, text: string): string {
   const full = digits.length === 8 ? `503${digits}` : digits;
   return `https://wa.me/${full}?text=${encodeURIComponent(text)}`;
 }
-
-export function mailtoLink(email: string, subject: string, body: string): string {
-  return `mailto:${encodeURIComponent(email.trim()).replace(/%40/g, '@')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-}

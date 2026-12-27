@@ -1,10 +1,11 @@
 import 'server-only';
-import { asc, eq, inArray } from 'drizzle-orm';
+import { and, asc, eq, inArray } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { slugify } from '@/lib/categories';
 import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { normalizeCosts, type CostSettings } from '@/lib/pricing';
 import type { Service, ValueNote } from '@/lib/sales-types';
+import { freeSanSalvador, normalizeTravel, raiseFares, type TravelSettings } from '@/lib/travel';
 
 export type { Service, ValueNote };
 
@@ -64,13 +65,19 @@ async function addPortraits() {
 }
 
 /** Bump when a one-time step is added to catalogSteps. */
-const CATALOG_VERSION = 1;
+const CATALOG_VERSION = 5;
 
 /**
  * One-time changes to a catalog that was seeded before them, each run once and
  * recorded in cost_settings.catalog_version so later edits in the Studio stick.
  * 1: add-ons, prints and social media content come back (an earlier version
  *    deleted them) with no set price, typed on each quote, and off the site.
+ * 2: superseded by 5.
+ * 3: travel starts at $20, $40 and $60 instead of $10, $20 and $40. Fares
+ *    changed in the Studio are left alone.
+ * 4: travel to San Salvador is free for every service.
+ * 5: only La Paz and San Salvador travel free, and the note says so. A note
+ *    already reworded in the Studio is left alone.
  */
 async function catalogSteps(version: number) {
   if (version >= CATALOG_VERSION) return;
@@ -89,6 +96,22 @@ async function catalogSteps(version: number) {
       .update(schema.services)
       .set({ priceMode: 'from', priceCents: 0, isPublic: false, updatedAt: new Date() })
       .where(inArray(schema.services.group, ADDON_GROUPS));
+  }
+  if (version < 5) {
+    const now = SEED_NOTES.find((n) => n.id === 'traslado')!;
+    const n = schema.valueNotes;
+    await db
+      .update(n)
+      .set({ titleEs: now.titleEs, textEs: now.textEs })
+      .where(and(eq(n.id, now.id), eq(n.titleEs, 'Sin costo de traslado.'), inArray(n.textEs, ['El precio es el mismo en cualquier parte del país.', 'El precio es el mismo en toda la Zona Central y Paracentral.'])));
+    await db
+      .update(n)
+      .set({ titleEn: now.titleEn, textEn: now.textEn })
+      .where(and(eq(n.id, now.id), eq(n.titleEn, 'No travel charge.'), inArray(n.textEn, ['The price is the same anywhere in the country.', 'The price is the same across the Central and Paracentral zones.'])));
+  }
+  if (version < 4) {
+    const [row] = await db.select({ travel: schema.costSettings.travel }).from(schema.costSettings).where(eq(schema.costSettings.id, 1));
+    if (row?.travel) await db.update(schema.costSettings).set({ travel: freeSanSalvador(version < 3 ? raiseFares(row.travel) : row.travel) }).where(eq(schema.costSettings.id, 1));
   }
   await db.update(schema.costSettings).set({ catalogVersion: CATALOG_VERSION }).where(eq(schema.costSettings.id, 1));
 }
@@ -140,6 +163,23 @@ export async function saveCosts(input: Partial<CostSettings>): Promise<CostSetti
   const db = await getDb();
   await db.update(schema.costSettings).set({ data, updatedAt: new Date() }).where(eq(schema.costSettings.id, 1));
   return data;
+}
+
+/* ---- travel fares ------------------------------------------------------- */
+
+export async function getTravel(): Promise<TravelSettings> {
+  await ensureCatalog();
+  const db = await getDb();
+  const [row] = await db.select({ travel: schema.costSettings.travel }).from(schema.costSettings).where(eq(schema.costSettings.id, 1));
+  return normalizeTravel(row?.travel);
+}
+
+export async function saveTravel(input: TravelSettings): Promise<TravelSettings> {
+  await ensureCatalog();
+  const travel = normalizeTravel(input);
+  const db = await getDb();
+  await db.update(schema.costSettings).set({ travel, updatedAt: new Date() }).where(eq(schema.costSettings.id, 1));
+  return travel;
 }
 
 /* ---- services ----------------------------------------------------------- */

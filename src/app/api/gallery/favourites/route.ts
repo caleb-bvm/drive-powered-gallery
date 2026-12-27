@@ -1,17 +1,17 @@
 import { and, eq, inArray } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
-import { currentGallery } from '@/lib/session';
+import { galleryFor } from '@/lib/session';
 import { logEvent } from '@/lib/albums';
 
 /** Most photos one request can (un)favourite at once. */
 const MAX_BATCH = 5000;
 
 /**
- * Heart or un-heart photos. Body: `{ photoId, on }` for one photo, or
+ * Heart or un-heart photos of the album `g`. Body: `{ photoId, on }` for one photo, or
  * `{ photoIds: [...], on }` for a selection.
  */
 export async function POST(req: Request) {
-  const g = await currentGallery();
+  const g = await galleryFor(new URL(req.url).searchParams.get('g'));
   if (!g) return Response.json({ error: 'unauthorized' }, { status: 401 });
   const body = (await req.json().catch(() => null)) as { photoId?: unknown; photoIds?: unknown; on?: unknown } | null;
   if (!body || typeof body.on !== 'boolean') return Response.json({ error: 'bad request' }, { status: 400 });

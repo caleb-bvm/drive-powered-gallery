@@ -3,10 +3,13 @@ import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getDrive, type FolderScan } from '@/lib/drive';
 import { getStore, previewKey } from '@/lib/storage';
+import { saveFocus } from '@/lib/focus-store';
 import { makePreviews, streamToBuffer } from '@/lib/images';
 import { decrypt, encrypt, hmac, randomId } from '@/lib/crypto';
 import { isValidCodeFormat, normalizeCode } from '@/lib/codes';
 import { manualOrder, syncedOrder } from '@/lib/photo-order';
+import type { HeaderId } from '@/lib/gallery-look';
+import type { Palette } from '@/lib/palette';
 
 export type AlbumRow = typeof schema.albums.$inferSelect;
 export type PhotoRow = typeof schema.photos.$inferSelect;
@@ -90,6 +93,12 @@ export interface NewAlbumInput {
   allowZip: boolean;
   reminder: boolean;
   emailLang: 'es' | 'en';
+  clientEmail: string;
+  /** null = the site's own colours */
+  palette: Palette | null;
+  header: HeaderId;
+  /** null = the site's own icon */
+  icon: string | null;
 }
 
 function photoRows(albumId: string, scan: FolderScan, chapterIds: Map<string, string>) {
@@ -146,6 +155,10 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
       allowZip: input.allowZip,
       reminder: input.reminder,
       emailLang: input.emailLang,
+      clientEmail: input.clientEmail,
+      palette: input.palette,
+      header: input.header,
+      icon: input.icon,
       photoCount: rows.length,
     });
     await tx.insert(schema.accessCodes).values({ hash: codeHash(code), albumId: id, role: 'client', codeEnc: encrypt(code) });
@@ -194,6 +207,7 @@ export async function processAlbum(albumId: string): Promise<void> {
         const version = p.previewVersion + 1;
         await store.put(previewKey(albumId, p.id, 'lg', version), pv.lg, 'image/webp');
         await store.put(previewKey(albumId, p.id, 'sm', version), pv.sm, 'image/webp');
+        await saveFocus(previewKey(albumId, p.id, 'sm', version), pv.focus);
         await db
           .update(schema.photos)
           .set({
@@ -368,6 +382,18 @@ export async function updateAlbumDetails(
     .update(schema.albums)
     .set({ ...data, name: data.name.trim().slice(0, 60), place: data.place.trim().slice(0, 80), updatedAt: new Date() })
     .where(eq(schema.albums.id, albumId));
+}
+
+/** Whether the client hears about it a week before it closes. */
+export async function setReminder(albumId: string, on: boolean) {
+  const db = await getDb();
+  await db.update(schema.albums).set({ reminder: on, updatedAt: new Date() }).where(eq(schema.albums.id, albumId));
+}
+
+/** Its colours, the drawing around the name and its icon. Clients see them the next time they load it; nobody is signed out. */
+export async function setAlbumLook(albumId: string, look: Pick<NewAlbumInput, 'palette' | 'header' | 'icon'>) {
+  const db = await getDb();
+  await db.update(schema.albums).set({ ...look, updatedAt: new Date() }).where(eq(schema.albums.id, albumId));
 }
 
 /* ---- reads ------------------------------------------------------------- */

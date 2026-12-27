@@ -1,0 +1,49 @@
+/*
+ * Shared by the public site and the Studio: colours, type, one spacing scale
+ * and one set of page margins. Every gap, margin and padding uses a step of
+ * the scale (--s1 to --s9) or one of the named distances below it.
+ */
+:root {
+  color-scheme: dark;
+  --bg: #0a0a0a;
+  --ink: #f5f5f5;
+  --mute: #a3a3a3;
+  --line: #2a2a2a;
+  /* outline of anything you can press or type in: 3:1 or more on every dark surface */
+  --edge: #757575;
+  --panel: #141414;
+  --panel2: #1b1b1b;
+  --red: #d8402a;
+  --red-hover: #b8301d;
+  --paper: #ffffff;
+  --paperink: #0a0a0a;
+  --display: var(--font-display), Castoro, Georgia, serif;
+  --text: var(--font-text), Archivo, system-ui, sans-serif;
+
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+
+  /* between the sections of a page, from a section's heading to its content, between photos or columns */
+  --section: clamp(64px, 8vw, 112px);
+  --head: clamp(24px, 3vw, 40px);
+  --grid: clamp(12px, 1.6vw, 24px);
+  /* the first line of a page, clear of the fixed top bar */
+  --pagetop: calc(env(safe-area-inset-top, 0px) + clamp(104px, 11vw, 152px));
+  /* the same margin on both sides; on wide screens it also clears the floating rail */
+  --side: 112px;
+
+  --h1: clamp(44px, 6.6vw, 96px);
+  --h2: clamp(32px, 4vw, 54px);
+}
+@media (max-width: 900px) {
+  :root {
+    --side: max(5vw, 16px);
+  }
+}

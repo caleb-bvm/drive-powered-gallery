@@ -1,6 +1,8 @@
 import 'server-only';
 import sharp from 'sharp';
+import type { Focus } from '@/lib/content-types';
 import { exifTakenAt } from '@/lib/exif';
+import { findFocus } from '@/lib/focus';
 
 sharp.cache(false);
 sharp.concurrency(2);
@@ -12,6 +14,8 @@ export interface Previews {
   height: number;
   /** From the EXIF data, read before it is dropped */
   takenAt: Date | null;
+  /** The point to keep when a frame crops the photo */
+  focus: Focus;
 }
 
 /**
@@ -26,7 +30,7 @@ export async function makePreviews(original: Buffer): Promise<Previews> {
   const rotated = (meta.orientation ?? 1) >= 5;
   const width = rotated ? meta.height ?? lg.info.height : meta.width ?? lg.info.width;
   const height = rotated ? meta.width ?? lg.info.width : meta.height ?? lg.info.height;
-  return { lg: lg.data, sm, width, height, takenAt: exifTakenAt(meta.exif) };
+  return { lg: lg.data, sm, width, height, takenAt: exifTakenAt(meta.exif), focus: await findFocus(sm) };
 }
 
 export async function streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
@@ -40,6 +44,8 @@ export interface SiteVariants {
   height: number;
   /** Data URL of a ~24 px wide blurred copy, for the loading placeholder. */
   blur: string;
+  /** The point to keep when a frame crops the photo. */
+  focus: Focus;
   /** One entry per stored size; `width` is the size name it is stored under. */
   files: { width: number; avif: Buffer; webp: Buffer }[];
 }
@@ -81,5 +87,6 @@ export async function makeSiteVariants(original: Buffer, widths: readonly number
   }
 
   const tiny = await fromMaster().resize({ width: 24 }).blur(1.2).webp({ quality: 40 }).toBuffer();
-  return { width: master.info.width, height: master.info.height, blur: `data:image/webp;base64,${tiny.toString('base64')}`, files };
+  const focus = await findFocus(files[0].webp);
+  return { width: master.info.width, height: master.info.height, blur: `data:image/webp;base64,${tiny.toString('base64')}`, focus, files };
 }

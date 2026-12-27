@@ -6,6 +6,7 @@ import { GROUP_IDS } from '@/lib/catalog-seed';
 import { EMPTY_WORK } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
 import { ServiceEditor } from '@/components/studio/ServiceEditor';
+import { IconLeft } from '@/components/icons';
 
 export const metadata = { title: 'Service' };
 
@@ -43,12 +44,12 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   return (
     <main className="gut">
       <Link className="back" href="/studio/services">
-        ← Services
+        <IconLeft />
+        Services
       </Link>
       <div className="head">
         <div>
           <h1>{service.id ? service.nameEs : 'New service'}</h1>
-          <p>What the client gets, the price, and the work behind it. The hours turn into the breakdown on every quote.</p>
         </div>
       </div>
       <ServiceEditor initial={service} notes={notes} costs={costs} />

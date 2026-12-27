@@ -15,5 +15,6 @@ CLAUDE.md
 
 # Deployment secrets
 deploy/.env
+deploy/compose.override.yaml
 deploy/secrets/*
 !deploy/secrets/.gitkeep

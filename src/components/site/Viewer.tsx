@@ -4,6 +4,8 @@ import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, u
 import { useTranslations } from 'next-intl';
 import type { GPhoto } from '@/lib/gallery-types';
 import { IconClose, IconDown, IconHeart, IconLeft, IconMinus, IconPlus, IconRight } from '@/components/icons';
+import { calm, flyIn, turn, useHeldPage } from './motion';
+import { Flash } from './retro/Marks';
 
 export const MAX_ZOOM = 4;
 const TAP_ZOOM = 2.5;
@@ -16,6 +18,8 @@ const human = (b: number) => (b >= 1024 ** 3 ? `${(b / 1024 ** 3).toFixed(1)} GB
 export interface ZoomApi {
   zoomBy(factor: number): void;
   reset(): void;
+  /** Where the whole photo sits on the screen at 1x. */
+  fit(): DOMRect | null;
 }
 
 interface Layout {
@@ -133,6 +137,11 @@ function ZoomStage({
     },
     reset() {
       set(1, 0, 0, true);
+    },
+    fit() {
+      const l = lay.current;
+      const r = box.current?.getBoundingClientRect();
+      return l && r ? new DOMRect(r.left + l.ox, r.top + l.oy, l.iw, l.ih) : null;
     },
   }));
 
@@ -258,8 +267,9 @@ function ZoomStage({
     if (st.mode === 'swipe-x') {
       const fast = Math.abs(st.dx) / Math.max(quick, 1) > 0.5;
       if (Math.abs(st.dx) > 70 || (fast && Math.abs(st.dx) > 30)) {
-        set(1, 0, 0, false);
+        // first the change, so the photo that leaves does it from under the finger
         onSwipe(st.dx < 0 ? 1 : -1);
+        set(1, 0, 0, false);
         return;
       }
       set(1, 0, 0, true);
@@ -327,6 +337,7 @@ export function Viewer({
   onDownload,
   caption,
   label,
+  tileOf,
 }: {
   photos: GPhoto[];
   index: number;
@@ -337,16 +348,46 @@ export function Viewer({
   onFav?: (id: string) => void;
   canDownload?: boolean;
   onDownload?: (p: GPhoto) => void;
-  /** Short line under the photo: the chapter in a client gallery. */
-  caption: (p: GPhoto) => string;
+  /** The photo's name and what it is; in a client gallery, its chapter. */
+  caption: (p: GPhoto) => { title: string; meta?: string };
   label?: string;
+  /** The photo's place on the page. With it, photos grow from there and turn sideways (client galleries). */
+  tileOf?: (n: number) => HTMLElement | null;
 }) {
   const t = useTranslations('gallery');
   const api = useRef<ZoomApi>(null);
   const [scale, setScale] = useState(1);
   const cur = photos[index];
   const total = photos.length;
-  const step = useCallback((d: number) => total && onIndex((index + d + total) % total), [index, total, onIndex]);
+  const root = useRef<HTMLDivElement>(null);
+  const last = useRef(-1);
+  const leaving = useRef<{ ghost: HTMLElement | null; dir: 1 | -1 }>({ ghost: null, dir: 1 });
+  const go = useCallback(
+    (n: number, dir: 1 | -1) => {
+      if (!total || n === index) return;
+      if (tileOf && !calm()) leaving.current = { ghost: (root.current?.querySelector('.pane:not(.ghost)')?.cloneNode(true) as HTMLElement) ?? null, dir };
+      onIndex(n);
+    },
+    [index, total, onIndex, tileOf],
+  );
+  const step = useCallback((d: 1 | -1) => go((index + d + total) % total, d), [go, index, total]);
+
+  /* the first photo grows from its place in the grid; the next ones come in from the side */
+  useLayoutEffect(() => {
+    const opening = last.current === -1;
+    if (last.current === index) return;
+    last.current = index;
+    const pane = root.current?.querySelector<HTMLElement>('.pane:not(.ghost)');
+    if (!tileOf || !pane || calm()) return;
+    if (opening) {
+      const tile = tileOf(index);
+      const fit = api.current?.fit();
+      if (tile && fit) flyIn(tile, pane, fit);
+    } else {
+      turn(pane, leaving.current.ghost, leaving.current.dir);
+      leaving.current.ghost = null;
+    }
+  }, [index, tileOf]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -354,8 +395,8 @@ export function Viewer({
       const k = e.key;
       if (k === 'ArrowLeft') step(-1);
       else if (k === 'ArrowRight') step(1);
-      else if (k === 'Home') onIndex(0);
-      else if (k === 'End') onIndex(total - 1);
+      else if (k === 'Home') go(0, -1);
+      else if (k === 'End') go(total - 1, 1);
       else if (k === 'Escape') onClose();
       else if (k === '+' || k === '=') api.current?.zoomBy(STEP_ZOOM);
       else if (k === '-' || k === '_') api.current?.zoomBy(1 / STEP_ZOOM);
@@ -366,14 +407,9 @@ export function Viewer({
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [step, onClose, onFav, onIndex, cur, total]);
+  }, [step, go, onClose, onFav, cur, total]);
 
-  useEffect(() => {
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, []);
+  useHeldPage();
 
   // preload the neighbours
   useEffect(() => {
@@ -385,10 +421,10 @@ export function Viewer({
 
   if (!cur) return null;
   const faved = !!favs?.has(cur.id);
-  const line = caption(cur);
+  const { title, meta } = caption(cur);
 
   return (
-    <div className="lb" role="dialog" aria-modal="true" aria-label={label ?? t('viewer')} aria-describedby="lb-keys">
+    <div ref={root} className={`lb${tileOf ? ' fly' : ''}`} role="dialog" aria-modal="true" aria-label={label ?? t('viewer')} aria-describedby="lb-keys">
       <p id="lb-keys" className="sr">
         {onFav ? t('keys') : t('keysPlain')}
       </p>
@@ -399,7 +435,8 @@ export function Viewer({
             <span>{t('close')}</span>
           </button>
           <span className="count" aria-live="polite">
-            {t('of', { n: index + 1, total })}
+            <Flash />
+            <span>{t('of', { n: index + 1, total })}</span>
           </span>
         </div>
         <div className="zoomctl" role="group" aria-label={t('zoom')}>
@@ -427,7 +464,10 @@ export function Viewer({
         )}
       </ZoomStage>
       <div className="lbbot gut">
-        <span className="small lbcap">{line}</span>
+        <p className="lbcap">
+          {title && <b key={title}>{title}</b>}
+          {meta && <span>{meta}</span>}
+        </p>
         <div className="acts">
           {onFav && (
             <button className="pill tog heart" onClick={() => onFav(cur.id)} aria-pressed={faved} aria-label={faved ? t('removeFav') : t('addFav')}>
