@@ -1,0 +1,12 @@
+# Only for this PC, never on the server (git ignores it). Docker Compose reads it on its own.
+# It lets `npm run dev` share the texts, albums and photos of the site in Docker:
+# the database is reachable from this computer only, and the photos live in the project's .data/storage.
+services:
+  app:
+    ports:
+      - "[::1]:3000:3000"
+    volumes:
+      - ../.data/storage:/data/storage
+  db:
+    ports:
+      - "127.0.0.1:5433:5432"
