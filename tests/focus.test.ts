@@ -1,12 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
+import sharp from 'sharp';
 import { detailCentre, facesCentre, findFocus } from '../src/lib/focus.ts';
 import { focusPosition } from '../src/lib/site-images.ts';
 
-test('a blank placeholder is centred on its text', async () => {
-  const f = await findFocus(fs.readFileSync('public/photos/eventos/2.jpg'));
-  assert.ok(Math.abs(f.x - 50) <= 5 && Math.abs(f.y - 50) <= 5, JSON.stringify(f));
+test('the focus of a photo file without faces follows its detail', async () => {
+  const detail = await sharp({ create: { width: 240, height: 240, channels: 3, background: '#808080', noise: { type: 'gaussian', mean: 128, sigma: 60 } } }).png().toBuffer();
+  const photo = await sharp({ create: { width: 1200, height: 800, channels: 3, background: '#303030' } }).composite([{ input: detail, left: 840, top: 480 }]).jpeg().toBuffer();
+  const f = await findFocus(photo);
+  assert.ok(f.x > 60 && f.y > 55, JSON.stringify(f));
 });
 
 test('small faces in the background do not pull the focus', () => {
