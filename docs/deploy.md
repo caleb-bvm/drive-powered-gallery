@@ -98,7 +98,7 @@ docker compose up -d --build
 ## Backups
 
 The database holds albums, codes, favourites and site text. Previews can be rebuilt from
-Drive. The site's own copies of its photos (slideshow, selected work, portfolio, portrait) live
+Drive. The site's own copies of its photos (slideshow, selected work, services, portfolio, portrait) live
 only in the `gallery-data` volume: without it they would have to be chosen again.
 
 ```bash
