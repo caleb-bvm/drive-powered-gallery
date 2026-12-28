@@ -1,4 +1,5 @@
 import 'server-only';
+import { timingSafeEqual } from 'node:crypto';
 import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getDrive, type FolderScan } from '@/lib/drive';
@@ -7,6 +8,7 @@ import { saveFocus } from '@/lib/focus-store';
 import { makePreviews, streamToBuffer } from '@/lib/images';
 import { decrypt, encrypt, hmac, randomId } from '@/lib/crypto';
 import { isValidCodeFormat, normalizeCode } from '@/lib/codes';
+import { readLinkToken } from '@/lib/gallery-link';
 import { manualOrder, syncedOrder } from '@/lib/photo-order';
 import type { HeaderId } from '@/lib/gallery-look';
 import type { Palette } from '@/lib/palette';
@@ -75,6 +77,40 @@ export async function setCode(albumId: string, role: 'client' | 'guest', rawCode
       .set({ codeVersion: sql`${schema.albums.codeVersion} + 1`, updatedAt: new Date() })
       .where(eq(schema.albums.id, albumId));
   });
+}
+
+/* ---- the link that needs no code ---------------------------------------- */
+
+/** Made from the album and the version of its link, so nothing secret is stored and every gallery already has one. */
+export function linkToken(a: Pick<AlbumRow, 'id' | 'linkVersion'>): string {
+  return `${a.id}.${Buffer.from(hmac('gallery-link', `${a.id}:${a.linkVersion}`), 'base64url').toString('hex').slice(0, 32)}`;
+}
+
+/** The album a link opens; null when it is off, was replaced or never existed. */
+export async function albumByLink(token: string): Promise<AlbumRow | null> {
+  const t = readLinkToken(token);
+  const album = t && (await getAlbum(t.albumId));
+  if (!album?.linkOn) return null;
+  const real = Buffer.from(linkToken(album));
+  const given = Buffer.from(token);
+  return real.length === given.length && timingSafeEqual(real, given) ? album : null;
+}
+
+/** Off, it lets nobody in and ends the sessions it opened. On again, it is the same link. */
+export async function switchLink(albumId: string, on: boolean) {
+  const db = await getDb();
+  await db.update(schema.albums).set({ linkOn: on, updatedAt: new Date() }).where(eq(schema.albums.id, albumId));
+  await logEvent(albumId, on ? 'link_on' : 'link_off', on ? '' : 'Who came in with it was signed out');
+}
+
+/** Another link in place of this one. The code and its sessions stay. */
+export async function renewLink(albumId: string) {
+  const db = await getDb();
+  await db
+    .update(schema.albums)
+    .set({ linkOn: true, linkVersion: sql`${schema.albums.linkVersion} + 1`, updatedAt: new Date() })
+    .where(eq(schema.albums.id, albumId));
+  await logEvent(albumId, 'link_changed', 'Who came in with the old one was signed out');
 }
 
 /* ---- create & publish -------------------------------------------------- */

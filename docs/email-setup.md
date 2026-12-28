@@ -29,7 +29,7 @@ test** sends it to your own address. **Email** also shows both templates.
 ## The reminder
 
 Seven days before a gallery closes, its client gets an email with the closing date, the
-code and the way in. It goes on its own, between 8:00 and 19:00 in El Salvador, while the
+link and the code. It goes on its own, between 8:00 and 19:00 in El Salvador, while the
 site is running, and once for each closing date: if you extend the gallery, another one
 goes for the new date.
 

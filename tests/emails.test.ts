@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deliveryEmail, reminderEmail, type Delivery } from '../src/lib/email/delivery.ts';
+import { deliveryChat, deliveryEmail, reminderEmail, type Delivery } from '../src/lib/email/delivery.ts';
 import { galleryTone, isEmail, isLocalUrl, QUOTE_TONE, type Tone } from '../src/lib/email/frame.ts';
 import { drawable, fit, widthOf } from '../src/lib/email/lettering.ts';
 import { quoteEmail } from '../src/lib/email/quote.ts';
+import { readLinkToken } from '../src/lib/gallery-link.ts';
 import { contrast, PRESETS, type Palette } from '../src/lib/palette.ts';
 import type { Quote, QuoteLine } from '../src/lib/sales-types.ts';
 
@@ -46,7 +47,7 @@ test('addresses', () => {
 });
 
 const contact = { phone: '+503 7000 0000', instagram: '@caleb.bvm' };
-const delivery: Delivery = { lang: 'es', name: 'Sofía & Andrés', eventDate: '2026-11-14', place: 'Suchitoto', photoCount: 312, code: 'SOFI22', until: '2027-02-14', allowZip: true, note: '', palette: null };
+const delivery: Delivery = { lang: 'es', name: 'Sofía & Andrés', eventDate: '2026-11-14', place: 'Suchitoto', photoCount: 312, code: 'SOFI22', link: null, until: '2027-02-14', allowZip: true, note: '', palette: null };
 
 test('the delivery carries the code, the way in and the last day', () => {
   const m = deliveryEmail(delivery, 'https://fotos.example.com', contact);
@@ -55,6 +56,23 @@ test('the delivery carries the code, the way in and the last day', () => {
   assert.ok(m.html.includes('href="https://fotos.example.com/acceso#SOFI22"') && m.html.includes('https://wa.me/50370000000'));
   const en = deliveryEmail({ ...delivery, lang: 'en', allowZip: false, photoCount: 1, eventDate: null, place: '' }, 'https://x.com', contact);
   assert.ok(en.text.includes('with one photograph.') && en.text.includes('https://x.com/en/access#SOFI22') && !en.text.includes('all together'));
+});
+
+test('with its link on, the button opens the gallery and the code stays in sight', () => {
+  const link = `abc_DEF-1234.${'0a'.repeat(16)}`;
+  for (const m of [deliveryEmail({ ...delivery, link }, 'https://fotos.example.com', contact), reminderEmail({ ...delivery, link }, 'https://fotos.example.com', contact)]) {
+    assert.ok(m.html.includes(`href="https://fotos.example.com/acceso#${link}"`) && m.text.includes(`https://fotos.example.com/acceso#${link}`));
+    assert.ok(m.html.includes('SOFI22') && m.text.includes('SOFI22') && !m.html.includes('#SOFI22'));
+    assert.ok(m.html.indexOf('Abrir mi galería') < m.html.indexOf('SOFI22'));
+  }
+  const chat = deliveryChat({ ...delivery, link }, 'https://fotos.example.com');
+  assert.ok(chat.includes(`/acceso#${link}\n`) && chat.includes('SOFI22') && chat.includes('14 de febrero de 2027'));
+  assert.ok(deliveryChat({ ...delivery, link, lang: 'en' }, 'https://x.com').includes(`https://x.com/en/access#${link}`));
+});
+
+test('a link is told apart from a code', () => {
+  assert.deepEqual(readLinkToken(`abc_DEF-1234.${'0a'.repeat(16)}`), { albumId: 'abc_DEF-1234', sig: '0a'.repeat(16) });
+  for (const s of ['', 'SOFI22', 'abc_DEF-1234', `abc_DEF-1234.${'0a'.repeat(15)}`, `abc_DEF-1234.${'0A'.repeat(16)}`, `../x.${'0a'.repeat(16)}`]) assert.equal(readLinkToken(s), null, s);
 });
 
 test('a delivery without a public address has no link to this computer', () => {

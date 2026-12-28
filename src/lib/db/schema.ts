@@ -31,6 +31,9 @@ export const albums = pgTable('albums', {
   status: text('status').notNull().default('processing'),
   /** Bumped whenever the code changes: signs out every device on the old one. */
   codeVersion: integer('code_version').notNull().default(1),
+  /** The link that opens it without the code. A new version makes another link and signs out who came in with the old one. */
+  linkOn: boolean('link_on').notNull().default(true),
+  linkVersion: integer('link_version').notNull().default(1),
   expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
   allowZip: boolean('allow_zip').notNull().default(true),
   reminder: boolean('reminder').notNull().default(true),

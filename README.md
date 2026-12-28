@@ -83,7 +83,7 @@ storage folders, mock Drive), use `.env.local` (see `.env.example`); anything se
 
 | Variable | What it is |
 | --- | --- |
-| `APP_SECRET` | 32+ random characters. Signs sessions and preview links, hashes and encrypts codes. Never change it after launch (all codes would stop working). |
+| `APP_SECRET` | 32+ random characters. Signs sessions and preview links, hashes and encrypts codes. Never change it after launch (all codes and links would stop working). |
 | `SITE_URL` | The public address, e.g. `https://michaelsgallery.com` |
 | `DATABASE_URL` | Postgres. Set by Docker Compose; migrations in `drizzle/` run automatically on start. |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ADMIN_EMAILS` | Google sign-in for the Studio, limited to the listed accounts |
@@ -116,6 +116,13 @@ entry, plus a site-wide cap. A working code is swapped for a signed HttpOnly coo
 every request re-checks that the album is open and the code wasn't changed. Changing
 a code or closing a gallery signs out every device. Optional guest code: view and
 favourite, no downloads.
+
+**Access links.** Every gallery also has a link, `/acceso#<album id>.<signature>`, that opens
+it as the client without typing the code. The signature is an HMAC of the album and the
+version of its link, so nothing is stored and old galleries have one too; what follows `#`
+never reaches the server logs. In the album, **Access link** copies it, sends it by WhatsApp,
+turns it off or makes a new one: both end the sessions that came in with it, not those of the
+code. It ends with the gallery. The emails use it for their button while it is on.
 
 **Publishing.** Creating an album lists the Drive folder, then a background job reads
 each original once and stores 2400 px and 640 px WebP previews with all metadata (GPS

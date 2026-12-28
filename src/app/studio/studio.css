@@ -351,6 +351,7 @@ td.t{white-space:nowrap}
 .sheet h3{font-size:2.9rem;color:var(--title)}
 .prog{height:8px;overflow:hidden;border-radius:4px;background:var(--line)}
 .prog i{display:block;height:100%;border-radius:inherit;background:var(--signal);transition:width .25s}
+.linkurl{overflow-wrap:anywhere;font-size:.875rem;line-height:1.45;user-select:all}
 .codebox{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .codebox .code{font:400 3.6rem/.9 var(--display);font-variation-settings:'opsz' 42;letter-spacing:.06em}
 

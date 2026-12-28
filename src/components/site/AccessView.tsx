@@ -4,11 +4,12 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
-import { unlock, type UnlockResult } from '@/app/[locale]/access/actions';
+import { openLink, unlock, type UnlockResult } from '@/app/[locale]/access/actions';
 import { CODE_LENGTH, normalizeCode } from '@/lib/codes';
+import { readLinkToken } from '@/lib/gallery-link';
 import { whatsappLink } from '@/lib/pricing';
 
-type Msg = { key: 'hint' | 'ended' | 'checking' | 'welcome' | 'wrong' | 'blocked' | 'preparing' | 'error' | 'expired'; date?: string; err?: boolean };
+type Msg = { key: 'hint' | 'ended' | 'checking' | 'opening' | 'welcome' | 'wrong' | 'linkoff' | 'blocked' | 'preparing' | 'error' | 'expired'; date?: string; err?: boolean };
 const galleryHref = (id: string) => ({ pathname: '/gallery/[id]' as const, params: { id } });
 type Reveal = Extract<UnlockResult, { status: 'ok' }>['reveal'];
 
@@ -28,6 +29,7 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
   const cardRef = useRef<HTMLFormElement>(null);
   const enterRef = useRef<HTMLButtonElement>(null);
   const flashing = useRef(false);
+  const opened = useRef('');
 
   const code = chars.join('');
   const dateLong = (iso: string) => format.dateTime(new Date(iso), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
@@ -44,12 +46,21 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
     setMsg({ key: 'hint' });
   };
 
-  // Delivery emails link to /acceso#CODE; the code after # never reaches the server logs.
+  // The link of a gallery is /acceso#TOKEN and opens it; /acceso#CODE, in older emails, fills the
+  // code in. What follows # never reaches the server logs.
   useEffect(() => {
+    const clear = () => history.replaceState(null, '', window.location.pathname);
     const fromHash = () => {
       const h = window.location.hash.slice(1);
       if (!h) return false;
-      history.replaceState(null, '', window.location.pathname);
+      if (readLinkToken(h)) {
+        if (opened.current === h) return true;
+        opened.current = h;
+        // it stays in the address, so reloading opens the gallery again
+        attempt(() => openLink(h), 'opening', (r) => r.status !== 'preparing' && r.status !== 'error' && clear());
+        return true;
+      }
+      clear();
       fill(h);
       return true;
     };
@@ -68,12 +79,10 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
     }
   }, [shake]);
 
-  const submit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (code.length < CODE_LENGTH || pending) return;
-    setMsg({ key: 'checking' });
+  const attempt = (ask: () => Promise<UnlockResult>, waiting: 'checking' | 'opening', failed?: (r: UnlockResult) => void) => {
+    setMsg({ key: waiting });
     start(async () => {
-      const r = await unlock(code);
+      const r = await ask().catch((): UnlockResult => ({ status: 'error' }));
       if (r.status === 'ok') {
         setMsg({ key: 'welcome' });
         setReveal(r.reveal);
@@ -82,10 +91,17 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
         setTimeout(() => enterRef.current?.focus(), 3600);
         return;
       }
+      failed?.(r);
       setShake((n) => n + 1);
       if (r.status === 'expired') setMsg({ key: 'expired', date: r.closedOn, err: true });
       else setMsg({ key: r.status, err: true });
     });
+  };
+
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (code.length < CODE_LENGTH || pending) return;
+    attempt(() => unlock(code), 'checking');
   };
 
   const goIn = (withFlash: boolean) => {

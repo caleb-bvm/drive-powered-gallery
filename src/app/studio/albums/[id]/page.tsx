@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { requireAdminPage } from '@/lib/admin';
-import { albumCodes, albumEvents, eventCounts, getAlbum, getAlbumPhotos } from '@/lib/albums';
+import { albumCodes, albumEvents, eventCounts, getAlbum, getAlbumPhotos, linkToken } from '@/lib/albums';
 import { previewUrl } from '@/lib/session';
 import { env } from '@/lib/env';
 import { allCategories } from '@/lib/categories-db';
@@ -61,6 +61,8 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
       palettes={palettes}
       code={codes.client ?? ''}
       guestCode={codes.guest}
+      link={linkToken(album)}
+      linkOn={album.linkOn}
       counts={{ unlocks: counts.unlock ?? 0, zips: counts.zip ?? 0, singles: counts.download ?? 0 }}
       photos={ready.map((p) => ({ id: p.id, name: p.name, thumb: thumbs[p.id], chapter: chapters.find((c) => c.id === p.chapterId)?.name ?? '', chapterId: p.chapterId }))}
       chapters={chapters.map((c) => ({ id: c.id, name: c.name }))}

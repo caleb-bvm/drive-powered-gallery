@@ -6,9 +6,10 @@ import { sign, verify, hmac } from '@/lib/crypto';
 import { env } from '@/lib/env';
 
 /*
- * After a code works, the browser gets a signed HttpOnly cookie instead of
- * keeping the code. Every gallery request re-checks the album: closed,
- * expired or a changed code (version bump) ends the session.
+ * After a code or a link works, the browser gets a signed HttpOnly cookie
+ * instead of keeping the code. Every gallery request re-checks the album:
+ * closed, expired or a changed code (version bump) ends the session. Who came
+ * in with the link depends on the link instead: on, and still the same one.
  *
  * Each gallery has its own cookie, so one person can keep several open and each
  * shortcut opens its own. LAST repeats the one opened most recently: the rail
@@ -24,14 +25,17 @@ const MAX_SESSION_MS = 30 * 24 * 3600 * 1000;
 export type Role = 'client' | 'guest';
 interface Payload {
   a: string;
+  /** Version of the code, or of the link when it came in with it. */
   v: number;
+  l?: 1;
   r: Role;
   exp: number;
 }
 
-export async function startSession(albumId: string, codeVersion: number, role: Role, albumExpires: Date) {
-  const exp = Math.min(Date.now() + MAX_SESSION_MS, albumExpires.getTime());
-  const token = sign('gallery-session', { a: albumId, v: codeVersion, r: role, exp } satisfies Payload);
+export async function startSession(album: Album, role: Role, byLink = false) {
+  const albumId = album.id;
+  const exp = Math.min(Date.now() + MAX_SESSION_MS, album.expiresAt.getTime());
+  const token = sign('gallery-session', { a: albumId, v: byLink ? album.linkVersion : album.codeVersion, ...(byLink && { l: 1 }), r: role, exp } satisfies Payload);
   const jar = await cookies();
   const others = (await openSessions()).filter((s) => s.p.a !== albumId);
   // the ones that end first make room
@@ -82,7 +86,7 @@ export async function currentGallery(): Promise<OpenGallery | null> {
   return openAlbum(verify<Payload>('gallery-session', (await cookies()).get(LAST)?.value));
 }
 
-/** One album, if this browser has opened it with its code. */
+/** One album, if this browser has opened it with its code or its link. */
 export async function galleryFor(albumId: string | null): Promise<OpenGallery | null> {
   if (!albumId) return null;
   const jar = await cookies();
@@ -99,7 +103,8 @@ async function openAlbum(p: Payload | null): Promise<OpenGallery | null> {
   if (!p) return null;
   const db = await getDb();
   const [album] = await db.select().from(schema.albums).where(eq(schema.albums.id, p.a)).limit(1);
-  if (!album || album.codeVersion !== p.v || !albumIsOpen(album)) return null;
+  if (!album || !albumIsOpen(album)) return null;
+  if (p.l ? !album.linkOn || album.linkVersion !== p.v : album.codeVersion !== p.v) return null;
   return { album, role: p.r };
 }
 
