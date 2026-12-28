@@ -4,13 +4,15 @@ import { useState } from 'react';
 import type { SiteContent } from '@/lib/content-types';
 import type { Shape } from '@/lib/hero-frames';
 import { photoRows, ratioOf } from '@/lib/photo-rows';
-import { visibleWall, type PagePhoto } from '@/lib/portfolio';
+import { groupTitle, visibleWall } from '@/lib/portfolio';
+import { COVERAGES, coverageSlug, type CoverageId } from '@/lib/coverage';
 import { LANGS, Seg } from './form';
 import { Cut, HeroScreen } from './photos';
 
 const PAGE = {
   hero: ['', 'The opening of the home page'],
   work: ['#series', 'Selected work on the home page'],
+  services: ['/servicios', 'One page of the services'],
   portfolio: ['/portafolio', 'The opening of the portfolio'],
   about: ['/sobre-mi', 'The About page'],
   contact: ['#contact', 'The foot of every page'],
@@ -18,15 +20,16 @@ const PAGE = {
 const EN: Record<string, string> = { '/portafolio': '/en/work', '/sobre-mi': '/en/about' };
 
 /** The part of the site being edited, in small, with what is written and chosen right now. */
-export function SitePreview({ c, tab, pagePhotos, slide, onSlide }: { c: SiteContent; tab: keyof typeof PAGE; pagePhotos: PagePhoto[]; slide: number; onSlide: (n: number) => void }) {
+export function SitePreview({ c, tab, cov, onCov, slide, onSlide }: { c: SiteContent; tab: keyof typeof PAGE; /** the services page shown */ cov: CoverageId; onCov: (id: CoverageId) => void; slide: number; onSlide: (n: number) => void }) {
   const [lang, setLang] = useState<'es' | 'en'>('es');
   const [shape, setShape] = useState<Shape>('wide');
   const t = (b: { es: string; en: string }) => (lang === 'en' && b.en.trim()) || b.es;
   const [path, what] = PAGE[tab];
-  const href = lang === 'es' ? path || '/' : EN[path] ?? `/en${path}`;
+  const slug = coverageSlug(cov, lang);
+  const href = tab === 'services' ? (lang === 'es' ? `/servicios/${slug}` : `/en/services/${slug}`) : lang === 'es' ? path || '/' : EN[path] ?? `/en${path}`;
   const slides = c.hero.slides;
   const at = Math.min(slide, slides.length - 1);
-  const lead = visibleWall(c, pagePhotos)[0];
+  const lead = visibleWall(c)[0];
 
   return (
     <aside className="side">
@@ -82,6 +85,28 @@ export function SitePreview({ c, tab, pagePhotos, slide, onSlide }: { c: SiteCon
               </div>
             ))}
           </div>
+        )}
+
+        {tab === 'services' && (
+          <>
+            <Seg label="Services page in the preview" options={COVERAGES.map((x) => ({ id: x.id, name: t(groupTitle(x.id)) }))} value={cov} onChange={onCov} />
+            <div className="screen page">
+              <h3>{t(groupTitle(cov))}</h3>
+              {c.services[cov][0] && <Cut img={c.services[cov][0]} ratio={1.5} />}
+              {photoRows(c.services[cov].slice(1).map(ratioOf)).map((row) => (
+                <div key={row.items[0]} className="prow">
+                  {row.items.map((i) => {
+                    const img = c.services[cov][i + 1];
+                    return (
+                      <figure key={img.src} style={{ flexGrow: ratioOf(img) }}>
+                        <Cut img={img} ratio={ratioOf(img)} />
+                      </figure>
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </>
         )}
 
         {tab === 'portfolio' && (

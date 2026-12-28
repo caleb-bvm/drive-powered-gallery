@@ -1,7 +1,6 @@
 import { requireAdminPage } from '@/lib/admin';
 import { getContent } from '@/lib/content';
 import { allCategories } from '@/lib/categories-db';
-import { coveragePagePhotos } from '@/lib/page-photos';
 import { SiteEditor } from '@/components/studio/SiteEditor';
 
 export const metadata = { title: 'Site' };
@@ -17,7 +16,7 @@ export default async function SitePage({ searchParams }: { searchParams: Promise
           <p>Spanish is the main language. Where English is empty, the site shows the Spanish text.</p>
         </div>
       </div>
-      <SiteEditor initial={content} categories={categories} pagePhotos={coveragePagePhotos()} initialTab={tab} />
+      <SiteEditor initial={content} categories={categories} initialTab={tab} />
     </main>
   );
 }

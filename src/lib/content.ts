@@ -20,6 +20,7 @@ export const getContent = cache(async (): Promise<SiteContent> => {
     hidden: pf?.hidden ?? [],
     ...(pf?.lead ? { lead: pf.lead } : {}),
   };
+  merged.services = { ...DEFAULT_CONTENT.services, ...data.services };
   return withFocus(tidyContent(merged));
 });
 

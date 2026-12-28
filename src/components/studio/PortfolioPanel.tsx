@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import type { SiteContent } from '@/lib/content-types';
-import { visibleWall, wallItems, type PagePhoto, type WallSource } from '@/lib/portfolio';
+import { visibleWall, wallItems, type WallSource } from '@/lib/portfolio';
 import { Both, Card, Seg, Switch } from './form';
 import { AddFromDrive, Cut, ShotGrid, small } from './photos';
 import { Frame, PhotoDialog } from './SiteEditor';
@@ -20,12 +20,12 @@ const SOURCE: Record<WallSource, string> = {
  * The portfolio: the wall as visitors see it, where each photo is shown or
  * hidden with one press, and the photos that are only here.
  */
-export function PortfolioPanel({ c, set, pagePhotos, busy, onAdd, replacing, onReplace, onTab }: { c: SiteContent; set: (fn: (d: SiteContent) => void) => void; pagePhotos: PagePhoto[]; busy?: string; onAdd: () => void; replacing?: string; /** `then` gets the address of the new photo */ onReplace: (src: string, then: (next: string) => void) => void; onTab: (tab: 'hero' | 'work') => void }) {
+export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTab }: { c: SiteContent; set: (fn: (d: SiteContent) => void) => void; busy?: string; onAdd: () => void; replacing?: string; /** `then` gets the address of the new photo */ onReplace: (src: string, then: (next: string) => void) => void; onTab: (tab: 'hero' | 'work' | 'services') => void }) {
   const [view, setView] = useState<'all' | 'shown' | 'hidden'>('all');
   const [open, setOpen] = useState<string | null>(null);
-  const all = wallItems(c, pagePhotos);
+  const all = wallItems(c);
   const hidden = new Set(c.portfolio.hidden);
-  const shown = visibleWall(c, pagePhotos);
+  const shown = visibleWall(c);
   const lead = shown[0]?.img.src;
   // in the order of the wall, the opening photo first; hidden ones stay where they would be
   const order = [...all].sort((a, b) => Number(b.img.src === lead) - Number(a.img.src === lead));
@@ -128,13 +128,11 @@ export function PortfolioPanel({ c, set, pagePhotos, busy, onAdd, replacing, onR
         >
           {ownAt >= 0 ? (
             <Both label="Caption" v={own[ownAt].caption} on={(v) => set((d) => (d.portfolio.photos[ownAt].caption = v))} />
-          ) : now.source === 'page' ? (
-            <p className="small">A fixed photo of the Services pages. Here you choose if it is on the portfolio.</p>
           ) : (
             <p className="small">
               Its words and framing are in{' '}
-              <button type="button" className="linkish" onClick={() => onTab(now.source === 'hero' ? 'hero' : 'work')}>
-                {now.source === 'hero' ? 'Home' : 'Selected work'}
+              <button type="button" className="linkish" onClick={() => onTab(now.source === 'hero' ? 'hero' : now.source === 'page' ? 'services' : 'work')}>
+                {now.source === 'hero' ? 'Home' : now.source === 'page' ? 'Services' : 'Selected work'}
               </button>
               .
             </p>

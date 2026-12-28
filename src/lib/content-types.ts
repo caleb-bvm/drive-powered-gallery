@@ -1,3 +1,5 @@
+import type { CoverageId } from '@/lib/coverage';
+
 /** Editable main-page content. Spanish is required; empty English falls back to Spanish. */
 
 /** Point of interest in percent (0 to 100 from the left and top), kept in frame when the photo is cropped. */
@@ -47,6 +49,8 @@ export interface SiteContent {
   hero: { title: Bi; line: Bi; slides: { img: Img; caption: Bi }[] };
   work: { intro: Bi; pieces: Piece[] };
   portfolio: PortfolioContent;
+  /** Photos of each services page. The first one opens it; without any, the page is set in type alone. */
+  services: Record<CoverageId, Img[]>;
   about: { title: Bi; p1: Bi; p2: Bi; portrait: Img | null };
   contact: { heading: Bi; email: string; phone: string; instagram: string; location: string };
 }
@@ -102,6 +106,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     photos: [],
     hidden: [],
   },
+  services: { bodas: [], xv: [], eventos: [], retratos: [] },
   about: {
     title: { es: 'Las fotografías siempre han sido magia para mí.', en: 'Photographs have always been magic to me.' },
     p1: {

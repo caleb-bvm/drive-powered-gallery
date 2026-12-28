@@ -4,7 +4,7 @@ import { useId, useMemo, useRef, useState, useTransition } from 'react';
 import { copyDrivePhoto, saveSite, uploadImage } from '@/app/studio/actions';
 import { slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
 import { followType, type Category } from '@/lib/categories';
-import type { PagePhoto } from '@/lib/portfolio';
+import type { CoverageId } from '@/lib/coverage';
 import { ratioOf } from '@/lib/photo-rows';
 import { IconLeft, IconRight } from '@/components/icons';
 import { Both, Card, Dialog, Fields, Text } from './form';
@@ -12,6 +12,7 @@ import { AddFromDrive, AddPhotos, Cut, FocusStage, HeroScreen, ShotGrid, small }
 import { DrivePicker } from './DrivePicker';
 import type { DrivePhoto } from './FolderBrowser';
 import { PortfolioPanel } from './PortfolioPanel';
+import { ServicesPanel } from './ServicesPanel';
 import { SaveBar } from './SaveBar';
 import { SitePreview } from './SitePreview';
 import { useToast } from './Toast';
@@ -20,6 +21,7 @@ import { moved } from './useSortable';
 const TABS = [
   ['hero', 'Home'],
   ['work', 'Selected work'],
+  ['services', 'Services'],
   ['portfolio', 'Portfolio'],
   ['about', 'About'],
   ['contact', 'Contact'],
@@ -92,7 +94,7 @@ export const Frame = ({ name, children }: { name: string; children: React.ReactN
   </figure>
 );
 
-export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { initial: SiteContent; categories: Category[]; pagePhotos: PagePhoto[]; initialTab?: string }) {
+export function SiteEditor({ initial, categories, initialTab }: { initial: SiteContent; categories: Category[]; initialTab?: string }) {
   const [saved, setSaved] = useState(() => clone(initial));
   const [c, setC] = useState(() => clone(initial));
   const [tab, setTab] = useState<Tab>(() => (TABS.some(([k]) => k === initialTab) ? (initialTab as Tab) : 'hero'));
@@ -104,6 +106,8 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
   const [error, setError] = useState('');
   const [open, setOpen] = useState<number | null>(null);
   const [slide, setSlide] = useState(0);
+  /** The services page in the preview. */
+  const [cov, setCov] = useState<CoverageId>('bodas');
   const dirty = useMemo(() => JSON.stringify(c) !== JSON.stringify(saved), [c, saved]);
 
   const set = (fn: (d: SiteContent) => void) =>
@@ -242,11 +246,30 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
             </>
           )}
 
+          {tab === 'services' && (
+            <ServicesPanel
+              c={c}
+              set={set}
+              busy={busy}
+              onLook={setCov}
+              onAdd={(id) => fromDrive(`services-${id}`, true, (d) => d.services[id], (img) => set((d) => d.services[id].push(img)))}
+              onReplace={(id, src, then) =>
+                fromDrive('replace', false, (d) => d.services[id], (img) => {
+                  set((d) => {
+                    d.services[id] = d.services[id].map((x) => (x.src === src ? img : x));
+                    d.portfolio.hidden = d.portfolio.hidden.map((x) => (x === src ? img.src : x));
+                    if (d.portfolio.lead === src) d.portfolio.lead = img.src;
+                  });
+                  then(img.src);
+                })
+              }
+            />
+          )}
+
           {tab === 'portfolio' && (
             <PortfolioPanel
               c={c}
               set={set}
-              pagePhotos={pagePhotos}
               busy={busy('portfolio')}
               onTab={go}
               onAdd={() => fromDrive('portfolio', true, ownImgs, (img) => set((d) => d.portfolio.photos.push({ img, caption: { ...EMPTY } })))}
@@ -311,7 +334,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
             </Card>
           )}
         </div>
-        <SitePreview c={c} tab={tab} pagePhotos={pagePhotos} slide={slide} onSlide={setSlide} />
+        <SitePreview c={c} tab={tab} cov={cov} onCov={setCov} slide={slide} onSlide={setSlide} />
       </div>
 
       {s && open !== null && (

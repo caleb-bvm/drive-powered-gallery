@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { COVERAGES, coverageSlug, inSentence, type CoverageId } from '@/lib/coverage';
-import { COVERAGE_PHOTOS } from '@/lib/photos';
+import type { Img } from '@/lib/content-types';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
@@ -160,7 +160,7 @@ export async function Included() {
 /* --------------------------------------------------------------- /servicios */
 
 /** /servicios: a door to each coverage, then what all of them include. The footer closes with the way to ask. */
-export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props, 'phone'>) {
+export async function ServicesIndex({ photos, services, lang, launchLabel }: Omit<Props, 'phone'> & { photos: Record<CoverageId, Img[]> }) {
   const t = await getTranslations('services');
   const list = await Promise.all(
     coverages(services).map(async (c) => ({
@@ -170,7 +170,7 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
     })),
   );
   // photos only when every coverage has one, so the doors stay alike
-  const withPhotos = list.every((c) => COVERAGE_PHOTOS[c.id].card);
+  const withPhotos = list.every((c) => photos[c.id].length);
   return (
     <div className="svpage gut view-in">
       <header className="svhero">
@@ -184,7 +184,7 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
               <Link href={coverageHref(c.id, lang)}>
                 {withPhotos && (
                   <Develop className="frame">
-                    <SiteImage img={COVERAGE_PHOTOS[c.id].card!} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
+                    <SiteImage img={photos[c.id][0]} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
                   </Develop>
                 )}
                 <h2>{name}</h2>
@@ -214,11 +214,10 @@ export async function ServicesIndex({ services, lang, launchLabel }: Omit<Props,
 /* ------------------------------------------------------ /servicios/[coverage] */
 
 /** One coverage: its packages side by side, its photos when there are any, what it includes and how I work. */
-export async function CoverageDetail({ id, services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; notes: ValueNote[] }) {
+export async function CoverageDetail({ id, photos: [wide, ...more], services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; photos: Img[]; notes: ValueNote[] }) {
   const t = await getTranslations('services');
   const list = services.filter((s) => s.group === id);
   const name = groupName(id, lang);
-  const photos = COVERAGE_PHOTOS[id];
   const line = await coverageLine(id, list, lang);
   // the notes these packages carry, in the order they are kept in the Studio.
   // Travel is quoted privately, so its note only goes on quotes
@@ -228,7 +227,7 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
 
   return (
     <div className="svpage cov view-in">
-      <header className={`covhero gut${photos.wide ? '' : ' plain'}`}>
+      <header className={`covhero gut${wide ? '' : ' plain'}`}>
         <div className="covname" style={fitVar(name)}>
           <Link className="pill sm" href="/services">
             <IconLeft />
@@ -245,9 +244,9 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
             </p>
           </div>
         </div>
-        {photos.wide && (
+        {wide && (
           <Develop className="frame wide">
-            <SiteImage img={photos.wide} alt={t('photoAlt', { group: name, n: 1 })} sizes="(max-width: 860px) 100vw, 60vw" quality={82} priority />
+            <SiteImage img={wide} alt={t('photoAlt', { group: name, n: 1 })} sizes="(max-width: 860px) 100vw, 60vw" quality={82} priority />
           </Develop>
         )}
       </header>
@@ -282,9 +281,9 @@ export async function CoverageDetail({ id, services, notes, lang, phone, launchL
         </div>
       </section>
 
-      {photos.more.length > 0 && (
+      {more.length > 0 && (
         <section className="gut covphotos" aria-label={name}>
-          <PhotoRows photos={photos.more}>
+          <PhotoRows photos={more}>
             {(img, i, sizes) => (
               <div key={img.src + i} style={ratioVar(img)}>
                 <Develop className="frame">

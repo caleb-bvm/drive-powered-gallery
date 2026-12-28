@@ -1,7 +1,6 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { pick, type SiteContent } from '@/lib/content-types';
-import { PORTRAIT } from '@/lib/photos';
 import { ratioOf } from '@/lib/photo-rows';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconWhatsApp } from '@/components/icons';
@@ -16,7 +15,7 @@ export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
   const t = await getTranslations('home');
   const ts = await getTranslations('services');
   const p = (b: Parameters<typeof pick>[0]) => pick(b, locale);
-  const portrait = PORTRAIT ?? c.about.portrait;
+  const portrait = c.about.portrait;
   const Title = full ? 'h1' : 'h2';
 
   return (

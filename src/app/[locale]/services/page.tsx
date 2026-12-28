@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { getContent } from '@/lib/content';
 import { getCosts, listServices } from '@/lib/catalog';
 import { ServicesIndex } from '@/components/site/Services';
 import { SiteFooter } from '@/components/site/SiteFooter';
@@ -18,11 +19,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ServicesPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const [services, costs] = await Promise.all([listServices({ publicOnly: true }), getCosts()]);
+  const [content, services, costs] = await Promise.all([getContent(), listServices({ publicOnly: true }), getCosts()]);
   if (!services.length) notFound();
   return (
     <main>
-      <ServicesIndex services={services} lang={locale === 'en' ? 'en' : 'es'} launchLabel={costs.launchLabel} />
+      <ServicesIndex photos={content.services} services={services} lang={locale === 'en' ? 'en' : 'es'} launchLabel={costs.launchLabel} />
       <SiteFooter />
     </main>
   );

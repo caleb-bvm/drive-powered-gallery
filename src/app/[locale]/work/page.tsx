@@ -3,7 +3,6 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getContent } from '@/lib/content';
 import { hasSeries, pick } from '@/lib/content-types';
 import { visibleWall } from '@/lib/portfolio';
-import { coveragePagePhotos } from '@/lib/page-photos';
 import { PortfolioWall, type WallPhoto } from '@/components/site/PortfolioWall';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
@@ -23,7 +22,7 @@ export default async function WorkPage({ params }: { params: Promise<{ locale: s
   const t = await getTranslations('home');
   const c = await getContent();
 
-  const photos: WallPhoto[] = visibleWall(c, coveragePagePhotos()).map((w) => ({
+  const photos: WallPhoto[] = visibleWall(c).map((w) => ({
     img: w.img,
     title: pick(w.title, locale),
     meta: w.meta ? pick(w.meta, locale) : undefined,

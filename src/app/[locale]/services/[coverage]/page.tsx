@@ -39,7 +39,7 @@ export default async function CoveragePage({ params }: Params) {
   if (!services.some((s) => s.group === c.id)) notFound();
   return (
     <main>
-      <CoverageDetail id={c.id} services={services} notes={notes} lang={lang} phone={content.contact.phone} launchLabel={costs.launchLabel} />
+      <CoverageDetail id={c.id} photos={content.services[c.id]} services={services} notes={notes} lang={lang} phone={content.contact.phone} launchLabel={costs.launchLabel} />
       <SiteFooter />
     </main>
   );

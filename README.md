@@ -129,7 +129,7 @@ each original once and stores 2400 px and 640 px WebP previews with all metadata
 included) removed. The job is resumable: *Sync from Drive* adds new photos, drops
 deleted ones and redoes edited ones (Drive md5 changed).
 
-**Main-page images.** The photos of the slideshow, the selected work with its series and the
+**Main-page images.** The photos of the slideshow, the selected work with its series, the services pages and the
 portfolio are chosen in the Studio from the library on Drive; only the portrait is uploaded
 from the device. The site copies each one once (`src/lib/site-photos.ts`): 640 to 3200 px
 wide, AVIF and WebP, plus a tiny blurred placeholder. The original is only read, and moving,
