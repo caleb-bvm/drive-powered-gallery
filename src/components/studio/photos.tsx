@@ -14,7 +14,15 @@ export const small = (img: Img, width = 640) => (isMediaSrc(img.src) ? mediaUrl(
 
 /* ---- adding ---------------------------------------------------------------- */
 
-/** A frame of the sheet that adds photos: press it, or drop files on it. */
+/** A frame of the sheet, or a button, that opens the library on Drive to choose photos. */
+export const AddFromDrive = ({ label = 'Add from Drive', busy, onClick, className = 'shot add' }: { label?: string; /** what it is doing, while it brings them */ busy?: string; onClick: () => void; className?: string }) => (
+  <button type="button" className={className} disabled={!!busy} onClick={onClick}>
+    {!busy && <Plus />}
+    <span>{busy || label}</span>
+  </button>
+);
+
+/** The same frame for files of this device: press it, or drop them on it. */
 export function AddPhotos({ label, busy, multiple = true, onFiles, className = 'shot add' }: { label: string; /** what it is doing, while it uploads */ busy?: string; multiple?: boolean; onFiles: (files: File[]) => void; className?: string }) {
   const [over, setOver] = useState(false);
   const take = (list: FileList | null) => {
@@ -223,23 +231,29 @@ export interface Candidate {
   chapter: string;
 }
 
+/** How many of a long list are drawn: more as its end, marked with the ref, comes near. */
+export function useMore(total: number, start: unknown = '') {
+  const [shown, setShown] = useState(PAGE);
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => setShown(PAGE), [start]);
+  useEffect(() => {
+    const el = end.current;
+    if (!el || shown >= total) return;
+    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setShown((n) => n + PAGE), { rootMargin: '400px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [shown, total]);
+  return [shown, end] as const;
+}
+
 /** Every photo of an album, by chapter, to choose one. */
 export function PhotoChooser({ title, photos, value, onPick, onClose }: { title: string; photos: Candidate[]; value: string | null; onPick: (id: string) => void; onClose: () => void }) {
   const [now, setNow] = useState(value);
   const [chapter, setChapter] = useState('*');
-  const [shown, setShown] = useState(PAGE);
   const chapters = [...new Set(photos.map((p) => p.chapter))];
   const list = chapter === '*' ? photos : photos.filter((p) => p.chapter === chapter);
   const chosen = photos.find((p) => p.id === now);
-  const more = useRef<HTMLDivElement>(null);
-  // the next ones appear as the end comes near
-  useEffect(() => {
-    const el = more.current;
-    if (!el || shown >= list.length) return;
-    const io = new IntersectionObserver((es) => es.some((e) => e.isIntersecting) && setShown((n) => n + PAGE), { rootMargin: '400px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [shown, list.length]);
+  const [shown, more] = useMore(list.length, chapter);
   const use = (id: string) => (onPick(id), onClose());
 
   return (
@@ -261,7 +275,7 @@ export function PhotoChooser({ title, photos, value, onPick, onClose }: { title:
         </>
       }
     >
-      {chapters.length > 1 && <Seg label="Chapter" value={chapter} onChange={(c) => (setChapter(c), setShown(PAGE))} options={[{ id: '*', name: 'All', n: photos.length }, ...chapters.map((c) => ({ id: c, name: c || 'Loose photos', n: photos.filter((p) => p.chapter === c).length }))]} />}
+      {chapters.length > 1 && <Seg label="Chapter" value={chapter} onChange={setChapter} options={[{ id: '*', name: 'All', n: photos.length }, ...chapters.map((c) => ({ id: c, name: c || 'Loose photos', n: photos.filter((p) => p.chapter === c).length }))]} />}
       <div className="shots">
         {list.slice(0, shown).map((p) => (
           <div key={p.id} className="cell">

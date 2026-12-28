@@ -70,6 +70,7 @@ The control room of the same broadcast, in `src/app/studio/studio.css` (it does 
 - A form is a column of cards (`form.tsx`). Four distances and no others: `--gap` between cards and between the parts of a card, 16 px between fields of a row, 6 px from a label to its field and from the field to its help. Fields of a row share their three lines, so they stay level whatever their labels say.
 - A text for the public is one field with two boxes, ES and EN. The empty English shows in grey the Spanish that visitors will read. Texts grow with what is written; nothing is cut.
 - Photos are always seen whole, as on a contact sheet (`photos.tsx`): drag to order, press to open. The window of a photo has its focus point and, beside it, how the site cuts it on a computer and on a phone.
+- Photos of the site come from Drive through one window (`DrivePicker`), which walks folders like a new album does; the chosen ones carry a red edge and their number. Only the portrait is a file of the device.
 - What edits one thing opens in a window (`Dialog`); what can’t be undone asks in place (`Confirm`). New forms use these pieces instead of their own fields, switches or icons.
 - The site editor and a new album show beside the form a small version of what is being made.
 - Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.

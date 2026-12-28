@@ -314,7 +314,7 @@ td.t{white-space:nowrap}
 
 /* ---- new album ------------------------------------------------------------ */
 .folders,.browser{display:grid;gap:var(--s2)}
-.browser{gap:var(--s3)}
+.browser{gap:var(--s3)}.folders:empty{display:none}
 .folder{display:flex;align-items:center;gap:var(--s3);width:100%;min-height:50px;padding:var(--s2) var(--s4);border:1px solid var(--edge);border-radius:10px;background:var(--field);text-align:left}
 .folder:hover{border-color:var(--ink);background:var(--panel)}
 .folder[aria-current]{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal)}
@@ -409,7 +409,7 @@ td.t{white-space:nowrap}
 .shot.add svg{width:24px;height:24px;color:var(--signal)}
 .shot.add.over,.pill.over{border-color:var(--signal);box-shadow:0 0 0 3px #c9180e3d}
 .shot.add:focus-within{outline:2px solid var(--ink);outline-offset:2px}
-[aria-disabled=true].add{cursor:default;color:var(--mute)}
+:is([aria-disabled=true],:disabled).add{cursor:default;color:var(--mute)}
 @media(hover:hover){.shot:not(.add,[aria-pressed=true],[aria-selected=true]):hover{box-shadow:0 0 0 2px var(--ink)}.shot.add:hover{border-color:var(--ink)}}
 /* the window of one photo: whole on the left, as the site cuts it on the right */
 .framing{display:flex;flex-wrap:wrap;gap:var(--gap)}
@@ -514,7 +514,7 @@ td.t{white-space:nowrap}
 .savebar>span small{margin-left:var(--s3);font-weight:400;font-size:.875rem;color:var(--mute)}
 .savebar .err{padding:var(--s2) var(--s4);flex:1 1 12em;border-radius:20px}
 .savebar .acts{flex:none;flex-wrap:nowrap}
-.toast{position:fixed;left:calc(50% + var(--menu)/2);bottom:100px;z-index:70;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:var(--s3) 20px;border-radius:24px;background:var(--coal);font-weight:500;opacity:0;translate:-50% 16px;transition:opacity .2s,translate .3s var(--out);pointer-events:none}
+.toast{position:fixed;inset:auto auto 100px calc(50% + var(--menu)/2);margin:0;border:0;color:var(--ink);overflow:visible;z-index:70;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);padding:var(--s3) 20px;border-radius:24px;background:var(--coal);font-weight:500;opacity:0;translate:-50% 16px;transition:opacity .2s,translate .3s var(--out);pointer-events:none}
 .toast::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--signal)}
 .toast.on{opacity:1;translate:-50% 0}
 

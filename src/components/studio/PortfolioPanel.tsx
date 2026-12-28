@@ -4,7 +4,7 @@ import { useState } from 'react';
 import type { SiteContent } from '@/lib/content-types';
 import { visibleWall, wallItems, type PagePhoto, type WallSource } from '@/lib/portfolio';
 import { Both, Card, Seg, Switch } from './form';
-import { AddPhotos, Cut, ShotGrid, small } from './photos';
+import { AddFromDrive, Cut, ShotGrid, small } from './photos';
 import { Frame, PhotoDialog } from './SiteEditor';
 import { moved } from './useSortable';
 
@@ -20,7 +20,7 @@ const SOURCE: Record<WallSource, string> = {
  * The portfolio: the wall as visitors see it, where each photo is shown or
  * hidden with one press, and the photos that are only here.
  */
-export function PortfolioPanel({ c, set, pagePhotos, busy, onFiles, replacing, onReplace, onTab }: { c: SiteContent; set: (fn: (d: SiteContent) => void) => void; pagePhotos: PagePhoto[]; busy?: string; onFiles: (files: File[]) => void; replacing?: string; onReplace: (src: string, file: File) => void; onTab: (tab: 'hero' | 'work') => void }) {
+export function PortfolioPanel({ c, set, pagePhotos, busy, onAdd, replacing, onReplace, onTab }: { c: SiteContent; set: (fn: (d: SiteContent) => void) => void; pagePhotos: PagePhoto[]; busy?: string; onAdd: () => void; replacing?: string; /** `then` gets the address of the new photo */ onReplace: (src: string, then: (next: string) => void) => void; onTab: (tab: 'hero' | 'work') => void }) {
   const [view, setView] = useState<'all' | 'shown' | 'hidden'>('all');
   const [open, setOpen] = useState<string | null>(null);
   const all = wallItems(c, pagePhotos);
@@ -61,7 +61,7 @@ export function PortfolioPanel({ c, set, pagePhotos, busy, onFiles, replacing, o
           shots={own.map((o) => ({ id: o.img.src, src: small(o.img), name: o.caption.es || o.caption.en || 'No caption' }))}
           onMove={(from, to) => set((d) => (d.portfolio.photos = moved(d.portfolio.photos, from, to)))}
           onOpen={(i) => setOpen(own[i].img.src)}
-          add={<AddPhotos label="Add photos" busy={busy} onFiles={onFiles} />}
+          add={<AddFromDrive busy={busy} onClick={onAdd} />}
         />
       </Card>
 
@@ -113,7 +113,7 @@ export function PortfolioPanel({ c, set, pagePhotos, busy, onFiles, replacing, o
           onClose={() => setOpen(null)}
           busy={replacing}
           onFocus={ownAt >= 0 ? (f) => set((d) => (d.portfolio.photos[ownAt].img.focus = f)) : undefined}
-          onReplace={ownAt >= 0 ? (file) => (setOpen(null), onReplace(now.img.src, file)) : undefined}
+          onReplace={ownAt >= 0 ? () => onReplace(now.img.src, (next) => setOpen((o) => (o === now.img.src ? next : o))) : undefined}
           onRemove={ownAt >= 0 ? () => (setOpen(null), drop(now.img.src)) : undefined}
           frames={
             <>

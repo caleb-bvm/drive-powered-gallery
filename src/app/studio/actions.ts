@@ -33,11 +33,8 @@ import { cleanPalette, paletteToStore, type NamedPalette, type Palette } from '@
 import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
 import { slugify, type Img, type SiteContent } from '@/lib/content-types';
-import { getDb, schema } from '@/lib/db';
-import { getStore, mediaKey } from '@/lib/storage';
 import { randomId } from '@/lib/crypto';
-import { makeSiteVariants } from '@/lib/images';
-import { SITE_WIDTHS } from '@/lib/site-images';
+import { sitePhotoFromDrive, storeSitePhoto } from '@/lib/site-photos';
 import { isEmail } from '@/lib/email/frame';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/request';
@@ -437,29 +434,25 @@ export async function saveSite(content: SiteContent): Promise<Result<{ content: 
   }
 }
 
-/** Upload an image for the public site: encoded at every web size (AVIF + WebP), metadata stripped. */
+/** The portrait: the one photo of the site that comes from the device and not from Drive. */
 export async function uploadImage(form: FormData): Promise<Result<{ img: Img }>> {
   try {
     await requireAdmin();
     const file = form.get('file');
     if (!(file instanceof File) || !file.size) return { ok: false, error: 'Choose an image.' };
     if (file.size > 60 * 1024 ** 2) return { ok: false, error: 'That file is over 60 MB.' };
-    const buf = Buffer.from(await file.arrayBuffer());
-    const v = await makeSiteVariants(buf, SITE_WIDTHS);
-    const id = randomId(9);
-    const store = getStore();
-    for (const f of v.files) {
-      await store.put(mediaKey(id, f.width, 'avif'), f.avif, 'image/avif');
-      await store.put(mediaKey(id, f.width, 'webp'), f.webp, 'image/webp');
-    }
-    // Fixed names for the Studio thumbnails and anything that still asks for lg / sm.
-    const largest = v.files[v.files.length - 1];
-    const small = v.files[0];
-    await store.put(mediaKey(id, 'lg'), largest.webp, 'image/webp');
-    await store.put(mediaKey(id, 'sm'), small.webp, 'image/webp');
-    const db = await getDb();
-    await db.insert(schema.media).values({ id, width: v.width, height: v.height });
-    return { ok: true, img: { src: `/api/media/${id}/lg`, w: v.width, h: v.height, blur: v.blur, focus: v.focus } };
+    return { ok: true, img: await storeSitePhoto(Buffer.from(await file.arrayBuffer()), randomId(9)) };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** A photo of the library on Drive, copied for the public site. */
+export async function copyDrivePhoto(fileId: string): Promise<Result<{ img: Img }>> {
+  try {
+    await requireAdmin();
+    if (typeof fileId !== 'string' || !fileId) return { ok: false, error: 'Choose a photo.' };
+    return { ok: true, img: await sitePhotoFromDrive(fileId) };
   } catch (e) {
     return fail(e);
   }

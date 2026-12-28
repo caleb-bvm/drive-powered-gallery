@@ -119,6 +119,7 @@ export class GoogleDrive implements DriveSource {
         .filter((f) => f.mimeType === FOLDER)
         .map((f) => ({ id: f.id!, name: f.name ?? '' }))
         .sort((a, b) => browseCompare(a.name, b.name)),
+      images: images.map((i) => ({ id: i.id, name: i.name })),
       imageCount: images.length,
       imageBytes: images.reduce((s, i) => s + i.size, 0),
       otherFiles: files.length - images.length - files.filter((f) => f.mimeType === FOLDER).length,
@@ -175,6 +176,15 @@ export class GoogleDrive implements DriveSource {
       photoCount: all.length,
       totalBytes: all.reduce((s, i) => s + i.size, 0),
     };
+  }
+
+  async image(fileId: string): Promise<DriveImage | null> {
+    const res = await this.withRetry(() =>
+      this.api.files.get({ fileId, fields: 'id, name, mimeType, size, md5Checksum, parents, trashed, imageMediaMetadata(time)', supportsAllDrives: true }),
+    );
+    const parent = res.data.parents?.[0];
+    if (res.data.trashed || !parent || !(await this.pathTo(parent))) return null;
+    return this.toImages([res.data])[0] ?? null;
   }
 
   async openOriginal(fileId: string): Promise<Readable> {
