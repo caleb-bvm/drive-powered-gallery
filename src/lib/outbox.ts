@@ -1,6 +1,6 @@
 import 'server-only';
 import { eq, sql } from 'drizzle-orm';
-import { albumCodes, getAlbum, listAlbums, logEvent } from '@/lib/albums';
+import { albumCodes, getAlbum, linkToken, listAlbums, logEvent } from '@/lib/albums';
 import { getContent } from '@/lib/content';
 import { getDb, schema } from '@/lib/db';
 import { closing, deliveryTop, filmBand, quoteTop, signature, signatureLight } from '@/lib/email/art';
@@ -68,6 +68,7 @@ async function delivery(album: Album, note: string, lang?: Lang, write = deliver
     place: album.place,
     photoCount: album.photoCount,
     code: client ?? '',
+    link: album.linkOn ? linkToken(album) : null,
     until: local(album.expiresAt),
     allowZip: album.allowZip,
     note: note.replace(/\r\n/g, '\n').slice(0, NOTE_MAX),
@@ -107,7 +108,7 @@ async function sample(what: SampleKind, lang: Lang): Promise<Built> {
     const write = what === 'reminder' ? reminderEmail : deliveryEmail;
     const [latest] = (await listAlbums()).filter((a) => a.status === 'live');
     if (latest) return { ...(await delivery(latest, latest.deliveryNote, lang, write)), to: '' };
-    const d: Delivery = { lang, name: 'Sofía & Andrés', eventDate: todaySV(), place: 'Suchitoto', photoCount: 312, code: 'SOFI22', until: addDays(todaySV(), 90), allowZip: true, note: '', palette: null };
+    const d: Delivery = { lang, name: 'Sofía & Andrés', eventDate: todaySV(), place: 'Suchitoto', photoCount: 312, code: 'SOFI22', link: null, until: addDays(todaySV(), 90), allowZip: true, note: '', palette: null };
     return { ...write(d, env.siteUrl, await contact()), to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), closing(null)) };
   }
   const [latest] = await listQuotes();

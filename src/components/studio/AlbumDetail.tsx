@@ -3,11 +3,13 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { changeCode, close, extend, removeAlbum, retryProcessing, saveDetails, saveLook, switchReminder, sync } from '@/app/studio/actions';
+import { changeCode, changeLink, close, extend, removeAlbum, retryProcessing, saveDetails, saveLook, switchReminder, sync } from '@/app/studio/actions';
 import { albumState, daysLeft, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
 import { categoryLabel, type Category } from '@/lib/categories';
-import { deliveryEmail } from '@/lib/email/delivery';
+import { deliveryChat, deliveryEmail } from '@/lib/email/delivery';
 import { isLocalUrl } from '@/lib/email/frame';
+import { accessUrl } from '@/lib/gallery-link';
+import { whatsappLink } from '@/lib/pricing';
 import { remindAt, reminderState } from '@/lib/reminder';
 import type { HeaderId } from '@/lib/gallery-look';
 import type { KnownClient } from '@/lib/mail-types';
@@ -55,6 +57,9 @@ interface Props {
   palettes: NamedPalette[];
   code: string;
   guestCode: string | null;
+  /** The token of the link that opens it without the code. */
+  link: string;
+  linkOn: boolean;
   counts: { unlocks: number; zips: number; singles: number };
   photos: { id: string; name: string; thumb: string; chapter: string; chapterId: string | null }[];
   chapters: { id: string; name: string }[];
@@ -78,6 +83,9 @@ const EVENT_NAMES: Record<string, string> = {
   reordered: 'Reordered',
   closed: 'Closed',
   code_changed: 'Code changed',
+  link_on: 'Link on',
+  link_off: 'Link off',
+  link_changed: 'New link',
 };
 
 const when = (iso: string) => {
@@ -88,11 +96,11 @@ const when = (iso: string) => {
   return `${fmt(day).replace(/ \d{4}$/, '')}, ${hm}`;
 };
 
-export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, code, guestCode, counts, photos, chapters, favourites, events }: Props) {
+export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, code, guestCode, link, linkOn, counts, photos, chapters, favourites, events }: Props) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
-  const [ask, setAsk] = useState<null | 'rotate' | 'revoke' | 'guest' | 'delete' | 'edit' | 'look'>(null);
+  const [ask, setAsk] = useState<null | 'rotate' | 'link' | 'revoke' | 'guest' | 'delete' | 'edit' | 'look'>(null);
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
@@ -116,7 +124,10 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
     late: 'Not needed: you sent the gallery in its last week, with its closing date.',
     waiting: isLocalUrl(siteUrl) ? 'Waits until this site has a public address.' : remindAt(a.expiresAt) > new Date() ? `Goes on ${day(remindAt(a.expiresAt))} to ${a.clientEmail}.` : `Goes the next time it is between 8:00 and 19:00, to ${a.clientEmail}.`,
   }[remind];
-  const text = () => deliveryEmail({ ...a, lang: a.emailLang === 'en' ? 'en' : 'es', until: local(a.expiresAt), code, note: a.deliveryNote }, siteUrl, { phone: '', instagram: '' }).text;
+  const message = { ...a, lang: a.emailLang === 'en' ? ('en' as const) : ('es' as const), until: local(a.expiresAt), code, link: linkOn ? link : null, note: a.deliveryNote };
+  const text = () => deliveryEmail(message, siteUrl, { phone: '', instagram: '' }).text;
+  const url = accessUrl(siteUrl, message.lang, link);
+  const away = isLocalUrl(siteUrl);
 
   // While previews are being made, refresh every few seconds
   useEffect(() => {
@@ -375,6 +386,38 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
                 </Confirm>
               )}
             </div>
+          </Card>
+
+          <Card dark title="Access link">
+            <Switch
+              label="Opens without the code"
+              hint={linkOn ? 'Whoever has this link gets in as the client and can download. It ends with the gallery, like the code.' : 'Off. Clients get in with the code.'}
+              on={linkOn}
+              disabled={pending || s === 'closed'}
+              set={(on) => run(() => changeLink(a.id, on ? 'on' : 'off'), on ? 'Link on' : 'Link off. The code still works')}
+            />
+            {linkOn && <p className="linkurl">{url}</p>}
+            {linkOn && away && <p className="small">This site has no public address yet (SITE_URL in deploy/.env), so the link only opens on this computer.</p>}
+            <div className="acts">
+              {linkOn && (
+                <>
+                  <button type="button" className="pill" disabled={s === 'closed'} onClick={() => copy(url, 'Link')}>
+                    Copy link
+                  </button>
+                  <a className="pill" aria-disabled={away || s !== 'live'} href={away || s !== 'live' ? undefined : whatsappLink('', deliveryChat(message, siteUrl))} target="_blank" rel="noopener noreferrer">
+                    WhatsApp
+                  </a>
+                </>
+              )}
+              <button type="button" className="pill quiet" disabled={s === 'closed'} onClick={() => askFor('link')}>
+                New link
+              </button>
+            </div>
+            {ask === 'link' && (
+              <Confirm yes="Make a new link" pending={pending} error={error} onNo={no} onYes={() => run(() => changeLink(a.id, 'new'), 'New link ready. The old one no longer works')}>
+                <p>The current link stops working, also in the emails you already sent, and whoever came in with it has to open the new one. The code stays the same.</p>
+              </Confirm>
+            )}
           </Card>
 
           <Card title="Delivery" aside={<span className={`lamp${a.deliveredAt ? ' done' : ' half'}`}>{a.deliveredAt ? 'Sent' : 'Not sent yet'}</span>}>

@@ -14,11 +14,13 @@ import {
   getAlbum,
   logEvent,
   processAlbum,
+  renewLink,
   resetPhotoOrder,
   setAlbumLook,
   setReminder,
   setCode,
   setPhotoOrder,
+  switchLink,
   syncAlbum,
   updateAlbumDetails,
   CodeError,
@@ -224,6 +226,19 @@ export async function changeCode(id: string, role: 'client' | 'guest', code: str
     if (role === 'client' && !code) return { ok: false, error: 'The client code cannot be empty.' };
     await setCode(id, role, code);
     await logEvent(id, 'code_changed', role === 'guest' ? (code ? 'Guest code set' : 'Guest code removed') : 'New client code; old sessions signed out');
+    revalidatePath(`/studio/albums/${id}`);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** The link that opens it without the code: on, off, or another one in its place. */
+export async function changeLink(id: string, to: 'on' | 'off' | 'new'): Promise<Result> {
+  try {
+    await requireAdmin();
+    if (to === 'new') await renewLink(id);
+    else await switchLink(id, to === 'on');
     revalidatePath(`/studio/albums/${id}`);
     return { ok: true };
   } catch (e) {

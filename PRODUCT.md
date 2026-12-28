@@ -8,7 +8,7 @@ web
 
 ## Users
 
-- **Clients** (mostly couples and families after a wedding or event in El Salvador): open their private gallery with a 6-character code to relive the day, mark favourites, pick photos and download the untouched originals. Often on a phone.
+- **Clients** (mostly couples and families after a wedding or event in El Salvador): open their private gallery with a link or a 6-character code to relive the day, mark favourites, pick photos and download the untouched originals. Often on a phone.
 - **Prospective clients**: find Caleb through the public site, look through his work, services and prices, then message him on WhatsApp.
 - **Caleb, in the Studio** (`/studio`, English): creates albums from Google Drive folders, manages codes and expiry, edits the main page in both languages, and builds itemized quotes.
 
@@ -22,7 +22,7 @@ The photos never leave Caleb's own Google Drive: the site makes web previews onc
 
 ## Operating Context
 
-- Clients receive a code and quote links by WhatsApp or email.
+- Clients receive a gallery link with its code and quote links by WhatsApp or email.
 - Quotes (`/cotizacion/…`, `/en/quote/…`) are valid 15 days, need a 25% deposit to hold the date, have an Accept button and print to PDF.
 - Prices are in USD, shown without IVA; terms at `/terminos` (`/en/terms`).
 - Drive subfolders become gallery chapters, ordered by a hidden number prefix.
