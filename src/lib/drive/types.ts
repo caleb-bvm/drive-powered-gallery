@@ -39,7 +39,8 @@ export interface FolderListing {
   path: DriveFolder[];
   /** Direct subfolders: dated ones newest first, the rest in natural order */
   folders: DriveFolder[];
-  /** Usable photos directly inside this folder */
+  /** Usable photos directly inside this folder, by name */
+  images: { id: string; name: string }[];
   imageCount: number;
   imageBytes: number;
   /** Other files directly inside (RAW, HEIC, video…), which albums skip */
@@ -58,9 +59,11 @@ export interface DriveSource {
   searchFolders(text: string): Promise<FolderHit[]>;
   /** One album folder: its images, and subfolders as chapters */
   scanFolder(folderId: string): Promise<FolderScan>;
+  /** One photo, or null when it isn't a photo inside the library */
+  image(fileId: string): Promise<DriveImage | null>;
   /** Stream an original file, untouched */
   openOriginal(fileId: string): Promise<Readable>;
-  /** A small JPEG/WebP thumbnail, for picking a cover in the Studio */
+  /** A small JPEG/WebP thumbnail, for picking photos in the Studio */
   thumbnail(fileId: string): Promise<Buffer | null>;
 }
 

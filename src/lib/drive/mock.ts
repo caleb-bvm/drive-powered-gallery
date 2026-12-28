@@ -67,6 +67,7 @@ export class MockDrive implements DriveSource {
       folder: this.folderOf(abs),
       path: this.pathOf(abs),
       folders: dirs.map((d) => this.folderOf(path.join(abs, d.name))).sort((a, b) => browseCompare(a.name, b.name)),
+      images: images.map((i) => ({ id: i.id, name: i.name })),
       imageCount: images.length,
       imageBytes: images.reduce((s, i) => s + i.size, 0),
       otherFiles: files.length - images.length,
@@ -133,6 +134,11 @@ export class MockDrive implements DriveSource {
       photoCount: all.length,
       totalBytes: all.reduce((s, i) => s + i.size, 0),
     };
+  }
+
+  async image(fileId: string): Promise<DriveImage | null> {
+    const abs = this.resolve(fileId);
+    return (await this.images(path.dirname(abs)).catch(() => [])).find((i) => i.name === path.basename(abs)) ?? null;
   }
 
   async openOriginal(fileId: string): Promise<Readable> {

@@ -2,7 +2,7 @@
 
 Everything for the deployment lives in `deploy/`. The stack has two containers:
 
-- **app**: the site, listening on `127.0.0.1:3000`. Web previews and uploaded images are
+- **app**: the site, listening on `127.0.0.1:3000`. Web previews and site photos are
   kept in the `gallery-data` volume.
 - **db**: Postgres 17, with its data in the `db-data` volume.
 
@@ -66,7 +66,7 @@ Then run `sudo systemctl reload caddy`. Caddy gets and renews the certificate on
 ```nginx
 server {
     server_name michaelsgallery.com;
-    client_max_body_size 30m;            # Studio image uploads
+    client_max_body_size 30m;            # the portrait, uploaded in the Studio
 
     location / {
         proxy_pass http://127.0.0.1:3000;
@@ -98,13 +98,14 @@ docker compose up -d --build
 ## Backups
 
 The database holds albums, codes, favourites and site text. Previews can be rebuilt from
-Drive, but the site images you upload in the Studio live only in the `gallery-data` volume.
+Drive. The site's own copies of its photos (slideshow, selected work, portfolio, portrait) live
+only in the `gallery-data` volume: without it they would have to be chosen again.
 
 ```bash
 # database, e.g. nightly from cron
 docker compose exec -T db pg_dump -U gallery gallery | gzip > ~/backups/gallery-$(date +%F).sql.gz
 
-# uploaded images and previews
+# site photos and previews
 docker run --rm -v michaels-gallery_gallery-data:/data -v ~/backups:/b alpine tar czf /b/gallery-data-$(date +%F).tgz -C /data .
 ```
 

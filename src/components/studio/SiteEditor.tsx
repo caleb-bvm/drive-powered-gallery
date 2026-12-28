@@ -1,14 +1,16 @@
 'use client';
 
-import { useId, useMemo, useState, useTransition } from 'react';
-import { saveSite, uploadImage } from '@/app/studio/actions';
+import { useId, useMemo, useRef, useState, useTransition } from 'react';
+import { copyDrivePhoto, saveSite, uploadImage } from '@/app/studio/actions';
 import { slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
 import { followType, type Category } from '@/lib/categories';
 import type { PagePhoto } from '@/lib/portfolio';
 import { ratioOf } from '@/lib/photo-rows';
 import { IconLeft, IconRight } from '@/components/icons';
 import { Both, Card, Dialog, Fields, Text } from './form';
-import { AddPhotos, Cut, FocusStage, HeroScreen, ShotGrid, small } from './photos';
+import { AddFromDrive, AddPhotos, Cut, FocusStage, HeroScreen, ShotGrid, small } from './photos';
+import { DrivePicker } from './DrivePicker';
+import type { DrivePhoto } from './FolderBrowser';
 import { PortfolioPanel } from './PortfolioPanel';
 import { SaveBar } from './SaveBar';
 import { SitePreview } from './SitePreview';
@@ -27,10 +29,13 @@ export type Tab = (typeof TABS)[number][0];
 /** How many pieces the home page shows. */
 const ON_HOME = 5;
 const EMPTY = { es: '', en: '' };
+const slideImgs = (d: SiteContent) => d.hero.slides.map((x) => x.img);
+const pieceImgs = (d: SiteContent) => d.work.pieces.map((x) => x.img);
+const ownImgs = (d: SiteContent) => d.portfolio.photos.map((x) => x.img);
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 /** A photo in the window that edits it: replace it, take it out, go to the next one. */
-export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, onClose, children }: { title: string; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: (f: File) => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** how the site cuts it */ frames?: React.ReactNode; onClose: () => void; children?: React.ReactNode }) {
+export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, onClose, children }: { title: string; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** how the site cuts it */ frames?: React.ReactNode; onClose: () => void; children?: React.ReactNode }) {
   return (
     <Dialog
       title={title}
@@ -39,7 +44,7 @@ export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRe
       foot={
         <>
           <div className="acts">
-            {onReplace && <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy} onFiles={(f) => onReplace(f[0])} />}
+            {onReplace && <AddFromDrive className="pill" label="Replace from Drive" busy={busy} onClick={onReplace} />}
             {onRemove && (
               <button type="button" className="pill quiet" onClick={onRemove}>
                 {removeLabel}
@@ -94,7 +99,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
   const [toast, Toast] = useToast();
   const listId = useId();
   const [pending, start] = useTransition();
-  /** What is uploading, and how far it is. */
+  /** What is on its way, and how far it is. */
   const [up, setUp] = useState<{ key: string; text: string } | null>(null);
   const [error, setError] = useState('');
   const [open, setOpen] = useState<number | null>(null);
@@ -109,25 +114,52 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
     });
 
   const busy = (key: string) => (up?.key === key ? up.text : undefined);
-  // one after another; each one shows as soon as it is ready
-  const upload = async (key: string, files: File[], apply: (img: Img) => void) => {
-    if (up) return toast('Wait for the photos that are uploading');
+  const latest = useRef(c);
+  latest.current = c;
+  /** The window that chooses photos on Drive, and what is done with them. */
+  const [picker, setPicker] = useState<{ multiple: boolean; onPick: (photos: DrivePhoto[]) => void } | null>(null);
+  /** Choose on Drive and copy to the site, one after another; each one shows as soon as it is ready. `list`: where it goes, so no photo is there twice. */
+  const fromDrive = (key: string, multiple: boolean, list: (d: SiteContent) => Img[], apply: (img: Img) => void) => {
+    if (up) return toast('Wait for the photos that are on their way');
+    setPicker({
+      multiple,
+      onPick: async (photos) => {
+        setError('');
+        const here = new Set(list(latest.current).map((x) => x.src));
+        let done = 0;
+        let twice = 0;
+        let wrong = '';
+        for (const [i, photo] of photos.entries()) {
+          setUp({ key, text: photos.length > 1 ? `Copying ${i + 1} of ${photos.length}…` : 'Copying…' });
+          const r = await copyDrivePhoto(photo.id).catch(() => ({ ok: false as const, error: 'the connection was cut off' }));
+          if (!r.ok) wrong = `${photo.name}: ${r.error}`;
+          else if (here.has(r.img.src)) twice++;
+          else {
+            here.add(r.img.src);
+            apply(r.img);
+            done++;
+          }
+        }
+        setUp(null);
+        if (wrong) setError(wrong);
+        const again = twice ? `${twice === 1 ? 'One photo was' : `${twice} photos were`} already here` : '';
+        if (done) toast(`${done === 1 ? 'Photo' : `${done} photos`} ready${again && `. ${again}`}. Publish to put ${done === 1 ? 'it' : 'them'} live`);
+        else if (again || wrong) toast(again || 'The photo could not be copied');
+      },
+    });
+  };
+  /** The portrait comes from this device. */
+  const upload = async ([file]: File[]) => {
+    if (up) return toast('Wait for the photos that are on their way');
     setError('');
-    let done = 0;
-    let wrong = '';
-    for (const [i, file] of files.entries()) {
-      setUp({ key, text: files.length > 1 ? `Uploading ${i + 1} of ${files.length}…` : 'Uploading…' });
-      const fd = new FormData();
-      fd.set('file', file);
-      const r = await uploadImage(fd).catch(() => ({ ok: false as const, error: 'the upload was cut off' }));
-      if (r.ok) {
-        apply(r.img);
-        done++;
-      } else wrong = `${file.name}: ${r.error}`;
-    }
+    setUp({ key: 'portrait', text: 'Uploading…' });
+    const fd = new FormData();
+    fd.set('file', file);
+    const r = await uploadImage(fd).catch(() => ({ ok: false as const, error: 'the upload was cut off' }));
     setUp(null);
-    if (wrong) setError(wrong);
-    if (done) toast(`${done === 1 ? 'Photo' : `${done} photos`} uploaded. Publish to put ${done === 1 ? 'it' : 'them'} live`);
+    if (!r.ok) return setError(`${file.name}: ${r.error}`);
+    set((d) => (d.about.portrait = r.img));
+    toast('Photo uploaded. Publish to put it live');
   };
 
   const publish = () =>
@@ -179,7 +211,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                   shots={slides.map((x) => ({ id: x.img.src, src: small(x.img), name: x.caption.es || x.caption.en || 'No caption' }))}
                   onMove={(from, to) => (set((d) => (d.hero.slides = moved(d.hero.slides, from, to))), setSlide(to))}
                   onOpen={(i) => (setOpen(i), setSlide(i))}
-                  add={<AddPhotos label="Add photos" busy={busy('hero')} onFiles={(f) => upload('hero', f, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
+                  add={<AddFromDrive busy={busy('hero')} onClick={() => fromDrive('hero', true, slideImgs, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
                 />
                 <p className="small">Photos always fill the screen. On a computer the upright ones share it side by side; on a phone the wide ones go one above the other.</p>
               </Card>
@@ -204,7 +236,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                   }))}
                   onMove={(from, to) => set((d) => (d.work.pieces = moved(d.work.pieces, from, to)))}
                   onOpen={setOpen}
-                  add={<AddPhotos label="Add photos" busy={busy('work')} onFiles={(f) => upload('work', f, (img) => set((d) => d.work.pieces.push({ img, title: { ...EMPTY }, meta: { ...EMPTY } })))} />}
+                  add={<AddFromDrive busy={busy('work')} onClick={() => fromDrive('work', true, pieceImgs, (img) => set((d) => d.work.pieces.push({ img, title: { ...EMPTY }, meta: { ...EMPTY } })))} />}
                 />
               </Card>
             </>
@@ -217,17 +249,18 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
               pagePhotos={pagePhotos}
               busy={busy('portfolio')}
               onTab={go}
-              onFiles={(files) => upload('portfolio', files, (img) => set((d) => d.portfolio.photos.push({ img, caption: { ...EMPTY } })))}
+              onAdd={() => fromDrive('portfolio', true, ownImgs, (img) => set((d) => d.portfolio.photos.push({ img, caption: { ...EMPTY } })))}
               replacing={busy('replace')}
-              onReplace={(src, file) =>
-                upload('replace', [file], (img) =>
+              onReplace={(src, then) =>
+                fromDrive('replace', false, ownImgs, (img) => {
                   set((d) => {
                     const o = d.portfolio.photos.find((x) => x.img.src === src);
                     if (o) o.img = img;
                     d.portfolio.hidden = d.portfolio.hidden.map((x) => (x === src ? img.src : x));
                     if (d.portfolio.lead === src) d.portfolio.lead = img.src;
-                  }),
-                )
+                  });
+                  then(img.src);
+                })
               }
             />
           )}
@@ -246,7 +279,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                       </div>
                     </div>
                     <div className="acts">
-                      <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={(f) => upload('portrait', f, (img) => set((d) => (d.about.portrait = img)))} />
+                      <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
                       <button type="button" className="pill quiet" onClick={() => set((d) => (d.about.portrait = null))}>
                         Remove
                       </button>
@@ -254,7 +287,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
                   </>
                 ) : (
                   <div className="shots">
-                    <AddPhotos multiple={false} label="Add your photo" busy={busy('portrait')} onFiles={(f) => upload('portrait', f, (img) => set((d) => (d.about.portrait = img)))} />
+                    <AddPhotos multiple={false} label="Add your photo" busy={busy('portrait')} onFiles={upload} />
                   </div>
                 )}
               </Card>
@@ -291,7 +324,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
           busy={busy('replace')}
           onClose={() => setOpen(null)}
           onFocus={(f) => set((d) => (d.hero.slides[open].img.focus = f))}
-          onReplace={(file) => upload('replace', [file], (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; }))}
+          onReplace={() => fromDrive('replace', false, slideImgs, (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; }))}
           onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null), setSlide(0)) : undefined}
           frames={
             <>
@@ -318,7 +351,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
           busy={busy('replace')}
           onClose={() => setOpen(null)}
           onFocus={(f) => set((d) => (d.work.pieces[open].img.focus = f))}
-          onReplace={(file) => upload('replace', [file], (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.img = img; }))}
+          onReplace={() => fromDrive('replace', false, pieceImgs, (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.img = img; }))}
           onRemove={pieces.length > 1 ? () => (set((d) => d.work.pieces.splice(open, 1)), setOpen(null)) : undefined}
           removeLabel={w.photos?.length ? 'Remove with its series' : 'Remove'}
           frames={
@@ -340,10 +373,12 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
             piece={w}
             busy={busy(`series-${w.img.src}`)}
             onChange={(fn) => set((d) => fn(d.work.pieces[open]))}
-            onFiles={(files) => upload(`series-${w.img.src}`, files, (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.photos = [...(x.photos ?? []), img]; }))}
+            onAdd={() => fromDrive(`series-${w.img.src}`, true, (d) => d.work.pieces.find((y) => y.img.src === w.img.src)?.photos ?? [], (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.photos = [...(x.photos ?? []), img]; }))}
           />
         </PhotoDialog>
       )}
+
+      {picker && <DrivePicker {...picker} onClose={() => setPicker(null)} />}
 
       <SaveBar
         error={error}
@@ -368,7 +403,7 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
 }
 
 /** The page of a piece: its photos, address and line. Without photos the piece stays a picture that doesn't open. */
-function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy?: string; onChange: (fn: (p: Piece) => void) => void; onFiles: (files: File[]) => void }) {
+function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: string; onChange: (fn: (p: Piece) => void) => void; onAdd: () => void }) {
   const photos = piece.photos ?? [];
   const auto = slugify(piece.title.es || piece.title.en);
   return (
@@ -380,7 +415,7 @@ function SeriesFields({ piece, busy, onChange, onFiles }: { piece: Piece; busy?:
         shots={photos.map((img, i) => ({ id: img.src, src: small(img), name: `Photo ${i + 1}` }))}
         onMove={(from, to) => onChange((p) => (p.photos = moved(p.photos ?? [], from, to)))}
         onRemove={(i) => onChange((p) => p.photos?.splice(i, 1))}
-        add={<AddPhotos label="Add photos" busy={busy} onFiles={onFiles} />}
+        add={<AddFromDrive busy={busy} onClick={onAdd} />}
       />
       {photos.length > 0 && (
         <>

@@ -1,5 +1,5 @@
 import 'server-only';
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 import type { Focus } from '@/lib/content-types';
 import { exifTakenAt } from '@/lib/exif';
 import { findFocus } from '@/lib/focus';
@@ -50,6 +50,12 @@ export interface SiteVariants {
   files: { width: number; avif: Buffer; webp: Buffer }[];
 }
 
+/** The placeholder of a photo while it loads. */
+export async function blurOf(photo: Sharp): Promise<string> {
+  const tiny = await photo.resize({ width: 24 }).blur(1.2).webp({ quality: 40 }).toBuffer();
+  return `data:image/webp;base64,${tiny.toString('base64')}`;
+}
+
 /**
  * Every size the public site asks for, encoded once at upload time. The
  * original (often 6000 x 4000 and over 20 MB) is decoded a single time, scaled
@@ -86,7 +92,6 @@ export async function makeSiteVariants(original: Buffer, widths: readonly number
     files.push({ width: w === top ? (widths.find((x) => x >= top) ?? top) : w, avif, webp });
   }
 
-  const tiny = await fromMaster().resize({ width: 24 }).blur(1.2).webp({ quality: 40 }).toBuffer();
   const focus = await findFocus(files[0].webp);
-  return { width: master.info.width, height: master.info.height, blur: `data:image/webp;base64,${tiny.toString('base64')}`, focus, files };
+  return { width: master.info.width, height: master.info.height, blur: await blurOf(fromMaster()), focus, files };
 }

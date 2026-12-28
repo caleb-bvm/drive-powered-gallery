@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { browseFolder, searchFolders } from '@/app/studio/actions';
 import { gb } from '@/lib/studio-format';
+import { useMore } from './photos';
 
 type Listing = Extract<Awaited<ReturnType<typeof browseFolder>>, { ok: true }>['listing'];
 type Hit = Extract<Awaited<ReturnType<typeof searchFolders>>, { ok: true }>['hits'][number];
@@ -34,11 +35,17 @@ function recall(): string | undefined {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+export interface DrivePhoto {
+  id: string;
+  name: string;
+}
+
 /**
- * Walks the photo library on Drive: breadcrumbs, subfolders, search, and a
- * "Use this folder" button for whichever folder is open.
+ * Walks the photo library on Drive: breadcrumbs, subfolders and search. To
+ * choose a folder it has a "Use this folder" button; to choose photos
+ * (`photos`) it shows the ones of the folder that is open.
  */
-export function FolderBrowser({ selected, onPick }: { selected: string | null; onPick: (id: string, path: string[]) => void }) {
+export function FolderBrowser({ selected = null, onPick, photos }: { selected?: string | null; onPick?: (id: string, path: string[]) => void; photos?: { chosen: DrivePhoto[]; onToggle: (p: DrivePhoto) => void; onUse?: (p: DrivePhoto) => void } }) {
   const [listing, setListing] = useState<Listing | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -161,14 +168,16 @@ export function FolderBrowser({ selected, onPick }: { selected: string | null; o
                       .filter(Boolean)
                       .join(' · ')}
               </span>
-              <button
-                type="button"
-                className={selected === here.id ? 'pill solid' : 'pill'}
-                disabled={loading || !!empty || listing.path.length === 1}
-                onClick={() => onPick(here.id, pathNames)}
-              >
-                {selected === here.id ? 'Selected' : 'Use this folder'}
-              </button>
+              {onPick && (
+                <button
+                  type="button"
+                  className={selected === here.id ? 'pill solid' : 'pill'}
+                  disabled={loading || !!empty || listing.path.length === 1}
+                  onClick={() => onPick(here.id, pathNames)}
+                >
+                  {selected === here.id ? 'Selected' : 'Use this folder'}
+                </button>
+              )}
             </div>
           )}
 
@@ -192,8 +201,33 @@ export function FolderBrowser({ selected, onPick }: { selected: string | null; o
               </p>
             )}
           </div>
+          {photos && here && listing.images.length > 0 && !loading && <FolderPhotos key={here.id} images={listing.images} {...photos} />}
         </>
       )}
     </div>
+  );
+}
+
+/** The photos of one folder. The number says in which order they were chosen. */
+function FolderPhotos({ images, chosen, onToggle, onUse }: { images: DrivePhoto[]; chosen: DrivePhoto[]; onToggle: (p: DrivePhoto) => void; onUse?: (p: DrivePhoto) => void }) {
+  const [shown, end] = useMore(images.length);
+  return (
+    <>
+      <div className="shots" role="group" aria-label="Photos of this folder">
+        {images.slice(0, shown).map((p) => {
+          const n = chosen.findIndex((c) => c.id === p.id);
+          return (
+            <div key={p.id} className="cell">
+              <button type="button" className="shot" aria-pressed={n >= 0} aria-label={p.name} title={p.name} onClick={() => onToggle(p)} onDoubleClick={onUse && (() => onUse(p))}>
+                <img src={`/api/studio/thumb?id=${encodeURIComponent(p.id)}`} alt="" loading="lazy" />
+                {n >= 0 && !onUse && <i>{n + 1}</i>}
+              </button>
+              <span className="cname small">{p.name}</span>
+            </div>
+          );
+        })}
+      </div>
+      <div ref={end} />
+    </>
   );
 }
