@@ -3,7 +3,6 @@
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { quoteSent, quoteStatus, removeQuote, storeQuote } from '@/app/studio/sales-actions';
-import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import {
   formatHours,
   formatUsd,
@@ -27,7 +26,8 @@ import { BY_DEPARTMENT, MUNICIPALITIES, fareOf, travelLineId, travelLinePlace, t
 import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
 import { MailComposer } from './MailComposer';
-import { Area, Both, Card, Choice, Confirm, Down, Fields, LANGS, Num, Pick, Text, Up, Wrong } from './form';
+import { AddServices } from './AddServices';
+import { Area, Both, Card, Choice, Confirm, Count, Down, Fields, LANGS, Num, Pick, Plus, Text, Up, Wrong } from './form';
 import { IconClose } from '@/components/icons';
 import { useToast } from './Toast';
 import { SaveBar } from './SaveBar';
@@ -45,6 +45,12 @@ interface Row extends QuoteLine {
 let seq = 0;
 const money = (cents: number) => (cents % 100 === 0 ? String(cents / 100) : (cents / 100).toFixed(2));
 const toRow = (l: QuoteLine, extra: Partial<Row> = {}): Row => ({ ...l, key: ++seq, price: money(l.unitCents), fromCents: null, open: false, ...extra });
+
+const plain = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
 
 const STATUS: Record<QuoteStatus, string> = { draft: 'Draft, not sent yet', sent: 'Sent', accepted: 'Accepted', declined: 'Declined' };
 
@@ -90,7 +96,7 @@ export function QuoteBuilder({
     depositPercent: initial.depositPercent,
   });
   const [rows, setRows] = useState<Row[]>(() => initial.lines.map((l, i) => toRow(l, { key: -1 - i })));
-  const [pick, setPick] = useState('');
+  const [adding, setAdding] = useState(false);
   // What was last saved, for Discard
   const [snap, setSnap] = useState(() => ({ client, ev, rows }));
   const discard = () => {
@@ -104,6 +110,9 @@ export function QuoteBuilder({
 
   const touch = () => setDirty(true);
   const setC = (patch: Partial<typeof client>) => (setClient((c) => ({ ...c, ...patch })), touch());
+  /* saved clients whose name has what is typed; choosing one is always up to him, as two people can share a name */
+  const typed = plain(client.name.trim());
+  const alike = client.id ? [] : clients.filter((x) => plain(x.name).includes(typed)).slice(0, typed ? 6 : 4);
   const setE = (patch: Partial<typeof ev>) => (setEv((e) => ({ ...e, ...patch })), touch());
   const setRow = (key: number, patch: Partial<Row>) => (setRows((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r))), touch());
   const move = (key: number, dir: -1 | 1) => {
@@ -133,18 +142,13 @@ export function QuoteBuilder({
     touch();
   };
 
-  const add = (id: string) => {
-    setPick('');
-    if (!id) return;
-    if (id === '__custom')
-      return (setRows((rs) => [...rs, toRow({ kind: 'item', serviceId: null, nameEs: '', nameEn: '', descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: 0, unit: 'flat', parts: [], notes: [] }, { open: true, price: '' })]), touch());
-    if (id === '__discount')
-      return (setRows((rs) => [...rs, toRow({ kind: 'discount', serviceId: null, nameEs: 'Descuento', nameEn: 'Discount', descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: 0, unit: 'flat', parts: [], notes: [] }, { open: true, price: '' })]), touch());
-    const s = services.find((x) => x.id === id);
-    if (!s) return;
-    const line = lineFromService(s, notes, costs);
-    const from = s.priceMode === 'from';
-    setRows((rs) => [...rs, toRow(line, from ? { fromCents: s.priceCents, price: '', open: true } : {})]);
+  const blank = { serviceId: null, descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: 0, unit: 'flat', parts: [], notes: [] } as const;
+  const addRow = (row: Row) => (setRows((rs) => [...rs, row]), touch());
+  const addOwn = () => addRow(toRow({ ...blank, parts: [], notes: [], kind: 'item', nameEs: '', nameEn: '' }, { open: true, price: '' }));
+  const addDiscount = () => addRow(toRow({ ...blank, parts: [], notes: [], kind: 'discount', nameEs: 'Descuento', nameEn: 'Discount' }, { price: '' }));
+  const add = (chosen: Service[]) => {
+    const more = chosen.map((s) => toRow(lineFromService(s, notes, costs), s.priceMode === 'from' ? { fromCents: s.priceCents, price: '', open: true } : {}));
+    setRows((rs) => [...rs, ...more]);
     touch();
   };
 
@@ -256,38 +260,41 @@ export function QuoteBuilder({
   return (
     <div className="cols">
       <div className="cards">
-        <Card title="Client" hint="The quote goes out in their language.">
+        <Card
+          title="Client"
+          aside={
+            client.id && (
+              <button type="button" className="copy" onClick={() => setC({ id: '', name: '', phone: '', email: '' })}>
+                Someone else
+              </button>
+            )
+          }
+        >
           <Fields>
-            <Pick
-              wide
-              label="Someone you already quoted"
-              value={client.id}
-              onChange={(id) => {
-                const c = clients.find((x) => x.id === id);
-                setC(c ? { id: c.id, name: c.name, phone: c.phone, email: c.email, lang: c.lang } : { id: '', name: '', phone: '', email: '' });
-              }}
-            >
-              <option value="">New client</option>
-              {clients.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                  {c.phone ? ` · ${c.phone}` : ''}
-                </option>
-              ))}
-            </Pick>
-            <Text label="Name" maxLength={120} value={client.name} onChange={(name) => setC({ name })} placeholder="Ana Martínez" />
-            <Choice label="Language" options={LANGS} value={L} onChange={(lang) => setC({ lang })} />
-            <Text label="WhatsApp" type="tel" maxLength={40} value={client.phone} onChange={(phone) => setC({ phone })} placeholder="7000 0000" />
-            <Text label="Email" type="email" maxLength={160} value={client.email} onChange={(email) => setC({ email })} placeholder="ana@gmail.com" />
+            <Text label="Name" size="l" tag={client.id ? 'saved client' : undefined} autoComplete="off" maxLength={120} value={client.name} onChange={(name) => setC({ name })} eg="Ana Martínez" />
+            <Choice label="Language of the quote" options={LANGS} value={L} onChange={(lang) => setC({ lang })} />
+            <Text label="WhatsApp" type="tel" maxLength={40} value={client.phone} onChange={(phone) => setC({ phone })} eg="7000 0000" />
+            <Text label="Email" type="email" maxLength={160} value={client.email} onChange={(email) => setC({ email })} eg="ana@gmail.com" />
           </Fields>
+          {alike.length > 0 && (
+            <div className="known">
+              <span className="small">Already saved:</span>
+              {alike.map((c) => (
+                <button key={c.id} type="button" className="chip" onClick={() => setC({ id: c.id, name: c.name, phone: c.phone, email: c.email, lang: c.lang })}>
+                  {c.name}
+                  {(c.phone || c.email) && <em>{c.phone || c.email}</em>}
+                </button>
+              ))}
+            </div>
+          )}
         </Card>
 
         <Card title="Event">
           <Fields>
-            <Text wide label="What it is, as the client reads it" maxLength={120} value={ev.title} onChange={(title) => setE({ title })} placeholder={L === 'en' ? 'Ana and Luis’s wedding' : 'Boda de Ana y Luis'} />
-            <Text label="Date" type="date" value={ev.eventDate} onChange={(eventDate) => setE({ eventDate })} />
-            <Text id="qplace" label="Place" maxLength={160} value={ev.place} onChange={(place) => setE({ place })} />
-            <Pick label="Municipality, for travel" hint="Adds a line with its fixed fare." value={travelPlace} onChange={setTravel}>
+            <Text size="l" label="What it is, as the client reads it" maxLength={120} value={ev.title} onChange={(title) => setE({ title })} eg={L === 'en' ? 'Ana and Luis’s wedding' : 'Boda de Ana y Luis'} />
+            <Text size="s" label="Date" type="date" value={ev.eventDate} onChange={(eventDate) => setE({ eventDate })} />
+            <Text id="qplace" label="Place" maxLength={160} value={ev.place} onChange={(place) => setE({ place })} eg="Hacienda Los Mangos" />
+            <Pick label="Travel to" hint="Adds a line with its fixed fare." value={travelPlace} onChange={setTravel}>
               <option value="">No travel line</option>
               {BY_DEPARTMENT.map((d) => (
                 <optgroup key={d.name} label={d.name}>
@@ -305,7 +312,7 @@ export function QuoteBuilder({
           </Fields>
         </Card>
 
-        <Card title="Lines" hint="Each one keeps its own text, price and hours: changing a service later never changes this quote.">
+        <Card title="Lines" hint="Each keeps its own text and price: changing a service later never changes this quote.">
           {rows.length > 0 && (
             <ol className="qlines">
               {rows.map((r, i) => {
@@ -332,63 +339,58 @@ export function QuoteBuilder({
                         </button>
                       </span>
                     </div>
-                    <Both label={disc ? 'Reason' : 'Name'} maxLength={120} placeholder={disc ? 'Descuento por segundo evento' : 'Nombre'} v={{ es: r.nameEs, en: r.nameEn }} on={(v) => set({ nameEs: v.es, nameEn: v.en })} />
-                    <div className="qnums">
+                    <Fields>
+                      <Both label={disc ? 'Reason' : 'Name'} maxLength={120} eg={disc ? 'Descuento por segundo evento' : 'Hora extra de cobertura'} v={{ es: r.nameEs, en: r.nameEn }} on={(v) => set({ nameEs: v.es, nameEn: v.en })} />
                       <Text
+                        size="s"
                         label={disc ? 'Amount' : 'Price'}
                         prefix="$"
                         inputMode="decimal"
                         value={r.price}
+                        onFocus={(e) => e.currentTarget.select()}
                         onChange={(price) => set({ price })}
                         placeholder={r.fromCents !== null ? `from ${money(r.fromCents)}` : '0'}
-                        bad={low ? `From ${formatUsd(r.fromCents!)}: type the real price.` : cents === null && 'Write a number.'}
+                        bad={low ? `From ${formatUsd(r.fromCents!)}: type the real price.` : cents === null && r.price !== '' && 'Write a number.'}
                       />
                       {!disc && <Num label="Quantity" step={r.unit === 'each' ? 1 : 0.5} value={r.qty} onChange={(n) => set({ qty: n ?? 0 })} />}
-                      <button type="button" className="copy" onClick={() => set({ open: !r.open })} aria-expanded={r.open}>
-                        {r.open ? 'Close text' : 'Edit text'}
-                      </button>
-                      <output>{cents === null ? '—' : `${disc ? '−' : ''}${formatUsd(Math.abs(lineTotal({ kind: r.kind, qty: disc ? 1 : r.qty, unitCents: cents })))}`}</output>
-                    </div>
-                    {r.open && (
+                      <div className="f s sumcell">
+                        <button type="button" className="copy" onClick={() => set({ open: !r.open })} aria-expanded={r.open}>
+                          {r.open ? 'Close text' : 'Edit text'}
+                        </button>
+                        <output>{cents === null ? '—' : `${disc ? '−' : ''}${formatUsd(Math.abs(lineTotal({ kind: r.kind, qty: disc ? 1 : r.qty, unitCents: cents })))}`}</output>
+                      </div>
+                      {r.open && (
                       <>
-                        <Both label="Description" area maxLength={600} v={{ es: r.descEs, en: r.descEn }} on={(v) => set({ descEs: v.es, descEn: v.en })} />
+                        <Both label="Description" area eg="Cobertura de la ceremonia y la recepción." maxLength={600} v={{ es: r.descEs, en: r.descEn }} on={(v) => set({ descEs: v.es, descEn: v.en })} />
                         {!disc && <Both label="What it includes" hint="One thing on each line." area maxLength={1500} v={{ es: r.includesEs, en: r.includesEn }} on={(v) => set({ includesEs: v.es, includesEn: v.en })} />}
                       </>
-                    )}
+                      )}
+                    </Fields>
                   </li>
                 );
               })}
             </ol>
           )}
-          <Fields>
-            <Pick wide id="qadd" label="Add a line" value={pick} onChange={add}>
-              <option value="">Choose a service…</option>
-              {SERVICE_GROUPS.map((g) => {
-                const list = services.filter((s) => s.group === g.id);
-                return list.length ? (
-                  <optgroup key={g.id} label={g.es}>
-                    {list.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.nameEs} · {s.priceMode === 'from' && !s.priceCents ? 'price per quote' : s.priceMode === 'from' ? 'desde ' : ''}
-                        {s.priceMode === 'from' && !s.priceCents ? '' : formatUsd(s.priceCents)}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : null;
-              })}
-              <optgroup label="Other">
-                <option value="__custom">A line of my own</option>
-                <option value="__discount">A discount, with its reason</option>
-              </optgroup>
-            </Pick>
-          </Fields>
+          <div className="acts">
+            <button type="button" className={rows.length ? 'pill' : 'pill solid'} onClick={() => setAdding(true)}>
+              <Plus />
+              Add services
+            </button>
+            <button type="button" className="pill quiet" onClick={addOwn}>
+              A line of my own
+            </button>
+            <button type="button" className="pill quiet" onClick={addDiscount}>
+              Discount
+            </button>
+          </div>
+          {adding && <AddServices services={services} onAdd={add} onClose={() => setAdding(false)} />}
         </Card>
 
         <Card title="Terms and note">
           <Fields>
             <Text label="Valid until" type="date" hint={`${costs.validityDays} days by default.`} value={ev.validUntil} onChange={(validUntil) => setE({ validUntil })} />
-            <Num label="Deposit that holds the date" suffix="%" max={100} step={5} value={ev.depositPercent} onChange={(n) => setE({ depositPercent: n ?? 0 })} />
-            <Area label="Note to the client" hint={`Optional, at the top of the quote. Write it in ${L === 'en' ? 'English' : 'Spanish'}.`} maxLength={2000} value={ev.message} onChange={(message) => setE({ message })} />
+            <Num size="m" label="Deposit" hint="Holds the date." unit="%" max={100} step={5} value={ev.depositPercent} onChange={(n) => setE({ depositPercent: n ?? 0 })} />
+            <Area label="Note to the client" tag={`optional, in ${L === 'en' ? 'English' : 'Spanish'}`} eg={L === 'en' ? 'Thank you for thinking of me for your day.' : 'Gracias por pensar en mí para su día.'} maxLength={2000} value={ev.message} onChange={(message) => setE({ message })} />
           </Fields>
         </Card>
       </div>
@@ -410,7 +412,9 @@ export function QuoteBuilder({
             )}
             <div className="big">
               <dt>Total</dt>
-              <dd>{formatUsd(totals.total)}</dd>
+              <dd>
+                <Count value={totals.total} format={formatUsd} />
+              </dd>
             </div>
             <div>
               <dt>Deposit {ev.depositPercent}%</dt>

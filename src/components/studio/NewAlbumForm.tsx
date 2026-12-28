@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { albumProgress, publishAlbum, scanFolder } from '@/app/studio/actions';
 import { fmt, gb } from '@/lib/studio-format';
+import { readFolderName } from '@/lib/folder-name';
 import type { Category } from '@/lib/categories';
 import { DEFAULT_HEADER } from '@/lib/gallery-look';
 import type { KnownClient } from '@/lib/mail-types';
@@ -15,17 +16,27 @@ import { FolderBrowser } from './FolderBrowser';
 import { PalettePreview } from './PalettePicker';
 import { MailComposer } from './MailComposer';
 import { Card, Choice, Fields, LANGS, Switch, Text, Wrong } from './form';
-import { PhotoChooser } from './photos';
+import { PhotoChooser, Sheet } from './photos';
 import { useToast } from './Toast';
 import { useUnsavedGuard } from './SaveBar';
 
 type Scan = Extract<Awaited<ReturnType<typeof scanFolder>>, { ok: true }>;
 const thumb = (id: string) => `/api/studio/thumb?id=${encodeURIComponent(id)}`;
 /** Covers offered in the form itself; the rest open in a window. */
-const FEW = 9;
+const FEW = 24;
+const STEPS = [
+  { id: 'folder', name: 'Photos' },
+  { id: 'client', name: 'Client' },
+  { id: 'cover', name: 'Cover' },
+  { id: 'look', name: 'Look' },
+  { id: 'access', name: 'Access' },
+] as const;
+type Step = (typeof STEPS)[number]['id'];
+type Guess = 'name' | 'eventDate' | 'eventType';
+const SAID: Record<Guess, string> = { name: 'names', eventDate: 'date', eventType: 'type of event' };
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
-export function NewAlbumForm({ driveMode, categories, palettes, clients }: { driveMode: string; categories: Category[]; palettes: NamedPalette[]; clients: KnownClient[] }) {
+export function NewAlbumForm({ driveMode, categories, palettes, clients, places }: { driveMode: string; categories: Category[]; palettes: NamedPalette[]; clients: KnownClient[]; /** of earlier albums */ places: string[] }) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [name, setName] = useState('');
@@ -53,6 +64,11 @@ export function NewAlbumForm({ driveMode, categories, palettes, clients }: { dri
   const [look, setLook] = useState<Look>({ palette: ORIGINAL, header: DEFAULT_HEADER, icon: null });
   const [choosing, setChoosing] = useState(false);
   const [error, setError] = useState('');
+  const [step, setStep] = useState<Step>('folder');
+  // what was typed by hand, which a folder never changes, and what the folder filled in
+  const touched = useRef(new Set<Guess>());
+  const [guessed, setGuessed] = useState<Guess[]>([]);
+  const top = useRef<HTMLDivElement>(null);
   const [publishing, setPublishing] = useState<null | { id?: string; processed: number; total: number; status: string; err?: string | null }>(null);
   // A half-filled form asks before you leave; once publishing starts, leaving is fine
   useUnsavedGuard(!publishing && (!!name.trim() || !!folder || !!place.trim()));
@@ -60,29 +76,57 @@ export function NewAlbumForm({ driveMode, categories, palettes, clients }: { dri
 
   useEffect(() => () => clearInterval(poll.current), []);
 
+  const lastPick = useRef(0);
   const pickFolder = async (id: string, path: string[]) => {
+    const pick = ++lastPick.current;
     setFolder(id);
     setFolderPath(path);
     setFolderErr('');
     setScan(null);
     setCover(null);
     setScanning(true);
-    const r = await scanFolder(id);
+    const r = await scanFolder(id).catch(() => ({ ok: false as const, error: 'Drive didn’t answer. Try again.' }));
+    // another folder was chosen while this one was being counted
+    if (pick !== lastPick.current) return;
     setScanning(false);
-    if (!r.ok) return setFolderErr(r.error);
+    if (!r.ok) {
+      setFolder(null);
+      return setFolderErr(r.error);
+    }
     setScan(r);
+    if (r.photoCount) {
+      const said = readFolderName(path.at(-1) ?? '', categories);
+      const fill = { name: setName, eventDate: setEventDate, eventType: setEventType };
+      const values = { name: said.name, eventDate: said.date, eventType: said.eventType };
+      const did = (Object.keys(fill) as Guess[]).filter((k) => values[k] && !touched.current.has(k));
+      // what an earlier folder filled in goes with it
+      const blank = { name: '', eventDate: today(), eventType: 'wedding' };
+      for (const k of Object.keys(fill) as Guess[]) if (!touched.current.has(k)) fill[k](values[k] || blank[k]);
+      setGuessed(did);
+    }
     setCover(r.candidates[0]?.id ?? null);
   };
 
   const guestReady = !guestOn || (guestOk && guest !== code);
-  const checks: [boolean, string, string][] = [
-    [!!name.trim(), 'Names', 'client'],
-    [!!scan?.photoCount, 'Drive folder', 'folder'],
-    [!!cover, 'Cover photo', 'cover'],
-    [codeOk, 'Access code', 'access'],
-    ...(guestOn ? ([[guestReady, 'Guest code', 'access']] as [boolean, string, string][]) : []),
-  ];
-  const ready = checks.every((c) => c[0]);
+  const done: Record<Step, boolean> = { folder: !!scan?.photoCount, client: !!name.trim(), cover: !!cover, look: true, access: codeOk && guestReady };
+  const missing = [
+    !done.folder && { at: 'folder' as Step, name: 'the folder' },
+    !done.client && { at: 'client' as Step, name: 'the names' },
+    done.folder && !done.cover && { at: 'cover' as Step, name: 'the cover' },
+    !codeOk && { at: 'access' as Step, name: 'the access code' },
+    !guestReady && { at: 'access' as Step, name: 'the guest code' },
+  ].filter((x) => !!x);
+  const ready = !missing.length;
+  const at = STEPS.findIndex((x) => x.id === step);
+  const go = (to: Step) => {
+    setStep(to);
+    // the next step starts at its top, never halfway down
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' });
+  };
+  const by = (k: Guess) => {
+    touched.current.add(k);
+    setGuessed((l) => l.filter((x) => x !== k));
+  };
 
   const publish = async () => {
     if (!ready || !folder) return;
@@ -134,132 +178,140 @@ export function NewAlbumForm({ driveMode, categories, palettes, clients }: { dri
   if (chosen && !few.includes(chosen)) few.splice(few.length - 1, 1, chosen);
 
   return (
-    <div className="cols steps">
-      <form className="cards" onSubmit={(e) => e.preventDefault()} autoComplete="off" noValidate>
-        <Card n={1} id="client" title="Client and event" hint="The client reads this when the gallery opens and in the email.">
-          <Fields>
-            <Text wide id="nm" label="Names" placeholder="Sofía & Andrés" maxLength={60} value={name} onChange={setName} />
-            <CategorySelect id="ev" value={eventType} categories={categories} onChange={setEventType} />
-            <Text id="dt" label="Date" type="date" value={eventDate} onChange={setEventDate} />
-            <Text id="pl" label="Place" placeholder="Suchitoto, El Salvador" maxLength={80} value={place} onChange={setPlace} />
-            <Text id="cem" label="Client’s email, optional" type="email" list="cknown" placeholder="ana@gmail.com" maxLength={160} hint="Nothing is sent now." value={email} onChange={setEmail} />
-          </Fields>
-          <datalist id="cknown">
-            {[...new Map(clients.filter((c) => c.email).map((c) => [c.email, c])).values()].map((c) => (
-              <option key={c.email} value={c.email}>
-                {c.name}
-              </option>
-            ))}
-          </datalist>
-        </Card>
+    <div className="cols wizard" ref={top}>
+      <nav className="wsteps" aria-label="Steps">
+        {STEPS.map((x, i) => (
+          <button key={x.id} type="button" aria-current={x.id === step ? 'step' : undefined} className={done[x.id] && (x.id !== 'look' || at > 3) ? 'ok' : ''} onClick={() => go(x.id)}>
+            <i>{i + 1}</i>
+            {x.name}
+          </button>
+        ))}
+      </nav>
+      <form className="cards" key={step} onSubmit={(e) => e.preventDefault()} autoComplete="off" noValidate>
+        {step === 'folder' && (
+          <Card title="Photos" hint="Open the client’s folder and use it. Its subfolders become chapters, in the order of their names.">
+            {folder && (
+              <div className="picked">
+                <b>{folderPath.slice(1).join(' / ')}</b>
+                <small>{scanning ? 'Counting photos…' : scan ? `${scan.photoCount} photos, ${scan.chapters.length} chapter${scan.chapters.length === 1 ? '' : 's'}, ${gb(scan.totalBytes)}` : ''}</small>
+                {scan && !scan.photoCount && <span className="fhint bad">No photos in this folder or its first level of subfolders. Open the folder of the event itself and use that one.</span>}
+                {scan && scan.chapters.length > 0 && (
+                  <div className="chaps">
+                    {scan.chapters.map((c) => (
+                      <span key={c.name}>
+                        {c.name}
+                        <em>{c.count}</em>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+            <Wrong>{folderErr}</Wrong>
+            <FolderBrowser selected={scan && !scan.photoCount ? null : folder} onPick={pickFolder} />
+            {driveMode === 'mock' && <p className="small">Development: reading the sample folders on disk.</p>}
+          </Card>
+        )}
 
-        <Card n={2} id="folder" title="Photos" hint="Open the client’s folder in Drive and use it. Its subfolders become chapters; start their names with a number, “01 Preparativos”, to set the order.">
-          <FolderBrowser selected={folder} onPick={pickFolder} />
-          <Wrong>{folderErr}</Wrong>
-          {folder && (
-            <div className="picked">
-              <span className="lbl">Folder of this album</span>
-              <b>{folderPath.slice(1).join(' / ')}</b>
-              <small>{scanning ? 'Counting photos…' : scan ? `${scan.photoCount} photos, ${scan.chapters.length} chapters, ${gb(scan.totalBytes)}` : ''}</small>
-              {scan && !scan.photoCount && <span className="fhint bad">No photos in this folder or its first level of subfolders. Open the folder of the event itself and use that one.</span>}
-            </div>
-          )}
-          {scan && scan.chapters.length > 0 && (
-            <div className="chaps">
-              <span className="lbl">Chapters</span>
-              {scan.chapters.map((c) => (
-                <span key={c.name}>
+        {step === 'client' && (
+          <Card title="Client and event" hint={guessed.length ? `Filled in from the folder: ${guessed.map((g) => SAID[g]).join(', ')}. Change anything that isn’t right.` : 'The client reads this in the gallery and in the email.'}>
+            <Fields>
+              <Text size="full" id="nm" label="Names" eg="Sofía & Andrés" maxLength={60} value={name} onChange={(v) => (by('name'), setName(v))} />
+              <CategorySelect id="ev" value={eventType} categories={categories} onChange={(v) => (by('eventType'), setEventType(v))} />
+              <Text id="dt" label="Date" type="date" value={eventDate} onChange={(v) => (by('eventDate'), setEventDate(v))} />
+              <Text id="pl" label="Place" tag="optional" eg="Suchitoto, El Salvador" list="places" maxLength={80} value={place} onChange={setPlace} />
+              <Text id="cem" label="Client’s email" tag="optional" type="email" list="cknown" eg="ana@gmail.com" maxLength={160} hint="Nothing is sent now." value={email} onChange={setEmail} />
+              <Choice size="l" label="Language of the emails" options={LANGS} value={emailLang} onChange={setEmailLang} />
+            </Fields>
+            <datalist id="places">
+              {places.map((p) => (
+                <option key={p} value={p} />
+              ))}
+            </datalist>
+            <datalist id="cknown">
+              {[...new Map(clients.filter((c) => c.email).map((c) => [c.email, c])).values()].map((c) => (
+                <option key={c.email} value={c.email}>
                   {c.name}
-                  <em>{c.count}</em>
-                </span>
+                </option>
               ))}
-            </div>
-          )}
-          {driveMode === 'mock' && <p className="small">Development: reading the sample folders on disk.</p>}
-        </Card>
+            </datalist>
+          </Card>
+        )}
 
-        <Card
-          n={3}
-          id="cover"
-          title="Cover"
-          hint="The photo that develops out of black when the client opens the gallery."
-          aside={
-            candidates.length > FEW && (
-              <button type="button" className="pill" onClick={() => setChoosing(true)}>
-                See all {candidates.length}
-              </button>
-            )
-          }
-        >
-          {few.length ? (
-            <div className="shots">
-              {few.map((c) => (
-                <div key={c.id} className="cell">
-                  <button type="button" className="shot" aria-pressed={cover === c.id} aria-label={`Use ${c.name} as cover`} title={c.name} onClick={() => setCover(c.id)}>
-                    <img src={thumb(c.id)} alt="" loading="lazy" />
-                    {cover === c.id && <em>Cover</em>}
-                  </button>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="small">{scanning ? 'Reading the folder…' : 'Choose the folder first.'}</p>
-          )}
-        </Card>
+        {step === 'cover' && (
+          <Card
+            title="Cover"
+            hint="It develops out of black when the client opens the gallery."
+            aside={
+              candidates.length > FEW && (
+                <button type="button" className="pill" onClick={() => setChoosing(true)}>
+                  See all {candidates.length}
+                </button>
+              )
+            }
+          >
+            {few.length ? <Sheet photos={few.map((c) => ({ ...c, thumb: thumb(c.id) }))} chosen={cover ? [cover] : []} onPick={setCover} /> : <p className="small">{scanning ? 'Reading the folder…' : 'Choose the folder first, in Photos.'}</p>}
+          </Card>
+        )}
 
-        <Card n={4} id="look" title="Look" hint="How the client’s gallery is dressed. You can change all of it after publishing.">
-          <LookPicker value={look} onChange={setLook} name={name} photo={cover ? thumb(cover) : undefined} saved={palettes} toast={toast} bare />
-        </Card>
+        {step === 'look' && (
+          <Card title="Look" hint="How the client’s gallery is dressed. You can change it after publishing.">
+            <LookPicker value={look} onChange={setLook} name={name} photo={cover ? thumb(cover) : undefined} saved={palettes} toast={toast} bare />
+          </Card>
+        )}
 
-        <Card n={5} id="access" title="Access and delivery">
-          <Fields>
-            <CodeField
-              id="ncode"
-              label="Access code"
-              placeholder="SOFI22"
-              idle="6 letters or numbers that no other album has."
-              value={code}
-              onChange={(v, s) => {
-                setCode(v);
-                setCodeOk(s.ok);
-              }}
-            />
-            {guestOn && (
+        {step === 'access' && (
+          <Card title="Access and delivery">
+            <Fields>
               <CodeField
-                id="gcode"
-                label="Guest code"
-                placeholder="FAMI22"
-                idle="Guests see and heart photos, but don’t download."
-                bad={guest && guest === code ? 'Use a different code from the client’s.' : undefined}
-                value={guest}
-                onChange={(v, s: CodeStatus) => {
-                  setGuest(v);
-                  setGuestOk(s.ok);
+                id="ncode"
+                size="l"
+                label="Access code"
+                placeholder="SOFI22"
+                idle="6 letters or numbers that no other album has."
+                from={name}
+                value={code}
+                onChange={(v, s) => {
+                  setCode(v);
+                  setCodeOk(s.ok);
                 }}
               />
-            )}
-          </Fields>
-          <Fields>
-            <Choice
-              label="Days it stays open"
-              hint={`Until ${fmt(expires)}, if you publish today.`}
-              options={[
-                { id: 30, name: '30' },
-                { id: 60, name: '60' },
-                { id: 90, name: '90' },
-                { id: 180, name: '180' },
-              ]}
-              value={days}
-              onChange={setDays}
-            />
-            <Choice label="Language of the emails" options={LANGS} value={emailLang} onChange={setEmailLang} />
-          </Fields>
-          <div>
-            <Switch label="Guest code" hint="A second code, only to look, for family and friends." on={guestOn} set={setGuestOn} />
-            <Switch label="Download all" hint="The whole gallery as ZIP files of about 2 GB." on={allowZip} set={setAllowZip} />
-            <Switch label="Reminder email" hint="Goes on its own 7 days before the gallery closes, if you sent it by email." on={reminder} set={setReminder} />
-          </div>
-        </Card>
+              {guestOn && (
+                <CodeField
+                  id="gcode"
+                  size="l"
+                  label="Guest code"
+                  placeholder="FAMI22"
+                  idle="Guests see and heart photos, but don’t download."
+                  from={name}
+                  bad={guest && guest === code ? 'Use a different code from the client’s.' : undefined}
+                  value={guest}
+                  onChange={(v, s: CodeStatus) => {
+                    setGuest(v);
+                    setGuestOk(s.ok);
+                  }}
+                />
+              )}
+              <Choice
+                size="full"
+                label="Days it stays open"
+                hint={`Until ${fmt(expires)}, if you publish today.`}
+                options={[
+                  { id: 30, name: '30' },
+                  { id: 60, name: '60' },
+                  { id: 90, name: '90' },
+                  { id: 180, name: '180' },
+                ]}
+                value={days}
+                onChange={setDays}
+              />
+              <Switch size="m" label="Guest code" hint="A second code, only to look." on={guestOn} set={setGuestOn} />
+              <Switch size="m" label="Download all" hint="The gallery as ZIP files." on={allowZip} set={setAllowZip} />
+              <Switch size="m" label="Reminder email" hint="7 days before it closes, if you sent it by email." on={reminder} set={setReminder} />
+            </Fields>
+          </Card>
+        )}
+        <Wrong>{error}</Wrong>
       </form>
 
       <aside className="side">
@@ -271,25 +323,46 @@ export function NewAlbumForm({ driveMode, categories, palettes, clients }: { dri
           icon={<GalleryIcon icon={look.icon} palette={look.palette} />}
           line={[place.trim() || 'Place', scan ? `${scan.photoCount} photographs` : 'its photographs'].join('. ')}
         />
-        <ul className="check">
-          {checks.map(([v, l, at]) => (
-            <li key={l} className={v ? 'ok' : ''}>
-              <a href={`#${at}`}>
-                {l}
-                <span>{v ? 'Ready' : 'Missing'}</span>
-              </a>
-            </li>
-          ))}
-        </ul>
-        <Wrong>{error}</Wrong>
-        <button className="pill solid" disabled={!ready || !!publishing} onClick={publish}>
-          Publish album
-        </button>
       </aside>
+
+      <div className="savebar on wbar">
+        <button type="button" className="pill quiet" disabled={at === 0} onClick={() => go(STEPS[at - 1].id)}>
+          Back
+        </button>
+        <span className="need">
+          {ready ? (
+            'Everything is ready'
+          ) : (
+            <>
+              Missing{' '}
+              {missing.map((m, i) => (
+                <span key={m.name}>
+                  {i > 0 && ', '}
+                  <button type="button" className="linkish" onClick={() => go(m.at)}>
+                    {m.name}
+                  </button>
+                </span>
+              ))}
+            </>
+          )}
+        </span>
+        <div className="acts">
+          {at < STEPS.length - 1 && (
+            <button type="button" className={ready ? 'pill' : 'pill solid'} onClick={() => go(STEPS[at + 1].id)}>
+              Next
+            </button>
+          )}
+          {(ready || at === STEPS.length - 1) && (
+            <button type="button" className="pill solid" disabled={!ready || !!publishing} onClick={publish}>
+              Publish album
+            </button>
+          )}
+        </div>
+      </div>
 
       {publishing && (
         <div className="overlay" role="dialog" aria-modal="true" aria-label="Publishing album">
-          <div className="sheet">
+          <div className={`sheet${publishing.status === 'live' ? ' won' : ''}`}>
             {publishing.status === 'processing' || !publishing.id ? (
               <>
                 <h3>Publishing</h3>

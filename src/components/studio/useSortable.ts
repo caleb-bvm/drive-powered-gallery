@@ -23,15 +23,20 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
   const ghostRef = useRef<HTMLDivElement>(null);
   const live = useRef({ onMove, onTap });
   live.current = { onMove, onTap };
-  const drag = useRef<{ id: string; pointer: number; x: number; y: number; touch: boolean; active: boolean; timer?: ReturnType<typeof setTimeout>; raf?: number } | null>(null);
+  const drag = useRef<{ id: string; pointer: number; x: number; y: number; touch: boolean; active: boolean; /** the last photo it passed over, where and when */ last?: { over: string; x: number; y: number; at: number }; timer?: ReturnType<typeof setTimeout>; raf?: number } | null>(null);
 
-  const place = (x: number, y: number) => {
+  const place = (x: number, y: number, drop = false) => {
     const d = drag.current;
     if (!d?.active) return;
     if (ghostRef.current) ghostRef.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`;
     const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-oid]');
     const over = hit && gridRef.current?.contains(hit) ? hit.dataset.oid : undefined;
-    if (over && over !== d.id) live.current.onMove(d.id, over);
+    if (!over || over === d.id) return;
+    // photos have different widths: after a change the same one may still be under the finger
+    const now = performance.now();
+    if (d.last && ((!drop && now - d.last.at < 170) || ((drop || d.last.over === over) && Math.hypot(x - d.last.x, y - d.last.y) < 16))) return;
+    d.last = { over, x, y, at: now };
+    live.current.onMove(d.id, over);
   };
   const autoScroll = () => {
     const d = drag.current;
@@ -43,8 +48,8 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
     const v = d.y < top + edge ? -(top + edge - d.y) / 4 : d.y > bottom - edge ? (d.y - (bottom - edge)) / 4 : 0;
     if (v) {
       (box ?? window).scrollBy(0, v);
-      place(d.x, d.y);
     }
+    place(d.x, d.y);
     d.raf = requestAnimationFrame(autoScroll);
   };
   const begin = () => {
@@ -110,6 +115,8 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
     onPointerUp: () => {
       const d = drag.current;
       const tap = !!d && !d.active;
+      // dropped before the last change settled: it still goes where it was let go
+      if (d?.active) place(d.x, d.y, true);
       end();
       if (tap) live.current.onTap(id);
     },

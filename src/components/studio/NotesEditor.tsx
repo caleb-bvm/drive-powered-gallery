@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { removeNote, storeNote } from '@/app/studio/sales-actions';
 import type { ValueNote } from '@/lib/sales-types';
-import { Both, Card, Confirm, Dialog, Wrong } from './form';
+import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
 import { useToast } from './Toast';
 
 type Draft = { id?: string; titleEs: string; titleEn: string; textEs: string; textEn: string };
@@ -101,8 +101,10 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
             </>
           }
         >
-          <Both label="Title" maxLength={80} placeholder="Sin costo de traslado." v={{ es: editing.titleEs, en: editing.titleEn }} on={(v) => setEditing({ ...editing, titleEs: v.es, titleEn: v.en })} />
-          <Both label="Text" area maxLength={500} v={{ es: editing.textEs, en: editing.textEn }} on={(v) => setEditing({ ...editing, textEs: v.es, textEn: v.en })} />
+          <Fields>
+            <Both label="Title" maxLength={80} eg="Sin costo de traslado." v={{ es: editing.titleEs, en: editing.titleEn }} on={(v) => setEditing({ ...editing, titleEs: v.es, titleEn: v.en })} />
+            <Both label="Text" area maxLength={500} eg="El precio ya incluye llegar hasta tu evento." v={{ es: editing.textEs, en: editing.textEn }} on={(v) => setEditing({ ...editing, textEs: v.es, textEn: v.en })} />
+          </Fields>
           <Wrong>{error}</Wrong>
         </Dialog>
       )}

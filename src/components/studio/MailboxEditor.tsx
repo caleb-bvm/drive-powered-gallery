@@ -6,7 +6,7 @@ import { connectMail, disconnectMail, previewMail, testMail } from '@/app/studio
 import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
-import { Card, Confirm, LANGS, Seg, Text, Wrong } from './form';
+import { Card, Confirm, Fields, LANGS, Seg, Text, Wrong } from './form';
 import { useToast } from './Toast';
 
 type Status = { address: string; source: 'studio' | 'settings' | null; lost: boolean };
@@ -61,18 +61,21 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
                 connect();
               }}
             >
-              <Text id="mbaddr" label="Gmail address" type="email" autoComplete="off" maxLength={160} value={address} onChange={setAddress} placeholder="name@gmail.com" />
+              <Fields>
+              <Text size="full" id="mbaddr" label="Gmail address" type="email" autoComplete="off" maxLength={160} value={address} onChange={setAddress} eg="name@gmail.com" />
               <Text
                 id="mbpass"
+                size="full"
                 label="App password"
                 type="password"
                 autoComplete="new-password"
                 spellCheck={false}
                 maxLength={80}
-                hint="16 letters that Google gives you, with or without the spaces. It is kept encrypted and never shown again."
+                hint="The 16 letters Google gives you. Kept encrypted, never shown again."
                 value={password}
                 onChange={setPassword}
               />
+              </Fields>
               <Wrong>{error}</Wrong>
               <div className="acts">
                 <button type="submit" className="pill solid" disabled={pending || !address.trim() || !password}>

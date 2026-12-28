@@ -85,6 +85,7 @@ export function SaveBar({
   note = 'Unsaved changes',
   canSave = true,
   error,
+  extra,
 }: {
   dirty: boolean;
   pending?: boolean;
@@ -95,13 +96,15 @@ export function SaveBar({
   canSave?: boolean;
   /** Shown in the bar too, so a failed save is seen where you pressed Save. */
   error?: string;
+  /** Another button, before the one that saves. */
+  extra?: React.ReactNode;
 }) {
   useUnsavedGuard(dirty, canSave && !pending ? onSave : undefined);
   return (
     <div className={`savebar gut${dirty ? ' on' : ''}`} role="region" aria-label="Unsaved changes">
       <span>
         {note}
-        <small>Ctrl+S saves</small>
+        <small>Ctrl+S</small>
       </span>
       {error && (
         <p className="err">
@@ -114,6 +117,7 @@ export function SaveBar({
             Discard
           </button>
         )}
+        {extra}
         <button className="pill solid" disabled={pending || !canSave} onClick={onSave}>
           {pending ? 'Saving…' : label}
         </button>

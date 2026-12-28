@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { previewMail, sendToClient, testMail } from '@/app/studio/mail-actions';
-import { Area, Seg, Text, Wrong } from './form';
+import { Area, Fields, Seg, Text, Wrong } from './form';
 import { isEmail } from '@/lib/email/frame';
 import type { KnownClient, MailRef } from '@/lib/mail-types';
 
@@ -102,7 +102,8 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
         }}
       >
         <h2>{{ quote: 'Send the quote', delivery: 'Send the gallery', reminder: 'Send the reminder' }[target.kind]}</h2>
-        <Text id="mto" label="Client’s email" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={setTo} placeholder="ana@gmail.com" autoFocus={!initialTo} />
+        <Fields>
+        <Text size="full" id="mto" label="Client’s email" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={setTo} eg="ana@gmail.com" autoFocus={!initialTo} />
         {known.length > 0 && (
           <datalist id="mknown">
             {[...new Map(known.map((c) => [c.email, c])).values()].map((c) => (
@@ -112,7 +113,8 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
             ))}
           </datalist>
         )}
-        {target.kind === 'delivery' && <Area label="A note from you, optional" maxLength={1200} value={note} onChange={setNote} />}
+        {target.kind === 'delivery' && <Area label="A note from you" tag="optional" eg="Gracias por dejarme acompañarles ese día." maxLength={1200} value={note} onChange={setNote} />}
+        </Fields>
         {mail && (
           <dl className="mailhead">
             <div>

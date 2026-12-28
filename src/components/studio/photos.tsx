@@ -1,16 +1,54 @@
 'use client';
 
-/* Photos in the Studio's forms: added, put in order, framed and chosen. They are always seen whole, like the frames of a contact sheet. */
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+/* Photos in the Studio's forms: added, put in order, framed and chosen. They are seen whole and in rows that fill the width, like prints laid on a table. */
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Focus, Img } from '@/lib/content-types';
-import { heroFrames, type Shape } from '@/lib/hero-frames';
+import { FRAME, heroFrames, type Shape } from '@/lib/hero-frames';
 import { ratioOf } from '@/lib/photo-rows';
 import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
-import { IconClose, IconLeft, IconRight } from '@/components/icons';
-import { Dialog, Plus, Seg } from './form';
+import { IconClose, IconLarge, IconLeft, IconRight, IconSmall } from '@/components/icons';
+import { Dialog, Plus, Seg, Tick } from './form';
 import { useSortable } from './useSortable';
 
 export const small = (img: Img, width = 640) => (isMediaSrc(img.src) ? mediaUrl(img.src, width) : img.src);
+
+/* ---- a photo in its row ------------------------------------------------------ */
+
+/**
+ * The place of one photo in a row: as wide as its shape asks for. When its
+ * shape isn't known it is read from the photo itself as it arrives.
+ */
+export function Cell({ ratio, className = '', children }: { ratio?: number; className?: string; children: ReactNode }) {
+  const [read, setRead] = useState<number>();
+  const box = useRef<HTMLDivElement>(null);
+  const take = (el: HTMLImageElement | null | undefined) => el?.naturalWidth && setRead(el.naturalWidth / el.naturalHeight);
+  useEffect(() => {
+    // one that was already in the cache doesn't tell that it has loaded
+    if (!ratio) take(box.current?.querySelector('img'));
+  }, [ratio]);
+  return (
+    <div ref={box} className={`cell ${className}`} style={{ '--r': Math.min(3, Math.max(0.5, ratio ?? read ?? 1.5)) } as CSSProperties} onLoadCapture={ratio ? undefined : (e) => take(e.target as HTMLImageElement)}>
+      {children}
+    </div>
+  );
+}
+
+/** Each photo slides to its new place when the order changes. */
+function useSlide(box: React.RefObject<HTMLElement | null>, order: string) {
+  const was = useRef(new Map<string, [number, number]>());
+  useLayoutEffect(() => {
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const now = new Map<string, [number, number]>();
+    box.current?.querySelectorAll<HTMLElement>('[data-oid]').forEach((el) => {
+      const cell = el.parentElement!;
+      const at: [number, number] = [cell.offsetLeft, cell.offsetTop];
+      const from = was.current.get(el.dataset.oid!);
+      now.set(el.dataset.oid!, at);
+      if (!still && from && (from[0] !== at[0] || from[1] !== at[1])) cell.animate([{ transform: `translate(${from[0] - at[0]}px, ${from[1] - at[1]}px)` }, { transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' });
+    });
+    was.current = now;
+  }, [box, order]);
+}
 
 /* ---- adding ---------------------------------------------------------------- */
 
@@ -63,6 +101,7 @@ export function AddPhotos({ label, busy, multiple = true, onFiles, className = '
 export interface Shot {
   id: string;
   src: string;
+  ratio?: number;
   name: string;
   /** Said over the photo. */
   badge?: string;
@@ -82,6 +121,7 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, label, disabled
   };
   const tap = (id: string) => (onOpen ? onOpen(at(id)) : setPicked((p) => (p === id ? null : id)));
   const { dragId, gridRef, ghostRef, tile } = useSortable({ disabled, onTap: tap, onMove: (id, over) => (setPicked(onOpen ? null : id), go(id, at(over))) });
+  useSlide(gridRef, shots.map((s) => s.id).join('\n'));
   const n = picked ? at(picked) : -1;
   const now = shots[n];
   const ghost = dragId ? shots[at(dragId)] : null;
@@ -107,7 +147,7 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, label, disabled
                 <b>{now.name}</b>, {n + 1} of {shots.length}
               </>
             ) : (
-              `${shots.length} photo${shots.length === 1 ? '' : 's'}. Press one to move it with buttons.`
+              `${shots.length} photo${shots.length === 1 ? '' : 's'}. Drag, or press one to move it with buttons.`
             )}
           </span>
           {now && (
@@ -134,9 +174,9 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, label, disabled
           )}
         </div>
       )}
-      <div className={`shots${dragId ? ' dragging' : ''}`} ref={gridRef} role={onOpen ? 'group' : 'listbox'} aria-label={label}>
+      <div className={`shots${captions ? ' named' : ''}${dragId ? ' dragging' : ''}`} ref={gridRef} role={onOpen ? 'group' : 'listbox'} aria-label={label}>
         {shots.map((s, i) => (
-          <div key={s.id} className="cell">
+          <Cell key={s.id} ratio={s.ratio}>
             <div className="shot" role={onOpen ? 'button' : 'option'} tabIndex={0} aria-selected={onOpen ? undefined : picked === s.id} aria-label={`${i + 1}. ${s.name}`} {...tile(s.id)} onKeyDown={(e) => onKey(e, s.id, i)}>
               <img src={s.src} alt="" loading="lazy" draggable={false} />
               <i>{i + 1}</i>
@@ -148,9 +188,9 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, label, disabled
                 {s.note && <small>{s.note}</small>}
               </span>
             )}
-          </div>
+          </Cell>
         ))}
-        {add && <div className="cell">{add}</div>}
+        {add && <Cell ratio={1}>{add}</Cell>}
       </div>
       {ghost && (
         <div className="oghost" ref={ghostRef} aria-hidden="true">
@@ -163,44 +203,104 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, label, disabled
 
 /* ---- framing ------------------------------------------------------------------- */
 
-/** The whole photo with the point that must stay in view. Press or drag to move it; the arrows move it too. */
-export function FocusStage({ img, onFocus, busy }: { img: Img; onFocus: (f: Focus) => void; busy?: boolean }) {
+export interface CropFrame {
+  id: string;
+  /** Where the site cuts it like this. */
+  name: string;
+  /** Width by height of the hole it fills. */
+  ratio: number;
+  /** The result, when it is more than the photo alone. */
+  look?: ReactNode;
+}
+
+/** The part of a photo that a frame lets through, from 0 to 1, and which way it can move. */
+function windowOf(img: Img, frame: number) {
   const f = img.focus ?? { x: 50, y: img.h > img.w ? 30 : 50 };
+  const r = ratioOf(img);
+  const w = Math.min(1, frame / r);
+  const h = Math.min(1, r / frame);
+  return { f, w, h, left: (f.x / 100) * (1 - w), top: (f.y / 100) * (1 - h), axis: w < 0.99 ? ('x' as const) : h < 0.99 ? ('y' as const) : null };
+}
+
+/**
+ * The whole photo with the piece the site shows lit, and the rest in the dark.
+ * Drag the lit piece, with the mouse or a finger, or move it with the arrows.
+ * Each place that cuts it differently has its own window and shows its result.
+ */
+export function CropStage({ img, frames, onFocus, busy }: { img: Img; frames: CropFrame[]; onFocus: (f: Focus) => void; busy?: boolean }) {
+  const [id, setId] = useState(frames[0].id);
+  const frame = frames.find((x) => x.id === id) ?? frames[0];
+  const { f, w, h, left, top, axis } = windowOf(img, frame.ratio);
+  const stage = useRef<HTMLDivElement>(null);
+  const grab = useRef<number | null>(null);
+  const [held, setHeld] = useState(false);
   const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
-  const at = (e: React.PointerEvent<HTMLElement>) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    onFocus({ x: clamp(((e.clientX - r.left) / r.width) * 100), y: clamp(((e.clientY - r.top) / r.height) * 100) });
+  const size = axis === 'x' ? w : h;
+  const put = (start: number) => axis && onFocus({ ...f, [axis]: clamp((start / (1 - size)) * 100) });
+  const along = (e: React.PointerEvent) => {
+    const r = stage.current!.getBoundingClientRect();
+    return axis === 'x' ? (e.clientX - r.left) / r.width : (e.clientY - r.top) / r.height;
   };
+  const drop = () => ((grab.current = null), setHeld(false));
   return (
-    <div
-      className="stage"
-      style={{ '--r': ratioOf(img) } as CSSProperties}
-      role="slider"
-      tabIndex={0}
-      aria-label="What stays in view. Move it with the arrow keys"
-      aria-valuenow={f.x}
-      aria-valuetext={`${f.x}% from the left, ${f.y}% from the top`}
-      onPointerDown={(e) => {
-        if (e.button !== 0) return;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        at(e);
-      }}
-      onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && at(e)}
-      onKeyDown={(e) => {
-        const step = { ArrowLeft: [-2, 0], ArrowRight: [2, 0], ArrowUp: [0, -2], ArrowDown: [0, 2] }[e.key];
-        if (!step) return;
-        e.preventDefault();
-        onFocus({ x: clamp(f.x + step[0]), y: clamp(f.y + step[1]) });
-      }}
-    >
-      <img src={small(img, 1280)} alt="" draggable={false} style={busy ? { opacity: 0.3 } : undefined} />
-      <span className="dot" style={{ left: `${f.x}%`, top: `${f.y}%` }} />
+    <div className="crop">
+      <div
+        ref={stage}
+        className={`stage${held ? ' held' : ''}`}
+        data-axis={axis ?? 'none'}
+        style={{ '--r': ratioOf(img) } as CSSProperties}
+        role="slider"
+        tabIndex={0}
+        aria-label={`What shows: ${frame.name}. Move it with the arrow keys`}
+        aria-orientation={axis === 'y' ? 'vertical' : 'horizontal'}
+        aria-valuenow={axis === 'y' ? f.y : f.x}
+        onPointerDown={(e) => {
+          if (e.button !== 0 || !axis || busy) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          const at = along(e);
+          const start = axis === 'x' ? left : top;
+          // outside the lit piece, it comes to the finger
+          const inside = at >= start && at <= start + size;
+          grab.current = inside ? at - start : size / 2;
+          setHeld(true);
+          if (!inside) put(at - size / 2);
+        }}
+        onPointerMove={(e) => grab.current !== null && put(along(e) - grab.current)}
+        onPointerUp={drop}
+        onPointerCancel={drop}
+        onKeyDown={(e) => {
+          const step = { ArrowLeft: -2, ArrowUp: -2, ArrowRight: 2, ArrowDown: 2 }[e.key];
+          if (!step || !axis) return;
+          e.preventDefault();
+          onFocus({ ...f, [axis]: clamp(f[axis] + step) });
+        }}
+      >
+        <img src={small(img, 1280)} alt="" draggable={false} style={busy ? { opacity: 0.3 } : undefined} />
+        <span className="lit" style={{ left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}>
+          {axis && <i />}
+        </span>
+      </div>
+      <div className="cuts" role="group" aria-label="Where it is cut">
+        {frames.map((x) => (
+          <button key={x.id} type="button" className="cutpick" aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
+            <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
+            {x.name}
+          </button>
+        ))}
+      </div>
+      <p className="small">{axis === 'x' ? 'Drag the bright frame sideways to choose what shows.' : axis === 'y' ? 'Drag the bright frame up or down to choose what shows.' : 'Nothing is cut here: the photo shows whole.'}</p>
     </div>
   );
 }
 
 /** A photo filling a frame, cut just as the site cuts it. */
 export const Cut = ({ img, ratio }: { img: Img; ratio?: number }) => <img className="cut" src={small(img)} alt="" style={{ objectPosition: focusPosition(img), aspectRatio: ratio }} />;
+
+/** The hole a slide fills on the opening screen: all of it, or its part when it shares it. */
+export function heroHole(photos: Img[], at: number, shape: Shape) {
+  const part = heroFrames(photos.map(ratioOf), shape).flat().find((p) => p.item === at)?.part ?? 1;
+  return shape === 'wide' ? FRAME.wide * part : FRAME.tall / part;
+}
 
 /** One moment of the opening slideshow: the photo alone, or with the ones that share the screen with it. */
 export function HeroScreen({ photos, at, shape, children }: { photos: Img[]; at: number; shape: Shape; children?: ReactNode }) {
@@ -229,6 +329,52 @@ export interface Candidate {
   name: string;
   thumb: string;
   chapter: string;
+  ratio?: number;
+}
+
+/** Photos to choose from, in rows. The mark says it is chosen, with its number when there are several. */
+export function Sheet({ photos, chosen, onPick, onUse, numbered, big }: { photos: Omit<Candidate, 'chapter'>[]; chosen: string[]; onPick: (id: string) => void; /** pressed twice */ onUse?: (id: string) => void; numbered?: boolean; big?: boolean }) {
+  const [shown, end] = useMore(photos.length);
+  return (
+    <>
+      <div className={`shots pickable${big ? ' big' : ''}`}>
+        {photos.slice(0, shown).map((p) => {
+          const n = chosen.indexOf(p.id);
+          return (
+            <Cell key={p.id} ratio={p.ratio}>
+              <button type="button" className="shot" aria-pressed={n >= 0} aria-label={p.name} title={p.name} onClick={() => onPick(p.id)} onDoubleClick={onUse && (() => onUse(p.id))}>
+                <img src={p.thumb} alt="" loading="lazy" />
+                {n >= 0 && <i>{numbered ? n + 1 : <Tick />}</i>}
+              </button>
+            </Cell>
+          );
+        })}
+      </div>
+      <div ref={end} />
+    </>
+  );
+}
+
+/** Small photos to see many, or large ones to compare. It is remembered on this device. */
+export function useBig() {
+  const [big, setBig] = useState(false);
+  useEffect(() => {
+    try {
+      setBig(localStorage.getItem('studio.bigPhotos') === '1');
+    } catch {}
+  }, []);
+  const set = (v: boolean) => {
+    setBig(v);
+    try {
+      localStorage.setItem('studio.bigPhotos', v ? '1' : '0');
+    } catch {}
+  };
+  const button = (
+    <button type="button" className="ib" aria-label={big ? 'Smaller photos' : 'Larger photos'} title={big ? 'Smaller photos' : 'Larger photos'} onClick={() => set(!big)}>
+      {big ? <IconSmall /> : <IconLarge />}
+    </button>
+  );
+  return [big, button] as const;
 }
 
 /** How many of a long list are drawn: more as its end, marked with the ref, comes near. */
@@ -246,6 +392,26 @@ export function useMore(total: number, start: unknown = '') {
   return [shown, end] as const;
 }
 
+/** What is chosen so far, at the foot of the window. With `onDrop`, pressing one takes it out. */
+export const Tray = ({ photos, onDrop }: { photos: { id: string; name: string; thumb: string }[]; onDrop?: (id: string) => void }) => (
+  <div className="tray" aria-live="polite">
+    {!photos.length && <span className="small">Nothing chosen yet</span>}
+    {photos.map((p) =>
+      onDrop ? (
+        <button key={p.id} type="button" title={`Take out ${p.name}`} aria-label={`Take out ${p.name}`} onClick={() => onDrop(p.id)}>
+          <img src={p.thumb} alt="" />
+          <IconClose />
+        </button>
+      ) : (
+        <span key={p.id} className="small">
+          <img src={p.thumb} alt="" />
+          {p.name}
+        </span>
+      ),
+    )}
+  </div>
+);
+
 /** Every photo of an album, by chapter, to choose one. */
 export function PhotoChooser({ title, photos, value, onPick, onClose }: { title: string; photos: Candidate[]; value: string | null; onPick: (id: string) => void; onClose: () => void }) {
   const [now, setNow] = useState(value);
@@ -253,17 +419,17 @@ export function PhotoChooser({ title, photos, value, onPick, onClose }: { title:
   const chapters = [...new Set(photos.map((p) => p.chapter))];
   const list = chapter === '*' ? photos : photos.filter((p) => p.chapter === chapter);
   const chosen = photos.find((p) => p.id === now);
-  const [shown, more] = useMore(list.length, chapter);
+  const [big, sizeButton] = useBig();
   const use = (id: string) => (onPick(id), onClose());
 
   return (
     <Dialog
       title={title}
-      size="wide"
+      size="tall"
       onClose={onClose}
       foot={
         <>
-          <span className="small">{chosen ? chosen.name : 'Nothing chosen yet'}</span>
+          <Tray photos={chosen ? [chosen] : []} />
           <div className="acts">
             <button type="button" className="pill quiet" onClick={onClose}>
               Cancel
@@ -275,17 +441,11 @@ export function PhotoChooser({ title, photos, value, onPick, onClose }: { title:
         </>
       }
     >
-      {chapters.length > 1 && <Seg label="Chapter" value={chapter} onChange={setChapter} options={[{ id: '*', name: 'All', n: photos.length }, ...chapters.map((c) => ({ id: c, name: c || 'Loose photos', n: photos.filter((p) => p.chapter === c).length }))]} />}
-      <div className="shots">
-        {list.slice(0, shown).map((p) => (
-          <div key={p.id} className="cell">
-            <button type="button" className="shot" aria-pressed={now === p.id} aria-label={p.name} title={p.name} onClick={() => setNow(p.id)} onDoubleClick={() => use(p.id)}>
-              <img src={p.thumb} alt="" loading="lazy" />
-            </button>
-          </div>
-        ))}
+      <div className="ptools">
+        {chapters.length > 1 ? <Seg label="Chapter" value={chapter} onChange={setChapter} options={[{ id: '*', name: 'All', n: photos.length }, ...chapters.map((c) => ({ id: c, name: c || 'Loose photos', n: photos.filter((p) => p.chapter === c).length }))]} /> : <span className="small">{photos.length} photos</span>}
+        {sizeButton}
       </div>
-      <div ref={more} />
+      <Sheet key={chapter} photos={list} chosen={now ? [now] : []} onPick={setNow} onUse={use} big={big} />
     </Dialog>
   );
 }

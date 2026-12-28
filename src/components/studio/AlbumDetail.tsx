@@ -519,11 +519,12 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
           }
         >
           <Fields>
-            <Text wide id="enm" label="Names" value={edit.name} maxLength={60} onChange={(name) => setEdit({ ...edit, name })} />
+            <Text size="full" id="enm" label="Names" value={edit.name} maxLength={60} onChange={(name) => setEdit({ ...edit, name })} />
             <CategorySelect id="eev" value={edit.eventType} categories={categories} onChange={(eventType) => setEdit({ ...edit, eventType })} />
             <Text label="Date" type="date" value={edit.eventDate} onChange={(eventDate) => setEdit({ ...edit, eventDate })} />
-            <Text label="Place" value={edit.place} maxLength={80} onChange={(place) => setEdit({ ...edit, place })} />
+            <Text label="Place" tag="optional" eg="Suchitoto, El Salvador" value={edit.place} maxLength={80} onChange={(place) => setEdit({ ...edit, place })} />
             <Choice label="Language of the emails" options={LANGS} value={edit.emailLang === 'en' ? 'en' : 'es'} onChange={(emailLang) => setEdit({ ...edit, emailLang })} />
+            <Switch label="Download all" hint="The whole gallery as ZIP files of about 2 GB." on={edit.allowZip} set={(allowZip) => setEdit({ ...edit, allowZip })} />
           </Fields>
           <div className="covernow">
             <span className="lbl">Cover</span>
@@ -535,7 +536,6 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
               </button>
             </div>
           </div>
-          <Switch label="Download all" hint="The whole gallery as ZIP files of about 2 GB." on={edit.allowZip} set={(allowZip) => setEdit({ ...edit, allowZip })} />
           {choosing && <PhotoChooser title="Choose the cover" photos={photos} value={edit.coverPhotoId} onPick={(coverPhotoId) => setEdit((e) => ({ ...e, coverPhotoId }))} onClose={() => setChoosing(false)} />}
         </Dialog>
       )}

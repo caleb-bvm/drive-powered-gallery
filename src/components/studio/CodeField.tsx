@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { checkCode } from '@/app/studio/actions';
-import { normalizeCode } from '@/lib/codes';
+import { normalizeCode, suggestCode } from '@/lib/codes';
 import { Text } from './form';
 
 export type CodeStatus = { ok: boolean; msg: string; bad: boolean };
@@ -19,6 +19,8 @@ export function CodeField({
   placeholder,
   idle = IDLE,
   bad,
+  from,
+  size,
 }: {
   id: string;
   label: string;
@@ -29,6 +31,9 @@ export function CodeField({
   idle?: string;
   /** Wrong for a reason the form knows, such as being the other code. */
   bad?: string;
+  /** The client's name: offers to make a code from it. */
+  from?: string;
+  size?: 's' | 'm' | 'l' | 'full';
 }) {
   const [status, setStatus] = useState<CodeStatus>({ ok: false, msg: idle, bad: false });
 
@@ -70,9 +75,17 @@ export function CodeField({
     <Text
       id={id}
       label={label}
+      size={size}
       className="codein"
+      after={
+        from !== undefined && (
+          <button type="button" className="copy" onClick={() => onChange(suggestCode(from), { ok: false, msg: '', bad: false })}>
+            {value ? 'Another' : 'Suggest one'}
+          </button>
+        )
+      }
       maxLength={6}
-      placeholder={placeholder}
+      placeholder={placeholder && `e.g. ${placeholder}`}
       autoCapitalize="characters"
       autoComplete="off"
       spellCheck={false}

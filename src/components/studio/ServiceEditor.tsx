@@ -122,8 +122,8 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
     <div className="cols">
       <div className="cards">
         <Card title="What it is">
-          <Both label="Name" maxLength={60} placeholder="Clásica" {...bi('name')} />
           <Fields>
+            <Both label="Name" maxLength={60} eg="Clásica" {...bi('name')} />
             <Pick label="Group" value={s.group} onChange={(v) => set('group', v)}>
               {SERVICE_GROUPS.map((g) => (
                 <option key={g.id} value={g.id}>
@@ -132,15 +132,15 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
               ))}
             </Pick>
             <Choice label="Kind" options={KINDS} value={s.kind} onChange={(k) => set('kind', k)} />
+            <Both label="Short description" area maxLength={400} eg="Para bodas de un solo lugar, de la ceremonia al primer baile." {...bi('desc')} />
+            <Both label="What it includes" hint="One thing on each line." area maxLength={1200} eg={'5 horas de cobertura\nGalería privada en línea'} {...bi('includes')} />
           </Fields>
-          <Both label="Short description" area maxLength={400} {...bi('desc')} />
-          <Both label="What it includes" hint="One thing on each line." area maxLength={1200} placeholder={'5 horas de cobertura\nGalería privada en línea'} {...bi('includes')} />
         </Card>
 
         <Card title="Price" hint="In US dollars, without IVA.">
           <Fields>
-            <Text label="Price" prefix="$" inputMode="decimal" value={price} onChange={setPrice} bad={priceCents === null && 'Write a number, like 295 or 0.50.'} />
-            <Pick label="Charged" value={s.unit} onChange={(v) => set('unit', v as PriceUnit)}>
+            <Text size="s" label="Price" prefix="$" inputMode="decimal" value={price} onFocus={(e) => e.currentTarget.select()} onChange={setPrice} bad={priceCents === null && 'Write a number, like 295 or 0.50.'} />
+            <Pick size="s" label="Charged" value={s.unit} onChange={(v) => set('unit', v as PriceUnit)}>
               {UNITS.map((u) => (
                 <option key={u.id} value={u.id}>
                   {u.label}
@@ -148,12 +148,12 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
               ))}
             </Pick>
             <Choice
-              wide
+              size="l"
               label="Type of price"
-              hint={s.priceMode === 'from' ? 'On each quote you type the real price and a description, as for photobooks.' : 'The same on every quote. You can still change it on a single one.'}
+              hint={s.priceMode === 'from' ? 'You type the real price on each quote.' : 'The same on every quote, unless you change it there.'}
               options={[
                 { id: 'fixed', name: 'Fixed' },
-                { id: 'from', name: '“From”, typed on each quote' },
+                { id: 'from', name: '“From”, per quote' },
               ]}
               value={s.priceMode}
               onChange={(m: PriceMode) => set('priceMode', m)}
@@ -163,38 +163,38 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
 
         <Card title="The work behind it" hint="Editing, choosing and retouching are worked out from your cost basis.">
           <Fields>
-            <Num label="Coverage" hint="On camera at the event." suffix="hours" step={0.5} value={s.work.coverageHours} onChange={(n) => setW('coverageHours', n ?? 0)} />
-            <Num label="Portrait session" suffix="hours" step={0.5} value={s.work.sessionHours} onChange={(n) => setW('sessionHours', n ?? 0)} />
-            <Num label="Fixed work" hint="Planning, setup, backup and delivery." suffix="hours" step={0.5} value={s.work.fixedHours} onChange={(n) => setW('fixedHours', n ?? 0)} />
-            <Num label="Other work" suffix="hours" step={0.5} value={s.work.extraHours} onChange={(n) => setW('extraHours', n ?? 0)} />
+            <Num label="Coverage" hint="On camera." unit="hours" step={0.5} value={s.work.coverageHours} onChange={(n) => setW('coverageHours', n ?? 0)} />
+            <Num label="Session" unit="hours" step={0.5} value={s.work.sessionHours} onChange={(n) => setW('sessionHours', n ?? 0)} />
+            <Num label="Fixed work" hint="Planning, backup, delivery." unit="hours" step={0.5} value={s.work.fixedHours} onChange={(n) => setW('fixedHours', n ?? 0)} />
+            <Num label="Other work" unit="hours" step={0.5} value={s.work.extraHours} onChange={(n) => setW('extraHours', n ?? 0)} />
             <Num
-              label="Edited photos"
-              suffix="photos"
+              label="Edited"
+              unit="photos"
               step={10}
               value={s.work.editedPhotos}
-              placeholder={`Automatic: ${autoPhotos}`}
-              hint={`Empty: ${costs.photosPerHour} for each hour of coverage.`}
+              placeholder={`Auto: ${autoPhotos}`}
+              hint={`Empty: ${costs.photosPerHour} an hour.`}
               onChange={(n) => setW('editedPhotos', n === null ? null : Math.round(n))}
             />
-            <Num label="Retouched portraits" suffix="photos" step={10} value={s.work.retouchedPhotos} onChange={(n) => setW('retouchedPhotos', Math.round(n ?? 0))} />
+            <Num label="Retouched" unit="photos" step={10} value={s.work.retouchedPhotos} onChange={(n) => setW('retouchedPhotos', Math.round(n ?? 0))} />
           </Fields>
         </Card>
 
         <Card title="“Why” notes" hint="Shown under this service on quotes, in the client’s language.">
-          <div>
+          <Fields>
             {notes.map((n) => (
               <Switch key={n.id} label={n.titleEs} hint={n.textEs} on={attached.has(n.id)} set={() => toggleNote(n.id)} />
             ))}
-            {!notes.length && <p className="small">No notes yet. Write them in the “Why” notes tab.</p>}
-          </div>
+            {!notes.length && <p className="small f">No notes yet. Write them in the “Why” notes tab.</p>}
+          </Fields>
         </Card>
 
         <Card title="Where it shows">
-          <div>
-            <Switch label="Most chosen" hint="Marked on the site and on quotes." on={s.popular} set={(v) => set('popular', v)} />
-            <Switch label="Price on the public site" hint="Off: only on quotes." on={s.isPublic} set={(v) => set('isPublic', v)} />
-            <Switch label="Available" hint="Off: hidden from the site and from new quotes. Old quotes keep it." on={s.active} set={(v) => set('active', v)} />
-          </div>
+          <Fields>
+            <Switch size="m" label="Most chosen" hint="Marked on the site and on quotes." on={s.popular} set={(v) => set('popular', v)} />
+            <Switch size="m" label="Price on the public site" hint="Off: only on quotes." on={s.isPublic} set={(v) => set('isPublic', v)} />
+            <Switch size="m" label="Available" hint="Off: only old quotes keep it." on={s.active} set={(v) => set('active', v)} />
+          </Fields>
         </Card>
       </div>
 

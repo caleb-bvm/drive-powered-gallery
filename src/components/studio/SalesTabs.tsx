@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Tabs } from './Tabs';
 
 const TABS = [
   { href: '/studio/services', label: 'Services' },
@@ -9,12 +10,12 @@ const TABS = [
 
 export function SalesTabs({ current }: { current: string }) {
   return (
-    <nav className="tabs" aria-label="Services sections">
+    <Tabs label="Services sections" current={current}>
       {TABS.map((t) => (
         <Link key={t.href} href={t.href} className={`tab lamp${current === t.href ? ' on' : ''}`} aria-current={current === t.href ? 'page' : undefined}>
           {t.label}
         </Link>
       ))}
-    </nav>
+    </Tabs>
   );
 }

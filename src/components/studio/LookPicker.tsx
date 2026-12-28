@@ -89,7 +89,7 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
         ))}
       </div>
       {isText && (
-        <div className="initials">
+        <div className="fields initials">
           <Text
             label="Initials"
             hint="Up to 3: letters, numbers or &"

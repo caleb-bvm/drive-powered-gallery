@@ -25,6 +25,12 @@ function parseKey(raw: string) {
   return JSON.parse(text) as { client_email: string; private_key: string };
 }
 
+/** Drive gives the sides of the file, and apart how many quarter turns it is shown with. */
+function seenRatio(m?: drive_v3.Schema$File['imageMediaMetadata']): number | undefined {
+  if (!m?.width || !m.height) return undefined;
+  return (m.rotation ?? 0) % 2 ? m.height / m.width : m.width / m.height;
+}
+
 export class GoogleDrive implements DriveSource {
   private api: drive_v3.Drive;
   private auth: GoogleAuth;
@@ -49,7 +55,7 @@ export class GoogleDrive implements DriveSource {
       const res = await this.withRetry(() =>
         this.api.files.list({
           q: `'${literal(parentId)}' in parents and trashed = false`,
-          fields: 'nextPageToken, files(id, name, mimeType, size, md5Checksum, imageMediaMetadata(time))',
+          fields: 'nextPageToken, files(id, name, mimeType, size, md5Checksum, imageMediaMetadata(time, width, height, rotation))',
           pageSize: 1000,
           pageToken,
           supportsAllDrives: true,
@@ -119,7 +125,7 @@ export class GoogleDrive implements DriveSource {
         .filter((f) => f.mimeType === FOLDER)
         .map((f) => ({ id: f.id!, name: f.name ?? '' }))
         .sort((a, b) => browseCompare(a.name, b.name)),
-      images: images.map((i) => ({ id: i.id, name: i.name })),
+      images: images.map((i) => ({ id: i.id, name: i.name, ratio: i.ratio })),
       imageCount: images.length,
       imageBytes: images.reduce((s, i) => s + i.size, 0),
       otherFiles: files.length - images.length - files.filter((f) => f.mimeType === FOLDER).length,
@@ -153,7 +159,7 @@ export class GoogleDrive implements DriveSource {
   private toImages(files: drive_v3.Schema$File[]): DriveImage[] {
     return files
       .filter((f) => f.mimeType && IMAGE_MIME.has(f.mimeType))
-      .map((f) => ({ id: f.id!, name: f.name ?? f.id!, mime: f.mimeType!, size: Number(f.size ?? 0), md5: f.md5Checksum ?? null, takenAt: parseExifTime(f.imageMediaMetadata?.time) }))
+      .map((f) => ({ id: f.id!, name: f.name ?? f.id!, mime: f.mimeType!, size: Number(f.size ?? 0), md5: f.md5Checksum ?? null, takenAt: parseExifTime(f.imageMediaMetadata?.time), ratio: seenRatio(f.imageMediaMetadata) }))
       .sort((a, b) => naturalCompare(a.name, b.name));
   }
 

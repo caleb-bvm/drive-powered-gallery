@@ -8,9 +8,11 @@ export function PasswordForm({ autoFocus = true }: { autoFocus?: boolean }) {
   const [state, action, pending] = useActionState(passwordLogin, undefined);
   return (
     <form action={action}>
-      <Field id="pw" label="Password">
+      <div className="fields">
+        <Field id="pw" label="Password">
         <input id="pw" name="password" type="password" autoComplete="current-password" required autoFocus={autoFocus} />
-      </Field>
+        </Field>
+      </div>
       <Wrong>{state?.error}</Wrong>
       <button className="pill solid" type="submit" disabled={pending}>
         Sign in

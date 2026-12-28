@@ -51,3 +51,22 @@ export function checkCodeLocally(code: string): CodeCheck {
   if (c.length < CODE_LENGTH) return { state: 'short', missing: CODE_LENGTH - c.length };
   return isWeakCode(c) ? { state: 'weak' } : { state: 'ok' };
 }
+
+/** Without the ones that look alike when read aloud or on paper: 0 and O, 1, I and L. */
+const CLEAR = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
+/** A code that starts like the client's name, to remember it, and goes on at random, so it can't be guessed. */
+export function suggestCode(name: string): string {
+  const start = name
+    .normalize('NFD')
+    .toUpperCase()
+    .replace(/[^A-Z]/g, '')
+    .slice(0, 2);
+  for (;;) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    // bytes past the last whole round of the alphabet would favour its first letters
+    const rest = [...bytes].filter((b) => b < 256 - (256 % CLEAR.length)).map((b) => CLEAR[b % CLEAR.length]);
+    const code = (start + rest.join('')).slice(0, CODE_LENGTH);
+    if (/\d/.test(code) && isValidCodeFormat(code) && !isWeakCode(code)) return code;
+  }
+}

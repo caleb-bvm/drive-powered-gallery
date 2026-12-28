@@ -67,7 +67,7 @@ export class MockDrive implements DriveSource {
       folder: this.folderOf(abs),
       path: this.pathOf(abs),
       folders: dirs.map((d) => this.folderOf(path.join(abs, d.name))).sort((a, b) => browseCompare(a.name, b.name)),
-      images: images.map((i) => ({ id: i.id, name: i.name })),
+      images: images.map((i) => ({ id: i.id, name: i.name, ratio: i.ratio })),
       imageCount: images.length,
       imageBytes: images.reduce((s, i) => s + i.size, 0),
       otherFiles: files.length - images.length,

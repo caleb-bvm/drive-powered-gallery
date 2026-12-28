@@ -1,20 +1,22 @@
 'use client';
 
-import { useId, useMemo, useRef, useState, useTransition } from 'react';
-import { copyDrivePhoto, saveSite, uploadImage } from '@/app/studio/actions';
+import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
+import { copyDrivePhoto, draftSite, saveSite, uploadImage } from '@/app/studio/actions';
 import { slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
 import { followType, type Category } from '@/lib/categories';
 import type { CoverageId } from '@/lib/coverage';
 import { ratioOf } from '@/lib/photo-rows';
-import { IconLeft, IconRight } from '@/components/icons';
+import { IconExpand, IconLeft, IconRight } from '@/components/icons';
 import { Both, Card, Dialog, Fields, Text } from './form';
-import { AddFromDrive, AddPhotos, Cut, FocusStage, HeroScreen, ShotGrid, small } from './photos';
+import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, ShotGrid, small, type CropFrame } from './photos';
 import { DrivePicker } from './DrivePicker';
 import type { DrivePhoto } from './FolderBrowser';
 import { PortfolioPanel } from './PortfolioPanel';
 import { ServicesPanel } from './ServicesPanel';
 import { SaveBar } from './SaveBar';
-import { SitePreview } from './SitePreview';
+import { siteChanges, type SiteTab } from '@/lib/site-changes';
+import { Tabs } from './Tabs';
+import { SitePreview, SiteReview } from './SitePreview';
 import { useToast } from './Toast';
 import { moved } from './useSortable';
 
@@ -25,8 +27,7 @@ const TABS = [
   ['portfolio', 'Portfolio'],
   ['about', 'About'],
   ['contact', 'Contact'],
-] as const;
-export type Tab = (typeof TABS)[number][0];
+] as const satisfies readonly (readonly [SiteTab, string])[];
 
 /** How many pieces the home page shows. */
 const ON_HOME = 5;
@@ -36,68 +37,60 @@ const pieceImgs = (d: SiteContent) => d.work.pieces.map((x) => x.img);
 const ownImgs = (d: SiteContent) => d.portfolio.photos.map((x) => x.img);
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
-/** A photo in the window that edits it: replace it, take it out, go to the next one. */
-export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, onClose, children }: { title: string; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** how the site cuts it */ frames?: React.ReactNode; onClose: () => void; children?: React.ReactNode }) {
+/** A photo in the window that edits it: what shows of it, its words, replace it, take it out, go to the next one. */
+export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, onClose, children }: { title: string; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** the places that cut it */ frames: CropFrame[]; onClose: () => void; children?: React.ReactNode }) {
   return (
     <Dialog
       title={title}
       size="wide"
       onClose={onClose}
+      nav={
+        onGo &&
+        at !== undefined &&
+        of !== undefined &&
+        of > 1 && (
+          <div className="turn">
+            <button type="button" className="ib" aria-label="Previous photo" disabled={at === 0} onClick={() => onGo(at - 1)}>
+              <IconLeft />
+            </button>
+            <span className="t">
+              {at + 1} / {of}
+            </span>
+            <button type="button" className="ib" aria-label="Next photo" disabled={at === of - 1} onClick={() => onGo(at + 1)}>
+              <IconRight />
+            </button>
+          </div>
+        )
+      }
       foot={
         <>
           <div className="acts">
-            {onReplace && <AddFromDrive className="pill" label="Replace from Drive" busy={busy} onClick={onReplace} />}
+            {onReplace && <AddFromDrive className="pill" label="Replace" busy={busy} onClick={onReplace} />}
             {onRemove && (
               <button type="button" className="pill quiet" onClick={onRemove}>
                 {removeLabel}
               </button>
             )}
           </div>
-          <div className="acts">
-            {onGo && at !== undefined && of !== undefined && of > 1 && (
-              <>
-                <button type="button" className="ib" aria-label="Previous photo" disabled={at === 0} onClick={() => onGo(at - 1)}>
-                  <IconLeft />
-                </button>
-                <span className="small t">
-                  {at + 1} of {of}
-                </span>
-                <button type="button" className="ib" aria-label="Next photo" disabled={at === of - 1} onClick={() => onGo(at + 1)}>
-                  <IconRight />
-                </button>
-              </>
-            )}
-            <button type="button" className="pill solid" onClick={onClose}>
-              Done
-            </button>
-          </div>
+          <button type="button" className="pill solid" onClick={onClose}>
+            Done
+          </button>
         </>
       }
     >
-      <div className="framing">
-        <div className="stack">
-          {onFocus ? <FocusStage img={img} onFocus={onFocus} busy={!!busy} /> : <img className="whole" src={small(img, 1280)} alt="" />}
-          {onFocus && <p className="small">Press the face or the subject: that point always stays in view.</p>}
-        </div>
-        {frames && <div className="cuts">{frames}</div>}
+      <div className={`photoed${children ? '' : ' alone'}`}>
+        {/* a new photo starts again from its first frame */}
+        {onFocus ? <CropStage key={at} img={img} frames={frames} onFocus={onFocus} busy={!!busy} /> : <img className="whole" src={small(img, 1280)} alt="" />}
+        {children && <div className="photowords">{children}</div>}
       </div>
-      {children}
     </Dialog>
   );
 }
 
-/** A frame with its name, inside the window of a photo. */
-export const Frame = ({ name, children }: { name: string; children: React.ReactNode }) => (
-  <figure>
-    {children}
-    <figcaption>{name}</figcaption>
-  </figure>
-);
-
-export function SiteEditor({ initial, categories, initialTab }: { initial: SiteContent; categories: Category[]; initialTab?: string }) {
+export function SiteEditor({ initial, categories, initialTab, withPage }: { initial: SiteContent; /** the services that have a page: the ones with packages */ withPage: CoverageId[]; categories: Category[]; initialTab?: string }) {
   const [saved, setSaved] = useState(() => clone(initial));
   const [c, setC] = useState(() => clone(initial));
-  const [tab, setTab] = useState<Tab>(() => (TABS.some(([k]) => k === initialTab) ? (initialTab as Tab) : 'hero'));
+  const [tab, setTab] = useState<SiteTab>(() => (TABS.some(([k]) => k === initialTab) ? (initialTab as SiteTab) : 'hero'));
   const [toast, Toast] = useToast();
   const listId = useId();
   const [pending, start] = useTransition();
@@ -105,7 +98,6 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
   const [up, setUp] = useState<{ key: string; text: string } | null>(null);
   const [error, setError] = useState('');
   const [open, setOpen] = useState<number | null>(null);
-  const [slide, setSlide] = useState(0);
   /** The services page in the preview. */
   const [cov, setCov] = useState<CoverageId>('bodas');
   const dirty = useMemo(() => JSON.stringify(c) !== JSON.stringify(saved), [c, saved]);
@@ -175,10 +167,42 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
       const next = r.content ?? c;
       setSaved(clone(next));
       setC(clone(next));
+      setFull(false);
       toast('Published. The site is updated');
     });
 
-  const go = (t: Tab) => (setTab(t), setOpen(null));
+  /* ---- the preview: the real pages, with what is being edited ---- */
+
+  /** Goes up when typing rests, so the preview draws what changed. */
+  const [drawn, setDrawn] = useState(0);
+  /** The preview over the whole window, to look at before publishing. */
+  const [full, setFull] = useState(false);
+  /** On a phone there is no preview beside the form: nothing is drawn until it is opened. */
+  const [beside, setBeside] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1181px)');
+    const on = () => setBeside(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  const editing = useRef(c);
+  editing.current = c;
+  /** Sent before every page the preview draws, so the server always has this window's version. */
+  const sync = useCallback(async () => (await draftSite(editing.current).catch(() => ({ ok: false }))).ok, []);
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (!mounted.current) {
+      mounted.current = true;
+      return;
+    }
+    const t = setTimeout(() => setDrawn((n) => n + 1), 700);
+    return () => clearTimeout(t);
+  }, [c]);
+  const changes = useMemo(() => siteChanges(saved, c), [saved, c]);
+  const preview = { tab, cov, onCov: setCov, drawn, sync, withPage, changes, onTab: (t: SiteTab) => go(t) };
+
+  const go = (t: SiteTab) => (setTab(t), setOpen(null));
   const slides = c.hero.slides;
   const pieces = c.work.pieces;
   const s = tab === 'hero' && open !== null ? slides[open] : undefined;
@@ -187,14 +211,21 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
 
   return (
     <>
-      <div className="tabs">
+      <div className="head">
+        <h1>Site</h1>
+        <button type="button" className="pill" onClick={() => setFull(true)}>
+          <IconExpand />
+          Preview
+        </button>
+      </div>
+      <Tabs label="Parts of the site" current={tab}>
         {TABS.map(([k, l]) => (
           <button key={k} type="button" className={`tab lamp${tab === k ? ' on' : ''}`} aria-pressed={tab === k} onClick={() => go(k)}>
             {l}
           </button>
         ))}
-      </div>
-      <div className="cols">
+      </Tabs>
+      <div className="cols sitecols">
         <div className="cards">
           {error && !dirty && (
             <p className="err" role="alert">
@@ -205,19 +236,21 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
           {tab === 'hero' && (
             <>
               <Card title="Words over the photos">
-                <Both label="Title" v={c.hero.title} on={(v) => set((d) => (d.hero.title = v))} />
-                <Both label="Line under the title" area v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
+                <Fields>
+                  <Both label="Title" eg="La luz, esperando ser encontrada." v={c.hero.title} on={(v) => set((d) => (d.hero.title = v))} />
+                  <Both label="Line under the title" area eg="Retratos, bodas y paisajes desde El Salvador." v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
+                </Fields>
               </Card>
-              <Card title="Slideshow" hint="Drag to change the order. Press a photo to frame it, caption it or replace it.">
+              <Card title="Slideshow" hint="Drag to order. Press one to frame it, caption it or replace it.">
                 <ShotGrid
                   label="Slides, in order"
                   captions
-                  shots={slides.map((x) => ({ id: x.img.src, src: small(x.img), name: x.caption.es || x.caption.en || 'No caption' }))}
-                  onMove={(from, to) => (set((d) => (d.hero.slides = moved(d.hero.slides, from, to))), setSlide(to))}
-                  onOpen={(i) => (setOpen(i), setSlide(i))}
+                  shots={slides.map((x) => ({ id: x.img.src, src: small(x.img), ratio: ratioOf(x.img), name: x.caption.es || x.caption.en || 'No caption' }))}
+                  onMove={(from, to) => (set((d) => (d.hero.slides = moved(d.hero.slides, from, to))))}
+                  onOpen={setOpen}
                   add={<AddFromDrive busy={busy('hero')} onClick={() => fromDrive('hero', true, slideImgs, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
                 />
-                <p className="small">Photos always fill the screen. On a computer the upright ones share it side by side; on a phone the wide ones go one above the other.</p>
+                <p className="small">Photos fill the screen. Upright ones share it on a computer, wide ones on a phone.</p>
               </Card>
             </>
           )}
@@ -225,17 +258,20 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
           {tab === 'work' && (
             <>
               <Card title="Words beside the heading">
-                <Both label="Line on the home page" v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
+                <Fields>
+                  <Both label="Line on the home page" eg="Cinco series recientes, de retratos a paisajes." v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
+                </Fields>
               </Card>
-              <Card title="Pieces" hint={`The first ${ON_HOME} show on the home page. Every piece, with its series, is also on the portfolio. Drag to change the order; press one to edit it.`}>
+              <Card title="Pieces" hint={`The first ${ON_HOME} show on the home page, all of them on the portfolio. Drag to order, press one to edit it.`}>
                 <ShotGrid
                   label="Pieces, in order"
                   captions
                   shots={pieces.map((x, i) => ({
                     id: x.img.src,
                     src: small(x.img),
+                    ratio: ratioOf(x.img),
                     name: x.title.es || x.title.en || 'Untitled',
-                    note: x.photos?.length ? `${x.photos.length} photos in its series` : x.meta.es || x.meta.en,
+                    note: x.photos?.length ? `Series of ${x.photos.length}` : x.meta.es || x.meta.en,
                     badge: i < ON_HOME ? 'Home' : undefined,
                   }))}
                   onMove={(from, to) => set((d) => (d.work.pieces = moved(d.work.pieces, from, to)))}
@@ -290,17 +326,10 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
 
           {tab === 'about' && (
             <>
-              <Card title="Your portrait" hint={portrait ? 'Press your face in the photo, so it stays in view.' : 'Any proportion works.'}>
+              <Card title="Your portrait">
                 {portrait ? (
                   <>
-                    <div className="framing">
-                      <FocusStage img={portrait} busy={!!busy('portrait')} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))} />
-                      <div className="cuts">
-                        <Frame name="On the site">
-                          <Cut img={portrait} ratio={0.8} />
-                        </Frame>
-                      </div>
-                    </div>
+                    <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))} />
                     <div className="acts">
                       <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
                       <button type="button" className="pill quiet" onClick={() => set((d) => (d.about.portrait = null))}>
@@ -310,31 +339,35 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
                   </>
                 ) : (
                   <div className="shots">
-                    <AddPhotos multiple={false} label="Add your photo" busy={busy('portrait')} onFiles={upload} />
+                    <div className="cell">
+                      <AddPhotos multiple={false} label="Add your photo, from this device" busy={busy('portrait')} onFiles={upload} />
+                    </div>
                   </div>
                 )}
               </Card>
               <Card title="Your words">
-                <Both label="Title" v={c.about.title} on={(v) => set((d) => (d.about.title = v))} />
-                <Both label="First paragraph" hint="Also on the home page." area v={c.about.p1} on={(v) => set((d) => (d.about.p1 = v))} />
-                <Both label="Second paragraph" hint="Only on the About page." area v={c.about.p2} on={(v) => set((d) => (d.about.p2 = v))} />
+                <Fields>
+                  <Both label="Title" eg="Las fotografías siempre han sido magia para mí." v={c.about.title} on={(v) => set((d) => (d.about.title = v))} />
+                  <Both label="First paragraph" hint="Also on the home page." area eg="Quién eres y desde cuándo haces fotos." v={c.about.p1} on={(v) => set((d) => (d.about.p1 = v))} />
+                  <Both label="Second paragraph" hint="Only on the About page." area eg="Cómo trabajas y qué pueden esperar." v={c.about.p2} on={(v) => set((d) => (d.about.p2 = v))} />
+                </Fields>
               </Card>
             </>
           )}
 
           {tab === 'contact' && (
             <Card title="Contact" hint="At the foot of every page.">
-              <Both label="Heading" v={c.contact.heading} on={(v) => set((d) => (d.contact.heading = v))} />
               <Fields>
-                <Text label="Phone and WhatsApp" type="tel" value={c.contact.phone} hint="The Contact button writes to this number." onChange={(v) => set((d) => (d.contact.phone = v))} />
-                <Text label="Email" type="email" value={c.contact.email} onChange={(v) => set((d) => (d.contact.email = v))} />
-                <Text label="Instagram" value={c.contact.instagram} hint="With or without the @." onChange={(v) => set((d) => (d.contact.instagram = v))} />
-                <Text label="Based in" value={c.contact.location} onChange={(v) => set((d) => (d.contact.location = v))} />
+                <Both label="Heading" eg="¿Creamos algo juntos?" v={c.contact.heading} on={(v) => set((d) => (d.contact.heading = v))} />
+                <Text label="Phone and WhatsApp" type="tel" eg="+503 7000 0000" value={c.contact.phone} hint="The Contact button writes to this number." onChange={(v) => set((d) => (d.contact.phone = v))} />
+                <Text label="Email" type="email" eg="hola@gmail.com" value={c.contact.email} onChange={(v) => set((d) => (d.contact.email = v))} />
+                <Text label="Instagram" eg="@caleb.bvm" value={c.contact.instagram} autoCapitalize="none" spellCheck={false} onChange={(v) => set((d) => (d.contact.instagram = v))} />
+                <Text label="Based in" eg="El Salvador" value={c.contact.location} onChange={(v) => set((d) => (d.contact.location = v))} />
               </Fields>
             </Card>
           )}
         </div>
-        <SitePreview c={c} tab={tab} cov={cov} onCov={setCov} slide={slide} onSlide={setSlide} />
+        {beside && <SitePreview {...preview} />}
       </div>
 
       {s && open !== null && (
@@ -343,24 +376,20 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
           img={s.img}
           at={open}
           of={slides.length}
-          onGo={(i) => (setOpen(i), setSlide(i))}
+          onGo={setOpen}
           busy={busy('replace')}
           onClose={() => setOpen(null)}
           onFocus={(f) => set((d) => (d.hero.slides[open].img.focus = f))}
           onReplace={() => fromDrive('replace', false, slideImgs, (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; }))}
-          onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null), setSlide(0)) : undefined}
-          frames={
-            <>
-              <Frame name="Computer">
-                <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" />
-              </Frame>
-              <Frame name="Phone">
-                <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" />
-              </Frame>
-            </>
-          }
+          onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null)) : undefined}
+          frames={[
+            { id: 'wide', name: 'Computer', ratio: heroHole(slides.map((x) => x.img), open, 'wide'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" /> },
+            { id: 'tall', name: 'Phone', ratio: heroHole(slides.map((x) => x.img), open, 'tall'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" /> },
+          ]}
         >
-          <Both label="Caption" v={s.caption} on={(v) => set((d) => (d.hero.slides[open].caption = v))} />
+          <Fields>
+            <Both label="Caption" eg="Volcán de Agua al atardecer, 2026" v={s.caption} on={(v) => set((d) => (d.hero.slides[open].caption = v))} />
+          </Fields>
         </PhotoDialog>
       )}
 
@@ -377,20 +406,19 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
           onReplace={() => fromDrive('replace', false, pieceImgs, (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.img = img; }))}
           onRemove={pieces.length > 1 ? () => (set((d) => d.work.pieces.splice(open, 1)), setOpen(null)) : undefined}
           removeLabel={w.photos?.length ? 'Remove with its series' : 'Remove'}
-          frames={
-            <Frame name="When it is cut">
-              <Cut img={w.img} ratio={ratioOf(w.img) >= 1 ? 1 : 1.2} />
-            </Frame>
-          }
+          frames={[{ id: 'cut', name: 'When it is cut', ratio: ratioOf(w.img) >= 1 ? 1 : 1.2 }]}
         >
-          <Both label="Title" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
-          <Both
-            label="Type and year"
-            hint="Choose the type in Spanish and the English fills in by itself. You can still change it."
-            v={w.meta}
-            list={listId}
-            on={(v) => set((d) => (d.work.pieces[open].meta = v.es === w.meta.es ? v : { es: v.es, en: followType(w.meta, v.es, categories) }))}
-          />
+          <Fields>
+            <Both label="Title" eg="Amanecer sobre Atitlán" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
+            <Both
+              label="Type and year"
+              eg="Boda, 2026"
+              hint="Choose the type and its English fills in."
+              v={w.meta}
+              list={listId}
+              on={(v) => set((d) => (d.work.pieces[open].meta = v.es === w.meta.es ? v : { es: v.es, en: followType(w.meta, v.es, categories) }))}
+            />
+          </Fields>
           <SeriesFields
             key={w.img.src}
             piece={w}
@@ -401,6 +429,8 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
         </PhotoDialog>
       )}
 
+      {full && <SiteReview {...preview} dirty={dirty} pending={pending} ready={!up} error={error} onPublish={publish} onClose={() => setFull(false)} />}
+
       {picker && <DrivePicker {...picker} onClose={() => setPicker(null)} />}
 
       <SaveBar
@@ -409,9 +439,14 @@ export function SiteEditor({ initial, categories, initialTab }: { initial: SiteC
         pending={pending}
         canSave={!up}
         onSave={publish}
-        onDiscard={() => (setC(clone(saved)), setOpen(null), setSlide(0), setError(''), toast('Changes discarded'))}
+        onDiscard={() => (setC(clone(saved)), setOpen(null), setError(''), toast('Changes discarded'))}
         label="Publish"
-        note={up?.text ?? 'Not on the site yet'}
+        extra={
+          <button type="button" className="pill only-narrow" onClick={() => setFull(true)}>
+            Preview
+          </button>
+        }
+        note={up?.text ?? `${changes.length || 'Some'} change${changes.length === 1 ? '' : 's'} not on the site yet`}
       />
       {(['es', 'en'] as const).map((lang) => (
         <datalist key={lang} id={`${listId}-${lang}`}>
@@ -435,15 +470,17 @@ function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: s
       <p className="small">{photos.length ? 'The piece opens a page with these photos, in this order.' : 'Add photos and the piece opens a page of its own.'}</p>
       <ShotGrid
         label="Photos of the series, in order"
-        shots={photos.map((img, i) => ({ id: img.src, src: small(img), name: `Photo ${i + 1}` }))}
+        shots={photos.map((img, i) => ({ id: img.src, src: small(img), ratio: ratioOf(img), name: `Photo ${i + 1}` }))}
         onMove={(from, to) => onChange((p) => (p.photos = moved(p.photos ?? [], from, to)))}
         onRemove={(i) => onChange((p) => p.photos?.splice(i, 1))}
         add={<AddFromDrive busy={busy} onClick={onAdd} />}
       />
       {photos.length > 0 && (
         <>
-          <Both label="Line under the title" v={piece.intro ?? EMPTY} on={(v) => onChange((p) => (p.intro = v))} />
-          <Text label="Address" prefix="/obra/" value={piece.slug ?? ''} placeholder={auto || 'from-the-title'} hint="Empty: made from the title." onChange={(v) => onChange((p) => (p.slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
+          <Fields>
+            <Both label="Line under the title" eg="Una mañana de niebla en el lago." v={piece.intro ?? EMPTY} on={(v) => onChange((p) => (p.intro = v))} />
+            <Text size="full" label="Address" prefix="/obra/" value={piece.slug ?? ''} placeholder={auto || 'from-the-title'} hint="Empty: made from the title." onChange={(v) => onChange((p) => (p.slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
+          </Fields>
         </>
       )}
     </section>

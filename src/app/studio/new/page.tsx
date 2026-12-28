@@ -1,5 +1,6 @@
 import { requireAdminPage } from '@/lib/admin';
 import { NewAlbumForm } from '@/components/studio/NewAlbumForm';
+import { listAlbums } from '@/lib/albums';
 import { env } from '@/lib/env';
 import { allCategories } from '@/lib/categories-db';
 import { listClients } from '@/lib/quotes';
@@ -9,15 +10,13 @@ export const metadata = { title: 'New album' };
 
 export default async function NewAlbumPage() {
   await requireAdminPage();
-  const [categories, palettes, clients] = await Promise.all([allCategories(), savedPalettes(), listClients()]);
+  const [categories, palettes, clients, albums] = await Promise.all([allCategories(), savedPalettes(), listClients(), listAlbums()]);
   return (
     <main className="gut">
       <div className="head">
-        <div>
-          <h1>New album</h1>
-        </div>
+        <h1>New album</h1>
       </div>
-      <NewAlbumForm driveMode={env.driveMode} categories={categories} palettes={palettes} clients={clients.map(({ name, email }) => ({ name, email }))} />
+      <NewAlbumForm places={[...new Set(albums.map((a) => a.place).filter(Boolean))]} driveMode={env.driveMode} categories={categories} palettes={palettes} clients={clients.map(({ name, email }) => ({ name, email }))} />
     </main>
   );
 }

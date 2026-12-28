@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createCategory, removeCategory, updateCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
-import { Both, Card, Confirm, Dialog, Wrong } from './form';
+import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
 import { useToast } from './Toast';
 
 const used = (n: number) => (n ? `${n} album${n === 1 ? '' : 's'}` : 'Not used yet');
@@ -123,7 +123,9 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
             </>
           }
         >
-          <Both label="Name" maxLength={40} placeholder="Autos clásicos" v={editing} on={(v) => setEditing({ ...editing, ...v })} />
+          <Fields>
+            <Both label="Name" maxLength={40} eg="Autos clásicos" v={editing} on={(v) => setEditing({ ...editing, ...v })} />
+          </Fields>
           <Wrong>{error}</Wrong>
         </Dialog>
       )}

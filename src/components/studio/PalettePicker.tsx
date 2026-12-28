@@ -8,7 +8,7 @@ import { Field, Fields, Wrong } from './form';
 import { adjusted, cleanHex, PRESETS, samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
 
 const PARTS: { key: keyof Palette; name: string; hint: string }[] = [
-  { key: 'ground', name: 'Background', hint: 'Opening, bars, footer, open photo and show' },
+  { key: 'ground', name: 'Background', hint: 'Opening, bars and footer' },
   { key: 'paper', name: 'Paper', hint: 'Behind the photos' },
   { key: 'accent', name: 'Main colour', hint: 'Buttons, titles, the ring' },
   { key: 'second', name: 'Second colour', hint: 'Stars and favourite hearts' },
@@ -31,7 +31,7 @@ function ColourField({ name, hint, value, onChange }: { name: string; hint: stri
   useEffect(() => setText((t) => (cleanHex(t) === value ? t : value)), [value]);
   const bad = !cleanHex(text);
   return (
-    <Field id={id} label={name} hint={hint} bad={bad && 'Write it like #a84a62'}>
+    <Field id={id} size="s" label={name} hint={hint} bad={bad && 'Write it like #a84a62'}>
       <div className="colour">
         <input type="color" value={value} aria-label={`Choose: ${name}`} onChange={(e) => onChange(e.target.value)} />
         <input
@@ -131,13 +131,14 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
         </p>
       ))}
       {(!known || own) && (
-        <Field id={nameId} label={own ? 'Name of this palette' : 'Save these colours to use them again, optional'}>
+        <div className="fields">
+        <Field id={nameId} size="full" label={own ? 'Name of this palette' : 'Save these colours to use them again'} tag={own ? undefined : 'optional'}>
           <div className="palsave">
             <input
               id={nameId}
               value={name}
               maxLength={40}
-              placeholder={own?.name ?? 'XV Valeria'}
+              placeholder={own?.name ?? 'e.g. XV Valeria'}
               onChange={(e) => setName(e.target.value)}
               onKeyDown={(e) => {
                 if (e.key !== 'Enter') return;
@@ -167,6 +168,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
           </div>
           <Wrong>{error}</Wrong>
         </Field>
+        </div>
       )}
     </div>
   );
