@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { Dialog } from './form';
-import { FolderBrowser, type DrivePhoto } from './FolderBrowser';
+import { driveThumb, FolderBrowser, type DrivePhoto } from './FolderBrowser';
+import { Tray } from './photos';
 
 /** The library on Drive in a window, to choose one photo or several, from one folder or from many. */
 export function DrivePicker({ multiple, onPick, onClose }: { multiple: boolean; onPick: (photos: DrivePhoto[]) => void; onClose: () => void }) {
@@ -13,32 +14,18 @@ export function DrivePicker({ multiple, onPick, onClose }: { multiple: boolean; 
   return (
     <Dialog
       title={multiple ? 'Photos from Drive' : 'Photo from Drive'}
-      size="wide"
+      size="tall"
       onClose={onClose}
       foot={
         <>
-          <div className="acts">
-            <span className="small" aria-live="polite">
-              {!n ? 'Nothing chosen yet' : multiple ? `${n} chosen` : chosen[0].name}
-            </span>
-            {multiple && n > 0 && (
-              <button type="button" className="copy" onClick={() => setChosen([])}>
-                Clear
-              </button>
-            )}
-          </div>
-          <div className="acts">
-            <button type="button" className="pill quiet" onClick={onClose}>
-              Cancel
-            </button>
-            <button type="button" className="pill solid" disabled={!n} onClick={() => use(chosen)}>
-              {!multiple ? 'Use this photo' : n > 1 ? `Add ${n} photos` : 'Add photo'}
-            </button>
-          </div>
+          <Tray photos={chosen.map((p) => ({ ...p, thumb: driveThumb(p.id) }))} onDrop={(id) => setChosen((l) => l.filter((x) => x.id !== id))} />
+          <button type="button" className="pill solid" disabled={!n} onClick={() => use(chosen)}>
+            {!multiple ? 'Use this photo' : n > 1 ? `Add ${n} photos` : 'Add photo'}
+          </button>
         </>
       }
     >
-      <FolderBrowser photos={{ chosen, onToggle: toggle, onUse: multiple ? undefined : (p) => use([p]) }} />
+      <FolderBrowser photos={{ chosen, onToggle: toggle, onAll: multiple ? (all) => setChosen((l) => [...l, ...all.filter((p) => !l.some((x) => x.id === p.id))]) : undefined, onUse: multiple ? undefined : (p) => use([p]) }} />
     </Dialog>
   );
 }

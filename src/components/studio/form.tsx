@@ -1,130 +1,182 @@
 'use client';
 
 /*
- * The pieces every Studio form is made of. A form is a column of cards; a card
- * holds rows of fields; a field is a label, its control and one line of help,
- * always at the same distances. Fields that share a row line up whatever the
- * length of their labels (see .fields in studio.css).
+ * The pieces every Studio form is made of. A form is a printed slip: a card
+ * whose fields are cells that touch each other, with the label inside the cell,
+ * above what is typed. Cells grow until their row is full, so a form never
+ * leaves a hole, on a computer or on a phone (see .fields in studio.css).
  */
-import { useEffect, useId, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
 import type { Bi } from '@/lib/content-types';
-import { IconClose } from '@/components/icons';
+import { IconClose, IconMinus, IconPlus } from '@/components/icons';
 import { useUnsavedGuard } from './SaveBar';
 
 const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
 export const Up = () => <svg viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M6 14.5l6-6 6 6" /></svg>;
 export const Down = () => <svg viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>;
 export const Plus = () => <svg viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>;
+export const Tick = () => <svg viewBox="0 0 24 24" {...S} strokeWidth={2.4} aria-hidden="true"><path d="M5.5 12.5l4.5 4.5 8.5-10" /></svg>;
 
 /* ---- cards ---------------------------------------------------------------- */
 
-export function Card({ id, title, hint, aside, dark, n, children }: { id?: string; title: ReactNode; hint?: ReactNode; aside?: ReactNode; dark?: boolean; /** its place in a form made in order */ n?: number; children?: ReactNode }) {
+export function Card({ id, title, hint, aside, dark, children }: { id?: string; title?: ReactNode; hint?: ReactNode; aside?: ReactNode; dark?: boolean; children?: ReactNode }) {
   return (
     <section className={`card${dark ? ' dark' : ''}`} id={id}>
-      <header>
-        <div>
-          <h2>
-            {n && <i>{n}</i>}
-            {title}
-          </h2>
-          {hint && <p>{hint}</p>}
-        </div>
-        {aside && <div className="acts">{aside}</div>}
-      </header>
+      {(title || aside) && (
+        <header>
+          <div>
+            {title && <h2>{title}</h2>}
+            {hint && <p>{hint}</p>}
+          </div>
+          {aside && <div className="acts">{aside}</div>}
+        </header>
+      )}
       {children}
     </section>
   );
 }
 
-export const Fields = ({ children, one }: { children: ReactNode; /** a single column */ one?: boolean }) => <div className={`fields${one ? ' one' : ''}`}>{children}</div>;
+/** Cells side by side. They wrap when there is no room, and each row is always full. */
+export const Fields = ({ children, label }: { children: ReactNode; /** a name for the group, over its cells */ label?: ReactNode }) => (
+  <>
+    {label && <h3 className="flabel">{label}</h3>}
+    <div className="fields">{children}</div>
+  </>
+);
 
 /* ---- one field ------------------------------------------------------------- */
 
 interface Base {
   label: ReactNode;
+  /** Said after the label: a unit, a language, "optional". */
+  tag?: ReactNode;
   hint?: ReactNode;
   /** What is wrong with it; takes the place of the hint. */
   bad?: ReactNode;
-  /** Takes the whole row. */
-  wide?: boolean;
+  /** Room it asks for before the row wraps. `full` takes a row of its own. */
+  size?: 's' | 'm' | 'l' | 'full';
 }
 
-export function Field({ label, hint, bad, wide, id, group, children }: Base & { id?: string; /** several controls under one label */ group?: boolean; children: ReactNode }) {
-  return (
-    <div className={`f${wide ? ' wide' : ''}`} role={group ? 'group' : undefined} aria-labelledby={group && id ? `${id}-l` : undefined}>
-      {group ? (
-        <span className="lbl" id={id && `${id}-l`}>
-          {label}
-        </span>
-      ) : (
-        <label className="lbl" htmlFor={id}>
-          {label}
-        </label>
-      )}
+export function Field({ label, tag, hint, bad, size = 'm', id, group, children }: Base & { id?: string; /** several controls under one label */ group?: boolean; children: ReactNode }) {
+  const words = (
+    <>
+      <span>{label}</span>
+      {tag && <small>{tag}</small>}
+    </>
+  );
+  const under = (bad || hint) && (
+    <span className={`fhint${bad ? ' bad' : ''}`} id={id && `${id}-h`}>
+      {bad || hint}
+    </span>
+  );
+  const name = `f ${size}${bad ? ' wrong' : ''}`;
+  return group ? (
+    <div className={name} role="group" aria-labelledby={id && `${id}-l`}>
+      <span className="lbl" id={id && `${id}-l`}>
+        {words}
+      </span>
       {children}
-      {(bad || hint) && (
-        <span className={`fhint${bad ? ' bad' : ''}`} id={id && `${id}-h`}>
-          {bad || hint}
-        </span>
-      )}
+      {under}
+    </div>
+  ) : (
+    // pressing anywhere in the cell goes to its field
+    <div
+      className={`${name} type`}
+      onClick={(e) => {
+        if (e.target === e.currentTarget && id) document.getElementById(id)?.focus();
+      }}
+    >
+      <label className="lbl" htmlFor={id}>
+        {words}
+      </label>
+      {children}
+      {under}
     </div>
   );
 }
 
-type Typed<T> = Base & { value: string; onChange: (v: string) => void } & Omit<T, 'onChange' | 'value'>;
+type Typed<T> = Base & { value: string; onChange: (v: string) => void; /** An example, shown while it is empty */ eg?: string } & Omit<T, 'onChange' | 'value' | 'size'>;
 
-export function Text({ label, hint, bad, wide, id, value, onChange, prefix, suffix, ...rest }: Typed<InputHTMLAttributes<HTMLInputElement>> & { prefix?: string; suffix?: string }) {
+const example = (eg?: string) => (eg ? `e.g. ${eg}` : undefined);
+const described = (id: string, p: Base) => (p.bad || p.hint ? `${id}-h` : undefined);
+
+export function Text({ label, tag, hint, bad, size, id, value, onChange, prefix, eg, after, ...rest }: Typed<InputHTMLAttributes<HTMLInputElement>> & { prefix?: string; /** a button at the end of the line */ after?: ReactNode }) {
   const auto = useId();
   const at = id ?? auto;
-  const input = <input id={at} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={bad ? true : undefined} aria-describedby={bad || hint ? `${at}-h` : undefined} {...rest} />;
   return (
-    <Field id={at} label={label} hint={hint} bad={bad} wide={wide}>
-      {prefix || suffix ? (
-        <div className="affix">
-          {prefix && <span aria-hidden="true">{prefix}</span>}
-          {input}
-          {suffix && <span aria-hidden="true">{suffix}</span>}
-        </div>
-      ) : (
-        input
-      )}
+    <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
+      <div className="line">
+        {prefix && <span aria-hidden="true">{prefix}</span>}
+        <input id={at} value={value} placeholder={example(eg)} onChange={(e) => onChange(e.target.value)} aria-invalid={bad ? true : undefined} aria-describedby={described(at, { label, hint, bad })} {...rest} />
+        {after}
+      </div>
     </Field>
   );
 }
 
-/** A number with its unit beside it. Empty is null. */
-export function Num({ value, onChange, min = 0, max, step = 1, ...rest }: Base & { id?: string; value: number | null; onChange: (n: number | null) => void; min?: number; max?: number; step?: number; prefix?: string; suffix?: string; placeholder?: string }) {
+/** A number with its unit beside the label, typed or changed with the two buttons. Empty is null. */
+export function Num({ value, onChange, min = 0, max = Infinity, step = 1, unit, prefix, size = 's', ...rest }: Omit<Base, 'tag'> & { id?: string; value: number | null; onChange: (n: number | null) => void; min?: number; max?: number; step?: number; unit?: string; prefix?: string; placeholder?: string }) {
+  const [text, setText] = useState<string | null>(null);
+  const name = typeof rest.label === 'string' ? rest.label : 'number';
+  const fit = (n: number) => Math.min(max, Math.max(min, Math.round(n * 100) / 100));
+  // from the grid of the step: 7 with a step of 5 goes to 10, not to 12
+  const by = (dir: 1 | -1) => {
+    const n = (value ?? 0) / step;
+    onChange(fit((dir > 0 ? Math.floor(n + 1e-6) + 1 : Math.ceil(n - 1e-6) - 1) * step));
+  };
   return (
     <Text
-      type="number"
-      inputMode="decimal"
-      min={min}
-      max={max}
-      step={step}
-      value={value === null ? '' : String(value)}
-      onChange={(v) => onChange(v === '' ? null : Math.min(max ?? Infinity, Math.max(min, Number(v) || 0)))}
       {...rest}
+      size={size}
+      tag={unit}
+      prefix={prefix}
+      inputMode="decimal"
+      autoComplete="off"
+      value={text ?? (value === null ? '' : String(value))}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={() => setText(null)}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        setText(null);
+        by(e.key === 'ArrowUp' ? 1 : -1);
+      }}
+      onChange={(v) => {
+        const t = v.replace(',', '.').replace(/[^\d.]/g, '');
+        setText(t);
+        onChange(t === '' ? null : fit(Number(t) || 0));
+      }}
+      after={
+        <span className="step2">
+          <button type="button" tabIndex={-1} aria-label={`Less: ${name}`} disabled={(value ?? 0) <= min} onClick={() => (setText(null), by(-1))}>
+            <IconMinus />
+          </button>
+          <button type="button" tabIndex={-1} aria-label={`More: ${name}`} disabled={(value ?? 0) >= max} onClick={() => (setText(null), by(1))}>
+            <IconPlus />
+          </button>
+        </span>
+      }
     />
   );
 }
 
 /** A text that grows with what is written, so nothing is ever cut. */
-export function Area({ label, hint, bad, wide = true, id, value, onChange, ...rest }: Typed<TextareaHTMLAttributes<HTMLTextAreaElement>>) {
+export function Area({ label, tag, hint, bad, size = 'full', id, value, onChange, eg, ...rest }: Typed<TextareaHTMLAttributes<HTMLTextAreaElement>>) {
   const auto = useId();
   const at = id ?? auto;
   return (
-    <Field id={at} label={label} hint={hint} bad={bad} wide={wide}>
-      <textarea id={at} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={bad || hint ? `${at}-h` : undefined} {...rest} />
+    <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
+      <textarea id={at} rows={2} value={value} placeholder={example(eg)} onChange={(e) => onChange(e.target.value)} aria-describedby={described(at, { label, hint, bad })} {...rest} />
     </Field>
   );
 }
 
-export function Pick({ label, hint, bad, wide, id, value, onChange, children, ...rest }: Typed<SelectHTMLAttributes<HTMLSelectElement>>) {
+export function Pick({ label, tag, hint, bad, size, id, value, onChange, children, eg: _, ...rest }: Typed<SelectHTMLAttributes<HTMLSelectElement>>) {
   const auto = useId();
   const at = id ?? auto;
   return (
-    <Field id={at} label={label} hint={hint} bad={bad} wide={wide}>
-      <select id={at} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={bad || hint ? `${at}-h` : undefined} {...rest}>
+    <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
+      <select id={at} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={described(at, { label, hint, bad })} {...rest}>
         {children}
       </select>
     </Field>
@@ -152,10 +204,10 @@ export function Seg<K extends string | number>({ options, value, onChange, label
   );
 }
 
-export function Choice<K extends string | number>({ label, hint, wide, ...seg }: Base & { options: readonly Option<K>[]; value: K; onChange: (k: K) => void }) {
+export function Choice<K extends string | number>({ label, tag, hint, size, ...seg }: Base & { options: readonly Option<K>[]; value: K; onChange: (k: K) => void }) {
   const id = useId();
   return (
-    <Field id={id} group label={label} hint={hint} wide={wide}>
+    <Field id={id} group label={label} tag={tag} hint={hint} size={size}>
       <Seg {...seg} />
     </Field>
   );
@@ -166,10 +218,10 @@ export const LANGS = [
   { id: 'en', name: 'English' },
 ] as const;
 
-/** On or off. The whole row can be pressed. */
-export function Switch({ label, hint, on, set, disabled }: { label: ReactNode; hint?: ReactNode; on: boolean; set: (v: boolean) => void; disabled?: boolean }) {
+/** On or off. The whole cell can be pressed. */
+export function Switch({ label, hint, on, set, disabled, size = 'l' }: { label: ReactNode; hint?: ReactNode; on: boolean; set: (v: boolean) => void; disabled?: boolean; size?: Base['size'] }) {
   return (
-    <label className="toggle">
+    <label className={`toggle ${size}`}>
       <span>
         {label}
         {hint && <small>{hint}</small>}
@@ -181,36 +233,34 @@ export function Switch({ label, hint, on, set, disabled }: { label: ReactNode; h
 
 /* ---- a text in both languages ------------------------------------------------ */
 
-/**
- * One text, written in Spanish and in English inside the same field. While the
- * English is empty it shows, in grey, the Spanish that visitors will read.
- */
-export function Both({ label, hint, bad, v, on, area, list, maxLength, placeholder }: Base & { v: Bi; on: (v: Bi) => void; area?: boolean; list?: string; maxLength?: number; placeholder?: string }) {
+/** One text in Spanish and in English: two cells that go together. */
+export function Both({ label, hint, bad, v, on, area, list, maxLength, eg }: { label: string; hint?: ReactNode; bad?: ReactNode; v: Bi; on: (v: Bi) => void; area?: boolean; list?: string; maxLength?: number; /** an example, in Spanish */ eg?: string }) {
   const id = useId();
-  // without `area` it is one line of text: it still grows on screen, but Enter adds nothing
   const half = (lang: 'es' | 'en') => {
+    const at = `${id}-${lang}`;
+    const under = lang === 'es' ? { hint, bad } : {};
     const props = {
-      'aria-label': `${typeof label === 'string' ? label : 'Text'}, ${lang === 'es' ? 'Spanish' : 'English'}`,
+      id: at,
       lang,
       maxLength,
+      'aria-label': `${label}, ${lang === 'es' ? 'Spanish' : 'English'}`,
+      'aria-describedby': under.hint || under.bad ? `${at}-h` : undefined,
       value: v[lang],
-      placeholder: lang === 'en' ? v.es.trim() || 'Same as the Spanish' : placeholder,
+      placeholder: lang === 'es' ? example(eg) : 'Empty: the Spanish is shown',
+      // without `area` it is one line of text: it still grows on screen, but Enter adds nothing
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => on({ ...v, [lang]: area ? e.target.value : e.target.value.replace(/\s*\n\s*/g, ' ') }),
     };
     return (
-      <label className="tongue">
-        <b aria-hidden="true">{lang.toUpperCase()}</b>
-        {list ? <input {...props} list={`${list}-${lang}`} /> : <textarea {...props} rows={area ? 3 : 1} className={area ? undefined : 'line'} onKeyDown={(e) => !area && e.key === 'Enter' && e.preventDefault()} />}
-      </label>
+      <Field id={at} label={label} tag={<b>{lang.toUpperCase()}</b>} size="l" {...under}>
+        {list ? <input {...props} list={`${list}-${lang}`} /> : <textarea {...props} rows={area ? 2 : 1} className={area ? undefined : 'one'} onKeyDown={(e) => !area && e.key === 'Enter' && e.preventDefault()} />}
+      </Field>
     );
   };
   return (
-    <Field id={id} group wide label={label} hint={hint} bad={bad}>
-      <div className="both">
-        {half('es')}
-        {half('en')}
-      </div>
-    </Field>
+    <div className="pair">
+      {half('es')}
+      {half('en')}
+    </div>
   );
 }
 
@@ -241,24 +291,31 @@ export function Confirm({ children, yes, onYes, onNo, pending, ready = true, err
   );
 }
 
+/** How long a window takes to go off (.dlg.off in studio.css). */
+const OFF_MS = 150;
+
 /**
  * A window over the page for one thing: a photo, a note, the look of a
- * gallery. Escape and Close leave it; with something unsaved it asks first.
+ * gallery. It turns on like the tube of the site. Escape and Close leave it;
+ * with something unsaved it asks first.
  */
-export function Dialog({ title, onClose, dirty = false, onSave, size = '', foot, children }: { title: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'slim'; foot: ReactNode; children: ReactNode }) {
+export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall'; foot?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
+  const [off, setOff] = useState(false);
   useUnsavedGuard(dirty, onSave);
   useEffect(() => {
     const el = box.current;
     if (el && !el.open) el.showModal();
   }, []);
   const leave = () => {
-    if (!dirty || window.confirm('Leave without saving these changes?')) onClose();
+    if (off || (dirty && !window.confirm('Leave without saving these changes?'))) return;
+    setOff(true);
+    setTimeout(onClose, OFF_MS);
   };
   return (
     <dialog
       ref={box}
-      className={`dlg ${size}`}
+      className={`dlg ${size}${off ? ' off' : ''}`}
       aria-label={typeof title === 'string' ? title : undefined}
       onCancel={(e) => {
         // a file picker or a window inside this one also sends its cancel up here
@@ -270,12 +327,38 @@ export function Dialog({ title, onClose, dirty = false, onSave, size = '', foot,
     >
       <header>
         <h2>{title}</h2>
+        {nav}
         <button type="button" className="ib" aria-label="Close" onClick={leave}>
           <IconClose />
         </button>
       </header>
       <div className="dbody">{children}</div>
-      <footer>{foot}</footer>
+      {foot && <footer>{foot}</footer>}
     </dialog>
   );
+}
+
+/** A figure that runs to its new value when it changes. */
+export function Count({ value, format }: { value: number; format: (n: number) => string }) {
+  const [shown, setShown] = useState(value);
+  const now = useRef(value);
+  useEffect(() => {
+    const from = now.current;
+    if (from === value) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      now.current = value;
+      return setShown(value);
+    }
+    const t0 = performance.now();
+    let raf = 0;
+    const tick = (t: number) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / 320));
+      now.current = k === 1 ? value : Math.round((from + (value - from) * (1 - (1 - k) ** 3)) / 100) * 100;
+      setShown(now.current);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value]);
+  return <>{format(shown)}</>;
 }

@@ -8,7 +8,7 @@
 export type Shape = 'wide' | 'tall';
 
 /** Typical proportions of the hero: a computer screen, and the photo area of a phone. */
-const FRAME: Record<Shape, number> = { wide: 1.6, tall: 0.75 };
+export const FRAME: Record<Shape, number> = { wide: 1.6, tall: 0.75 };
 const KEEP = 0.6;
 
 export interface HeroPanel {

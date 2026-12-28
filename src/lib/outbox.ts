@@ -1,7 +1,7 @@
 import 'server-only';
 import { eq, sql } from 'drizzle-orm';
 import { albumCodes, getAlbum, linkToken, listAlbums, logEvent } from '@/lib/albums';
-import { getContent } from '@/lib/content';
+import { publishedContent } from '@/lib/content';
 import { getDb, schema } from '@/lib/db';
 import { closing, deliveryTop, filmBand, quoteTop, signature, signatureLight } from '@/lib/email/art';
 import { deliveryEmail, reminderEmail, type Delivery } from '@/lib/email/delivery';
@@ -40,7 +40,7 @@ interface Built extends EmailText {
 const NO_ADDRESS = 'This site has no public address yet (SITE_URL in deploy/.env), so the client could not open the gallery. You can send yourself a test.';
 
 async function contact() {
-  const { phone, instagram } = (await getContent()).contact;
+  const { phone, instagram } = (await publishedContent()).contact;
   return { phone, instagram };
 }
 

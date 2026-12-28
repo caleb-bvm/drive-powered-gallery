@@ -32,6 +32,7 @@ import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
 import { cleanPalette, paletteToStore, type NamedPalette, type Palette } from '@/lib/palette';
 import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
+import { keepDraft } from '@/lib/site-draft';
 import { slugify, type Img, type SiteContent } from '@/lib/content-types';
 import { randomId } from '@/lib/crypto';
 import { sitePhotoFromDrive, storeSitePhoto } from '@/lib/site-photos';
@@ -109,14 +110,14 @@ export async function searchFolders(text: string): Promise<Result<{ hits: Folder
 }
 
 export async function scanFolder(id: string): Promise<
-  Result<{ name: string; photoCount: number; totalBytes: number; chapters: { name: string; count: number }[]; candidates: { id: string; name: string; chapter: string }[] }>
+  Result<{ name: string; photoCount: number; totalBytes: number; chapters: { name: string; count: number }[]; candidates: { id: string; name: string; chapter: string; ratio?: number }[] }>
 > {
   try {
     await requireAdmin();
     const s = await getDrive().scanFolder(id);
     const all = [
-      ...s.looseImages.map((i) => ({ id: i.id, name: i.name, chapter: '' })),
-      ...s.chapters.flatMap((c) => c.images.map((i) => ({ id: i.id, name: i.name, chapter: c.name }))),
+      ...s.looseImages.map((i) => ({ id: i.id, name: i.name, chapter: '', ratio: i.ratio })),
+      ...s.chapters.flatMap((c) => c.images.map((i) => ({ id: i.id, name: i.name, chapter: c.name, ratio: i.ratio }))),
     ];
     return {
       ok: true,
@@ -409,23 +410,40 @@ export async function removeCategory(id: string): Promise<Result> {
 
 /* ---- main page --------------------------------------------------------- */
 
+/** Series pages: every piece with photos gets a unique address, from its title when left empty. */
+function addressSeries(content: SiteContent) {
+  const used = new Set<string>();
+  for (const piece of content.work?.pieces ?? []) {
+    if (!piece.photos?.length) {
+      delete piece.slug;
+      continue;
+    }
+    const base = slugify(piece.slug || piece.title.es || piece.title.en) || 'serie';
+    let slug = base;
+    for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
+    used.add(slug);
+    piece.slug = slug;
+  }
+}
+
+/** Hands what is being edited to the preview. Nothing is published. */
+export async function draftSite(content: SiteContent): Promise<Result> {
+  try {
+    await requireAdmin();
+    if (!content?.hero?.slides?.length) return { ok: false, error: 'Keep at least one slide.' };
+    addressSeries(content);
+    keepDraft(content);
+    return { ok: true };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 export async function saveSite(content: SiteContent): Promise<Result<{ content: SiteContent }>> {
   try {
     await requireAdmin();
     if (!content?.hero?.slides?.length) return { ok: false, error: 'Keep at least one slide.' };
-    // Series pages: every piece with photos gets a unique slug (from its title when left empty)
-    const used = new Set<string>();
-    for (const piece of content.work?.pieces ?? []) {
-      if (!piece.photos?.length) {
-        delete piece.slug;
-        continue;
-      }
-      const base = slugify(piece.slug || piece.title.es || piece.title.en) || 'serie';
-      let slug = base;
-      for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
-      used.add(slug);
-      piece.slug = slug;
-    }
+    addressSeries(content);
     await saveContent(content);
     revalidatePath('/', 'layout');
     return { ok: true, content };

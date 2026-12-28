@@ -41,21 +41,23 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
       <div className="cards">
         <Card title="Your time" hint="Every price is hours of work × the value of your hour, rounded.">
           <Fields>
-            <Text label="Value of your hour" prefix="$" inputMode="decimal" hint="Never shown to clients." value={hour} onChange={setHour} bad={hourCents === null && 'Write a number, like 20.'} />
-            <Num label="Photos in each hour of coverage" suffix="photos" step={10} hint="An average, never a promise." {...num('photosPerHour')} />
-            <Num label="Editing a photo" suffix="seconds" step={5} hint="Your preset adjusted by scene, and small fixes." {...num('editSeconds')} />
-            <Num label="Retouching a portrait" suffix="seconds" step={5} {...num('retouchSeconds')} />
-            <Num label="Choosing the best shots" suffix="hours" step={0.1} hint="For each hour on camera." {...num('selectRatio')} />
+            <Text size="s" label="Your hour" tag="dollars" prefix="$" inputMode="decimal" hint="Never shown to clients." value={hour} onChange={setHour} bad={hourCents === null && 'Write a number, like 20.'} />
+            <Num label="Photos" unit="an hour" step={10} hint="An average." {...num('photosPerHour')} />
+            <Num label="Editing" unit="s a photo" step={5} hint="Preset by scene, small fixes." {...num('editSeconds')} />
+            <Num label="Retouching" unit="s each" step={5} {...num('retouchSeconds')} />
+            <Num label="Choosing" unit="hours" step={0.1} hint="For each hour on camera." {...num('selectRatio')} />
           </Fields>
         </Card>
         <Card title="New quotes" hint="What they start with. You can change both on a single quote.">
           <Fields>
-            <Num label="Deposit that holds the date" suffix="%" max={100} step={5} {...num('depositPercent')} />
-            <Num label="A quote stays valid" suffix="days" min={1} max={365} {...num('validityDays')} />
+            <Num label="Deposit" unit="%" hint="Holds the date." max={100} step={5} {...num('depositPercent')} />
+            <Num label="Valid for" unit="days" min={1} max={365} {...num('validityDays')} />
           </Fields>
         </Card>
         <Card title="Public site">
-          <Switch label="Show “Precio de lanzamiento”" hint="A small label next to the prices on the site." on={c.launchLabel} set={(v) => setC((x) => ({ ...x, launchLabel: v }))} />
+          <Fields>
+            <Switch label="Show “Precio de lanzamiento”" hint="A small label next to the prices on the site." on={c.launchLabel} set={(v) => setC((x) => ({ ...x, launchLabel: v }))} />
+          </Fields>
         </Card>
       </div>
       <aside className="side">

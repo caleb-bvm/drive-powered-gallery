@@ -14,7 +14,7 @@ export function CategorySelect({ id, value, categories, onChange }: { id: string
       onChange={onChange}
       hint={
         <>
-          Missing one? <Link href="/studio/categories">Add a category</Link>
+          Missing? <Link href="/studio/categories">Add one</Link>
         </>
       }
     >

@@ -67,15 +67,18 @@ The control room of the same broadcast, in `src/app/studio/studio.css` (it does 
 - Red is for the title of the page, the main button, what is chosen and what needs attention. Black plates (`.dark`) hold what is final or private: totals, codes, hours of work.
 - A lamp says what is on (`.lamp`): lit for an open gallery or a quote that waits, a red ring for something still to finish, unlit for what is over. A word always goes with it.
 - Imbue only for titles, names and figures from 24 px. Everything read or typed is Archivo. Sizes are in rem and grow a little on large screens.
-- A form is a column of cards (`form.tsx`). Four distances and no others: `--gap` between cards and between the parts of a card, 16 px between fields of a row, 6 px from a label to its field and from the field to its help. Fields of a row share their three lines, so they stay level whatever their labels say.
-- A text for the public is one field with two boxes, ES and EN. The empty English shows in grey the Spanish that visitors will read. Texts grow with what is written; nothing is cut.
-- Photos are always seen whole, as on a contact sheet (`photos.tsx`): drag to order, press to open. The window of a photo has its focus point and, beside it, how the site cuts it on a computer and on a phone.
-- Photos of the site come from Drive through one window (`DrivePicker`), which walks folders like a new album does; the chosen ones carry a red edge and their number. Only the portrait is a file of the device.
+- A form is a printed slip (`form.tsx`): a card with a band for its title and, up to its edges, cells that touch with one ruled line between them. The label is inside the cell, over what is typed, and the whole cell can be pressed. A cell asks for some room (`size`: s, m, l or full) and grows until its row is full, so a form leaves no holes on any screen.
+- An empty field shows an example that starts with “e.g.”, so it is never taken for something written. A unit, a language or “optional” goes at the end of the label's line. Help is one short line under the value.
+- A text for the public is two cells together, ES and EN. An empty English says that the Spanish is shown. Texts grow with what is written; nothing is cut.
+- What the Studio can already know, it fills in: the names, date and type of an album from its Drive folder, a client from their name, a code that isn't easy to guess. It says so, and never writes over what was typed by hand.
+- Photos lie whole in rows that fill the width (`photos.tsx`): drag to order, press to open. To frame one, the piece the site shows is lit over the whole photo and is dragged with the mouse or a finger; each place that cuts it differently has its own result to press (`CropStage`).
+- Photos of the site come from Drive through one window (`DrivePicker`), which walks folders like a new album does; the chosen ones carry a red edge and their number, and wait in a tray at the foot. Only the portrait is a file of the device.
+- The preview of the site is the site: its real pages drawn with what is being edited (`SitePreview`, `lib/site-draft.ts`), beside the form on a computer and over the whole screen from its Preview button. It lists what is not published yet and publishes from there. Only someone signed in to the Studio, inside that frame, sees a draft.
+- A new album goes by steps that can be opened in any order; their lamps say which are ready.
 - What edits one thing opens in a window (`Dialog`); what can’t be undone asks in place (`Confirm`). New forms use these pieces instead of their own fields, switches or icons.
-- The site editor and a new album show beside the form a small version of what is being made.
 - Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.
-- What changes is saved from one bar at the bottom. Sections of a page stay at the top as it scrolls.
-- Nothing waits for an animation: buttons answer in 0.15 s, the bar slides in, and that is all. The previews of a client's gallery keep their real drawings.
+- What changes is saved from one bar at the bottom; on a phone it takes the place of the menu while there is something to save. Sections of a page stay at the top as it scrolls.
+- Movement is short, happens once and never blocks a press: cards settle in under 0.4 s, a window opens and closes like the tube of the site, a photo tunes in from black and white, photos slide to their new place, a line sweeps the preview while it is drawn again, and a published album lights the star. With reduced motion everything is still.
 
 ## Emails
 

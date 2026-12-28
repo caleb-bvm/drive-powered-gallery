@@ -13,6 +13,8 @@ export interface DriveImage {
   md5: string | null;
   /** When it was taken, from the photo's EXIF data, if known */
   takenAt: Date | null;
+  /** Width by height as it is seen, if Drive knows it */
+  ratio?: number;
 }
 
 export interface ScannedChapter {
@@ -40,7 +42,7 @@ export interface FolderListing {
   /** Direct subfolders: dated ones newest first, the rest in natural order */
   folders: DriveFolder[];
   /** Usable photos directly inside this folder, by name */
-  images: { id: string; name: string }[];
+  images: { id: string; name: string; ratio?: number }[];
   imageCount: number;
   imageBytes: number;
   /** Other files directly inside (RAW, HEIC, video…), which albums skip */
