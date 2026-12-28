@@ -26,15 +26,15 @@ export const COVERAGE_PHOTOS: Record<CoverageId, CoveragePhotos> = {
   bodas: { more: [] },
   xv: { more: [] },
   retratos: { more: [] },
-  // a first communion and graduations
+  // blank placeholders: the real photos must never be committed (public repository)
   eventos: {
-    wide: img('/photos/eventos/cabecera.jpg', 2560, 1706, { x: 55, y: 30 }),
-    card: img('/photos/eventos/tarjeta.jpg', 1706, 2560, { x: 50, y: 30 }),
+    wide: img('/photos/eventos/cabecera.jpg', 2560, 1706),
+    card: img('/photos/eventos/tarjeta.jpg', 1706, 2560),
     more: [
-      img('/photos/eventos/1.jpg', 2560, 1706, { x: 49, y: 46 }),
-      img('/photos/eventos/2.jpg', 1706, 2560, { x: 50, y: 30 }),
-      img('/photos/eventos/3.jpg', 2560, 1706, { x: 46, y: 26 }),
-      img('/photos/eventos/4.jpg', 2560, 1706, { x: 47, y: 42 }),
+      img('/photos/eventos/1.jpg', 2560, 1706),
+      img('/photos/eventos/2.jpg', 1706, 2560),
+      img('/photos/eventos/3.jpg', 2560, 1706),
+      img('/photos/eventos/4.jpg', 2560, 1706),
     ],
   },
 };

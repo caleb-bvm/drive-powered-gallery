@@ -4,9 +4,9 @@ import fs from 'node:fs';
 import { detailCentre, facesCentre, findFocus } from '../src/lib/focus.ts';
 import { focusPosition } from '../src/lib/site-images.ts';
 
-test('the focus falls between the faces of a real photo', async () => {
+test('a blank placeholder is centred on its text', async () => {
   const f = await findFocus(fs.readFileSync('public/photos/eventos/2.jpg'));
-  assert.ok(f.x > 35 && f.x < 62 && f.y > 18 && f.y < 38, JSON.stringify(f));
+  assert.ok(Math.abs(f.x - 50) <= 5 && Math.abs(f.y - 50) <= 5, JSON.stringify(f));
 });
 
 test('small faces in the background do not pull the focus', () => {
