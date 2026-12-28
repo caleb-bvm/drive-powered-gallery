@@ -13,7 +13,7 @@ import { env } from '@/lib/env';
  *
  * Each gallery has its own cookie, so one person can keep several open and each
  * shortcut opens its own. LAST repeats the one opened most recently: the rail
- * links to it, and the old address /galeria goes there.
+ * links to it, and the address /gallery goes there.
  */
 
 const LAST = 'mg_gallery';

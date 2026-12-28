@@ -8,7 +8,7 @@ import { SiteImage } from './SiteImage';
 
 /**
  * Who is behind the camera, on white paper. On the main page it is a short
- * introduction that links to /sobre-mi; there it runs whole.
+ * introduction that links to /about; there it runs whole.
  */
 export async function About({ c, full }: { c: SiteContent; full?: boolean }) {
   const locale = await getLocale();

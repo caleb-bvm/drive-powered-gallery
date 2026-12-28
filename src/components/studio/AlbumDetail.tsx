@@ -178,7 +178,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
           <button className="pill" disabled={pending} onClick={() => run(() => sync(a.id), (r) => `Drive checked: ${r.added} new, ${r.removed} removed, ${r.changed} updated`)}>
             Sync from Drive
           </button>
-          <a className="pill solid" href={`/acceso#${code}`} target="_blank" rel="noopener">
+          <a className="pill solid" href={`/access#${code}`} target="_blank" rel="noopener">
             Open as client
           </a>
         </div>

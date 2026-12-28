@@ -46,7 +46,7 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
     setMsg({ key: 'hint' });
   };
 
-  // The link of a gallery is /acceso#TOKEN and opens it; /acceso#CODE, in older emails, fills the
+  // The link of a gallery is /access#TOKEN and opens it; /access#CODE, in older emails, fills the
   // code in. What follows # never reaches the server logs.
   useEffect(() => {
     const clear = () => history.replaceState(null, '', window.location.pathname);

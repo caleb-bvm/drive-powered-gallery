@@ -138,11 +138,11 @@ test('dates, numbers and expiry', () => {
 });
 
 test('send links: WhatsApp gets the country code, email is encoded', () => {
-  const msg = sendText({ lang: 'es', clientName: 'Ana Martínez', number: 'Q-2026-001', title: 'Boda de Ana y Luis', totalCents: 29500, validUntil: '2026-12-16', depositPercent: 25, url: 'https://x.test/cotizacion/abc' });
+  const msg = sendText({ lang: 'es', clientName: 'Ana Martínez', number: 'Q-2026-001', title: 'Boda de Ana y Luis', totalCents: 29500, validUntil: '2026-12-16', depositPercent: 25, url: 'https://x.test/quote/abc' });
   assert.match(msg.body, /^¡Hola Ana!/);
   assert.match(msg.body, /\$295 \(USD, sin IVA\)/);
   assert.match(msg.body, /anticipo del 25%/);
-  assert.match(msg.body, /https:\/\/x\.test\/cotizacion\/abc/);
+  assert.match(msg.body, /https:\/\/x\.test\/quote\/abc/);
   assert.ok(whatsappLink('7000-0000', 'hola').startsWith('https://wa.me/50370000000?text=hola'));
   assert.ok(whatsappLink('+503 6828 5524', 'x').startsWith('https://wa.me/50368285524?'));
   const en = sendText({ lang: 'en', clientName: '', number: 'Q-2026-002', title: '', totalCents: 5000, validUntil: null, depositPercent: 25, url: 'u' });

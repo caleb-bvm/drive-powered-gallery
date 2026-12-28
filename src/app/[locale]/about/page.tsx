@@ -9,7 +9,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const t = await getTranslations({ locale, namespace: 'aboutPage' });
   return {
     title: t('title'),
-    alternates: { languages: { es: '/sobre-mi', en: '/en/about' } },
+    alternates: { languages: { es: '/about', en: '/en/about' } },
   };
 }
 

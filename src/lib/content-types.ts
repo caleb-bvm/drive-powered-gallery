@@ -22,7 +22,7 @@ export interface Bi {
   en: string;
 }
 
-/** One piece of the selected work. With a slug and series photos it opens its own page (/obra/slug). */
+/** One piece of the selected work. With a slug and series photos it opens its own page (/portfolio/slug). */
 export interface Piece {
   img: Img;
   title: Bi;
@@ -33,7 +33,7 @@ export interface Piece {
   photos?: Img[];
 }
 
-/** The portfolio wall (/portafolio). Its photos come from the rest of the site plus its own. */
+/** The portfolio wall (/portfolio). Its photos come from the rest of the site plus its own. */
 export interface PortfolioContent {
   /** Line under the title on the opening photo. */
   intro: Bi;

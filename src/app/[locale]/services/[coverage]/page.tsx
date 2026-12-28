@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
       group: inSentence(locale === 'en' ? g.en : g.es),
     }),
     alternates: {
-      languages: { es: `/servicios/${c.es}`, en: `/en/services/${c.en}` },
+      languages: { es: `/services/${c.slug}`, en: `/en/services/${c.slug}` },
     },
   };
 }
@@ -33,8 +33,7 @@ export default async function CoveragePage({ params }: Params) {
   setRequestLocale(locale);
   const lang = locale === 'en' ? 'en' : 'es';
   const c = coverageFromSlug(coverage);
-  // each language has its own slug (/servicios/bodas, /en/services/weddings)
-  if (!c || c[lang] !== coverage) notFound();
+  if (!c) notFound();
   const [content, services, notes, costs] = await Promise.all([getContent(), listServices({ publicOnly: true }), listNotes(), getCosts()]);
   if (!services.some((s) => s.group === c.id)) notFound();
   return (

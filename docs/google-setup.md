@@ -193,7 +193,7 @@ docker compose logs -f app
 
 1. Open `https://your-domain.com/studio` and **Sign in with Google**.
 2. Click **New album**: the folders inside your photo library should be listed.
-3. Pick one, set a code, publish, then try the code at `https://your-domain.com/acceso`.
+3. Pick one, set a code, publish, then try the code at `https://your-domain.com/access`.
 
 | Problem | Likely cause |
 | --- | --- |

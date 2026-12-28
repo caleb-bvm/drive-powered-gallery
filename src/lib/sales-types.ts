@@ -132,5 +132,5 @@ export const UNIT_LABEL: Record<PriceUnit, Record<Lang, string>> = {
   hour: { es: 'por hora', en: 'per hour' },
 };
 
-/** The client's private page: /cotizacion/{token} in Spanish, /en/quote/{token} in English. */
-export const quotePath = (token: string, lang: Lang) => (lang === 'en' ? `/en/quote/${token}` : `/cotizacion/${token}`);
+/** The client's private page: /quote/{token} in Spanish, /en/quote/{token} in English. */
+export const quotePath = (token: string, lang: Lang) => `${lang === 'en' ? '/en' : ''}/quote/${token}`;

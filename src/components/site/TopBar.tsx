@@ -5,7 +5,6 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { glideToSection } from './glide';
 import { Flash } from './retro/Marks';
-import { translateSlug } from '@/lib/coverage';
 
 /** The top of the television's case: the name on its plate, and the language, a lamp lit on the one in use. Every section, client access included, is in the floating rail (a dock on phones). */
 export function TopBar() {
@@ -18,8 +17,8 @@ export function TopBar() {
     slug?: string;
     coverage?: string;
   }>();
-  // Dynamic routes (a gallery, the quote page, a series, a coverage) need their params to switch language; a coverage slug is translated
-  const hrefIn = (to: 'es' | 'en') =>
+  // Dynamic routes (a gallery, the quote page, a series, a coverage) need their params to switch language
+  const here =
     (params.id
       ? { pathname, params: { id: params.id } }
       : params.token
@@ -27,10 +26,7 @@ export function TopBar() {
       : params.slug
         ? { pathname, params: { slug: params.slug } }
         : params.coverage
-          ? {
-              pathname,
-              params: { coverage: translateSlug(params.coverage, to) },
-            }
+          ? { pathname, params: { coverage: params.coverage } }
           : pathname) as '/';
   return (
     <header className="top gut">
@@ -48,11 +44,11 @@ export function TopBar() {
         Caleb&apos;s Gallery
       </Link>
       <div className="lang" role="group" aria-label={t('language')}>
-        {/* pathname is the internal route; next-intl maps it to /acceso or /access */}
-        <Link href={hrefIn('es')} locale="es" aria-current={locale === 'es'} lang="es" scroll={false}>
+        {/* pathname is the internal route; next-intl adds /en in English */}
+        <Link href={here} locale="es" aria-current={locale === 'es'} lang="es" scroll={false}>
           ES
         </Link>
-        <Link href={hrefIn('en')} locale="en" aria-current={locale === 'en'} lang="en" scroll={false}>
+        <Link href={here} locale="en" aria-current={locale === 'en'} lang="en" scroll={false}>
           EN
         </Link>
       </div>

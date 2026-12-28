@@ -43,9 +43,9 @@ const coverages = (services: Service[]) =>
     list: services.filter((s) => s.group === c.id),
   })).filter((x) => x.list.length);
 
-const coverageHref = (id: CoverageId, lang: Lang) => ({
+const coverageHref = (id: CoverageId) => ({
   pathname: '/services/[coverage]' as const,
-  params: { coverage: coverageSlug(id, lang) },
+  params: { coverage: coverageSlug(id) },
 });
 
 /** One line under a coverage: its hours when every package has coverage hours ("3, 5 u 8 horas"), else a written line. */
@@ -102,7 +102,7 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
       <ul className="covrows">
         {rows.map((r) => (
           <li key={r.id}>
-            <Link href={coverageHref(r.id, lang)}>
+            <Link href={coverageHref(r.id)}>
               <h3>{groupName(r.id, lang)}</h3>
               <span className="from">
                 {t('from', { price: '' }).trim()}
@@ -157,9 +157,9 @@ export async function Included() {
   );
 }
 
-/* --------------------------------------------------------------- /servicios */
+/* --------------------------------------------------------------- /services */
 
-/** /servicios: a door to each coverage, then what all of them include. The footer closes with the way to ask. */
+/** /services: a door to each coverage, then what all of them include. The footer closes with the way to ask. */
 export async function ServicesIndex({ photos, services, lang, launchLabel }: Omit<Props, 'phone'> & { photos: Record<CoverageId, Img[]> }) {
   const t = await getTranslations('services');
   const list = await Promise.all(
@@ -181,7 +181,7 @@ export async function ServicesIndex({ photos, services, lang, launchLabel }: Omi
           const name = groupName(c.id, lang);
           return (
             <li key={c.id}>
-              <Link href={coverageHref(c.id, lang)}>
+              <Link href={coverageHref(c.id)}>
                 {withPhotos && (
                   <Develop className="frame">
                     <SiteImage img={photos[c.id][0]} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
@@ -211,7 +211,7 @@ export async function ServicesIndex({ photos, services, lang, launchLabel }: Omi
   );
 }
 
-/* ------------------------------------------------------ /servicios/[coverage] */
+/* ------------------------------------------------------ /services/[coverage] */
 
 /** One coverage: its packages side by side, its photos when there are any, what it includes and how I work. */
 export async function CoverageDetail({ id, photos: [wide, ...more], services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; photos: Img[]; notes: ValueNote[] }) {
@@ -318,7 +318,7 @@ export async function CoverageDetail({ id, photos: [wide, ...more], services, no
             <ul>
               {others.map((c) => (
                 <li key={c.id}>
-                  <Link href={coverageHref(c.id, lang)}>
+                  <Link href={coverageHref(c.id)}>
                     <h3>{groupName(c.id, lang)}</h3>
                     <span className="from">
                       {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(c.list).priceCents)}</span>

@@ -1,5 +1,6 @@
 import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { oldAddresses } from './src/lib/old-addresses';
 
 const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
@@ -19,6 +20,9 @@ const config: NextConfig = {
   },
   experimental: {
     serverActions: { bodySizeLimit: '64mb' },
+  },
+  async redirects() {
+    return oldAddresses;
   },
   async headers() {
     return [

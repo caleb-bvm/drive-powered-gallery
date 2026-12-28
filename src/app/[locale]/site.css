@@ -1754,7 +1754,7 @@ html:not(.js) .hplay {
   font-weight: 500;
 }
 
-/* ---- /servicios ---- */
+/* ---- /services ---- */
 .svpage {
   padding-top: var(--pagetop);
 }
@@ -1824,7 +1824,7 @@ html:not(.js) .hplay {
   padding-top: var(--s5);
 }
 
-/* ---- one coverage (/servicios/bodas) ---- */
+/* ---- one coverage (/services/weddings) ---- */
 .covhero {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
@@ -2040,7 +2040,7 @@ html:not(.js) .hplay {
   }
 }
 
-/* ---- /sobre-mi: the white band under a dark strip, so the top bar stays legible ---- */
+/* ---- /about: the white band under a dark strip, so the top bar stays legible ---- */
 .aboutmain {
   padding-top: calc(env(safe-area-inset-top, 0px) + 84px);
 }
@@ -2063,7 +2063,7 @@ html:not(.js) .hplay {
   }
 }
 
-/* ---- /portafolio: one wall of prints ---- */
+/* ---- /portfolio: one wall of prints ---- */
 .wlead {
   position: relative;
   height: 92svh;

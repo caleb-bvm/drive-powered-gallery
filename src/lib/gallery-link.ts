@@ -1,5 +1,5 @@
 /*
- * The address that opens a gallery without typing its code: /acceso#<token>.
+ * The address that opens a gallery without typing its code: /access#<token>.
  * What follows # is never sent to a server, so it stays out of its logs. The
  * token is made and checked in albums.ts. Pure, shared with the browser and the tests.
  */
@@ -14,4 +14,4 @@ export function readLinkToken(raw: string): { albumId: string; sig: string } | n
 }
 
 /** The page where a gallery is opened, in the language of the client. */
-export const accessUrl = (siteUrl: string, lang: Lang, hash = '') => `${siteUrl}${lang === 'en' ? '/en/access' : '/acceso'}${hash && `#${hash}`}`;
+export const accessUrl = (siteUrl: string, lang: Lang, hash = '') => `${siteUrl}${lang === 'en' ? '/en/access' : '/access'}${hash && `#${hash}`}`;

@@ -17,9 +17,9 @@ type Device = 'computer' | 'phone';
 const PAGE: Record<SiteTab, { es: string; en: string; name: string; /** the part of the page to go to */ at?: string }> = {
   hero: { es: '/', en: '/en', name: 'Home' },
   work: { es: '/', en: '/en', name: 'Selected work', at: '#series' },
-  services: { es: '/servicios', en: '/en/services', name: 'Services' },
-  portfolio: { es: '/portafolio', en: '/en/work', name: 'Portfolio' },
-  about: { es: '/sobre-mi', en: '/en/about', name: 'About' },
+  services: { es: '/services', en: '/en/services', name: 'Services' },
+  portfolio: { es: '/portfolio', en: '/en/portfolio', name: 'Portfolio' },
+  about: { es: '/about', en: '/en/about', name: 'About' },
   contact: { es: '/', en: '/en', name: 'Contact', at: '#contact' },
 };
 const DEVICES = [
@@ -161,7 +161,7 @@ interface Shown {
 function useView({ tab, cov }: Pick<Shown, 'tab' | 'cov'>) {
   const [lang, setLang] = useState<Lang>('es');
   const page = PAGE[tab];
-  const path = tab === 'services' ? `${page[lang]}/${coverageSlug(cov, lang)}` : page[lang];
+  const path = tab === 'services' ? `${page[lang]}/${coverageSlug(cov)}` : page[lang];
   return { lang, setLang, path, at: page.at };
 }
 

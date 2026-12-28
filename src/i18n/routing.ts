@@ -6,18 +6,19 @@ export const routing = defineRouting({
   // Spanish lives at the root (/), English under /en
   localePrefix: 'as-needed',
   localeDetection: false,
+  // the same address in both languages, in English; the old Spanish ones are in lib/old-addresses.ts
   pathnames: {
     '/': '/',
-    '/access': { es: '/acceso', en: '/access' },
-    '/gallery': { es: '/galeria', en: '/gallery' },
-    '/gallery/[id]': { es: '/galeria/[id]', en: '/gallery/[id]' },
-    '/quote/[token]': { es: '/cotizacion/[token]', en: '/quote/[token]' },
-    '/terms': { es: '/terminos', en: '/terms' },
-    '/services': { es: '/servicios', en: '/services' },
-    '/services/[coverage]': { es: '/servicios/[coverage]', en: '/services/[coverage]' },
-    '/work': { es: '/portafolio', en: '/work' },
-    '/about': { es: '/sobre-mi', en: '/about' },
-    '/work/[slug]': { es: '/obra/[slug]', en: '/work/[slug]' },
+    '/access': '/access',
+    '/gallery': '/gallery',
+    '/gallery/[id]': '/gallery/[id]',
+    '/quote/[token]': '/quote/[token]',
+    '/terms': '/terms',
+    '/services': '/services',
+    '/services/[coverage]': '/services/[coverage]',
+    '/portfolio': '/portfolio',
+    '/portfolio/[slug]': '/portfolio/[slug]',
+    '/about': '/about',
   },
 });
 

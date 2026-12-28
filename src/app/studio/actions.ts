@@ -418,7 +418,7 @@ function addressSeries(content: SiteContent) {
       delete piece.slug;
       continue;
     }
-    const base = slugify(piece.slug || piece.title.es || piece.title.en) || 'serie';
+    const base = slugify(piece.slug || piece.title.en || piece.title.es) || 'serie';
     let slug = base;
     for (let n = 2; used.has(slug); n++) slug = `${base}-${n}`;
     used.add(slug);

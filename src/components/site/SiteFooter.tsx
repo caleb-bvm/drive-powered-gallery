@@ -67,7 +67,7 @@ export async function SiteFooter() {
         <nav aria-label={t('nav')}>
           <ul>
             <li>
-              <Link href="/work">{tn('work')}</Link>
+              <Link href="/portfolio">{tn('work')}</Link>
             </li>
             <li>
               <Link href="/services">{tn('services')}</Link>

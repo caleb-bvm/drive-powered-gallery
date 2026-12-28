@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title: pick(piece.title, locale),
     description: pick(piece.intro, locale) || pick(piece.meta, locale),
-    alternates: { languages: { es: `/obra/${slug}`, en: `/en/work/${slug}` } },
+    alternates: { languages: { es: `/portfolio/${slug}`, en: `/en/portfolio/${slug}` } },
   };
 }
 
@@ -44,7 +44,7 @@ export default async function SeriesPage({ params }: Params) {
     <>
       <main className="seriespage gut view-in">
         <header className="shead">
-          <Link className="pill sm" href="/work">
+          <Link className="pill sm" href="/portfolio">
             <IconLeft />
             {t('back')}
           </Link>

@@ -6,7 +6,7 @@ export type NavKey = 'home' | 'work' | 'about' | 'services' | 'contact';
 
 export const NAV_HREF = {
   home: '/',
-  work: '/work',
+  work: '/portfolio',
   about: '/about',
   services: '/services',
 } as const;
@@ -14,7 +14,7 @@ export const NAV_HREF = {
 /** The nav item a route belongs to: a series under the portfolio, a coverage under services. */
 export function navKeyFor(pathname: string): NavKey | null {
   if (pathname === '/') return 'home';
-  if (pathname === '/work' || pathname.startsWith('/work/')) return 'work';
+  if (pathname === '/portfolio' || pathname.startsWith('/portfolio/')) return 'work';
   if (pathname === '/about') return 'about';
   if (pathname === '/services' || pathname.startsWith('/services/')) return 'services';
   return null;

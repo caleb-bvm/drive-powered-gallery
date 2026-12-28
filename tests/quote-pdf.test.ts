@@ -13,10 +13,10 @@ const contact = { phone: '7000 0000', instagram: '@caleb.bvm' };
 const pages = (b: Buffer) => (b.toString('latin1').match(/\/Type \/Page\b/g) ?? []).length;
 
 test('a quote becomes a PDF of one page, with its link only when there is one', async () => {
-  const b = await quotePdf(quote, { url: 'https://x.com/cotizacion/abc', contact });
+  const b = await quotePdf(quote, { url: 'https://x.com/quote/abc', contact });
   assert.equal(b.subarray(0, 5).toString(), '%PDF-');
   assert.equal(pages(b), 1);
-  assert.ok(b.toString('latin1').includes('https://x.com/cotizacion/abc'));
+  assert.ok(b.toString('latin1').includes('https://x.com/quote/abc'));
   assert.ok(!(await quotePdf(quote, { url: '', contact })).toString('latin1').includes('x.com'));
 });
 

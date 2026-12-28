@@ -23,8 +23,8 @@ const quote: Quote = {
 test('the email of a quote is short: the total, the PDF and its link', () => {
   const m = quoteEmail(quote, 'https://fotos.example.com');
   assert.match(m.subject, /Q-2026-001/);
-  for (const s of ['PDF adjunto', 'sin IVA): $300', '(25%): $75', '8 de enero de 2027', 'https://fotos.example.com/cotizacion/tok_1234567890123456']) assert.ok(m.text.includes(s), s);
-  assert.ok(m.html.includes('href="https://fotos.example.com/cotizacion/'));
+  for (const s of ['PDF adjunto', 'sin IVA): $300', '(25%): $75', '8 de enero de 2027', 'https://fotos.example.com/quote/tok_1234567890123456']) assert.ok(m.text.includes(s), s);
+  assert.ok(m.html.includes('href="https://fotos.example.com/quote/'));
   assert.ok(!m.text.includes('horas de cobertura'));
 });
 
@@ -52,8 +52,8 @@ const delivery: Delivery = { lang: 'es', name: 'Sofía & Andrés', eventDate: '2
 test('the delivery carries the code, the way in and the last day', () => {
   const m = deliveryEmail(delivery, 'https://fotos.example.com', contact);
   assert.equal(m.subject, 'Tus fotografías están listas · Sofía & Andrés');
-  for (const s of ['312 fotografías del 14 de noviembre de 2026, en Suchitoto', 'SOFI22', 'https://fotos.example.com/acceso#SOFI22', 'todos juntos', '14 de febrero de 2027']) assert.ok(m.text.includes(s), s);
-  assert.ok(m.html.includes('href="https://fotos.example.com/acceso#SOFI22"') && m.html.includes('https://wa.me/50370000000'));
+  for (const s of ['312 fotografías del 14 de noviembre de 2026, en Suchitoto', 'SOFI22', 'https://fotos.example.com/access#SOFI22', 'todos juntos', '14 de febrero de 2027']) assert.ok(m.text.includes(s), s);
+  assert.ok(m.html.includes('href="https://fotos.example.com/access#SOFI22"') && m.html.includes('https://wa.me/50370000000'));
   const en = deliveryEmail({ ...delivery, lang: 'en', allowZip: false, photoCount: 1, eventDate: null, place: '' }, 'https://x.com', contact);
   assert.ok(en.text.includes('with one photograph.') && en.text.includes('https://x.com/en/access#SOFI22') && !en.text.includes('all together'));
 });
@@ -61,12 +61,12 @@ test('the delivery carries the code, the way in and the last day', () => {
 test('with its link on, the button opens the gallery and the code stays in sight', () => {
   const link = `abc_DEF-1234.${'0a'.repeat(16)}`;
   for (const m of [deliveryEmail({ ...delivery, link }, 'https://fotos.example.com', contact), reminderEmail({ ...delivery, link }, 'https://fotos.example.com', contact)]) {
-    assert.ok(m.html.includes(`href="https://fotos.example.com/acceso#${link}"`) && m.text.includes(`https://fotos.example.com/acceso#${link}`));
+    assert.ok(m.html.includes(`href="https://fotos.example.com/access#${link}"`) && m.text.includes(`https://fotos.example.com/access#${link}`));
     assert.ok(m.html.includes('SOFI22') && m.text.includes('SOFI22') && !m.html.includes('#SOFI22'));
     assert.ok(m.html.indexOf('Abrir mi galería') < m.html.indexOf('SOFI22'));
   }
   const chat = deliveryChat({ ...delivery, link }, 'https://fotos.example.com');
-  assert.ok(chat.includes(`/acceso#${link}\n`) && chat.includes('SOFI22') && chat.includes('14 de febrero de 2027'));
+  assert.ok(chat.includes(`/access#${link}\n`) && chat.includes('SOFI22') && chat.includes('14 de febrero de 2027'));
   assert.ok(deliveryChat({ ...delivery, link, lang: 'en' }, 'https://x.com').includes(`https://x.com/en/access#${link}`));
 });
 
@@ -124,6 +124,6 @@ test('everything in an email can be read, whatever the four colours', () => {
 test('the reminder says when it closes and how to get in', () => {
   const m = reminderEmail(delivery, 'https://fotos.example.com', contact);
   assert.equal(m.subject, 'Tu galería cierra el 14 de febrero de 2027 · Sofía & Andrés');
-  for (const s of ['14 de febrero de 2027', 'SOFI22', 'https://fotos.example.com/acceso#SOFI22', 'más tiempo']) assert.ok(m.text.includes(s) && (s.startsWith('https') || m.html.includes(s)), s);
+  for (const s of ['14 de febrero de 2027', 'SOFI22', 'https://fotos.example.com/access#SOFI22', 'más tiempo']) assert.ok(m.text.includes(s) && (s.startsWith('https') || m.html.includes(s)), s);
   assert.match(reminderEmail({ ...delivery, lang: 'en' }, 'https://x.com', contact).text, /need more time/);
 });

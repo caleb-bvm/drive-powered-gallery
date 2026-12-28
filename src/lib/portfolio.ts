@@ -1,5 +1,5 @@
 /*
- * The portfolio wall (/portafolio): every photo on the site, each once, in
+ * The portfolio wall (/portfolio): every photo on the site, each once, in
  * this order: the selected work and its series, the photos added only to the
  * portfolio, the photos of each services page, then the cover slides.
  * The Studio hides photos and picks the opening one by the photo's address.

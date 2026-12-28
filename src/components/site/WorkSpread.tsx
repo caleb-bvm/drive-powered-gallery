@@ -29,7 +29,7 @@ export async function WorkSpread({ pieces }: { pieces: Piece[] }) {
         return (
           <figure key={img.src + i} className="piece" style={ratioVar(img)}>
             {hasSeries(w) ? (
-              <Link href={{ pathname: '/work/[slug]', params: { slug: w.slug } }} className="plink">
+              <Link href={{ pathname: '/portfolio/[slug]', params: { slug: w.slug } }} className="plink">
                 {inner}
               </Link>
             ) : (

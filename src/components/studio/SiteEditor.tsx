@@ -463,7 +463,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
 /** The page of a piece: its photos, address and line. Without photos the piece stays a picture that doesn't open. */
 function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: string; onChange: (fn: (p: Piece) => void) => void; onAdd: () => void }) {
   const photos = piece.photos ?? [];
-  const auto = slugify(piece.title.es || piece.title.en);
+  const auto = slugify(piece.title.en || piece.title.es);
   return (
     <section className="group">
       <h3>Its series</h3>
@@ -479,7 +479,7 @@ function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: s
         <>
           <Fields>
             <Both label="Line under the title" eg="Una mañana de niebla en el lago." v={piece.intro ?? EMPTY} on={(v) => onChange((p) => (p.intro = v))} />
-            <Text size="full" label="Address" prefix="/obra/" value={piece.slug ?? ''} placeholder={auto || 'from-the-title'} hint="Empty: made from the title." onChange={(v) => onChange((p) => (p.slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
+            <Text size="full" label="Address" prefix="/portfolio/" value={piece.slug ?? ''} placeholder={auto || 'from-the-title'} hint="Empty: made from the English title." onChange={(v) => onChange((p) => (p.slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
           </Fields>
         </>
       )}

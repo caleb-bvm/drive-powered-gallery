@@ -20,10 +20,10 @@ client access key.
 - **Services and quotes** (`/studio/services`, `/studio/quotes`): the services catalog with
   public prices (USD, without IVA), a private cost basis (value of the hour, editing time per
   photo) that turns each package into hours of work, reusable "why" notes, and a quote builder.
-  Each quote gets a private link (`/cotizacion/…`, `/en/quote/…`) that itemizes every line, what
+  Each quote gets a private link (`/quote/…`, `/en/quote/…`) that itemizes every line, what
   it includes and the hours behind it, never the hourly rate. Sent by WhatsApp, or by email from the Studio with its PDF (docs/email-setup.md), valid 15
   days, 25% deposit to hold the date, Accept button, PDF to download from the Studio. Prices also show on the main
-  page, with a terms page at `/terminos` (`/en/terms`). Travel has one fixed fare per
+  page, with a terms page at `/terms` (`/en/terms`). Travel has one fixed fare per
   municipality (`/studio/services/travel`), added to quotes and not shown on the site.
 
 Photos stay in Michael's Google Drive. The site makes web previews once, and pulls
@@ -40,7 +40,7 @@ npm run dev       # http://localhost:3000
 With no settings at all the app uses an embedded Postgres (PGlite, in `.data/db`) and
 the mock Drive. Open `http://localhost:3000/studio`, choose **Enter the Studio**
 (development sign-in), create an album from one of the sample folders with any code,
-then open `http://localhost:3000/acceso` and type that code.
+then open `http://localhost:3000/access` and type that code.
 
 ### One content for `npm run dev` and Docker
 
@@ -98,7 +98,7 @@ order (`01 Preparativos`, `02 Ceremonia`); the number is hidden on the site.
 
 ```
 src/
-  app/[locale]/        public site, /acceso (/en/access), /galeria/<album id> (/en/gallery/...)
+  app/[locale]/        public site, /access (/en/access), /gallery/<album id> (/en/gallery/...)
   app/studio/          Studio pages and server actions
   app/api/             previews (signed URLs), originals, ZIP streaming, favourites, auth
   lib/albums.ts        create, publish job (previews), sync from Drive, codes, lifecycle
@@ -117,7 +117,7 @@ every request re-checks that the album is open and the code wasn't changed. Chan
 a code or closing a gallery signs out every device. Optional guest code: view and
 favourite, no downloads.
 
-**Access links.** Every gallery also has a link, `/acceso#<album id>.<signature>`, that opens
+**Access links.** Every gallery also has a link, `/access#<album id>.<signature>`, that opens
 it as the client without typing the code. The signature is an HMAC of the album and the
 version of its link, so nothing is stored and old galleries have one too; what follows `#`
 never reaches the server logs. In the album, **Access link** copies it, sends it by WhatsApp,

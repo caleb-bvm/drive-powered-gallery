@@ -23,8 +23,8 @@ The photos never leave Caleb's own Google Drive: the site makes web previews onc
 ## Operating Context
 
 - Clients receive a gallery link with its code and quote links by WhatsApp or email.
-- Quotes (`/cotizacion/…`, `/en/quote/…`) are valid 15 days, need a 25% deposit to hold the date, have an Accept button and print to PDF.
-- Prices are in USD, shown without IVA; terms at `/terminos` (`/en/terms`).
+- Quotes (`/quote/…`, `/en/quote/…`) are valid 15 days, need a 25% deposit to hold the date, have an Accept button and print to PDF.
+- Prices are in USD, shown without IVA; terms at `/terms` (`/en/terms`).
 - Drive subfolders become gallery chapters, ordered by a hidden number prefix.
 
 ## Capabilities and Constraints

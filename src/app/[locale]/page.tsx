@@ -14,7 +14,7 @@ import { getCosts, listServices } from '@/lib/catalog';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { COVERAGES } from '@/lib/coverage';
 
-/** How much of the work the cover page shows; the rest lives on /portafolio. */
+/** How much of the work the cover page shows; the rest lives on /portfolio. */
 const PREVIEW = 5;
 
 /** The cover page: a taste of each part of the site, each leading to its own page. */
@@ -56,7 +56,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         </div>
         <WorkSpread pieces={c.work.pieces.slice(0, PREVIEW)} />
         <div className="seeall">
-          <Link className="pill" href="/work">
+          <Link className="pill" href="/portfolio">
             {t('seeAllWork')}
             <IconArrow />
           </Link>

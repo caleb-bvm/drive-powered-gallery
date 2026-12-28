@@ -138,7 +138,7 @@ export function PortfolioWall({
           <ul>
             {series.map((s) => (
               <li key={s.slug}>
-                <Link className="chip" href={{ pathname: '/work/[slug]', params: { slug: s.slug } }}>{s.title}</Link>
+                <Link className="chip" href={{ pathname: '/portfolio/[slug]', params: { slug: s.slug } }}>{s.title}</Link>
               </li>
             ))}
           </ul>
