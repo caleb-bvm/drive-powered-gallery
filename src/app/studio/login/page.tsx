@@ -17,7 +17,6 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
   const on = authMethods();
   return (
     <main className="login">
-      <span className="star" aria-hidden="true" />
       <div>
         <h1>Studio</h1>
         <p>Caleb&apos;s Gallery, private.</p>

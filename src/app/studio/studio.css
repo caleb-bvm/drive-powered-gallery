@@ -518,12 +518,11 @@ td.t{white-space:nowrap}
 .toast::before{content:"";flex:none;width:9px;height:9px;border-radius:50%;background:var(--signal)}
 .toast.on{opacity:1;translate:-50% 0}
 
-/* ---- sign in: the red of the clients' access ------------------------------- */
-.login{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,clamp(24rem,30vw,38rem));align-items:center;gap:var(--s7);padding:var(--s7) clamp(24px,8vw,200px);background:var(--film),var(--signal);color:#fff}
-.login .star{position:absolute;z-index:-1;left:-30vmin;bottom:-34vmin;width:110vmin;aspect-ratio:1;background:#b0130a;mask:url('/brand/flash.svg') center/contain no-repeat}
+/* ---- sign in: black, with red only on the way in and on the rim of the glass --- */
+.login{position:relative;isolation:isolate;overflow:hidden;min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,clamp(24rem,30vw,38rem));align-items:center;gap:var(--s7);padding:var(--s7) clamp(24px,8vw,200px);background:var(--film),var(--coal);color:#fff}
 .login h1{font-size:clamp(5rem,13vw,17rem);line-height:.85;letter-spacing:-.03em}
 .login h1+p{margin:var(--s4) 0 0;font-size:1.15rem}
-.login .sheet{display:grid;gap:var(--s4);width:100%;color:var(--ink);box-shadow:0 30px 60px -24px #4a0400b3}
+.login .sheet{display:grid;gap:var(--s4);width:100%;color:var(--ink)}
 .login .sheet>*+*{margin:0}
 .login form{display:grid;gap:var(--s4)}
 .login .pill{min-height:50px}
@@ -533,7 +532,8 @@ td.t{white-space:nowrap}
 .login .f input{height:54px}
 .login .or{display:flex;align-items:center;gap:var(--s3)}
 .login .or::before,.login .or::after{content:"";flex:1;border-top:1px solid var(--line)}
-.login~.glass,.glass.whole{inset:0;width:100%}
+.login~.glass{inset:0;width:100%;stroke:var(--signal);stroke-width:2px}
+.login~.glass path{vector-effect:non-scaling-stroke}
 
 /* ---- how a gallery is dressed: palettes, drawings, icons and the gallery in small ----
    inside .mini and .hcards --red, --black and --bone are the colours of that gallery */
@@ -614,7 +614,7 @@ td.t{white-space:nowrap}
  .mailer .mailview .seg{display:none}
  :root{--menu:0px;--case:calc(env(safe-area-inset-top,0px) + 56px)}
  .menu,.glass{display:none}
- .login~.glass{display:none}
+ .login~.glass{display:block}
  .mtop{position:sticky;top:0;z-index:35;display:flex;align-items:center;justify-content:space-between;height:var(--case);padding:env(safe-area-inset-top,0px) var(--side) 0;background:var(--coal)}
  .mtop .brand{padding:0}
  .mtop .brand b{font-size:1.7rem}

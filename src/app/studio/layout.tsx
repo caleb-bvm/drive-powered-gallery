@@ -31,7 +31,7 @@ export default async function StudioLayout({ children }: { children: React.React
           children
         )}
         {/* the curved glass of the public site, flatter, so it takes no room from the work */}
-        <svg className={admin ? 'glass' : 'glass whole'} viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <svg className="glass" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           <path
             fillRule="evenodd"
             d="M-1-1H101V101H-1ZM.7 4Q.6 1.9 1.9 1.5Q50-.2 98.1 1.5Q99.4 1.9 99.3 4Q100.1 50 99.3 96Q99.4 98.1 98.1 98.5Q50 100.2 1.9 98.5Q.6 98.1 .7 96Q-.1 50 .7 4Z"
