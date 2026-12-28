@@ -115,7 +115,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     portrait: null,
   },
   contact: {
-    heading: { es: '¿Tienes algo que valga la pena recordar?', en: 'Have something worth remembering?' },
+    heading: { es: '¿Creamos algo juntos?', en: 'Shall we create something together?' },
     email: 'calebortiz288@gmail.com',
     phone: '+503 6828 5524',
     instagram: '@caleb.bvm',
