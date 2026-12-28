@@ -299,7 +299,7 @@ const OFF_MS = 150;
  * gallery. It turns on like the tube of the site. Escape and Close leave it;
  * with something unsaved it asks first.
  */
-export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
+export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall' | /** opens without the tube */ 'tall plain' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   const [off, setOff] = useState(false);
   useUnsavedGuard(dirty, onSave);

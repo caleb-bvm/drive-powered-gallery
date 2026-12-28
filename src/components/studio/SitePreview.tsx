@@ -28,7 +28,7 @@ const DEVICES = [
 ] as const;
 
 /** The site without what would get in the way of looking at it again and again: the power-on, and links that leave the page. */
-const QUIET = '.crt{display:none!important}html{scroll-behavior:auto!important;scrollbar-width:none!important}html::-webkit-scrollbar{display:none}';
+const QUIET = '.crt{display:none!important}.crt~.hero{animation:none!important}html{scroll-behavior:auto!important;scrollbar-width:none!important}html::-webkit-scrollbar{display:none}';
 
 interface Sheet {
   n: number;
@@ -219,7 +219,7 @@ export function SiteReview({ tab: first, cov, onCov, onTab, drawn, sync, withPag
   return (
     <Dialog
       title="Preview"
-      size="tall"
+      size="tall plain"
       onClose={onClose}
       foot={
         <>

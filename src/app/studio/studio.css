@@ -305,6 +305,9 @@ label.pill:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .dlg[open]{display:flex;flex-direction:column;animation:tubeon .3s var(--out)}
 .dlg[open]::backdrop{animation:fade .2s}
 .dlg.off[open]{animation:tubeoff .15s ease-in forwards}
+/* the preview of the site just appears */
+.dlg.plain[open]{animation:fade .2s}
+.dlg.plain.off[open]{animation:fade .15s reverse forwards}
 .dlg.off[open]::backdrop{animation:fade .15s reverse forwards}
 .dlg::backdrop{background:#0c0b0bd9}
 .dlg>:is(header,footer){flex:none;display:flex;align-items:center;gap:var(--s2) var(--s3);padding:10px var(--s5)}

@@ -79,7 +79,7 @@ The control room of the same broadcast, in `src/app/studio/studio.css` (it does 
 - What edits one thing opens in a window (`Dialog`); what can’t be undone asks in place (`Confirm`). New forms use these pieces instead of their own fields, switches or icons.
 - Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.
 - What changes is saved from one bar at the bottom; on a phone it takes the place of the menu while there is something to save. Sections of a page stay at the top as it scrolls.
-- Movement is short, happens once and never blocks a press: cards settle in under 0.4 s, a window opens and closes like the tube of the site, a photo tunes in from black and white, photos slide to their new place, a line sweeps the preview while it is drawn again, and a published album lights the star. With reduced motion everything is still.
+- Movement is short, happens once and never blocks a press: cards settle in under 0.4 s, a window opens and closes like the tube of the site (the previews of the site don’t: they just appear, without its power-on), a photo tunes in from black and white, photos slide to their new place, a line sweeps the preview while it is drawn again, and a published album lights the star. With reduced motion everything is still.
 
 ## Emails
 
