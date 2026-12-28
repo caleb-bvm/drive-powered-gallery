@@ -168,3 +168,45 @@ export function slugify(label: string) {
     .replace(/^-+|-+$/g, '')
     .slice(0, 40);
 }
+
+/* ---- the "Type and year" of a piece: "Paisaje, 2026" ----------------------- */
+
+/** Everyday names that are not in the list word for word. */
+const SHORT = [{ es: 'Retrato', en: 'Portrait' }];
+
+const plain = (s: string) =>
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+/** Splits "Paisaje, 2026" into its type and the rest. `en` is there only when the type is a known category. */
+function splitType(text: string, all: Category[]): { type: string; rest: string; en?: string } {
+  const ends = [text.length, text.indexOf(','), text.search(/\s\d{1,4}(?!\d)/)].filter((i) => i >= 0);
+  const cuts = ends.map((i) => {
+    const type = text.slice(0, i).trimEnd();
+    return { type: plain(type), rest: text.slice(type.length) };
+  });
+  for (const cut of cuts) {
+    const hit = cut.type && [...all, ...SHORT].find((x) => plain(x.es) === cut.type);
+    if (hit) return { ...cut, en: hit.en.trim() || hit.es };
+  }
+  return cuts.reduce((a, b) => (b.type.length < a.type.length ? b : a));
+}
+
+/**
+ * The English of "Type and year" after its Spanish changes from `prev` to `es`.
+ * A category from the list brings its own English name, and the year is copied.
+ * An English written by hand stays until another category is chosen.
+ */
+export function followType(prev: { es: string; en: string }, es: string, all: Category[] = BUILTIN_CATEGORIES): string {
+  const was = splitType(prev.es, all);
+  const now = splitType(es, all);
+  const auto = was.en !== undefined && prev.en === was.en + was.rest;
+  if (now.en !== undefined && (auto || !prev.en.trim() || now.type !== was.type)) return now.en + now.rest;
+  if (now.type !== was.type) return auto ? '' : prev.en;
+  // same type, written by hand: only the year follows
+  if (was.rest && prev.en.endsWith(was.rest)) return prev.en.slice(0, -was.rest.length) + now.rest;
+  return prev.en;
+}

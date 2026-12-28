@@ -3,7 +3,7 @@
 import { useId, useMemo, useState, useTransition } from 'react';
 import { saveSite, uploadImage } from '@/app/studio/actions';
 import { slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
-import type { Category } from '@/lib/categories';
+import { followType, type Category } from '@/lib/categories';
 import type { PagePhoto } from '@/lib/portfolio';
 import { ratioOf } from '@/lib/photo-rows';
 import { IconLeft, IconRight } from '@/components/icons';
@@ -328,7 +328,13 @@ export function SiteEditor({ initial, categories, pagePhotos, initialTab }: { in
           }
         >
           <Both label="Title" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
-          <Both label="Type and year" v={w.meta} list={listId} on={(v) => set((d) => (d.work.pieces[open].meta = v))} />
+          <Both
+            label="Type and year"
+            hint="Choose the type in Spanish and the English fills in by itself. You can still change it."
+            v={w.meta}
+            list={listId}
+            on={(v) => set((d) => (d.work.pieces[open].meta = v.es === w.meta.es ? v : { es: v.es, en: followType(w.meta, v.es, categories) }))}
+          />
           <SeriesFields
             key={w.img.src}
             piece={w}
