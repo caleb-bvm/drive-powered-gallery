@@ -209,8 +209,9 @@ export interface CropFrame {
   name: string;
   /** Width by height of the hole it fills. */
   ratio: number;
-  /** The result, when it is more than the photo alone. */
+  /** The result, when it is more than the photo alone, and its shape. */
   look?: ReactNode;
+  shape?: number;
 }
 
 /** The part of a photo that a frame lets through, from 0 to 1, and which way it can move. */
@@ -225,9 +226,10 @@ function windowOf(img: Img, frame: number) {
 /**
  * The whole photo with the piece the site shows lit, and the rest in the dark.
  * Drag the lit piece, with the mouse or a finger, or move it with the arrows.
- * Each place that cuts it differently has its own window and shows its result.
+ * When several places cut it differently, each has its own frame and shows its
+ * result; with only one, the lit piece is the result.
  */
-export function CropStage({ img, frames, onFocus, busy }: { img: Img; frames: CropFrame[]; onFocus: (f: Focus) => void; busy?: boolean }) {
+export function CropStage({ img, frames, onFocus, busy, children }: { img: Img; frames: CropFrame[]; onFocus: (f: Focus) => void; busy?: boolean; /** what goes with the photo: its words, its series */ children?: ReactNode }) {
   const [id, setId] = useState(frames[0].id);
   const frame = frames.find((x) => x.id === id) ?? frames[0];
   const { f, w, h, left, top, axis } = windowOf(img, frame.ratio);
@@ -244,51 +246,58 @@ export function CropStage({ img, frames, onFocus, busy }: { img: Img; frames: Cr
   const drop = () => ((grab.current = null), setHeld(false));
   return (
     <div className="crop">
-      <div
-        ref={stage}
-        className={`stage${held ? ' held' : ''}`}
-        data-axis={axis ?? 'none'}
-        style={{ '--r': ratioOf(img) } as CSSProperties}
-        role="slider"
-        tabIndex={0}
-        aria-label={`What shows: ${frame.name}. Move it with the arrow keys`}
-        aria-orientation={axis === 'y' ? 'vertical' : 'horizontal'}
-        aria-valuenow={axis === 'y' ? f.y : f.x}
-        onPointerDown={(e) => {
-          if (e.button !== 0 || !axis || busy) return;
-          e.currentTarget.setPointerCapture(e.pointerId);
-          const at = along(e);
-          const start = axis === 'x' ? left : top;
-          // outside the lit piece, it comes to the finger
-          const inside = at >= start && at <= start + size;
-          grab.current = inside ? at - start : size / 2;
-          setHeld(true);
-          if (!inside) put(at - size / 2);
-        }}
-        onPointerMove={(e) => grab.current !== null && put(along(e) - grab.current)}
-        onPointerUp={drop}
-        onPointerCancel={drop}
-        onKeyDown={(e) => {
-          const step = { ArrowLeft: -2, ArrowUp: -2, ArrowRight: 2, ArrowDown: 2 }[e.key];
-          if (!step || !axis) return;
-          e.preventDefault();
-          onFocus({ ...f, [axis]: clamp(f[axis] + step) });
-        }}
-      >
-        <img src={small(img, 1280)} alt="" draggable={false} style={busy ? { opacity: 0.3 } : undefined} />
-        <span className="lit" style={{ left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}>
-          {axis && <i />}
-        </span>
+      <div className="plate">
+        <div
+          ref={stage}
+          className={`stage${held ? ' held' : ''}`}
+          data-axis={axis ?? 'none'}
+          style={{ '--r': ratioOf(img) } as CSSProperties}
+          role="slider"
+          tabIndex={0}
+          aria-label={`What shows: ${frame.name}. Move it with the arrow keys`}
+          aria-orientation={axis === 'y' ? 'vertical' : 'horizontal'}
+          aria-valuenow={axis === 'y' ? f.y : f.x}
+          onPointerDown={(e) => {
+            if (e.button !== 0 || !axis || busy) return;
+            e.currentTarget.setPointerCapture(e.pointerId);
+            const at = along(e);
+            const start = axis === 'x' ? left : top;
+            // outside the lit piece, it comes to the finger
+            const inside = at >= start && at <= start + size;
+            grab.current = inside ? at - start : size / 2;
+            setHeld(true);
+            if (!inside) put(at - size / 2);
+          }}
+          onPointerMove={(e) => grab.current !== null && put(along(e) - grab.current)}
+          onPointerUp={drop}
+          onPointerCancel={drop}
+          onKeyDown={(e) => {
+            const step = { ArrowLeft: -2, ArrowUp: -2, ArrowRight: 2, ArrowDown: 2 }[e.key];
+            if (!step || !axis) return;
+            e.preventDefault();
+            onFocus({ ...f, [axis]: clamp(f[axis] + step) });
+          }}
+        >
+          <img src={small(img, 1280)} alt="" draggable={false} style={busy ? { opacity: 0.3 } : undefined} />
+          <span className="lit" style={{ left: `${left * 100}%`, top: `${top * 100}%`, width: `${w * 100}%`, height: `${h * 100}%` }}>
+            {axis && <i />}
+          </span>
+        </div>
+        <p>{axis ? `Drag ${axis === 'x' ? 'sideways' : 'up or down'} to choose what shows.` : 'Nothing is cut here: the photo shows whole.'}</p>
       </div>
-      <div className="cuts" role="group" aria-label="Where it is cut">
-        {frames.map((x) => (
-          <button key={x.id} type="button" className="cutpick" aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
-            <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
-            {x.name}
-          </button>
-        ))}
+      <div className="photowords">
+        {children && <div className="words">{children}</div>}
+        {frames.length > 1 && (
+          <div className="cuts" style={{ '--sum': frames.reduce((n, x) => n + 1 / (x.shape ?? x.ratio), 0) } as CSSProperties} role="group" aria-label="Where it is cut">
+            {frames.map((x) => (
+              <button key={x.id} type="button" className="cutpick" style={{ '--r': x.shape ?? x.ratio } as CSSProperties} aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
+                <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
+                {x.name}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      <p className="small">{axis === 'x' ? 'Drag the bright frame sideways to choose what shows.' : axis === 'y' ? 'Drag the bright frame up or down to choose what shows.' : 'Nothing is cut here: the photo shows whole.'}</p>
     </div>
   );
 }

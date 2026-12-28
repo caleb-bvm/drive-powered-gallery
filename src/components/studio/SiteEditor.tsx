@@ -38,11 +38,14 @@ const ownImgs = (d: SiteContent) => d.portfolio.photos.map((x) => x.img);
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 /** A photo in the window that edits it: what shows of it, its words, replace it, take it out, go to the next one. */
-export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, onClose, children }: { title: string; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** the places that cut it */ frames: CropFrame[]; onClose: () => void; children?: React.ReactNode }) {
+export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, more, onClose, children }: { title: string; /** it has a lot beside the photo: the window takes the whole screen */ more?: boolean; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** the places that cut it */ frames: CropFrame[]; onClose: () => void; children?: React.ReactNode }) {
+  // an upright photo has its words beside it; a wide one, under it. With a lot to fill in, or a low screen, only a very wide one goes on top
+  const ratio = ratioOf(img);
   return (
     <Dialog
       title={title}
-      size="wide"
+      size={`photo ${ratio < (more || window.innerHeight < 800 ? 1.8 : 1.15) ? 'beside' : 'over'}${more ? ' more' : ''}` as const}
+      ratio={ratio}
       onClose={onClose}
       nav={
         onGo &&
@@ -78,11 +81,21 @@ export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRe
         </>
       }
     >
-      <div className={`photoed${children ? '' : ' alone'}`}>
-        {/* a new photo starts again from its first frame */}
-        {onFocus ? <CropStage key={at} img={img} frames={frames} onFocus={onFocus} busy={!!busy} /> : <img className="whole" src={small(img, 1280)} alt="" />}
-        {children && <div className="photowords">{children}</div>}
-      </div>
+      {/* a new photo starts again from its first frame */}
+      {onFocus ? (
+        <CropStage key={at} img={img} frames={frames} onFocus={onFocus} busy={!!busy}>
+          {children}
+        </CropStage>
+      ) : (
+        <div className="crop">
+          <div className="plate">
+            <img className="whole" src={small(img, 1280)} alt="" />
+          </div>
+          <div className="photowords">
+            <div className="words">{children}</div>
+          </div>
+        </div>
+      )}
     </Dialog>
   );
 }
@@ -329,13 +342,14 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
               <Card title="Your portrait">
                 {portrait ? (
                   <>
-                    <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))} />
-                    <div className="acts">
-                      <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
-                      <button type="button" className="pill quiet" onClick={() => set((d) => (d.about.portrait = null))}>
-                        Remove
-                      </button>
-                    </div>
+                    <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))}>
+                      <div className="acts">
+                        <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
+                        <button type="button" className="pill quiet" onClick={() => set((d) => (d.about.portrait = null))}>
+                          Remove
+                        </button>
+                      </div>
+                    </CropStage>
                   </>
                 ) : (
                   <div className="shots">
@@ -383,8 +397,8 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           onReplace={() => fromDrive('replace', false, slideImgs, (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; }))}
           onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null)) : undefined}
           frames={[
-            { id: 'wide', name: 'Computer', ratio: heroHole(slides.map((x) => x.img), open, 'wide'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" /> },
-            { id: 'tall', name: 'Phone', ratio: heroHole(slides.map((x) => x.img), open, 'tall'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" /> },
+            { id: 'wide', name: 'Computer', ratio: heroHole(slides.map((x) => x.img), open, 'wide'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" />, shape: 1.6 },
+            { id: 'tall', name: 'Phone', ratio: heroHole(slides.map((x) => x.img), open, 'tall'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" />, shape: 0.6 },
           ]}
         >
           <Fields>
@@ -396,6 +410,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
       {w && open !== null && (
         <PhotoDialog
           title="Piece"
+          more
           img={w.img}
           at={open}
           of={pieces.length}
@@ -405,19 +420,26 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           onFocus={(f) => set((d) => (d.work.pieces[open].img.focus = f))}
           onReplace={() => fromDrive('replace', false, pieceImgs, (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.img = img; }))}
           onRemove={pieces.length > 1 ? () => (set((d) => d.work.pieces.splice(open, 1)), setOpen(null)) : undefined}
-          removeLabel={w.photos?.length ? 'Remove with its series' : 'Remove'}
+          removeLabel={w.photos?.length ? 'Remove with series' : 'Remove'}
           frames={[{ id: 'cut', name: 'When it is cut', ratio: ratioOf(w.img) >= 1 ? 1 : 1.2 }]}
         >
           <Fields>
-            <Both label="Title" eg="Amanecer sobre Atitlán" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
+            <Both short label="Title" eg="Amanecer sobre Atitlán" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
             <Both
+              short
               label="Type and year"
               eg="Boda, 2026"
-              hint="Choose the type and its English fills in."
+              hint="The English fills in."
               v={w.meta}
               list={listId}
               on={(v) => set((d) => (d.work.pieces[open].meta = v.es === w.meta.es ? v : { es: v.es, en: followType(w.meta, v.es, categories) }))}
             />
+            {!!w.photos?.length && (
+              <>
+                <Both label="Line under the title" eg="Una mañana de niebla en el lago." v={w.intro ?? EMPTY} on={(v) => set((d) => (d.work.pieces[open].intro = v))} />
+                <Text size="full" label="Address" prefix="/portfolio/" value={w.slug ?? ''} placeholder={slugify(w.title.en || w.title.es) || 'from-the-title'} hint="Empty: made from the English title." onChange={(v) => set((d) => (d.work.pieces[open].slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
+              </>
+            )}
           </Fields>
           <SeriesFields
             key={w.img.src}
@@ -460,14 +482,13 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   );
 }
 
-/** The page of a piece: its photos, address and line. Without photos the piece stays a picture that doesn't open. */
+/** The page of a piece: its photos. Without them the piece stays a picture that doesn't open. */
 function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: string; onChange: (fn: (p: Piece) => void) => void; onAdd: () => void }) {
   const photos = piece.photos ?? [];
-  const auto = slugify(piece.title.en || piece.title.es);
   return (
     <section className="group">
       <h3>Its series</h3>
-      <p className="small">{photos.length ? 'The piece opens a page with these photos, in this order.' : 'Add photos and the piece opens a page of its own.'}</p>
+      {!photos.length && <p className="small">Add photos and the piece opens a page of its own.</p>}
       <ShotGrid
         label="Photos of the series, in order"
         shots={photos.map((img, i) => ({ id: img.src, src: small(img), ratio: ratioOf(img), name: `Photo ${i + 1}` }))}
@@ -475,14 +496,6 @@ function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: s
         onRemove={(i) => onChange((p) => p.photos?.splice(i, 1))}
         add={<AddFromDrive busy={busy} onClick={onAdd} />}
       />
-      {photos.length > 0 && (
-        <>
-          <Fields>
-            <Both label="Line under the title" eg="Una mañana de niebla en el lago." v={piece.intro ?? EMPTY} on={(v) => onChange((p) => (p.intro = v))} />
-            <Text size="full" label="Address" prefix="/portfolio/" value={piece.slug ?? ''} placeholder={auto || 'from-the-title'} hint="Empty: made from the English title." onChange={(v) => onChange((p) => (p.slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
-          </Fields>
-        </>
-      )}
     </section>
   );
 }

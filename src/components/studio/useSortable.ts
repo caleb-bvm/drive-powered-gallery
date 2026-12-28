@@ -41,7 +41,9 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
   const autoScroll = () => {
     const d = drag.current;
     if (!d?.active) return;
-    const box = gridRef.current?.closest<HTMLElement>('.dbody');
+    // beside a photo, its words scroll by themselves
+    const words = gridRef.current?.closest<HTMLElement>('.photowords');
+    const box = words && getComputedStyle(words).overflowY === 'auto' ? words : gridRef.current?.closest<HTMLElement>('.dbody');
     const r = box?.getBoundingClientRect();
     const [top, bottom] = r ? [r.top, r.bottom] : [0, window.innerHeight];
     const edge = 80;

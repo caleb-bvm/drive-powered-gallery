@@ -6,7 +6,7 @@
  * above what is typed. Cells grow until their row is full, so a form never
  * leaves a hole, on a computer or on a phone (see .fields in studio.css).
  */
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react';
+import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, type CSSProperties } from 'react';
 import type { Bi } from '@/lib/content-types';
 import { IconClose, IconMinus, IconPlus } from '@/components/icons';
 import { useUnsavedGuard } from './SaveBar';
@@ -234,7 +234,7 @@ export function Switch({ label, hint, on, set, disabled, size = 'l' }: { label: 
 /* ---- a text in both languages ------------------------------------------------ */
 
 /** One text in Spanish and in English: two cells that go together. */
-export function Both({ label, hint, bad, v, on, area, list, maxLength, eg }: { label: string; hint?: ReactNode; bad?: ReactNode; v: Bi; on: (v: Bi) => void; area?: boolean; list?: string; maxLength?: number; /** an example, in Spanish */ eg?: string }) {
+export function Both({ label, hint, bad, v, on, area, list, maxLength, eg, short }: { label: string; hint?: ReactNode; bad?: ReactNode; v: Bi; on: (v: Bi) => void; area?: boolean; /** a few words: both languages share the row on a phone too */ short?: boolean; list?: string; maxLength?: number; /** an example, in Spanish */ eg?: string }) {
   const id = useId();
   const half = (lang: 'es' | 'en') => {
     const at = `${id}-${lang}`;
@@ -246,7 +246,7 @@ export function Both({ label, hint, bad, v, on, area, list, maxLength, eg }: { l
       'aria-label': `${label}, ${lang === 'es' ? 'Spanish' : 'English'}`,
       'aria-describedby': under.hint || under.bad ? `${at}-h` : undefined,
       value: v[lang],
-      placeholder: lang === 'es' ? example(eg) : 'Empty: the Spanish is shown',
+      placeholder: lang === 'es' ? example(eg) : 'Same as Spanish',
       // without `area` it is one line of text: it still grows on screen, but Enter adds nothing
       onChange: (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => on({ ...v, [lang]: area ? e.target.value : e.target.value.replace(/\s*\n\s*/g, ' ') }),
     };
@@ -257,7 +257,7 @@ export function Both({ label, hint, bad, v, on, area, list, maxLength, eg }: { l
     );
   };
   return (
-    <div className="pair">
+    <div className={`pair${short ? ' short' : ''}`}>
       {half('es')}
       {half('en')}
     </div>
@@ -299,7 +299,7 @@ const OFF_MS = 150;
  * gallery. It turns on like the tube of the site. Escape and Close leave it;
  * with something unsaved it asks first.
  */
-export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall'; foot?: ReactNode; children: ReactNode }) {
+export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   const [off, setOff] = useState(false);
   useUnsavedGuard(dirty, onSave);
@@ -316,6 +316,7 @@ export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', 
     <dialog
       ref={box}
       className={`dlg ${size}${off ? ' off' : ''}`}
+      style={ratio ? ({ '--r': ratio } as CSSProperties) : undefined}
       aria-label={typeof title === 'string' ? title : undefined}
       onCancel={(e) => {
         // a file picker or a window inside this one also sends its cancel up here

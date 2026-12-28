@@ -75,6 +75,7 @@ The control room of the same broadcast, in `src/app/studio/studio.css` (it does 
 - Photos of the site come from Drive through one window (`DrivePicker`), which walks folders like a new album does; the chosen ones carry a red edge and their number, and wait in a tray at the foot. Only the portrait is a file of the device.
 - The preview of the site is the site: its real pages drawn with what is being edited (`SitePreview`, `lib/site-draft.ts`), beside the form on a computer and over the whole screen from its Preview button. It lists what is not published yet and publishes from there. Only someone signed in to the Studio, inside that frame, sees a draft.
 - A new album goes by steps that can be opened in any order; their lamps say which are ready.
+- The window of a photo (`PhotoDialog`) gives it a dark plate from edge to edge, as large as the screen allows, and takes its shape from it: words beside an upright photo, under a wide one. On a phone the photo runs across the whole screen. Its small results show only when several places cut it differently.
 - What edits one thing opens in a window (`Dialog`); what can’t be undone asks in place (`Confirm`). New forms use these pieces instead of their own fields, switches or icons.
 - Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.
 - What changes is saved from one bar at the bottom; on a phone it takes the place of the menu while there is something to save. Sections of a page stay at the top as it scrolls.
