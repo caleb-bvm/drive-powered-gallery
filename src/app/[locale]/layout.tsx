@@ -8,6 +8,7 @@ import { TopBar } from '@/components/site/TopBar';
 import { Rail } from '@/components/site/Rail';
 import { JsFlag } from '@/components/site/JsFlag';
 import { Screen } from '@/components/site/retro/Screen';
+import { getContent } from '@/lib/content';
 import { currentGallery } from '@/lib/session';
 import { cleanIcon, iconGlyph } from '@/lib/gallery-look';
 import { env } from '@/lib/env';
@@ -41,7 +42,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const g = await currentGallery();
+  const [g, content] = await Promise.all([currentGallery(), getContent()]);
   const icon = cleanIcon(g?.album.icon);
 
   return (
@@ -52,7 +53,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
         <NextIntlClientProvider>
           <Screen />
           <TopBar />
-          <Rail gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, glyph: icon && iconGlyph(icon) } : null} />
+          <Rail prices={!content.servicesOff?.prices} gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, glyph: icon && iconGlyph(icon) } : null} />
           {children}
         </NextIntlClientProvider>
       </body>

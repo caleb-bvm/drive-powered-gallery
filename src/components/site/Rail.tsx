@@ -67,7 +67,7 @@ export function useNavLink() {
   };
 }
 
-export function Rail({ gallery }: { gallery: { id: string; name: string; count: number; glyph: string | null } | null }) {
+export function Rail({ prices, gallery }: { /** the site shows its prices */ prices: boolean; gallery: { id: string; name: string; count: number; glyph: string | null } | null }) {
   const t = useTranslations('nav');
   const pathname = usePathname();
   const nav = useNavLink();
@@ -97,7 +97,7 @@ export function Rail({ gallery }: { gallery: { id: string; name: string; count: 
               </span>
               <span className="tip" aria-hidden="true">
                 <b>{t(label)}</b>
-                <small>{t(hint)}</small>
+                <small>{t(k === 'services' && !prices ? 'servicesHintPlain' : hint)}</small>
               </span>
             </>
           );

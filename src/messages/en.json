@@ -23,6 +23,7 @@
     "language": "Language",
     "services": "Services",
     "servicesHint": "Packages and prices",
+    "servicesHintPlain": "Packages",
     "sections": "Sections",
     "workShort": "Portfolio",
     "galleryShort": "Gallery",
@@ -160,6 +161,7 @@
   },
   "services": {
     "title": "Services and prices",
+    "titlePlain": "Services",
     "from": "from {price}",
     "launch": "Launch price",
     "cta": "Ask for a quote",
@@ -173,12 +175,13 @@
       "deposit": "A refundable 25% deposit holds your date."
     },
     "seePackages": "See packages and prices",
+    "seePackagesPlain": "See packages",
     "ask": "Ask for {name}",
     "askText": "Hi Caleb, I'm interested in the {name} package for {group}.",
     "hoursLine": "{hours} hours of coverage",
     "lines": {
       "xv": "Session, party or both",
-      "retratos": "30 minutes, 1 hour or 2 hours"
+      "retratos": "30 minutes, 1 hour or 2 hours"
     },
     "more": "More information: {name}",
     "figures": {

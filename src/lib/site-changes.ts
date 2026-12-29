@@ -73,7 +73,14 @@ export function siteChanges(was: SiteContent, now: SiteContent): Change[] {
   const after = now.work.pieces.map((p) => item(p, cover(p)));
   const before = was.work.pieces.map((p) => item(p, p.img));
   add('work', [...words({ ...was.work }, { ...now.work }, { intro: 'line on the home page' }), ...photos(before, after, 'piece', 'pieces').map((t) => t.replace('with new words', 'with new words or series')), ...(changed.size ? [`${many(changed.size, 'piece', 'pieces')} with another cover`] : [])]);
-  for (const id of Object.keys(PAGES) as CoverageId[]) add('services', photos(bare(was.services[id]), bare(now.services[id]), 'photo', 'photos').map((t) => `${PAGES[id]}: ${t}`));
+  if (!was.servicesOff?.prices !== !now.servicesOff?.prices) add('services', [now.servicesOff?.prices ? 'prices hidden' : 'prices shown']);
+  for (const id of Object.keys(PAGES) as CoverageId[]) {
+    const turned = (k: 'cover' | 'photos', name: string) => {
+      const off = !!now.servicesOff?.[k]?.includes(id);
+      return off === !!was.servicesOff?.[k]?.includes(id) ? [] : [`${name} ${off ? 'hidden' : 'shown'}`];
+    };
+    add('services', [...turned('cover', 'cover photo'), ...turned('photos', 'all photos'), ...photos(bare(was.services[id]), bare(now.services[id]), 'photo', 'photos')].map((t) => `${PAGES[id]}: ${t}`));
+  }
   add('portfolio', [
     ...words({ ...was.portfolio }, { ...now.portfolio }, { intro: 'subtitle', lead: 'opening photo', hidden: 'which photos are shown' }),
     ...photos(was.portfolio.photos.map((p) => ({ img: p.img, words: p.caption })), now.portfolio.photos.map((p) => ({ img: p.img, words: p.caption })), 'photo', 'photos'),

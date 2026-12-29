@@ -1151,7 +1151,7 @@ a:hover > .pill.sm,
 }
 .doors .line {
   margin: 0 0 0.3em;
-  max-width: 12ch;
+  max-width: 14ch;
   color: var(--ink);
   font-size: clamp(17px, 4.6cqi, 25px);
   line-height: 1.3;
@@ -1182,8 +1182,34 @@ a:hover > .pill.sm,
   padding-inline: var(--s5);
   font-size: clamp(16px, 4cqi, 21px);
 }
-/* without photos, each door is a black card */
-.doors.plain li {
+/* a door without its photo beside others that have it: its name is a black poster
+   in the photo's place, a word to a line, and what goes below stays in line */
+.doors .poster h2 {
+  flex: 1;
+  display: flex;
+  align-items: end;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  max-width: none;
+  min-height: 125cqi;
+  padding: 9cqi;
+  border-radius: var(--round);
+  background: var(--film), var(--black);
+  color: #f1f0ec;
+  font-size: min(58cqi, calc(82cqi / (var(--word) * 0.36)));
+  line-height: 0.86;
+  word-spacing: 100cqi;
+}
+/* one to a row, nothing sets its height */
+@media (max-width: 620px) {
+  .doors .poster h2 {
+    min-height: 0;
+    padding-block: 12cqi 9cqi;
+  }
+}
+/* without any photo, every door is a black card */
+.doors li.plain {
   --bg: var(--black);
   --ink: #f1f0ec;
   --mute: #cbc8c3;
@@ -1197,10 +1223,10 @@ a:hover > .pill.sm,
   box-shadow: inset 0 1px 0 #ffffff47, inset 0 -30px 60px -30px #0c0b0b59, var(--lift);
   transition: translate 0.5s var(--out);
 }
-.doors.plain li:hover {
+.doors li.plain:hover {
   translate: 0 -8px;
 }
-.doors.plain a:focus-visible {
+.doors .plain a:focus-visible {
   outline-offset: 10px;
 }
 .incl .money {
@@ -1354,6 +1380,31 @@ a:hover > .pill.sm,
 }
 .launch {
   border-color: currentColor;
+}
+/* without prices (.noprices) the line that says what each service is takes
+   their place and a size close to theirs, so no card is left with a hole */
+.noprices :is(.doors .line, .covhero .line, .tier .lead, .others .line) {
+  max-width: none;
+  margin: 0;
+  color: inherit;
+  font-family: var(--display);
+  font-variation-settings: 'opsz' 24;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.noprices .doors .line {
+  font-size: 16.5cqi;
+}
+.noprices .covhero .line {
+  font-size: clamp(40px, 4.6vw, 116px);
+}
+.noprices .tier .lead {
+  margin-top: var(--s4);
+  font-size: clamp(38px, 3.6vw, 88px);
+}
+.noprices .others .line {
+  font-size: clamp(24px, 1.9vw, 46px);
 }
 /* packages: three black cards on the paper */
 .tiers {
@@ -2978,7 +3029,7 @@ a:hover > .pill.sm,
   }
 }
 @media (max-width: 620px) {
-  .doors.plain li {
+  .doors li.plain {
     min-height: 0;
   }
 }

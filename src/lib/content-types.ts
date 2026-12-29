@@ -47,12 +47,23 @@ export interface PortfolioContent {
   lead?: string;
 }
 
+export interface ServicesOff {
+  /** No price anywhere on the site. Quotes keep theirs. */
+  prices?: boolean;
+  /** Services whose page opens without its cover photo. */
+  cover?: CoverageId[];
+  /** Services without any photo. */
+  photos?: CoverageId[];
+}
+
 export interface SiteContent {
   hero: { title: Bi; line: Bi; slides: { img: Img; caption: Bi }[] };
   work: { intro: Bi; pieces: Piece[] };
   portfolio: PortfolioContent;
   /** Photos of each services page. The first one opens it; without any, the page is set in type alone. */
   services: Record<CoverageId, Img[]>;
+  /** What the services pages leave out. Nothing chosen is lost: it comes back when it is turned on again. */
+  servicesOff?: ServicesOff;
   about: { title: Bi; p1: Bi; p2: Bi; portrait: Img | null };
   contact: { heading: Bi; email: string; phone: string; instagram: string; location: string };
 }
@@ -78,6 +89,22 @@ export function setPiecePhotos(p: Piece, [cover, ...rest]: Img[]) {
   if (!cover) return;
   p.img = cover;
   p.photos = rest;
+}
+
+/** The photos a services page shows: the cover that opens it and the ones below its packages. */
+export function servicePhotos(c: SiteContent, id: CoverageId): { cover?: Img; more: Img[] } {
+  if (c.servicesOff?.photos?.includes(id)) return { more: [] };
+  const [cover, ...more] = c.services[id];
+  return c.servicesOff?.cover?.includes(id) ? { more } : { cover, more };
+}
+
+/**
+ * The photo of each service on their list. It only has photos when every service has one,
+ * so they stay alike; the ones turned off don't count, and go on a black card.
+ */
+export function doorPhotos(c: SiteContent, ids: CoverageId[]): Partial<Record<CoverageId, Img>> {
+  const on = ids.filter((id) => !c.servicesOff?.photos?.includes(id));
+  return on.every((id) => c.services[id].length) ? Object.fromEntries(on.map((id) => [id, c.services[id][0]])) : {};
 }
 
 export const pick = (b: Bi | undefined, locale: string) => (locale === 'en' && b?.en?.trim() ? b.en : (b?.es ?? ''));

@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { COVERAGES, coverageSlug, inSentence, type CoverageId } from '@/lib/coverage';
-import type { Img } from '@/lib/content-types';
+import { doorPhotos, type Img, type SiteContent } from '@/lib/content-types';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, splitLines, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
@@ -19,6 +19,8 @@ type Props = {
   lang: Lang;
   phone: string;
   launchLabel: boolean;
+  /** Off: no price is written, and the line of what each service is takes its place and its size (.noprices). */
+  prices: boolean;
 };
 
 const groupName = (id: string, lang: Lang) => {
@@ -83,7 +85,7 @@ async function Price({ s }: { s: Service }) {
 /* ---------------------------------------------------------------- main page */
 
 /** The main page: the coverages as large rows, the rest in one line. */
-export async function ServicesSummary({ services, lang, phone, launchLabel }: Props) {
+export async function ServicesSummary({ services, lang, phone, launchLabel, prices }: Props) {
   const list = coverages(services);
   if (!list.length) return null;
   const t = await getTranslations('services');
@@ -95,25 +97,27 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
     })),
   );
   return (
-    <section className="sec gut svsum" id="services">
+    <section className={`sec gut svsum${prices ? '' : ' noprices'}`} id="services">
       <div className="svlead">
-        <h2>{t('title')}</h2>
+        <h2>{t(prices ? 'title' : 'titlePlain')}</h2>
       </div>
       <ul className="covrows">
         {rows.map((r) => (
           <li key={r.id}>
             <Link href={coverageHref(r.id)}>
               <h3>{groupName(r.id, lang)}</h3>
-              <span className="from">
-                {t('from', { price: '' }).trim()}
-                <span className="money">{formatUsd(r.from.priceCents)}</span>
-              </span>
+              {prices && (
+                <span className="from">
+                  {t('from', { price: '' }).trim()}
+                  <span className="money">{formatUsd(r.from.priceCents)}</span>
+                </span>
+              )}
               <span className="ar">
                 <IconArrow />
               </span>
               <span className="line">
                 {r.line}
-                {launchLabel && <em className="launch">{t('launch')}</em>}
+                {launchLabel && prices && <em className="launch">{t('launch')}</em>}
               </span>
             </Link>
           </li>
@@ -125,7 +129,7 @@ export async function ServicesSummary({ services, lang, phone, launchLabel }: Pr
           {t('cta')}
         </a>
         <Link className="pill" href="/services">
-          {t('seePackages')}
+          {t(prices ? 'seePackages' : 'seePackagesPlain')}
         </Link>
       </div>
     </section>
@@ -160,7 +164,8 @@ export async function Included() {
 /* --------------------------------------------------------------- /services */
 
 /** /services: a door to each coverage, then what all of them include. The footer closes with the way to ask. */
-export async function ServicesIndex({ photos, services, lang, launchLabel }: Omit<Props, 'phone'> & { photos: Record<CoverageId, Img[]> }) {
+export async function ServicesIndex({ content, services, lang, launchLabel }: Omit<Props, 'phone' | 'prices'> & { content: SiteContent }) {
+  const prices = !content.servicesOff?.prices;
   const t = await getTranslations('services');
   const list = await Promise.all(
     coverages(services).map(async (c) => ({
@@ -169,33 +174,37 @@ export async function ServicesIndex({ photos, services, lang, launchLabel }: Omi
       from: cheapest(c.list),
     })),
   );
-  // photos only when every coverage has one, so the doors stay alike
-  const withPhotos = list.every((c) => photos[c.id].length);
+  const photos = doorPhotos(content, list.map((c) => c.id));
+  // beside photos, a service without one has its name on a black poster in the photo's place
+  const mixed = Object.keys(photos).length > 0;
   return (
-    <div className="svpage gut view-in">
+    <div className={`svpage gut view-in${prices ? '' : ' noprices'}`}>
       <header className="svhero">
-        <h1>{t('title')}</h1>
+        <h1>{t(prices ? 'title' : 'titlePlain')}</h1>
       </header>
-      <ul className={`doors${withPhotos ? '' : ' plain'}`} style={fitVar(...list.map((c) => groupName(c.id, lang)))}>
+      <ul className="doors" style={fitVar(...list.map((c) => groupName(c.id, lang)))}>
         {list.map((c) => {
           const name = groupName(c.id, lang);
+          const photo = photos[c.id];
           return (
-            <li key={c.id}>
+            <li key={c.id} className={photo ? undefined : mixed ? 'poster' : 'plain'} style={mixed && !photo ? ({ '--word': Math.max(...name.split(' ').map((w) => w.length)) } as CSSProperties) : undefined}>
               <Link href={coverageHref(c.id)}>
-                {withPhotos && (
+                {photo && (
                   <Develop className="frame">
-                    <SiteImage img={photos[c.id][0]} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
+                    <SiteImage img={photo} alt="" sizes="(max-width: 860px) 100vw, 30vw" quality={80} />
                   </Develop>
                 )}
                 <h2>{name}</h2>
                 <div className="offer">
                   <p className="line">
                     {c.line}
-                    {launchLabel && <em className="launch">{t('launch')}</em>}
+                    {launchLabel && prices && <em className="launch">{t('launch')}</em>}
                   </p>
-                  <p className="from">
-                    {t('from', { price: '' }).trim()} <span className="money">{formatUsd(c.from.priceCents)}</span>
-                  </p>
+                  {prices && (
+                    <p className="from">
+                      {t('from', { price: '' }).trim()} <span className="money">{formatUsd(c.from.priceCents)}</span>
+                    </p>
+                  )}
                 </div>
                 <span className="pill sm">
                   {t('packages')}
@@ -214,7 +223,7 @@ export async function ServicesIndex({ photos, services, lang, launchLabel }: Omi
 /* ------------------------------------------------------ /services/[coverage] */
 
 /** One coverage: its packages side by side, its photos when there are any, what it includes and how I work. */
-export async function CoverageDetail({ id, photos: [wide, ...more], services, notes, lang, phone, launchLabel }: Props & { id: CoverageId; photos: Img[]; notes: ValueNote[] }) {
+export async function CoverageDetail({ id, photos: { cover: wide, more }, services, notes, lang, phone, launchLabel, prices }: Props & { id: CoverageId; photos: { cover?: Img; more: Img[] }; notes: ValueNote[] }) {
   const t = await getTranslations('services');
   const list = services.filter((s) => s.group === id);
   const name = groupName(id, lang);
@@ -223,10 +232,14 @@ export async function CoverageDetail({ id, photos: [wide, ...more], services, no
   // Travel is quoted privately, so its note only goes on quotes
   const used = new Set(list.flatMap((s) => s.noteIds));
   const how = notes.filter((n) => used.has(n.id) && n.id !== 'traslado');
-  const others = coverages(services).filter((c) => c.id !== id);
+  const others = await Promise.all(
+    coverages(services)
+      .filter((c) => c.id !== id)
+      .map(async (c) => ({ ...c, line: await coverageLine(c.id, c.list, lang) })),
+  );
 
   return (
-    <div className="svpage cov view-in">
+    <div className={`svpage cov view-in${prices ? '' : ' noprices'}`}>
       <header className={`covhero gut${wide ? '' : ' plain'}`}>
         <div className="covname" style={fitVar(name)}>
           <Link className="pill sm" href="/services">
@@ -235,12 +248,14 @@ export async function CoverageDetail({ id, photos: [wide, ...more], services, no
           </Link>
           <h1>{name}</h1>
           <div className="offer">
-            <p className="from">
-              {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(list).priceCents)}</span>
-            </p>
+            {prices && (
+              <p className="from">
+                {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(list).priceCents)}</span>
+              </p>
+            )}
             <p className="line">
               {line}
-              {launchLabel && <em className="launch">{t('launch')}</em>}
+              {launchLabel && prices && <em className="launch">{t('launch')}</em>}
             </p>
           </div>
         </div>
@@ -262,7 +277,7 @@ export async function CoverageDetail({ id, photos: [wide, ...more], services, no
             return (
               <Deal key={s.id} n={i}>
                 <h3>{pkg}</h3>
-                <Price s={s} />
+                {prices && <Price s={s} />}
                 {lead && <p className="lead">{lead}</p>}
                 {rest.length > 0 && (
                   <ul>
@@ -320,9 +335,13 @@ export async function CoverageDetail({ id, photos: [wide, ...more], services, no
                 <li key={c.id}>
                   <Link href={coverageHref(c.id)}>
                     <h3>{groupName(c.id, lang)}</h3>
-                    <span className="from">
-                      {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(c.list).priceCents)}</span>
-                    </span>
+                    {prices ? (
+                      <span className="from">
+                        {t('from', { price: '' }).trim()} <span className="money">{formatUsd(cheapest(c.list).priceCents)}</span>
+                      </span>
+                    ) : (
+                      <span className="line">{c.line}</span>
+                    )}
                     <span className="ar">
                       <IconArrow />
                     </span>

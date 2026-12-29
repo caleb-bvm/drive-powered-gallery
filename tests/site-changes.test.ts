@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { siteChanges } from '../src/lib/site-changes.ts';
-import { DEFAULT_CONTENT, piecePhotos, setPiecePhotos } from '../src/lib/content-types.ts';
+import { DEFAULT_CONTENT, doorPhotos, piecePhotos, servicePhotos, setPiecePhotos } from '../src/lib/content-types.ts';
 
 const edit = (fn: (d: typeof DEFAULT_CONTENT) => void) => {
   const d = structuredClone(DEFAULT_CONTENT);
@@ -45,4 +45,17 @@ test('a piece with another cover is not told as a new piece', () => {
   assert.deepEqual(say((d) => setPiecePhotos(d.work.pieces[1], [img('b'), p.img, img('c')])), ['1 piece with another cover']);
   assert.deepEqual(say((d) => setPiecePhotos(d.work.pieces[1], [p.img, img('c'), img('b')])), ['1 piece with new words or series']);
   assert.deepEqual(say((d) => d.work.pieces.splice(1, 1)), ['1 piece removed']);
+});
+
+test('what is turned off on the services is told, and its photos are kept', () => {
+  assert.deepEqual(edit((d) => (d.servicesOff = { prices: true, cover: ['xv'], photos: ['bodas'] })), ['services: Prices hidden', 'services: Weddings: all photos hidden', 'services: XV años: cover photo hidden']);
+  assert.deepEqual(edit((d) => (d.servicesOff = { prices: false, cover: [], photos: [] })), []);
+  const d = structuredClone(DEFAULT_CONTENT);
+  d.services = { bodas: [img('a'), img('b')], xv: [img('c'), img('d')], eventos: [img('e')], retratos: [] };
+  d.servicesOff = { cover: ['xv'], photos: ['bodas'] };
+  assert.deepEqual(servicePhotos(d, 'bodas'), { more: [] });
+  assert.deepEqual(servicePhotos(d, 'xv'), { more: [img('d')] });
+  assert.deepEqual(servicePhotos(d, 'eventos'), { cover: img('e'), more: [] });
+  assert.deepEqual(doorPhotos(d, ['bodas', 'xv', 'eventos']), { xv: img('c'), eventos: img('e') });
+  assert.deepEqual(doorPhotos(d, ['bodas', 'xv', 'retratos']), {});
 });

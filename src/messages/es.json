@@ -23,6 +23,7 @@
     "language": "Idioma",
     "services": "Servicios",
     "servicesHint": "Paquetes y precios",
+    "servicesHintPlain": "Paquetes",
     "sections": "Secciones",
     "workShort": "Portafolio",
     "galleryShort": "Galería",
@@ -160,6 +161,7 @@
   },
   "services": {
     "title": "Servicios y precios",
+    "titlePlain": "Servicios",
     "from": "desde {price}",
     "launch": "Precio de lanzamiento",
     "cta": "Pide tu cotización",
@@ -173,12 +175,13 @@
       "deposit": "Tu fecha queda apartada con un anticipo reembolsable del 25%."
     },
     "seePackages": "Ver paquetes y precios",
+    "seePackagesPlain": "Ver paquetes",
     "ask": "Pedir {name}",
     "askText": "Hola Caleb, me interesa el paquete {name} de {group}.",
     "hoursLine": "{hours} horas de cobertura",
     "lines": {
       "xv": "Sesión, fiesta o ambas",
-      "retratos": "30 minutos, 1 hora o 2 horas"
+      "retratos": "30 minutos, 1 hora o 2 horas"
     },
     "more": "Más información: {name}",
     "figures": {

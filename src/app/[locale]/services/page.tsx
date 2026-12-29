@@ -8,9 +8,9 @@ import { SiteFooter } from '@/components/site/SiteFooter';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'services' });
+  const [t, content] = await Promise.all([getTranslations({ locale, namespace: 'services' }), getContent()]);
   return {
-    title: t('title'),
+    title: t(content.servicesOff?.prices ? 'titlePlain' : 'title'),
     alternates: { languages: { es: '/services', en: '/en/services' } },
   };
 }
@@ -23,7 +23,7 @@ export default async function ServicesPage({ params }: { params: Promise<{ local
   if (!services.length) notFound();
   return (
     <main>
-      <ServicesIndex photos={content.services} services={services} lang={locale === 'en' ? 'en' : 'es'} launchLabel={costs.launchLabel} />
+      <ServicesIndex content={content} services={services} lang={locale === 'en' ? 'en' : 'es'} launchLabel={costs.launchLabel} />
       <SiteFooter />
     </main>
   );

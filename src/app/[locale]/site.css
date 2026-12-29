@@ -1824,7 +1824,7 @@ html:not(.js) .hplay {
   font-size: 14px;
   color: var(--mute);
 }
-.doors.plain li {
+.doors li.plain {
   border-top: 1px solid var(--ink);
   padding-top: var(--s5);
 }
