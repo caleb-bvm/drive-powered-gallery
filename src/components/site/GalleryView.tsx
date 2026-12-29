@@ -152,7 +152,8 @@ export function GalleryView({ data }: { data: GalleryData }) {
     if (!grid) return;
     const measure = () => {
       const cs = getComputedStyle(grid);
-      setGridW(Math.floor(grid.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)));
+      // The exact width: clientWidth is rounded, and on phones whose width isn't a whole number the row came out a hair too wide, so its last photo dropped to the next one.
+      setGridW(Math.floor(parseFloat(cs.width) - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0)));
       setGap(parseFloat(cs.columnGap) || 0); // the same gap the CSS draws, or rows would wrap
       setPhone(window.innerWidth <= PHONE);
     };

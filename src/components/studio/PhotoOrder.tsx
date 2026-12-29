@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { resetOrder, saveOrder } from '@/app/studio/actions';
+import { ratioOf } from '@/lib/photo-rows';
 import { Card, Confirm, Seg } from './form';
 import { ShotGrid } from './photos';
 import { SaveBar } from './SaveBar';
@@ -12,6 +13,8 @@ export interface OrderItem {
   id: string;
   name: string;
   thumb: string;
+  w: number;
+  h: number;
   chapterId: string | null;
 }
 
@@ -124,7 +127,7 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
         disabled={pending}
         shots={(groups[tab] ?? []).flatMap((id) => {
           const p = byId.get(id);
-          return p ? [{ id, name: p.name, src: p.thumb }] : [];
+          return p ? [{ id, name: p.name, src: p.thumb, ratio: ratioOf(p) }] : [];
         })}
         onMove={(from, to) => setGroups((g) => ({ ...g, [tab]: moved(g[tab] ?? [], from, to) }))}
       />
