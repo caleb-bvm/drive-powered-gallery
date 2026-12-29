@@ -1,7 +1,21 @@
+/* what moves behind a name, over its whole header (components/site/stage) */
+.scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.scene[hidden] {
+  display: none;
+}
+
 /*
  * The drawings around a name: the ring of the site, and the ones each client's
  * gallery can wear instead (components/site/retro/NameMark.tsx). Shared by the
- * site and by the preview of the Studio.
+ * site and by the preview of the Studio. A gallery shows its own only where the
+ * scene of its header can't be drawn.
  *   --mark, --star   the two colours, already readable on their background
  *   --wait           when the drawing starts
  *   --slack          the empty part of the box when the name takes several lines

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
-import { NameMark } from '@/components/site/retro/NameMark';
-import { cleanInitials, HEADERS, iconColors, ICONS, iconSvg, initialsOf, type HeaderId } from '@/lib/gallery-look';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { HeaderScene } from '@/components/site/stage/HeaderScene';
+import { cleanInitials, HEADERS, iconColors, ICONS, iconMask, iconSvg, initialsOf, type HeaderId } from '@/lib/gallery-look';
+import { relief } from '@/lib/icon-relief';
 import { samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
 import { Text } from './form';
 import { PalettePicker } from './PalettePicker';
@@ -19,24 +20,62 @@ export const sameLook = (a: Look, b: Look) => samePalette(a.palette, b.palette) 
 export const headerName = (id: HeaderId) => HEADERS.find((h) => h.id === id)!.name;
 export const iconName = (icon: string | null) => (!icon ? 'Site logo' : icon.startsWith('=') ? `Initials ${icon.slice(1)}` : (ICONS.find((i) => i.id === icon)?.name ?? ''));
 
-/** The icon as the browser and the phone show it, drawn here so that trying colours asks the server for nothing. */
-export function GalleryIcon({ icon, palette, className = '' }: { icon: string | null; palette: Palette; className?: string }) {
+/** Pixels of the icons in relief: twice the largest they are shown at. */
+const RELIEF = 144;
+const raised = new Map<string, string>();
+
+/** The icon as a phone shows it, in relief, made on this device. */
+async function raise(icon: string, { accent, second }: Palette): Promise<string> {
+  const key = [icon, accent, second].join();
+  const have = raised.get(key);
+  if (have) return have;
+  const img = new Image();
+  img.src = `data:image/svg+xml,${encodeURIComponent(iconMask(icon))}`;
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = c.height = RELIEF;
+  const x = c.getContext('2d', { willReadFrequently: true })!;
+  x.drawImage(img, 0, 0, RELIEF, RELIEF);
+  const px = x.getImageData(0, 0, RELIEF, RELIEF).data;
+  const mask = Float32Array.from({ length: RELIEF * RELIEF }, (_, i) => px[i * 4] / 255);
+  x.putImageData(new ImageData(relief(mask, RELIEF, accent, second, 0.22), RELIEF, RELIEF), 0, 0);
+  const url = c.toDataURL();
+  if (raised.size > 300) raised.clear();
+  raised.set(key, url);
+  return url;
+}
+
+/** The icon drawn here, so that trying colours asks the server for nothing: as a phone shows it, or `flat`, as a browser tab does. */
+export function GalleryIcon({ icon, palette, flat, className = '' }: { icon: string | null; palette: Palette; flat?: boolean; className?: string }) {
   const { bg, ink } = iconColors(palette);
-  const src = icon ? `data:image/svg+xml,${encodeURIComponent(iconSvg(icon, bg, ink))}` : '/brand/icon.png';
+  const key = [icon, palette.accent, palette.second].join();
+  const [art, setArt] = useState<{ key: string; url: string } | null>(null);
+  useEffect(() => {
+    if (!icon || flat) return;
+    let gone = false;
+    // while a colour is being dragged the flat one follows it; the relief comes when it stops
+    const wait = setTimeout(() => raise(icon, palette).then((url) => !gone && setArt({ key, url }), () => {}), raised.has(key) ? 0 : 140);
+    return () => {
+      gone = true;
+      clearTimeout(wait);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, flat]);
+  const src = !icon ? '/brand/icon.png' : !flat && art?.key === key ? art.url : `data:image/svg+xml,${encodeURIComponent(iconSvg(icon, bg, ink))}`;
   // eslint-disable-next-line @next/next/no-img-element
   return <img className={`gicon ${className}`} src={src} alt="" />;
 }
 
-function HeaderCard({ id, name, hint, on, sample, onPick }: { id: HeaderId; name: string; hint: string; on: boolean; sample: string; onPick: () => void }) {
+function HeaderCard({ id, name, hint, on, sample, look, onPick }: { id: HeaderId; name: string; hint: string; on: boolean; sample: string; /** its colours */ look: string; onPick: () => void }) {
   // a new key draws it again
   const [turn, setTurn] = useState(0);
   const again = () => setTurn((n) => n + 1);
   return (
     <button type="button" className="hcard" aria-pressed={on} onPointerEnter={again} onFocus={again} onClick={onPick}>
       <span className="hstage" aria-hidden="true">
-        <b className="mname">
+        <HeaderScene key={turn} kind={id} look={look} rest />
+        <b className="mname" data-name>
           {sample}
-          <NameMark key={turn} kind={id} />
         </b>
       </span>
       <span className="hname">
@@ -51,12 +90,12 @@ function HeaderPicker({ value, onChange, name, palette }: { value: HeaderId; onC
   const first = name.trim().split(/\s+/)[0];
   const sample = first && first.length <= 9 ? first : 'Sofía';
   return (
-    <div className="palgroup" role="group" aria-label="Animation of the name">
-      <span className="lbl">Animation of the name</span>
-      <span className="fhint">What is drawn around the name when the gallery and its show open. Point at one to play it.</span>
+    <div className="palgroup" role="group" aria-label="Animation of the header">
+      <span className="lbl">Animation of the header</span>
+      <span className="fhint">What moves behind the name, across the whole header, when the gallery and its show open. Point at one or tap it to play it.</span>
       <div className="hcards" style={themeVars(palette) as CSSProperties}>
         {HEADERS.map((h) => (
-          <HeaderCard key={h.id} {...h} on={value === h.id} sample={sample} onPick={() => onChange(h.id)} />
+          <HeaderCard key={h.id} {...h} on={value === h.id} sample={sample} look={Object.values(palette).join()} onPick={() => onChange(h.id)} />
         ))}
       </div>
     </div>
@@ -71,7 +110,7 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
   return (
     <div className="palgroup" role="group" aria-label="Icon">
       <span className="lbl">Icon</span>
-      <span className="fhint">For the browser tab and the shortcut on a phone, in the main colour of the gallery.</span>
+      <span className="fhint">For the shortcut on a phone, raised in metal on the main colour of the gallery, and flat in the browser tab.</span>
       <div className="iown">
         <button type="button" className="icard" aria-pressed={!value} onClick={() => onChange(null)}>
           <GalleryIcon icon={null} palette={palette} />

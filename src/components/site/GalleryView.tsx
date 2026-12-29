@@ -10,7 +10,7 @@ import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
 import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSelect, IconShow, IconSmall, IconSort } from '@/components/icons';
 import { Flash } from './retro/Marks';
-import { NameMark } from './retro/NameMark';
+import { HeaderScene } from './stage/HeaderScene';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
 import { flyBack, lift, useFlow } from './motion';
@@ -528,15 +528,23 @@ export function GalleryView({ data }: { data: GalleryData }) {
   return (
     <>
       <main ref={mainRef} className={`${settle ? '' : 'view-in'}${selecting ? ' selecting' : ''}`}>
-        <header className="ghead gut">
+        <header className={`ghead gut wears-${data.header}`}>
+          <HeaderScene kind={data.header} delay={0.6} />
           <div>
-            <h1 ref={nameRef}>
+            <h1 ref={nameRef} data-name>
               {data.name}
-              <NameMark kind={data.header} />
             </h1>
-            {meta && <div className="meta what">{meta}</div>}
-            <div className="meta">{t('openUntil', { date: longDate(data.expiresAt) })}</div>
-            <div className="meta">{canDownload ? t('note') : t('guestNote')}</div>
+            {meta && (
+              <div className="meta what" data-words>
+                {meta}
+              </div>
+            )}
+            <div className="meta" data-words>
+              {t('openUntil', { date: longDate(data.expiresAt) })}
+            </div>
+            <div className="meta" data-words>
+              {canDownload ? t('note') : t('guestNote')}
+            </div>
           </div>
           {data.photos.length > 0 && (
             <div className="acts">

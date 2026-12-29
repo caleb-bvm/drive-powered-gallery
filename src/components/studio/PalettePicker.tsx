@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useState, useTransition } from 'react';
 import { keepPalette, removePalette } from '@/app/studio/actions';
-import { NameMark } from '@/components/site/retro/NameMark';
+import { HeaderScene } from '@/components/site/stage/HeaderScene';
 import type { HeaderId } from '@/lib/gallery-look';
 import { Field, Fields, Wrong } from './form';
 import { adjusted, cleanHex, PRESETS, samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
@@ -192,12 +192,11 @@ export function PalettePreview({ colors, name, photo, photoAt = 'center', shots 
       </div>
       <div className="mini" style={themeVars(colors) as React.CSSProperties}>
         <div className={`mhead${photo ? ' lit' : ''}`} style={photo ? ({ '--cover': `url(${photo})`, '--at': photoAt } as React.CSSProperties) : undefined}>
-          <b className="mname">
+          <HeaderScene kind={header} look={Object.values(colors).join()} />
+          <b className="mname" data-name>
             {title}
-            {/* a new key plays the new choice */}
-            <NameMark key={header} kind={header} />
           </b>
-          <small>{line}</small>
+          <small data-words>{line}</small>
           <span className="mbtns">
             <span>Show</span>
             <span className="on">Download</span>

@@ -1,5 +1,6 @@
 import sharp from 'sharp';
-import { cleanIcon, iconSvg } from '@/lib/gallery-look';
+import { cleanIcon, iconMask, iconSvg } from '@/lib/gallery-look';
+import { relief } from '@/lib/icon-relief';
 import { cleanHex, inkOn } from '@/lib/palette';
 
 const SIZES = new Set([180, 192, 512]);
@@ -15,6 +16,15 @@ export async function GET(req: Request) {
   const ink = inkOn(bg);
   if (s === 'svg') return new Response(iconSvg(icon, bg, ink), { headers: { ...headers, 'content-type': 'image/svg+xml' } });
   const size = Number(s);
+  const second = cleanHex(q.get('k'));
+  if (second) {
+    // worked out larger than it is served, so its edges are clean
+    const n = size > 192 ? size : size * 2;
+    const { data, info } = await sharp(Buffer.from(iconMask(icon)), { density: (72 * n) / 100 }).resize(n, n).greyscale().raw().toBuffer({ resolveWithObject: true });
+    const mask = Float32Array.from({ length: n * n }, (_, i) => data[i * info.channels] / 255);
+    const art = await sharp(Buffer.from(relief(mask, n, bg, second).buffer), { raw: { width: n, height: n, channels: 4 } }).resize(size, size).removeAlpha().png().toBuffer();
+    return new Response(new Uint8Array(art), { headers: { ...headers, 'content-type': 'image/png' } });
+  }
   // phones round the corners themselves
   const png = await sharp(Buffer.from(iconSvg(icon, bg, ink, 0)), { density: (72 * size) / 100 }).resize(size, size).png().toBuffer();
   return new Response(new Uint8Array(png), { headers: { ...headers, 'content-type': 'image/png' } });

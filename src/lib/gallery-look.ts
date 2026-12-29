@@ -1,25 +1,25 @@
 /**
  * Two more choices of each client's gallery, beside its colours (palette.ts):
- * what is drawn around the name when it opens, and the icon of its tab and of
+ * what moves in its header when it opens, and the icon of its tab and of
  * its shortcut on a phone.
  */
 import { LETTERS } from './icon-letters.ts';
 import { ORIGINAL, themeVars, type Palette } from './palette.ts';
 
-/* ---- the drawing around the name (NameMark.tsx draws each one) ----------- */
+/* ---- what moves behind the name (components/site/stage draws each one) ---- */
 
 export const HEADERS = [
   { id: 'orbit', name: 'Ring and star', hint: 'The original' },
   { id: 'crown', name: 'Crown', hint: 'Set on the first letter' },
-  { id: 'butterflies', name: 'Butterflies', hint: 'They fly in and stay' },
-  { id: 'starlight', name: 'Starlight', hint: 'Stars that twinkle' },
-  { id: 'comet', name: 'Comet', hint: 'Crosses behind the name' },
-  { id: 'rays', name: 'Rays', hint: 'A sunrise over the name' },
-  { id: 'rings', name: 'Two rings', hint: 'Linked at the end' },
+  { id: 'butterflies', name: 'Butterflies', hint: 'They fly across, some stay' },
+  { id: 'starlight', name: 'Starlight', hint: 'A sky that twinkles' },
+  { id: 'comet', name: 'Comet', hint: 'Crosses the whole header' },
+  { id: 'rays', name: 'Rays', hint: 'Light that breaks through the name' },
+  { id: 'rings', name: 'Two rings', hint: 'Gold, linked at the end' },
   { id: 'heart', name: 'One-line heart', hint: 'A line that draws it' },
   { id: 'laurel', name: 'Laurel', hint: 'Leaves open one by one' },
-  { id: 'signature', name: 'Signature', hint: 'A stroke of the pen' },
-  { id: 'confetti', name: 'Confetti', hint: 'It falls and settles' },
+  { id: 'signature', name: 'Signature', hint: 'A stroke of gold ink' },
+  { id: 'confetti', name: 'Confetti', hint: 'Thrown, and it goes on falling' },
   { id: 'none', name: 'Only the name', hint: 'Nothing moves' },
 ] as const;
 
@@ -107,9 +107,14 @@ function initialsArt(text: string): string {
   return `<g fill="currentColor" stroke="currentColor" stroke-width="3" fill-rule="evenodd" transform="translate(${(50 - (wide * k) / 2).toFixed(2)} ${(50 + ((142 + tilde) / 2) * k).toFixed(2)}) scale(${k.toFixed(4)})">${parts.join('')}</g>`;
 }
 
-/** The whole icon: the drawing on the main colour of the gallery. `corner` 0 fills the square, as phones want it. */
+const artOf = (icon: string) => (icon.startsWith('=') ? initialsArt(icon.slice(1)) : (ICONS.find((i) => i.id === icon)?.art ?? ''));
+
+/** The drawing in white on black, for icon-relief.ts to raise it. */
+export const iconMask = (icon: string) => iconSvg(icon, '#000000', '#ffffff', 0).replace('<svg ', '<svg width="100" height="100" ');
+
+/** The whole icon, flat, as small tabs and emails need it: the drawing on the main colour of the gallery. `corner` 0 fills the square, as phones want it. */
 export function iconSvg(icon: string, bg: string, ink: string, corner = 22): string {
-  const art = icon.startsWith('=') ? initialsArt(icon.slice(1)) : (ICONS.find((i) => i.id === icon)?.art ?? '');
+  const art = artOf(icon);
   const pad = icon.startsWith('=') ? 1 : 0.7;
   const s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="${corner}" fill="${bg}"/><g transform="translate(${50 - 50 * pad} ${50 - 50 * pad}) scale(${pad})">${art}</g></svg>`;
   return s.replaceAll('#bg', bg).replaceAll('currentColor', ink);
@@ -117,7 +122,7 @@ export function iconSvg(icon: string, bg: string, ink: string, corner = 22): str
 
 /** Only the drawing, in the colour of the text around it: what stood in the colour behind is left open. */
 export function iconGlyph(icon: string): string {
-  const art = icon.startsWith('=') ? initialsArt(icon.slice(1)) : (ICONS.find((i) => i.id === icon)?.art ?? '');
+  const art = artOf(icon);
   const cut = art.replaceAll('#bg', '#000').replaceAll('currentColor', '#fff');
   return `<svg class="gglyph" viewBox="0 0 100 100" aria-hidden="true"><mask id="gglyph" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">${cut}</mask><rect width="100" height="100" fill="currentColor" stroke="none" mask="url(#gglyph)"/></svg>`;
 }
@@ -127,5 +132,9 @@ export const iconColors = (p: Palette | null) => {
   return { bg: c.accent, ink: p ? themeVars(c)['--a-ink'] : '#ffffff' };
 };
 
-/** Where the icon is served. The address says everything it shows, so it never needs to ask whose gallery it is. */
-export const iconUrl = (icon: string, p: Palette | null, size: number | 'svg') => `/api/icon?i=${encodeURIComponent(icon)}&c=${(p ?? ORIGINAL).accent.slice(1)}&s=${size}`;
+/**
+ * Where the icon is served. The address says everything it shows, so it never needs to ask whose gallery it is.
+ * With a size it is the one of the phone, in relief (icon-relief.ts), and the second colour (k) goes in it too;
+ * addresses without it, from before, go on giving the flat one.
+ */
+export const iconUrl = (icon: string, p: Palette | null, size: number | 'svg') => `/api/icon?i=${encodeURIComponent(icon)}&c=${(p ?? ORIGINAL).accent.slice(1)}${size === 'svg' ? '' : `&k=${(p ?? ORIGINAL).second.slice(1)}`}&s=${size}`;

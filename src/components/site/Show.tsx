@@ -8,7 +8,7 @@ import { buildSlides, findSlide, type Slide } from '@/lib/slides';
 import { IconClose, IconExpand, IconLeft, IconPause, IconPlay, IconRight, IconShrink } from '@/components/icons';
 import { useHeldPage } from './motion';
 import { Flash, Horizon } from './retro/Marks';
-import { NameMark } from './retro/NameMark';
+import { HeaderScene } from './stage/HeaderScene';
 import type { HeaderId } from '@/lib/gallery-look';
 
 /** How long a photo stays, in ms: slow, normal, fast. */
@@ -229,14 +229,18 @@ export function Show({
 
   const layer = (s: Slide, k: number, leaving: boolean) => (
     <div key={k} className={`sl sl-${s.kind}${leaving ? ' off' : ''}`} aria-hidden={leaving || undefined} style={{ '--dir': view.dir } as CSSProperties}>
+      {s.kind === 'title' && <HeaderScene kind={header} delay={0.4} />}
       {s.kind === 'title' && (
         <div className="slname">
-          <p className="slbig" style={{ '--len': Math.max(6, name.length) } as CSSProperties}>
+          <p data-name className="slbig" style={{ '--len': Math.max(6, name.length) } as CSSProperties}>
             {name}
-            <NameMark kind={header} />
           </p>
-          {meta && <p className="slsay">{meta}</p>}
-          <p className="slsay dim">{title ? t('inChapter', { count: photos.length, chapter: title }) : t('showing', { count: photos.length })}</p>
+          {meta && (
+            <p className="slsay" data-words>
+              {meta}
+            </p>
+          )}
+          <p className="slsay dim" data-words>{title ? t('inChapter', { count: photos.length, chapter: title }) : t('showing', { count: photos.length })}</p>
         </div>
       )}
       {s.kind === 'chapter' && (

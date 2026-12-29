@@ -216,7 +216,7 @@ export function AlbumDetails({ album: a, photos, chapters, categories, used, pal
               count={a.photoCount}
               chapter={chapters[0]?.name}
               header={look.header}
-              icon={<GalleryIcon icon={look.icon} palette={look.palette} />}
+              icon={<GalleryIcon icon={look.icon} palette={look.palette} flat />}
               line={[edit.place.trim(), `${a.photoCount} photographs`].filter(Boolean).join('. ')}
             />
           </aside>

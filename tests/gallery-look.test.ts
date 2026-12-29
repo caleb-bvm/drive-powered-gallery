@@ -27,5 +27,5 @@ test('an icon wears the colours it is given and leaves no placeholder', () => {
     assert.ok(s.includes('#a84a62') && s.includes('#ffffff'), i);
     assert.ok(!/#bg|currentColor|NaN|undefined/.test(s), i);
   }
-  assert.equal(iconUrl('=S&A', null, 180), '/api/icon?i=%3DS%26A&c=c9180e&s=180');
+  assert.equal(iconUrl('=S&A', null, 180), '/api/icon?i=%3DS%26A&c=c9180e&k=c9180e&s=180');
 });

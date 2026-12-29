@@ -1812,6 +1812,18 @@ a:hover > .pill.sm,
   inset: -0.16em calc(max(-0.42em, 10px - var(--side)) + var(--slack, 0px)) -0.18em max(-0.3em, 10px - var(--side));
   rotate: -4deg;
 }
+/* its animation fills the header, under the case; the words and the buttons lie on it */
+.ghead .scene {
+  top: var(--case);
+  height: calc(100% - var(--case));
+}
+.ghead .pill:not(.solid):not(:hover) {
+  background: var(--bg);
+}
+/* room for the crown over the first letter */
+.ghead.wears-crown {
+  padding-top: calc(var(--case) + clamp(48px, 3.8vw, 92px) + 0.3 * var(--h1));
+}
 /* past the end of the words, whatever the name */
 .ghead .mk-orbit .mk-flash {
   left: 95.5%;
@@ -2587,6 +2599,9 @@ a:hover > .pill.sm,
   letter-spacing: -0.02em;
   text-wrap: balance;
   color: var(--ink);
+}
+.sl-title {
+  isolation: isolate;
 }
 .sl-title .slbig,
 .sl-end .slbig {

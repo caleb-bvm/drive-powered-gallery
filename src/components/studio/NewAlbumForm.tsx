@@ -357,7 +357,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
           count={scan?.photoCount}
           chapter={scan?.chapters[0]?.name}
           header={look.header}
-          icon={<GalleryIcon icon={look.icon} palette={look.palette} />}
+          icon={<GalleryIcon icon={look.icon} palette={look.palette} flat />}
           line={[place.trim() || 'Place', scan ? `${scan.photoCount} photographs` : 'its photographs'].join('. ')}
         />
       </aside>
