@@ -59,7 +59,7 @@ export function ServicesPanel({ c, set, busy, onAdd, onReplace, onLook }: { c: S
           </Card>
         );
       })}
-      <p className="small">These photos also go on the portfolio, where you can hide them. The list of services shows the first photo of each one, with its cover hidden too, when all of them have photos; a service with its photos off gets its name on a black poster there.</p>
+      <p className="small">To put any of these photos on the portfolio too, add them from its own tab. The list of services shows the first photo of each one, with its cover hidden too, when all of them have photos; a service with its photos off gets its name on a black poster there.</p>
 
       {open && img && (
         <PhotoDialog

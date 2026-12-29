@@ -30,7 +30,7 @@ const FIRST = 24;
 const STEP = 18;
 
 /**
- * The portfolio as one wall of prints: the first landscape opens the page,
+ * The portfolio as one wall of prints: the first one opens the page,
  * edge to edge, with the title on it, the rest follow in justified rows close to
  * each photo's shape, and more develop as you scroll. Any print opens full screen.
  */
@@ -51,7 +51,7 @@ export function PortfolioWall({
   seriesLabel: string;
   openLabel: string;
 }) {
-  // The first photo opens the page (picked in the Studio, else the first landscape); the wall keeps the rest in order.
+  // The first photo opens the page; the wall keeps the rest in order.
   const order = photos;
   const lead = order[0];
   const rest = useMemo(() => order.slice(1), [order]);

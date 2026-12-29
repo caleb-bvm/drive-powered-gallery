@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { DEFAULT_CONTENT, type SiteContent } from '@/lib/content-types';
 import { withFocus } from '@/lib/focus-store';
+import { settledPortfolio } from '@/lib/portfolio';
 import { draftContent } from '@/lib/site-draft';
 import { tidyContent } from '@/lib/tidy';
 
@@ -11,18 +12,10 @@ import { tidyContent } from '@/lib/tidy';
 export const publishedContent = cache(async (): Promise<SiteContent> => {
   const db = await getDb();
   const [row] = await db.select().from(schema.siteContent).where(eq(schema.siteContent.id, 1));
-  if (!row) return DEFAULT_CONTENT;
-  const data = row.data as Partial<SiteContent>;
+  const data = (row?.data ?? {}) as Partial<SiteContent>;
   const merged = { ...DEFAULT_CONTENT, ...data };
-  // Saved before the portfolio had its own section: it used the selected work's line
-  const pf = data.portfolio;
-  merged.portfolio = {
-    intro: pf?.intro ?? merged.work.intro,
-    photos: pf?.photos ?? [],
-    hidden: pf?.hidden ?? [],
-    ...(pf?.lead ? { lead: pf.lead } : {}),
-  };
   merged.services = { ...DEFAULT_CONTENT.services, ...data.services };
+  merged.portfolio = settledPortfolio(merged, data.portfolio);
   return withFocus(tidyContent(merged));
 });
 

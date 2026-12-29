@@ -65,7 +65,7 @@ export async function withFocus(c: SiteContent): Promise<SiteContent> {
   await Promise.all([
     ...c.hero.slides.map((s) => fill(s.img)),
     ...c.work.pieces.flatMap((p) => [fill(p.img), ...(p.photos ?? []).map(fill)]),
-    ...c.portfolio.photos.map((p) => fill(p.img)),
+    ...c.portfolio.wall.map((p) => fill(p.img)),
     ...Object.values(c.services).flat().map(fill),
     fill(c.about.portrait),
   ]);

@@ -44,6 +44,17 @@ function photos(was: Item[], now: Item[], one: string, more: string): string[] {
 const words = (was: Record<string, unknown>, now: Record<string, unknown>, names: Record<string, string>) => Object.keys(names).filter((k) => !same(was[k] ?? null, now[k] ?? null)).map((k) => names[k]);
 const bare = (list: Img[]): Item[] => list.map((img) => ({ img }));
 
+/** The words of a linked photo change in its own part of the site, and are told there. */
+const wall = (c: SiteContent): Item[] => c.portfolio.wall.map((p) => (p.linked ? { img: { ...p.img, focus: undefined } } : { img: p.img, words: p.caption }));
+
+function turnedOnWall(was: SiteContent, now: SiteContent): string[] {
+  const before = new Map(was.portfolio.wall.map((p) => [p.img.src, !!p.off]));
+  const turned = now.portfolio.wall.filter((p) => before.has(p.img.src) && before.get(p.img.src) !== !!p.off);
+  const off = turned.filter((p) => p.off).length;
+  const on = turned.length - off;
+  return [off && `${many(off, 'photo', 'photos')} hidden`, on && `${many(on, 'photo', 'photos')} shown`].filter((x): x is string => !!x);
+}
+
 export function siteChanges(was: SiteContent, now: SiteContent): Change[] {
   const out: Change[] = [];
   const add = (tab: SiteTab, list: string[]) => list.forEach((t) => out.push({ tab, text: t[0].toUpperCase() + t.slice(1) }));
@@ -82,8 +93,9 @@ export function siteChanges(was: SiteContent, now: SiteContent): Change[] {
     add('services', [...turned('cover', 'cover photo'), ...turned('photos', 'all photos'), ...photos(bare(was.services[id]), bare(now.services[id]), 'photo', 'photos')].map((t) => `${PAGES[id]}: ${t}`));
   }
   add('portfolio', [
-    ...words({ ...was.portfolio }, { ...now.portfolio }, { intro: 'subtitle', lead: 'opening photo', hidden: 'which photos are shown' }),
-    ...photos(was.portfolio.photos.map((p) => ({ img: p.img, words: p.caption })), now.portfolio.photos.map((p) => ({ img: p.img, words: p.caption })), 'photo', 'photos'),
+    ...words({ ...was.portfolio }, { ...now.portfolio }, { intro: 'subtitle' }),
+    ...photos(wall(was), wall(now), 'photo', 'photos'),
+    ...turnedOnWall(was, now),
   ]);
   add('about', words({ ...was.about }, { ...now.about }, { title: 'title', p1: 'first paragraph', p2: 'second paragraph', portrait: 'portrait' }));
   add('contact', words({ ...was.contact }, { ...now.contact }, { heading: 'heading', phone: 'phone', email: 'email', instagram: 'Instagram', location: 'place' }));

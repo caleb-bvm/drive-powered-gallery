@@ -35,16 +35,24 @@ export interface Piece {
   photos?: Img[];
 }
 
-/** The portfolio wall (/portfolio). Its photos come from the rest of the site plus its own. */
+/** A photo of the portfolio wall. See `portfolio.ts`. */
+export interface WallPhoto {
+  img: Img;
+  caption: Bi;
+  /** Second line: type and year, or nothing. */
+  meta?: Bi;
+  /** It comes from another part of the site, which gives it its words and framing while it is there. */
+  linked?: boolean;
+  /** Kept in its place, and not shown. */
+  off?: boolean;
+}
+
+/** The portfolio wall (/portfolio). */
 export interface PortfolioContent {
   /** Line under the title on the opening photo. */
   intro: Bi;
-  /** Photos that are only on the portfolio. */
-  photos: { img: Img; caption: Bi }[];
-  /** Addresses (img.src) of photos left off the wall. */
-  hidden: string[];
-  /** Address of the opening photo; empty means the first landscape. */
-  lead?: string;
+  /** The photos chosen for it, in order, each once. The first one shown opens the page. */
+  wall: WallPhoto[];
 }
 
 export interface ServicesOff {
@@ -142,8 +150,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       es: 'Cinco series recientes, de retratos a paisajes.',
       en: 'Five recent series, from portraits to landscapes.',
     },
-    photos: [],
-    hidden: [],
+    wall: [],
   },
   services: { bodas: [], xv: [], eventos: [], retratos: [] },
   about: {

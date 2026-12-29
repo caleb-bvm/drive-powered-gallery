@@ -6,6 +6,7 @@ import { piecePhotos, setPiecePhotos, slugify, type Focus, type Img, type Piece,
 import { changeMeta, metaType, metaYear, typesInUse, type Category } from '@/lib/categories';
 import type { CoverageId } from '@/lib/coverage';
 import { ratioOf } from '@/lib/photo-rows';
+import { replaceOnWall } from '@/lib/portfolio';
 import { IconExpand, IconLeft, IconRight } from '@/components/icons';
 import { Both, Card, Dialog, Fields, Text, Year } from './form';
 import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, ShotGrid, small, type CropFrame } from './photos';
@@ -37,7 +38,7 @@ const slideImgs = (d: SiteContent) => d.hero.slides.map((x) => x.img);
 const pieceImgs = (d: SiteContent) => d.work.pieces.map((x) => x.img);
 /** The piece a photo belongs to, by its cover or, if that changed meanwhile, by any of its photos. */
 const pieceWith = (d: SiteContent, src: string) => d.work.pieces.find((x) => x.img.src === src) ?? d.work.pieces.find((x) => x.photos?.some((y) => y.src === src));
-const ownImgs = (d: SiteContent) => d.portfolio.photos.map((x) => x.img);
+const wallImgs = (d: SiteContent) => d.portfolio.wall.map((x) => x.img);
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 /** A photo in the window that edits it: what shows of it, its words, replace it, take it out, go to the next one. */
@@ -277,7 +278,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   <Both label="Line on the home page" eg="Cinco series recientes, de retratos a paisajes." v={c.work.intro} on={(v) => set((d) => (d.work.intro = v))} />
                 </Fields>
               </Card>
-              <Card title="Pieces" hint={`The first ${ON_HOME} show on the home page, all of them on the portfolio. Drag to order, press one to edit it.`}>
+              <Card title="Pieces" hint={`The first ${ON_HOME} show on the home page. Drag to order, press one to edit it.`}>
                 <ShotGrid
                   label="Pieces, in order"
                   captions
@@ -309,8 +310,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                 fromDrive('replace', false, (d) => d.services[id], (img) => {
                   set((d) => {
                     d.services[id] = d.services[id].map((x) => (x.src === src ? img : x));
-                    d.portfolio.hidden = d.portfolio.hidden.map((x) => (x === src ? img.src : x));
-                    if (d.portfolio.lead === src) d.portfolio.lead = img.src;
+                    replaceOnWall(d, src, img);
                   });
                   then(img.src);
                 })
@@ -324,15 +324,17 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
               set={set}
               busy={busy('portfolio')}
               onTab={go}
-              onAdd={() => fromDrive('portfolio', true, ownImgs, (img) => set((d) => d.portfolio.photos.push({ img, caption: { ...EMPTY } })))}
+              onAdd={() => fromDrive('portfolio', true, wallImgs, (img) => set((d) => d.portfolio.wall.push({ img, caption: { ...EMPTY } })))}
+              toast={toast}
               replacing={busy('replace')}
               onReplace={(src, then) =>
-                fromDrive('replace', false, ownImgs, (img) => {
+                fromDrive('replace', false, wallImgs, (img) => {
                   set((d) => {
-                    const o = d.portfolio.photos.find((x) => x.img.src === src);
-                    if (o) o.img = img;
-                    d.portfolio.hidden = d.portfolio.hidden.map((x) => (x === src ? img.src : x));
-                    if (d.portfolio.lead === src) d.portfolio.lead = img.src;
+                    const o = d.portfolio.wall.find((x) => x.img.src === src);
+                    if (!o) return;
+                    o.img = img;
+                    // even if it is somewhere else on the site too, here it keeps the words of the portfolio
+                    delete o.linked;
                   });
                   then(img.src);
                 })
@@ -397,7 +399,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           busy={busy('replace')}
           onClose={() => setOpen(null)}
           onFocus={(f) => set((d) => (d.hero.slides[open].img.focus = f))}
-          onReplace={() => fromDrive('replace', false, slideImgs, (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; }))}
+          onReplace={() => fromDrive('replace', false, slideImgs, (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; replaceOnWall(d, s.img.src, img); }))}
           onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null)) : undefined}
           frames={[
             { id: 'wide', name: 'Computer', ratio: heroHole(slides.map((x) => x.img), open, 'wide'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" />, shape: 1.6 },
@@ -421,7 +423,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           busy={busy('replace')}
           onClose={() => setOpen(null)}
           onFocus={(f) => set((d) => (d.work.pieces[open].img.focus = f))}
-          onReplace={() => fromDrive('replace', false, (d) => [...pieceImgs(d), ...(pieceWith(d, w.img.src)?.photos ?? [])], (img) => set((d) => { const x = pieceWith(d, w.img.src); if (x) setPiecePhotos(x, piecePhotos(x).map((y) => (y.src === w.img.src ? img : y))); }))}
+          onReplace={() => fromDrive('replace', false, (d) => [...pieceImgs(d), ...(pieceWith(d, w.img.src)?.photos ?? [])], (img) => set((d) => { const x = pieceWith(d, w.img.src); if (x) setPiecePhotos(x, piecePhotos(x).map((y) => (y.src === w.img.src ? img : y))); replaceOnWall(d, w.img.src, img); }))}
           onRemove={pieces.length > 1 ? () => (set((d) => d.work.pieces.splice(open, 1)), setOpen(null)) : undefined}
           removeLabel="Remove piece"
           frames={[{ id: 'cut', name: 'When it is cut', ratio: ratioOf(w.img) >= 1 ? 1 : 1.2 }]}

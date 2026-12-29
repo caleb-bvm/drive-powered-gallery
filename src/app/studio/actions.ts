@@ -32,6 +32,7 @@ import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
 import { cleanPalette, paletteToStore, type NamedPalette, type Palette } from '@/lib/palette';
 import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
+import { settledPortfolio } from '@/lib/portfolio';
 import { keepDraft } from '@/lib/site-draft';
 import { slugify, type Img, type SiteContent } from '@/lib/content-types';
 import { randomId } from '@/lib/crypto';
@@ -432,6 +433,7 @@ export async function draftSite(content: SiteContent): Promise<Result> {
     await requireAdmin();
     if (!content?.hero?.slides?.length) return { ok: false, error: 'Keep at least one slide.' };
     addressSeries(content);
+    content.portfolio = settledPortfolio(content, content.portfolio);
     keepDraft(content);
     return { ok: true };
   } catch (e) {
@@ -444,6 +446,7 @@ export async function saveSite(content: SiteContent): Promise<Result<{ content: 
     await requireAdmin();
     if (!content?.hero?.slides?.length) return { ok: false, error: 'Keep at least one slide.' };
     addressSeries(content);
+    content.portfolio = settledPortfolio(content, content.portfolio);
     await saveContent(content);
     revalidatePath('/', 'layout');
     return { ok: true, content };

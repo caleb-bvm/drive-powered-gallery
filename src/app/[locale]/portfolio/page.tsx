@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   };
 }
 
-/** The portfolio as one gallery: every photo on the site, each once, as set up in the Studio. */
+/** The portfolio as one gallery: the photos chosen in the Studio, in their order. */
 export default async function WorkPage({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);

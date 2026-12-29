@@ -106,13 +106,15 @@ export interface Shot {
   /** Said over the photo. */
   badge?: string;
   note?: string;
+  /** Dimmed: it is there, and the site doesn't show it. */
+  off?: boolean;
 }
 
 /**
  * Photos in order. Drag one to its place. A tap opens it when there is
  * something to open; if not, it picks it, and the buttons above move it.
  */
-export function ShotGrid({ shots: given, onMove, onOpen, onRemove, add, label, disabled, captions, first = 'To start' }: { shots: Shot[]; /** from one position to another */ onMove: (from: number, to: number) => void; onOpen?: (i: number) => void; onRemove?: (i: number) => void; add?: ReactNode; label: string; disabled?: boolean; captions?: boolean; /** what the button that moves one to the first place says */ first?: string }) {
+export function ShotGrid({ shots: given, onMove, onOpen, onRemove, add, tool, label, disabled, captions, first = 'To start' }: { shots: Shot[]; /** from one position to another */ onMove: (from: number, to: number) => void; onOpen?: (i: number) => void; onRemove?: (i: number) => void; add?: ReactNode; /** a button on each photo */ tool?: (s: Shot) => ReactNode; label: string; disabled?: boolean; captions?: boolean; /** what the button that moves one to the first place says */ first?: string }) {
   const [picked, setPicked] = useState<string | null>(null);
   /** The order while one is being dragged. It is handed over once, on letting go, so nothing around the photos changes under the finger. */
   const [held, setHeld] = useState<string[] | null>(null);
@@ -196,7 +198,7 @@ export function ShotGrid({ shots: given, onMove, onOpen, onRemove, add, label, d
       )}
       <div className={`shots${captions ? ' named' : ''}${dragId ? ' dragging' : ''}`} ref={gridRef} role={onOpen ? 'group' : 'listbox'} aria-label={label}>
         {shots.map((s, i) => (
-          <Cell key={s.id} ratio={s.ratio}>
+          <Cell key={s.id} ratio={s.ratio} className={s.off ? 'off' : ''}>
             <div className="shot" role={onOpen ? 'button' : 'option'} tabIndex={0} aria-selected={onOpen ? undefined : picked === s.id} aria-label={`${i + 1}. ${s.name}`} {...tile(s.id)} onKeyDown={(e) => onKey(e, s.id, i)}>
               <img src={s.src} alt="" loading="lazy" draggable={false} />
               <i>{i + 1}</i>
@@ -208,6 +210,7 @@ export function ShotGrid({ shots: given, onMove, onOpen, onRemove, add, label, d
                 {s.note && <small>{s.note}</small>}
               </span>
             )}
+            {tool?.(s)}
           </Cell>
         ))}
         {add && <Cell ratio={1}>{add}</Cell>}
