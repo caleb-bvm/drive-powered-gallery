@@ -1779,8 +1779,11 @@ a:hover > .pill.sm,
   margin-top: var(--s2);
   font-size: var(--say);
 }
-.ghead .what {
+/* clear of the name's tails and its ring, also when there is no date or place to say */
+.ghead h1 + .meta {
   margin-top: clamp(32px, 3vw, 72px);
+}
+.ghead .what {
   color: var(--ink);
   font-size: var(--read);
   text-wrap: balance;

@@ -1558,6 +1558,11 @@ body,
 .shead .pill {
   margin-bottom: var(--s5);
 }
+/* the tails of p, g and y hang below the title's box: this keeps the line under it clear, at any size */
+.shead h1,
+.wlead-tx h1 {
+  padding-bottom: 0.16em;
+}
 .shead h1 {
   font-size: var(--h1);
 }
