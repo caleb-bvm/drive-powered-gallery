@@ -34,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t('description'),
     alternates: { canonical: locale === 'es' ? '/' : '/en', languages: { es: '/', en: '/en' } },
     icons: { icon: '/brand/icon.png', apple: '/brand/apple-icon.png' },
-    openGraph: { title: t('title'), description: t('description'), images: ['/sample/hero1.jpg'], locale },
+    openGraph: { title: t('title'), description: t('description'), images: [{ url: '/brand/share.png', width: 1200, height: 630, alt: 'BVM' }], locale },
   };
 }
 
