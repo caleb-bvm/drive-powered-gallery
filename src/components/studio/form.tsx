@@ -336,7 +336,7 @@ const OFF_MS = 150;
  * A window over the page for one thing: a photo, a note, the look of a
  * gallery. Escape and Close leave it; with something unsaved it asks first.
  */
-export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall' | /** a list to choose from: keeps its height while it is filtered */ 'wide list' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
+export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | /** several parts, one at a time, beside a preview: keeps its height */ 'parts' | 'tall' | /** a list to choose from: keeps its height while it is filtered */ 'wide list' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   const [off, setOff] = useState(false);
   useUnsavedGuard(dirty, onSave);

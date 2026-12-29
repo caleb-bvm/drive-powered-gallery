@@ -3,54 +3,32 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { changeCode, changeLink, close, extend, removeAlbum, retryProcessing, saveDetails, switchReminder, sync } from '@/app/studio/actions';
+import { changeCode, changeLink, close, extend, removeAlbum, retryProcessing, switchReminder, sync } from '@/app/studio/actions';
 import { albumState, daysLeft, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
-import { categoryLabel, categoryOf, NO_CATEGORY, OTHER, type Category } from '@/lib/categories';
+import { categoryLabel, type Category } from '@/lib/categories';
 import { deliveryChat, deliveryEmail } from '@/lib/email/delivery';
 import { isLocalUrl } from '@/lib/email/frame';
 import { accessUrl } from '@/lib/gallery-link';
 import { whatsappLink } from '@/lib/pricing';
-import type { Focus } from '@/lib/content-types';
-import { focusPosition } from '@/lib/site-images';
 import { remindAt, reminderState } from '@/lib/reminder';
-import type { HeaderId } from '@/lib/gallery-look';
 import type { KnownClient } from '@/lib/mail-types';
-import { ORIGINAL, paletteName, type NamedPalette, type Palette } from '@/lib/palette';
-import { CategoryPicker } from './CategoryPicker';
-import { CoverCuts, CoverDialog } from './CoverFrame';
-import { GalleryIcon, headerName, iconName, LookPicker, sameLook, type Look } from './LookPicker';
-import { PalettePreview, Swatch } from './PalettePicker';
+import type { NamedPalette } from '@/lib/palette';
+import { AlbumDetails, type AlbumFacts, type AlbumPhoto } from './AlbumDetails';
 import { CodeField } from './CodeField';
 import { PhotoOrder } from './PhotoOrder';
 import { MailComposer } from './MailComposer';
-import { Card, Choice, Confirm, Dialog, Fields, LANGS, Switch, Text, Wrong } from './form';
-import { PhotoChooser } from './photos';
+import { Card, Confirm, Switch } from './form';
 import { useToast } from './Toast';
 import { IconLeft } from '@/components/icons';
 
 interface Props {
   siteUrl: string;
-  album: {
-    id: string;
-    name: string;
-    eventType: string;
-    eventDate: string | null;
-    place: string;
+  album: AlbumFacts & {
     status: string;
     expiresAt: string;
-    allowZip: boolean;
-    emailLang: string;
-    photoCount: number;
     processed: number;
     publishError: string | null;
-    driveFolderName: string;
-    coverPhotoId: string | null;
-    /** the part of it chosen by hand */
-    coverFocus: Focus | null;
     customOrder: boolean;
-    palette: Palette | null;
-    header: HeaderId;
-    icon: string | null;
     clientEmail: string;
     deliveryNote: string;
     deliveredAt: string | null;
@@ -68,7 +46,7 @@ interface Props {
   link: string;
   linkOn: boolean;
   counts: { unlocks: number; zips: number; singles: number };
-  photos: { id: string; name: string; thumb: string; large: string; w: number; h: number; /** where its subject is */ focus?: Focus; chapter: string; chapterId: string | null }[];
+  photos: AlbumPhoto[];
   chapters: { id: string; name: string }[];
   favourites: string[];
   events: { id: number; type: string; detail: string; at: string }[];
@@ -95,16 +73,6 @@ const EVENT_NAMES: Record<string, string> = {
   link_changed: 'New link',
 };
 
-/** The parts of the window of details. */
-const PARTS = [
-  ['.fields', 'Event'],
-  ['.covernow', 'Cover'],
-  ['.palgroup', 'Colours'],
-  ['.palgroup[aria-label^=Animation]', 'Animation'],
-  ['.palgroup[aria-label=Icon]', 'Icon'],
-  ['.palside', 'Preview'],
-] as const;
-
 const when = (iso: string) => {
   const hm = new Intl.DateTimeFormat('en-GB', { timeZone: TZ, hour: '2-digit', minute: '2-digit' }).format(new Date(iso));
   const day = local(iso);
@@ -117,23 +85,10 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
-  const [ask, setAsk] = useState<null | 'rotate' | 'link' | 'revoke' | 'guest' | 'delete' | 'edit'>(null);
+  const [ask, setAsk] = useState<null | 'rotate' | 'link' | 'revoke' | 'guest' | 'delete'>(null);
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
-  const fresh = () => ({ name: a.name, eventType: a.eventType, eventDate: a.eventDate ?? '', place: a.place, coverPhotoId: a.coverPhotoId, coverFocus: a.coverFocus, allowZip: a.allowZip, emailLang: a.emailLang });
-  const [edit, setEdit] = useState(fresh);
-  const worn: Look = { palette: a.palette ?? ORIGINAL, header: a.header, icon: a.icon };
-  const [look, setLook] = useState<Look>(worn);
-  const [choosing, setChoosing] = useState(false);
-  const [framing, setFraming] = useState(false);
-  const edited = JSON.stringify(edit) !== JSON.stringify(fresh()) || !sameLook(look, worn);
-  /** A photo as the cover, showing the part chosen by hand or else its subject. */
-  const asCover = (id: string | null, focus: Focus | null) => {
-    const p = photos.find((x) => x.id === id);
-    return p && { name: p.name, thumb: p.thumb, img: { src: p.large, w: p.w, h: p.h, focus: focus ?? p.focus } };
-  };
-  const cover = asCover(a.coverPhotoId, a.coverFocus);
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
   const [mailing, setMailing] = useState<false | 'delivery' | 'reminder'>(false);
@@ -178,9 +133,6 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
 
   const askFor = (what: typeof ask) => (setError(''), setNewCode(''), setNewOk(false), setAsk(what));
   const no = () => setAsk(null);
-  const openEdit = () => (setEdit(fresh()), setLook(worn), askFor('edit'));
-  const saveEdit = () => run(() => saveDetails(a.id, { ...edit, ...look }), 'Details saved. The client sees them the next time the gallery loads');
-  const coverNow = asCover(edit.coverPhotoId, edit.coverFocus);
 
   return (
     <main className="gut">
@@ -248,30 +200,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
               </div>
             ))}
           </div>
-          <Card
-            title="Details"
-            aside={
-              <button type="button" className="pill" onClick={openEdit}>
-                Edit
-              </button>
-            }
-          >
-            <div className="covernow">
-              {cover && <CoverCuts img={cover.img} label="Edit the details" onPress={openEdit} />}
-              <div>
-                <div className="palnow">
-                  <GalleryIcon icon={worn.icon} palette={worn.palette} />
-                  <Swatch colors={worn.palette} />
-                  <span>
-                    {paletteName(worn.palette, palettes)} · {headerName(worn.header)} · {iconName(worn.icon)}
-                  </span>
-                </div>
-                <span className="small">
-                  Drive folder &quot;{a.driveFolderName}&quot;. Emails in {a.emailLang === 'en' ? 'English' : 'Spanish'}. {a.allowZip ? 'ZIP downloads on.' : 'ZIP downloads off.'}
-                </span>
-              </div>
-            </div>
-          </Card>
+          <AlbumDetails album={a} photos={photos} chapters={chapters} categories={categories} used={used} palettes={palettes} toast={toast} />
           <PhotoOrder albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} toast={toast} />
           <Card
             title="Client favourites"
@@ -498,75 +427,6 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
           </Card>
         </div>
       </div>
-
-      {ask === 'edit' && (
-        <Dialog
-          title="Details"
-          size="wide"
-          dirty={edited}
-          onSave={saveEdit}
-          onClose={no}
-          foot={
-            <>
-              <Wrong>{error}</Wrong>
-              <span className="small">{edited ? 'Unsaved' : 'As the client sees it now'}</span>
-              <button type="button" className="pill solid" disabled={pending || !edited || !edit.name.trim()} onClick={saveEdit}>
-                {pending ? 'Saving…' : 'Save details'}
-              </button>
-            </>
-          }
-        >
-          {/* a long way down on a phone: each part is one press away */}
-          <nav className="jump" aria-label="Parts of the details">
-            {PARTS.map(([where, name]) => (
-              <button key={where} type="button" className="copy" onClick={(e) => e.currentTarget.closest('.dbody')?.querySelector(where)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}>
-                {name}
-              </button>
-            ))}
-          </nav>
-          <div className="palwork">
-          <div className="looks">
-          <Fields>
-            <Text size="full" id="enm" label="Names" value={edit.name} maxLength={60} onChange={(name) => setEdit({ ...edit, name })} />
-            <CategoryPicker id="eev" value={categoryOf(edit.eventType, categories)} categories={categories} used={used} none={NO_CATEGORY} onPick={(c) => setEdit({ ...edit, eventType: c.id ?? OTHER.id })} />
-            <Text label="Date" type="date" value={edit.eventDate} onChange={(eventDate) => setEdit({ ...edit, eventDate })} />
-            <Text label="Place" tag="optional" eg="Suchitoto, El Salvador" value={edit.place} maxLength={80} onChange={(place) => setEdit({ ...edit, place })} />
-            <Choice label="Language of the emails" options={LANGS} value={edit.emailLang === 'en' ? 'en' : 'es'} onChange={(emailLang) => setEdit({ ...edit, emailLang })} />
-            <Switch label="Download all" hint="The whole gallery as ZIP files of about 2 GB." on={edit.allowZip} set={(allowZip) => setEdit({ ...edit, allowZip })} />
-          </Fields>
-          <div className="covernow">
-            <span className="lbl">Cover</span>
-            {coverNow && <CoverCuts img={coverNow.img} onPress={() => setFraming(true)} />}
-            <div>
-              <span className="small">{coverNow?.name ?? 'None'}</span>
-              {coverNow && (
-                <button type="button" className="pill" onClick={() => setFraming(true)}>
-                  Choose what shows
-                </button>
-              )}
-              <button type="button" className="pill quiet" disabled={!photos.length} onClick={() => setChoosing(true)}>
-                Choose another
-              </button>
-            </div>
-          </div>
-          <LookPicker value={look} onChange={setLook} name={edit.name} saved={palettes} toast={toast} />
-          </div>
-          <div className="palside">
-            <PalettePreview
-              colors={look.palette}
-              name={edit.name}
-              photo={coverNow?.thumb}
-              photoAt={coverNow && focusPosition(coverNow.img)}
-              header={look.header}
-              icon={<GalleryIcon icon={look.icon} palette={look.palette} />}
-              line={[edit.place.trim(), `${a.photoCount} photographs`].filter(Boolean).join('. ')}
-            />
-          </div>
-          </div>
-          {choosing && <PhotoChooser title="Choose the cover" photos={photos} value={edit.coverPhotoId} onPick={(coverPhotoId) => setEdit((e) => (coverPhotoId === e.coverPhotoId ? e : { ...e, coverPhotoId, coverFocus: coverPhotoId === a.coverPhotoId ? a.coverFocus : null }))} onClose={() => setChoosing(false)} />}
-          {framing && coverNow && <CoverDialog img={coverNow.img} onFocus={(coverFocus) => setEdit((e) => ({ ...e, coverFocus }))} onAuto={edit.coverFocus ? () => setEdit((e) => ({ ...e, coverFocus: null })) : undefined} onClose={() => setFraming(false)} />}
-        </Dialog>
-      )}
 
       {mailing && (
         <MailComposer

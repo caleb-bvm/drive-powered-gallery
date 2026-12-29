@@ -177,7 +177,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
 const STAR = 'M50 0 52.5 44 69 31 56 47.5 100 50 56 52.5 69 69 52.5 56 50 100 47.5 56 31 69 44 52.5 0 50 44 47.5 31 31 47.5 44Z';
 
 /** The gallery in small, with the very tones its page will use. */
-export function PalettePreview({ colors, name, photo, photoAt = 'center', header, icon, line }: { colors: Palette; name: string; photo?: string; /** CSS position of the part of it that shows */ photoAt?: string; header: HeaderId; icon: React.ReactNode; /** What goes under the name. */ line: string }) {
+export function PalettePreview({ colors, name, photo, photoAt = 'center', shots = [], count, chapter, header, icon, line }: { colors: Palette; name: string; photo?: string; /** CSS position of the part of it that shows */ photoAt?: string; header: HeaderId; icon: React.ReactNode; /** Other photos of the gallery, for its grid. */ shots?: string[]; count?: number; chapter?: string; /** What goes under the name. */ line: string }) {
   const star = (
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <path d={STAR} fill="currentColor" />
@@ -205,10 +205,10 @@ export function PalettePreview({ colors, name, photo, photoAt = 'center', header
         </div>
         <div className="mpaper">
           <b>All</b>
-          <small>120 photos</small>
+          <small>{count ? `${count} photos` : 'Its photos'}</small>
           <div className="mgrid">
             {[0, 1, 2].map((i) => (
-              <span key={i} style={photo ? { backgroundImage: `url(${photo})` } : undefined}>
+              <span key={i} style={(shots[i] ?? photo) ? { backgroundImage: `url(${shots[i] ?? photo})` } : undefined}>
                 {i === 0 && (
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor" />
@@ -220,7 +220,7 @@ export function PalettePreview({ colors, name, photo, photoAt = 'center', header
         </div>
         <div className="mcard">
           {star}
-          <b>Chapter</b>
+          <b>{chapter || 'Chapter'}</b>
         </div>
       </div>
     </div>

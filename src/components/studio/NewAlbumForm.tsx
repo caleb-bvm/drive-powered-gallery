@@ -353,6 +353,9 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
           name={name}
           photo={cover ? thumb(cover) : undefined}
           photoAt={coverImg ? focusPosition(coverImg) : undefined}
+          shots={candidates.slice(0, 3).map((c) => thumb(c.id))}
+          count={scan?.photoCount}
+          chapter={scan?.chapters[0]?.name}
           header={look.header}
           icon={<GalleryIcon icon={look.icon} palette={look.palette} />}
           line={[place.trim() || 'Place', scan ? `${scan.photoCount} photographs` : 'its photographs'].join('. ')}

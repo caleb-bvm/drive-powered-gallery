@@ -72,21 +72,21 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
     <div className="palgroup" role="group" aria-label="Icon">
       <span className="lbl">Icon</span>
       <span className="fhint">For the browser tab and the shortcut on a phone, in the main colour of the gallery.</span>
-      <div className="icards">
+      <div className="iown">
         <button type="button" className="icard" aria-pressed={!value} onClick={() => onChange(null)}>
           <GalleryIcon icon={null} palette={palette} />
-          Site logo
+          <span>
+            Site logo
+            <small>The one of every page</small>
+          </span>
         </button>
         <button type="button" className="icard" aria-pressed={isText} onClick={() => (setText(letters), onChange(`=${letters}`))}>
           <GalleryIcon icon={`=${letters}`} palette={palette} />
-          Initials
+          <span>
+            Initials
+            <small>{isText ? 'Written below' : `Such as ${letters}`}</small>
+          </span>
         </button>
-        {ICONS.map((i) => (
-          <button key={i.id} type="button" className="icard" aria-pressed={value === i.id} onClick={() => onChange(i.id)}>
-            <GalleryIcon icon={i.id} palette={palette} />
-            {i.name}
-          </button>
-        ))}
       </div>
       {isText && (
         <div className="fields initials">
@@ -105,6 +105,14 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
           />
         </div>
       )}
+      <div className="icards">
+        {ICONS.map((i) => (
+          <button key={i.id} type="button" className="icard" aria-pressed={value === i.id} onClick={() => onChange(i.id)}>
+            <GalleryIcon icon={i.id} palette={palette} />
+            {i.name}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -116,18 +124,21 @@ export function LookPicker({
   name,
   saved,
   toast,
+  part,
 }: {
   value: Look;
   onChange: (l: Look) => void;
   name: string;
   saved: NamedPalette[];
   toast: (s: string) => void;
+  /** Only one of the three; without it, one under the other. */
+  part?: 'colours' | 'name' | 'icon';
 }) {
   return (
     <div className="looks">
-      <PalettePicker value={value.palette} onChange={(palette) => onChange({ ...value, palette })} saved={saved} toast={toast} />
-      <HeaderPicker value={value.header} onChange={(header) => onChange({ ...value, header })} name={name} palette={value.palette} />
-      <IconPicker value={value.icon} onChange={(icon) => onChange({ ...value, icon })} name={name} palette={value.palette} />
+      {(!part || part === 'colours') && <PalettePicker value={value.palette} onChange={(palette) => onChange({ ...value, palette })} saved={saved} toast={toast} />}
+      {(!part || part === 'name') && <HeaderPicker value={value.header} onChange={(header) => onChange({ ...value, header })} name={name} palette={value.palette} />}
+      {(!part || part === 'icon') && <IconPicker value={value.icon} onChange={(icon) => onChange({ ...value, icon })} name={name} palette={value.palette} />}
     </div>
   );
 }
