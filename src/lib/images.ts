@@ -1,4 +1,5 @@
 import 'server-only';
+import type { Readable } from 'node:stream';
 import sharp, { type Sharp } from 'sharp';
 import type { Focus } from '@/lib/content-types';
 import { exifTakenAt } from '@/lib/exif';
@@ -33,9 +34,38 @@ export async function makePreviews(original: Buffer): Promise<Previews> {
   return { lg: lg.data, sm, width, height, takenAt: exifTakenAt(meta.exif), focus: await findFocus(sm) };
 }
 
-export async function streamToBuffer(stream: NodeJS.ReadableStream): Promise<Buffer> {
+/** The stream, or an error when it takes longer than `ms` to open. One that opens later is closed. */
+export async function inTime(work: Promise<Readable>, ms: number): Promise<Readable> {
+  let timer: NodeJS.Timeout | undefined;
+  const late = new Promise<never>((_, no) => {
+    timer = setTimeout(() => no(new Error(`No answer in ${ms / 1000} seconds.`)), ms);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } catch (e) {
+    work.then((s) => s.on('error', () => {}).destroy(), () => {});
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Everything in a stream. With `stallMs` it fails when nothing arrives for that long, instead of waiting for ever. */
+export async function streamToBuffer(stream: Readable, stallMs?: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
-  for await (const c of stream) chunks.push(typeof c === 'string' ? Buffer.from(c) : (c as Buffer));
+  const stalled = () => stream.destroy(new Error(`The download stopped for ${stallMs! / 1000} seconds.`));
+  let timer = stallMs ? setTimeout(stalled, stallMs) : undefined;
+  try {
+    for await (const c of stream) {
+      chunks.push(typeof c === 'string' ? Buffer.from(c) : (c as Buffer));
+      if (stallMs) {
+        clearTimeout(timer);
+        timer = setTimeout(stalled, stallMs);
+      }
+    }
+  } finally {
+    clearTimeout(timer);
+  }
   return Buffer.concat(chunks);
 }
 

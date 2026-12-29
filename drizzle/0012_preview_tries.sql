@@ -1,0 +1,1 @@
+ALTER TABLE "photos" ADD COLUMN "preview_tries" integer DEFAULT 0 NOT NULL;

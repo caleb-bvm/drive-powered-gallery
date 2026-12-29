@@ -1,11 +1,11 @@
 import 'server-only';
 import { timingSafeEqual } from 'node:crypto';
-import { and, asc, desc, eq, inArray, isNull, ne, or, sql } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, isNotNull, isNull, lt, ne, or, sql } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { getDrive, type FolderScan } from '@/lib/drive';
 import { getStore, previewKey } from '@/lib/storage';
 import { saveFocus } from '@/lib/focus-store';
-import { makePreviews, streamToBuffer } from '@/lib/images';
+import { inTime, makePreviews, streamToBuffer } from '@/lib/images';
 import { decrypt, encrypt, hmac, randomId } from '@/lib/crypto';
 import { isValidCodeFormat, normalizeCode } from '@/lib/codes';
 import { readLinkToken } from '@/lib/gallery-link';
@@ -215,84 +215,145 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
 
 /* ---- the preview job --------------------------------------------------- */
 
-const running = new Set<string>();
+const g = globalThis as unknown as { __mgPreviews?: Map<string, boolean>; __mgResume?: boolean };
+
+/** Albums being worked on; true = asked for again meanwhile. Global: the start of the server and the Studio load this file apart. */
+const running = (g.__mgPreviews ??= new Map<string, boolean>());
+
+/** A photo left halfway this many times (it may be what stops the server) waits for Retry or Sync in the Studio. */
+const MAX_TRIES = 3;
+/** Drive went quiet: give the photo up instead of waiting for ever. */
+const STALL_MS = 60_000;
+
+/** Photos with no previews, or whose original changed in Drive (md5 differs). */
+const pending = or(isNull(schema.photos.previewMd5), ne(schema.photos.previewMd5, sql`coalesce(${schema.photos.md5}, '')`));
 
 /**
- * Make previews for every photo that has none, or whose original changed in
- * Drive (md5 differs). Safe to run again: it resumes where it stopped.
+ * Make the previews an album still needs. Safe to run again: it resumes where
+ * it stopped. `auto` is the server picking it up by itself.
  */
-export async function processAlbum(albumId: string): Promise<void> {
-  if (running.has(albumId)) return;
-  running.add(albumId);
-  const db = await getDb();
+export async function processAlbum(albumId: string, auto = false): Promise<void> {
+  if (running.has(albumId)) {
+    if (!auto) running.set(albumId, true);
+    return;
+  }
+  running.set(albumId, false);
   try {
-    const todo = await db
-      .select()
-      .from(schema.photos)
-      .where(
-        and(
-          eq(schema.photos.albumId, albumId),
-          or(isNull(schema.photos.previewMd5), ne(schema.photos.previewMd5, sql`coalesce(${schema.photos.md5}, '')`)),
-        ),
-      )
-      .orderBy(asc(schema.photos.sort));
-
-    const drive = getDrive();
-    const store = getStore();
-    let failed = 0;
-    const work = async (p: PhotoRow) => {
-      try {
-        const original = await streamToBuffer(await drive.openOriginal(p.driveFileId));
-        const pv = await makePreviews(original);
-        const version = p.previewVersion + 1;
-        await store.put(previewKey(albumId, p.id, 'lg', version), pv.lg, 'image/webp');
-        await store.put(previewKey(albumId, p.id, 'sm', version), pv.sm, 'image/webp');
-        await saveFocus(previewKey(albumId, p.id, 'sm', version), pv.focus);
-        await db
-          .update(schema.photos)
-          .set({
-            width: pv.width,
-            height: pv.height,
-            previewMd5: p.md5 ?? '',
-            previewVersion: version,
-            sizeBytes: p.sizeBytes || original.length,
-            takenAt: p.takenAt ?? pv.takenAt,
-          })
-          .where(eq(schema.photos.id, p.id));
-      } catch (e) {
-        failed++;
-        console.error(`[publish] ${albumId}/${p.name}:`, e);
-      }
-      await db
-        .update(schema.albums)
-        .set({ processedCount: sql`least(${schema.albums.processedCount} + 1, ${schema.albums.photoCount})` })
-        .where(eq(schema.albums.id, albumId));
-    };
-
-    const queue = [...todo];
-    await Promise.all(
-      Array.from({ length: 3 }, async () => {
-        for (let p = queue.shift(); p; p = queue.shift()) await work(p);
-      }),
-    );
-
-    const [album] = await db.select().from(schema.albums).where(eq(schema.albums.id, albumId));
-    if (!album) return;
-    const wasProcessing = album.status === 'processing' || album.status === 'error';
-    await db
-      .update(schema.albums)
-      .set({
-        status: failed ? 'error' : wasProcessing ? 'live' : album.status,
-        publishError: failed ? `${failed} photo(s) could not be processed. Use "Sync from Drive" to retry.` : null,
-        processedCount: album.photoCount,
-        publishedAt: album.publishedAt ?? (failed ? null : new Date()),
-        updatedAt: new Date(),
-      })
-      .where(eq(schema.albums.id, albumId));
-    if (!failed && wasProcessing && !album.publishedAt) await logEvent(albumId, 'published', `${album.photoCount} photos, previews ready`);
+    await makeAlbumPreviews(albumId, auto);
+    // synced or retried meanwhile: there may be more photos now
+    while (running.get(albumId)) {
+      running.set(albumId, false);
+      await makeAlbumPreviews(albumId, false);
+    }
   } finally {
     running.delete(albumId);
   }
+}
+
+async function makeAlbumPreviews(albumId: string, auto: boolean): Promise<void> {
+  const db = await getDb();
+  const ofAlbum = eq(schema.photos.albumId, albumId);
+  if (!auto) await db.update(schema.photos).set({ previewTries: 0 }).where(and(ofAlbum, pending));
+  const queue = await db
+    .select()
+    .from(schema.photos)
+    .where(and(ofAlbum, pending, lt(schema.photos.previewTries, MAX_TRIES)))
+    // the ones left halfway go last, so they never hold back the others
+    .orderBy(asc(schema.photos.previewTries), asc(schema.photos.sort));
+
+  const drive = getDrive();
+  const store = getStore();
+  let failed = 0;
+  // Counted, not added up: it stays right after a restart or a sync
+  const showProgress = async () => {
+    const [{ left }] = await db.select({ left: sql<number>`count(*)::int` }).from(schema.photos).where(and(ofAlbum, pending));
+    await db
+      .update(schema.albums)
+      .set({ processedCount: sql`least(greatest(${schema.albums.photoCount} - ${left - failed}::int, 0), ${schema.albums.photoCount})` })
+      .where(eq(schema.albums.id, albumId));
+  };
+  const work = async (p: PhotoRow) => {
+    try {
+      await db.update(schema.photos).set({ previewTries: p.previewTries + 1 }).where(eq(schema.photos.id, p.id));
+      const original = await streamToBuffer(await inTime(drive.openOriginal(p.driveFileId), STALL_MS), STALL_MS);
+      const pv = await makePreviews(original);
+      const version = p.previewVersion + 1;
+      await store.put(previewKey(albumId, p.id, 'lg', version), pv.lg, 'image/webp');
+      await store.put(previewKey(albumId, p.id, 'sm', version), pv.sm, 'image/webp');
+      await saveFocus(previewKey(albumId, p.id, 'sm', version), pv.focus);
+      await db
+        .update(schema.photos)
+        .set({
+          width: pv.width,
+          height: pv.height,
+          previewMd5: p.md5 ?? '',
+          previewVersion: version,
+          previewTries: 0,
+          sizeBytes: p.sizeBytes || original.length,
+          takenAt: p.takenAt ?? pv.takenAt,
+        })
+        .where(eq(schema.photos.id, p.id));
+    } catch (e) {
+      failed++;
+      console.error(`[publish] ${albumId}/${p.name}:`, e);
+    }
+    await showProgress();
+  };
+
+  await showProgress();
+  await Promise.all(
+    Array.from({ length: 3 }, async () => {
+      for (let p = queue.shift(); p; p = queue.shift()) await work(p);
+    }),
+  );
+  // more was asked for meanwhile: the next round says how it ended
+  if (running.get(albumId)) return;
+
+  const [album] = await db.select().from(schema.albums).where(eq(schema.albums.id, albumId));
+  if (!album) return;
+  const [{ missing }] = await db.select({ missing: sql<number>`count(*)::int` }).from(schema.photos).where(and(ofAlbum, pending));
+  const wasProcessing = album.status === 'processing' || album.status === 'error';
+  await db
+    .update(schema.albums)
+    .set({
+      status: album.status === 'closed' ? 'closed' : missing ? 'error' : wasProcessing ? 'live' : album.status,
+      publishError: missing ? `${missing} photo(s) could not be processed. Use "Sync from Drive" to retry.` : null,
+      processedCount: album.photoCount - missing,
+      publishedAt: album.publishedAt ?? (missing ? null : new Date()),
+      updatedAt: new Date(),
+    })
+    .where(eq(schema.albums.id, albumId));
+  if (!missing && wasProcessing && !album.publishedAt) await logEvent(albumId, 'published', `${album.photoCount} photos, previews ready`);
+}
+
+/** Pick up every album whose previews were cut off, one at a time: a new version of the site restarts the server. */
+export async function resumeAlbums(): Promise<void> {
+  const db = await getDb();
+  const cut = await db
+    .selectDistinct({ id: schema.albums.id })
+    .from(schema.albums)
+    .leftJoin(schema.photos, and(eq(schema.photos.albumId, schema.albums.id), pending, lt(schema.photos.previewTries, MAX_TRIES)))
+    .where(or(eq(schema.albums.status, 'processing'), and(eq(schema.albums.status, 'live'), isNotNull(schema.photos.id))));
+  for (const { id } of cut) {
+    if (running.has(id)) continue;
+    console.log(`[publish] ${id}: picking up its previews`);
+    await processAlbum(id, true).catch((e) => console.error(`[publish] ${id}:`, e));
+  }
+}
+
+/** Look soon after the server starts, and every ten minutes in case the database was not there. */
+export function startResuming() {
+  if (g.__mgResume) return;
+  g.__mgResume = true;
+  let busy = false;
+  const look = async () => {
+    if (busy) return;
+    busy = true;
+    await resumeAlbums().catch((e) => console.error('[publish]', e));
+    busy = false;
+  };
+  setTimeout(look, 10_000).unref();
+  setInterval(look, 10 * 60_000).unref();
 }
 
 /** Re-read the Drive folder: add new photos, drop deleted ones, refresh edited ones. */
@@ -339,12 +400,13 @@ export async function syncAlbum(albumId: string): Promise<{ added: number; remov
     if (added.length) await tx.insert(schema.photos).values(added);
     if (removed.length) await tx.delete(schema.photos).where(inArray(schema.photos.id, removed.map((r) => r.id)));
     const total = fresh.length;
+    const [{ left }] = await tx.select({ left: sql<number>`count(*)::int` }).from(schema.photos).where(and(eq(schema.photos.albumId, albumId), pending));
     const cover = album.coverPhotoId && !removed.some((r) => r.id === album.coverPhotoId) ? album.coverPhotoId : (existing.find((p) => seen.has(p.driveFileId))?.id ?? added[0]?.id ?? null);
     await tx
       .update(schema.albums)
       .set({
         photoCount: total,
-        processedCount: total - added.length - changed,
+        processedCount: total - left,
         coverPhotoId: cover,
         coverFocus: cover === album.coverPhotoId ? album.coverFocus : null,
         driveFolderName: scan.folder.name,

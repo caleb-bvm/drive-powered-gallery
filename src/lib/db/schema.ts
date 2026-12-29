@@ -125,6 +125,8 @@ export const photos = pgTable(
     /** md5 of the original the current previews were made from; null = not processed yet */
     previewMd5: text('preview_md5'),
     previewVersion: integer('preview_version').notNull().default(0),
+    /** Times its previews were started and not finished. The server picks an album up by itself only while this is low (src/lib/albums.ts). */
+    previewTries: integer('preview_tries').notNull().default(0),
   },
   (t) => [index('photos_album_idx').on(t.albumId)],
 );
