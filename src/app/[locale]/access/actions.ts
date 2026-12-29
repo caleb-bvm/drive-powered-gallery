@@ -1,8 +1,7 @@
 'use server';
 
-import { focusOf } from '@/lib/focus-store';
+import { coverFocusOf } from '@/lib/focus-store';
 import { focusPosition } from '@/lib/site-images';
-import { previewKey } from '@/lib/storage';
 import { cookies } from 'next/headers';
 import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
@@ -93,7 +92,7 @@ async function enter(album: Album, role: Role, byLink = false): Promise<UnlockRe
     const [p] = await db.select().from(schema.photos).where(eq(schema.photos.id, album.coverPhotoId));
     if (p?.previewVersion) {
       cover = previewUrl(p.id, 'lg', p.previewVersion);
-      const at = await focusOf(previewKey(album.id, p.id, 'sm', p.previewVersion));
+      const at = await coverFocusOf(album, p);
       focus = focusPosition({ w: p.width ?? 3, h: p.height ?? 2, focus: at ?? undefined });
     }
   }

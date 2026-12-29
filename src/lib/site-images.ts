@@ -4,7 +4,7 @@
  * so pages never resize photos on the fly.
  */
 import type { ImageLoader } from 'next/image';
-import type { Img } from '@/lib/content-types';
+import type { Focus, Img } from '@/lib/content-types';
 
 export const SITE_WIDTHS = [640, 960, 1280, 1920, 2560, 3200] as const;
 
@@ -19,6 +19,12 @@ export const mediaUrl = (src: string, width: number) => src.replace(/\/(lg|sm|\d
 export const mediaLoader: ImageLoader = ({ src, width }) => mediaUrl(src, width);
 
 const clamp = (n: number) => Math.min(100, Math.max(0, Math.round(n)));
+
+/** A focus point that came from outside, or null when it isn't one. */
+export function cleanFocus(f: unknown): Focus | null {
+  const { x, y } = (f ?? {}) as Partial<Focus>;
+  return Number.isFinite(x) && Number.isFinite(y) ? { x: clamp(x!), y: clamp(y!) } : null;
+}
 
 /**
  * CSS position that keeps a photo's subject in a frame of any shape. Without a

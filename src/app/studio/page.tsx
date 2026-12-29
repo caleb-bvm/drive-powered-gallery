@@ -3,6 +3,8 @@ import { inArray } from 'drizzle-orm';
 import { requireAdminPage } from '@/lib/admin';
 import { listAlbums } from '@/lib/albums';
 import { getDb, schema } from '@/lib/db';
+import { coverFocusOf } from '@/lib/focus-store';
+import { focusPosition } from '@/lib/site-images';
 import { previewUrl } from '@/lib/session';
 import { allCategories } from '@/lib/categories-db';
 import { categoryLabel } from '@/lib/categories';
@@ -16,6 +18,14 @@ export default async function AlbumsPage() {
   const coverIds = albums.map((a) => a.coverPhotoId).filter((x): x is string => !!x);
   const db = await getDb();
   const covers = coverIds.length ? await db.select().from(schema.photos).where(inArray(schema.photos.id, coverIds)) : [];
+  const at = new Map(
+    await Promise.all(
+      covers.filter((p) => p.previewVersion).map(async (p) => {
+        const focus = await coverFocusOf(albums.find((a) => a.coverPhotoId === p.id)!, p);
+        return [p.id, focusPosition({ w: p.width ?? 3, h: p.height ?? 2, focus: focus ?? undefined })] as const;
+      }),
+    ),
+  );
   const cards: AlbumCard[] = albums.map((a) => {
     const c = covers.find((p) => p.id === a.coverPhotoId);
     return {
@@ -32,6 +42,7 @@ export default async function AlbumsPage() {
       unlocks: a.unlocks,
       downloads: a.downloads,
       cover: c?.previewVersion ? previewUrl(c.id, 'sm', c.previewVersion) : null,
+      coverAt: c && at.get(c.id),
     };
   });
   return (

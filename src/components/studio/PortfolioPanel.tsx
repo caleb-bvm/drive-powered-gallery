@@ -6,8 +6,7 @@ import { linkedPhoto, sitePhotos, wallItems, type SitePhoto, type WallSource } f
 import { ratioOf } from '@/lib/photo-rows';
 import { FRAME } from '@/lib/hero-frames';
 import { Both, Card, Dialog, Fields, Seg, Switch } from './form';
-import { AddFromDrive, Sheet, ShotGrid, small, Tray, useBig } from './photos';
-import { PhotoDialog } from './SiteEditor';
+import { PhotoDialog, AddFromDrive, Sheet, ShotGrid, small, Tray, useBig } from './photos';
 import { moved } from './useSortable';
 
 const SOURCE: Record<WallSource | 'own', string> = {

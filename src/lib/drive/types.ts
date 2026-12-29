@@ -65,8 +65,8 @@ export interface DriveSource {
   image(fileId: string): Promise<DriveImage | null>;
   /** Stream an original file, untouched */
   openOriginal(fileId: string): Promise<Readable>;
-  /** A small JPEG/WebP thumbnail, for picking photos in the Studio */
-  thumbnail(fileId: string): Promise<Buffer | null>;
+  /** A JPEG/WebP thumbnail, small for picking photos in the Studio unless its longest side (px) is given */
+  thumbnail(fileId: string, side?: number): Promise<Buffer | null>;
 }
 
 export const IMAGE_MIME = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/tiff', 'image/avif']);

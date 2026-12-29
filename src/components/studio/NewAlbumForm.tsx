@@ -2,15 +2,18 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { albumProgress, publishAlbum, scanFolder } from '@/app/studio/actions';
+import { albumProgress, lookAtCover, publishAlbum, scanFolder } from '@/app/studio/actions';
 import { fmt, gb } from '@/lib/studio-format';
 import { readFolderName } from '@/lib/folder-name';
 import { categoryOf, NO_CATEGORY, OTHER, type Category } from '@/lib/categories';
 import { DEFAULT_HEADER } from '@/lib/gallery-look';
+import type { Focus } from '@/lib/content-types';
+import { focusPosition } from '@/lib/site-images';
 import type { KnownClient } from '@/lib/mail-types';
 import { ORIGINAL, type NamedPalette } from '@/lib/palette';
 import { CategoryPicker } from './CategoryPicker';
 import { GalleryIcon, LookPicker, type Look } from './LookPicker';
+import { CoverCuts, CoverDialog } from './CoverFrame';
 import { CodeField, type CodeStatus } from './CodeField';
 import { FolderBrowser } from './FolderBrowser';
 import { PalettePreview } from './PalettePicker';
@@ -52,6 +55,11 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
   const [scan, setScan] = useState<Scan | null>(null);
   const [scanning, setScanning] = useState(false);
   const [cover, setCover] = useState<string | null>(null);
+  /** What the server saw in the chosen cover: its shape and its subject. */
+  const [seen, setSeen] = useState<{ id: string; ratio: number; focus: Focus } | null>(null);
+  /** The part of the cover chosen by hand. */
+  const [coverFocus, setCoverFocus] = useState<{ id: string; focus: Focus } | null>(null);
+  const [framing, setFraming] = useState(false);
   const [code, setCode] = useState('');
   const [codeOk, setCodeOk] = useState(false);
   const [guestOn, setGuestOn] = useState(false);
@@ -75,6 +83,19 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
   const poll = useRef<ReturnType<typeof setInterval>>(undefined);
 
   useEffect(() => () => clearInterval(poll.current), []);
+
+  useEffect(() => {
+    if (!cover) return;
+    let gone = false;
+    // without an answer the cover goes out with the part found while publishing
+    lookAtCover(cover).then((r) => !gone && r.ok && setSeen({ id: cover, ratio: r.ratio, focus: r.focus }), () => {});
+    return () => void (gone = true);
+  }, [cover]);
+  const framed = coverFocus && coverFocus.id === cover ? coverFocus.focus : null;
+  const saw = seen?.id === cover ? seen : null;
+  // Drive usually knows the shape already, so the cuts change with the choice and only move when the subject is found
+  const coverRatio = saw?.ratio ?? scan?.candidates.find((c) => c.id === cover)?.ratio;
+  const coverImg = cover && coverRatio ? { src: `${thumb(cover)}&large`, w: Math.round(coverRatio * 1000), h: 1000, focus: framed ?? saw?.focus } : null;
 
   const lastPick = useRef(0);
   const pickFolder = async (id: string, path: string[]) => {
@@ -139,6 +160,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
       place,
       driveFolderId: folder,
       coverDriveFileId: cover,
+      coverFocus: framed,
       code,
       guestCode: guestOn ? guest : null,
       days,
@@ -250,6 +272,17 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
               )
             }
           >
+            {coverImg && (
+              <div className="covernow">
+                <CoverCuts img={coverImg} onFrame={() => setFraming(true)} />
+                <div>
+                  <span className="small">How it opens. If it cuts what matters, choose the part that shows.</span>
+                  <button type="button" className="pill" onClick={() => setFraming(true)}>
+                    Choose what shows
+                  </button>
+                </div>
+              </div>
+            )}
             {few.length ? <Sheet photos={few.map((c) => ({ ...c, thumb: thumb(c.id) }))} chosen={cover ? [cover] : []} onPick={setCover} /> : <p className="small">{scanning ? 'Reading the folder…' : 'Choose the folder first, in Photos.'}</p>}
           </Card>
         )}
@@ -319,6 +352,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
           colors={look.palette}
           name={name}
           photo={cover ? thumb(cover) : undefined}
+          photoAt={coverImg ? focusPosition(coverImg) : undefined}
           header={look.header}
           icon={<GalleryIcon icon={look.icon} palette={look.palette} />}
           line={[place.trim() || 'Place', scan ? `${scan.photoCount} photographs` : 'its photographs'].join('. ')}
@@ -425,6 +459,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
         </div>
       )}
       {choosing && <PhotoChooser title="Choose the cover" value={cover} photos={candidates.map((c) => ({ ...c, thumb: thumb(c.id) }))} onPick={setCover} onClose={() => setChoosing(false)} />}
+      {framing && coverImg && cover && <CoverDialog img={coverImg} onFocus={(focus) => setCoverFocus({ id: cover, focus })} onAuto={framed ? () => setCoverFocus(null) : undefined} onClose={() => setFraming(false)} />}
       {mailing && publishing?.id && (
         <MailComposer
           target={{ kind: 'delivery', id: publishing.id, note: '' }}

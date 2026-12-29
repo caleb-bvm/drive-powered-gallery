@@ -145,7 +145,7 @@ export class MockDrive implements DriveSource {
     return fs.createReadStream(this.resolve(fileId));
   }
 
-  async thumbnail(fileId: string): Promise<Buffer | null> {
-    return sharp(this.resolve(fileId)).rotate().resize(400, 400, { fit: 'inside' }).webp({ quality: 70 }).toBuffer();
+  async thumbnail(fileId: string, side = 400): Promise<Buffer | null> {
+    return sharp(this.resolve(fileId)).rotate().resize(side, side, { fit: 'inside' }).webp({ quality: 70 }).toBuffer();
   }
 }

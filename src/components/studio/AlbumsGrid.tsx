@@ -22,6 +22,8 @@ export interface AlbumCard {
   unlocks: number;
   downloads: number;
   cover: string | null;
+  /** CSS position of the part of it that shows. */
+  coverAt?: string;
 }
 
 type Filter = 'all' | 'live' | 'exp' | 'processing' | 'closed';
@@ -67,7 +69,7 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
           return (
             <article key={a.id} className="print">
               <div className={`cv${s === 'closed' ? ' closed' : ''}`}>
-                {a.cover && <img src={a.cover} alt="" />}
+                {a.cover && <img src={a.cover} alt="" style={{ objectPosition: a.coverAt }} />}
                 <span className={`badge lamp${LAMP[s]}`}>{s === 'processing' ? `Processing ${a.processed}/${a.photoCount}` : stateLabel(a)}</span>
               </div>
               <div className="bd">

@@ -311,7 +311,7 @@ export function CropStage({ img, frames, onFocus, busy, children }: { img: Img; 
       <div className="photowords">
         {children && <div className="words">{children}</div>}
         {frames.length > 1 && (
-          <div className="cuts" style={{ '--sum': frames.reduce((n, x) => n + 1 / (x.shape ?? x.ratio), 0) } as CSSProperties} role="group" aria-label="Where it is cut">
+          <div className="cuts" style={{ '--n': frames.length, '--sum': frames.reduce((n, x) => n + 1 / (x.shape ?? x.ratio), 0) } as CSSProperties} role="group" aria-label="Where it is cut">
             {frames.map((x) => (
               <button key={x.id} type="button" className="cutpick" style={{ '--r': x.shape ?? x.ratio } as CSSProperties} aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
                 <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
@@ -349,6 +349,69 @@ export function HeroScreen({ photos, at, shape, children }: { photos: Img[]; at:
       </div>
       {children}
     </div>
+  );
+}
+
+/** A photo in the window that edits it: what shows of it, its words, replace it, take it out, go to the next one. */
+export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, more, onClose, children }: { title: string; /** it has a lot beside the photo: the window takes the whole screen */ more?: boolean; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** the places that cut it */ frames: CropFrame[]; onClose: () => void; children?: React.ReactNode }) {
+  // an upright photo has its words beside it; a wide one, under it. With a lot to fill in, or a low screen, only a very wide one goes on top
+  const ratio = ratioOf(img);
+  return (
+    <Dialog
+      title={title}
+      size={`photo ${ratio < (more || window.innerHeight < 800 ? 1.8 : 1.15) ? 'beside' : 'over'}${more ? ' more' : ''}` as const}
+      ratio={ratio}
+      onClose={onClose}
+      nav={
+        onGo &&
+        at !== undefined &&
+        of !== undefined &&
+        of > 1 && (
+          <div className="turn">
+            <button type="button" className="ib" aria-label="Previous photo" disabled={at === 0} onClick={() => onGo(at - 1)}>
+              <IconLeft />
+            </button>
+            <span className="t">
+              {at + 1} / {of}
+            </span>
+            <button type="button" className="ib" aria-label="Next photo" disabled={at === of - 1} onClick={() => onGo(at + 1)}>
+              <IconRight />
+            </button>
+          </div>
+        )
+      }
+      foot={
+        <>
+          <div className="acts">
+            {onReplace && <AddFromDrive className="pill" label="Replace" busy={busy} onClick={onReplace} />}
+            {onRemove && (
+              <button type="button" className="pill quiet" onClick={onRemove}>
+                {removeLabel}
+              </button>
+            )}
+          </div>
+          <button type="button" className="pill solid" onClick={onClose}>
+            Done
+          </button>
+        </>
+      }
+    >
+      {/* a new photo starts again from its first frame */}
+      {onFocus ? (
+        <CropStage key={at} img={img} frames={frames} onFocus={onFocus} busy={!!busy}>
+          {children}
+        </CropStage>
+      ) : (
+        <div className="crop">
+          <div className="plate">
+            <img className="whole" src={small(img, 1280)} alt="" />
+          </div>
+          <div className="photowords">
+            <div className="words">{children}</div>
+          </div>
+        </div>
+      )}
+    </Dialog>
   );
 }
 

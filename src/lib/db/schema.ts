@@ -1,3 +1,4 @@
+import type { Focus } from '../content-types.ts';
 import type { Palette } from '../palette.ts';
 import {
   pgTable,
@@ -25,6 +26,8 @@ export const albums = pgTable('albums', {
   driveFolderId: text('drive_folder_id').notNull(),
   driveFolderName: text('drive_folder_name').notNull().default(''),
   coverPhotoId: text('cover_photo_id'),
+  /** The part of the cover Michael chose to show; null = found by itself (src/lib/focus-store.ts). It goes with the cover: another one starts without it. */
+  coverFocus: jsonb('cover_focus').$type<Focus>(),
   /** Michael set the photo order by hand in the Studio; syncs keep it. */
   customOrder: boolean('custom_order').notNull().default(false),
   /** processing | live | error | closed */

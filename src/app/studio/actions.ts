@@ -1,5 +1,6 @@
 'use server';
 
+import sharp from 'sharp';
 import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
@@ -34,9 +35,11 @@ import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
 import { settledPortfolio } from '@/lib/portfolio';
 import { keepDraft } from '@/lib/site-draft';
-import { slugify, type Img, type SiteContent } from '@/lib/content-types';
+import { slugify, type Focus, type Img, type SiteContent } from '@/lib/content-types';
 import { randomId } from '@/lib/crypto';
 import { sitePhotoFromDrive, storeSitePhoto } from '@/lib/site-photos';
+import { findFocus } from '@/lib/focus';
+import { cleanFocus } from '@/lib/site-images';
 import { isEmail } from '@/lib/email/frame';
 import { env } from '@/lib/env';
 import { clientIp } from '@/lib/request';
@@ -134,6 +137,19 @@ export async function scanFolder(id: string): Promise<
   }
 }
 
+/** The shape of a photo of Drive and the part of it that would show by itself, to frame a cover before its album exists. */
+export async function lookAtCover(id: string): Promise<Result<{ ratio: number; focus: Focus }>> {
+  try {
+    await requireAdmin();
+    const photo = await getDrive().thumbnail(id);
+    if (!photo) return { ok: false, error: 'Drive has no preview of that photo yet.' };
+    const { autoOrient } = await sharp(photo).metadata();
+    return { ok: true, ratio: autoOrient.width / autoOrient.height, focus: await findFocus(photo) };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 /* ---- albums ------------------------------------------------------------ */
 
 const BAD_COLOURS = 'One of the colours is not complete. Write it as # and six letters or numbers.';
@@ -145,6 +161,7 @@ export interface PublishInput {
   place: string;
   driveFolderId: string;
   coverDriveFileId: string | null;
+  coverFocus: Focus | null;
   code: string;
   guestCode: string | null;
   days: number;
@@ -171,6 +188,7 @@ export async function publishAlbum(input: PublishInput): Promise<Result<{ id: st
       place: input.place,
       driveFolderId: input.driveFolderId,
       coverDriveFileId: input.coverDriveFileId,
+      coverFocus: cleanFocus(input.coverFocus),
       code: input.code,
       guestCode: input.guestCode || null,
       days,
@@ -289,7 +307,7 @@ export async function retryProcessing(id: string): Promise<Result> {
 
 export async function saveDetails(
   id: string,
-  d: { name: string; eventType: string; eventDate: string; place: string; coverPhotoId: string | null; allowZip: boolean; emailLang: string },
+  d: { name: string; eventType: string; eventDate: string; place: string; coverPhotoId: string | null; coverFocus: Focus | null; allowZip: boolean; emailLang: string },
 ): Promise<Result> {
   try {
     await requireAdmin();
@@ -300,6 +318,7 @@ export async function saveDetails(
       eventDate: /^\d{4}-\d{2}-\d{2}$/.test(d.eventDate) ? d.eventDate : null,
       place: d.place,
       coverPhotoId: d.coverPhotoId,
+      coverFocus: d.coverPhotoId ? cleanFocus(d.coverFocus) : null,
       allowZip: d.allowZip,
       emailLang: d.emailLang === 'en' ? 'en' : 'es',
     });

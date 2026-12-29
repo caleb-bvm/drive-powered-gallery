@@ -200,12 +200,12 @@ export class GoogleDrive implements DriveSource {
     return res.data as unknown as Readable;
   }
 
-  async thumbnail(fileId: string): Promise<Buffer | null> {
+  async thumbnail(fileId: string, side = 400): Promise<Buffer | null> {
     const meta = await this.withRetry(() => this.api.files.get({ fileId, fields: 'thumbnailLink', supportsAllDrives: true }));
     const link = meta.data.thumbnailLink;
     if (!link) return null;
     const token = await this.auth.getAccessToken();
-    const res = await fetch(link.replace(/=s\d+$/, '=s400'), { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    const res = await fetch(link.replace(/=s\d+$/, `=s${side}`), { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     return res.ok ? Buffer.from(await res.arrayBuffer()) : null;
   }
 }

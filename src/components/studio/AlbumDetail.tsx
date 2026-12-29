@@ -10,11 +10,13 @@ import { deliveryChat, deliveryEmail } from '@/lib/email/delivery';
 import { isLocalUrl } from '@/lib/email/frame';
 import { accessUrl } from '@/lib/gallery-link';
 import { whatsappLink } from '@/lib/pricing';
+import type { Focus } from '@/lib/content-types';
 import { remindAt, reminderState } from '@/lib/reminder';
 import type { HeaderId } from '@/lib/gallery-look';
 import type { KnownClient } from '@/lib/mail-types';
 import { ORIGINAL, paletteName, type NamedPalette, type Palette } from '@/lib/palette';
 import { CategoryPicker } from './CategoryPicker';
+import { CoverCuts, CoverDialog } from './CoverFrame';
 import { GalleryIcon, headerName, iconName, LookPicker, sameLook, type Look } from './LookPicker';
 import { Swatch } from './PalettePicker';
 import { CodeField } from './CodeField';
@@ -42,6 +44,8 @@ interface Props {
     publishError: string | null;
     driveFolderName: string;
     coverPhotoId: string | null;
+    /** the part of it chosen by hand */
+    coverFocus: Focus | null;
     customOrder: boolean;
     palette: Palette | null;
     header: HeaderId;
@@ -63,7 +67,7 @@ interface Props {
   link: string;
   linkOn: boolean;
   counts: { unlocks: number; zips: number; singles: number };
-  photos: { id: string; name: string; thumb: string; chapter: string; chapterId: string | null }[];
+  photos: { id: string; name: string; thumb: string; large: string; w: number; h: number; /** where its subject is */ focus?: Focus; chapter: string; chapterId: string | null }[];
   chapters: { id: string; name: string }[];
   favourites: string[];
   events: { id: number; type: string; detail: string; at: string }[];
@@ -106,11 +110,12 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
-  const fresh = () => ({ name: a.name, eventType: a.eventType, eventDate: a.eventDate ?? '', place: a.place, coverPhotoId: a.coverPhotoId, allowZip: a.allowZip, emailLang: a.emailLang });
+  const fresh = () => ({ name: a.name, eventType: a.eventType, eventDate: a.eventDate ?? '', place: a.place, coverPhotoId: a.coverPhotoId, coverFocus: a.coverFocus, allowZip: a.allowZip, emailLang: a.emailLang });
   const [edit, setEdit] = useState(fresh);
   const worn: Look = { palette: a.palette ?? ORIGINAL, header: a.header, icon: a.icon };
   const [look, setLook] = useState<Look>(worn);
   const [choosing, setChoosing] = useState(false);
+  const [framing, setFraming] = useState(false);
   const edited = JSON.stringify(edit) !== JSON.stringify(fresh());
   const cover = photos.find((p) => p.id === a.coverPhotoId)?.thumb;
   const s = albumState(a);
@@ -160,6 +165,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const saveEdit = () => run(() => saveDetails(a.id, edit), 'Details saved');
   const saveWorn = () => run(() => saveLook(a.id, look), 'Look saved. The client sees it the next time the gallery loads');
   const coverNow = photos.find((p) => p.id === edit.coverPhotoId);
+  const coverImg = coverNow && { src: coverNow.large, w: coverNow.w, h: coverNow.h, focus: edit.coverFocus ?? coverNow.focus };
 
   return (
     <main className="gut">
@@ -530,15 +536,21 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
           </Fields>
           <div className="covernow">
             <span className="lbl">Cover</span>
-            {coverNow && <img src={coverNow.thumb} alt="" />}
+            {coverImg && <CoverCuts img={coverImg} onFrame={() => setFraming(true)} />}
             <div>
               <span className="small">{coverNow?.name ?? 'None'}</span>
-              <button type="button" className="pill" disabled={!photos.length} onClick={() => setChoosing(true)}>
+              {coverImg && (
+                <button type="button" className="pill" onClick={() => setFraming(true)}>
+                  Choose what shows
+                </button>
+              )}
+              <button type="button" className="pill quiet" disabled={!photos.length} onClick={() => setChoosing(true)}>
                 Choose another
               </button>
             </div>
           </div>
-          {choosing && <PhotoChooser title="Choose the cover" photos={photos} value={edit.coverPhotoId} onPick={(coverPhotoId) => setEdit((e) => ({ ...e, coverPhotoId }))} onClose={() => setChoosing(false)} />}
+          {choosing && <PhotoChooser title="Choose the cover" photos={photos} value={edit.coverPhotoId} onPick={(coverPhotoId) => setEdit((e) => (coverPhotoId === e.coverPhotoId ? e : { ...e, coverPhotoId, coverFocus: coverPhotoId === a.coverPhotoId ? a.coverFocus : null }))} onClose={() => setChoosing(false)} />}
+          {framing && coverImg && <CoverDialog img={coverImg} onFocus={(coverFocus) => setEdit((e) => ({ ...e, coverFocus }))} onAuto={edit.coverFocus ? () => setEdit((e) => ({ ...e, coverFocus: null })) : undefined} onClose={() => setFraming(false)} />}
         </Dialog>
       )}
 

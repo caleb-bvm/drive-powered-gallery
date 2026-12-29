@@ -6,7 +6,7 @@ import 'server-only';
 import type { Focus, Img, SiteContent } from '@/lib/content-types';
 import { findFocus } from '@/lib/focus';
 import { isMediaSrc } from '@/lib/site-images';
-import { getStore, mediaKey } from '@/lib/storage';
+import { getStore, mediaKey, previewKey } from '@/lib/storage';
 
 const known = new Map<string, Promise<Focus | null>>();
 const beside = (key: string) => `${key}.focus.json`;
@@ -53,6 +53,10 @@ export async function focusOf(key: string): Promise<Focus | null> {
   if (!found) known.delete(key);
   return found;
 }
+
+/** What to keep in sight of an album's cover: the part chosen in the Studio, else its subject. */
+export const coverFocusOf = async (album: { id: string; coverFocus: Focus | null }, photo: { id: string; previewVersion: number }) =>
+  album.coverFocus ?? focusOf(previewKey(album.id, photo.id, 'sm', photo.previewVersion));
 
 async function fill(img: Img | null | undefined) {
   if (!img?.src || img.focus || !isMediaSrc(img.src)) return;

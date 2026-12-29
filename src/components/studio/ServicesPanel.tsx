@@ -6,8 +6,7 @@ import { COVERAGES, type CoverageId } from '@/lib/coverage';
 import type { Img, SiteContent } from '@/lib/content-types';
 import { Card, Fields, Switch } from './form';
 import { ratioOf } from '@/lib/photo-rows';
-import { AddFromDrive, ShotGrid, small } from './photos';
-import { PhotoDialog } from './SiteEditor';
+import { PhotoDialog, AddFromDrive, ShotGrid, small } from './photos';
 import { moved } from './useSortable';
 
 /** The photos of each services page. A page without photos is set in type alone. */

@@ -10,6 +10,7 @@ import { decrypt, encrypt, hmac, randomId } from '@/lib/crypto';
 import { isValidCodeFormat, normalizeCode } from '@/lib/codes';
 import { readLinkToken } from '@/lib/gallery-link';
 import { manualOrder, syncedOrder } from '@/lib/photo-order';
+import type { Focus } from '@/lib/content-types';
 import type { HeaderId } from '@/lib/gallery-look';
 import type { Palette } from '@/lib/palette';
 
@@ -123,6 +124,8 @@ export interface NewAlbumInput {
   place: string;
   driveFolderId: string;
   coverDriveFileId: string | null;
+  /** The part of it chosen to show; null = found by itself */
+  coverFocus: Focus | null;
   code: string;
   guestCode: string | null;
   days: number;
@@ -186,6 +189,7 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
       driveFolderId: input.driveFolderId,
       driveFolderName: scan.folder.name,
       coverPhotoId: cover.id,
+      coverFocus: cover.driveFileId === input.coverDriveFileId ? input.coverFocus : null,
       status: 'processing',
       expiresAt: new Date(Date.now() + input.days * 864e5),
       allowZip: input.allowZip,
@@ -342,6 +346,7 @@ export async function syncAlbum(albumId: string): Promise<{ added: number; remov
         photoCount: total,
         processedCount: total - added.length - changed,
         coverPhotoId: cover,
+        coverFocus: cover === album.coverPhotoId ? album.coverFocus : null,
         driveFolderName: scan.folder.name,
         status: album.status === 'error' ? 'processing' : album.status,
         updatedAt: new Date(),
@@ -411,7 +416,7 @@ export async function deleteAlbum(albumId: string) {
 export async function updateAlbumDetails(
   albumId: string,
   data: { name: string; /** A category id from src/lib/categories.ts or one added in the Studio. */
-  eventType: string; eventDate: string | null; place: string; coverPhotoId: string | null; allowZip: boolean; emailLang: 'es' | 'en' },
+  eventType: string; eventDate: string | null; place: string; coverPhotoId: string | null; coverFocus: Focus | null; allowZip: boolean; emailLang: 'es' | 'en' },
 ) {
   const db = await getDb();
   await db

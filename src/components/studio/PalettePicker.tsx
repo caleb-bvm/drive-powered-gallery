@@ -177,7 +177,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
 const STAR = 'M50 0 52.5 44 69 31 56 47.5 100 50 56 52.5 69 69 52.5 56 50 100 47.5 56 31 69 44 52.5 0 50 44 47.5 31 31 47.5 44Z';
 
 /** The gallery in small, with the very tones its page will use. */
-export function PalettePreview({ colors, name, photo, header, icon, line }: { colors: Palette; name: string; photo?: string; header: HeaderId; icon: React.ReactNode; /** What goes under the name. With it, the cover is behind the name and the phone is left out. */ line?: string }) {
+export function PalettePreview({ colors, name, photo, photoAt = 'center', header, icon, line }: { colors: Palette; name: string; photo?: string; /** CSS position of the part of it that shows */ photoAt?: string; header: HeaderId; icon: React.ReactNode; /** What goes under the name. With it, the cover is behind the name and the phone is left out. */ line?: string }) {
   const star = (
     <svg viewBox="0 0 100 100" aria-hidden="true">
       <path d={STAR} fill="currentColor" />
@@ -191,7 +191,7 @@ export function PalettePreview({ colors, name, photo, header, icon, line }: { co
         <span>{title}</span>
       </div>
       <div className="mini" style={themeVars(colors) as React.CSSProperties}>
-        <div className={`mhead${line && photo ? ' lit' : ''}`} style={line && photo ? ({ '--cover': `url(${photo})` } as React.CSSProperties) : undefined}>
+        <div className={`mhead${line && photo ? ' lit' : ''}`} style={line && photo ? ({ '--cover': `url(${photo})`, '--at': photoAt } as React.CSSProperties) : undefined}>
           <b className="mname">
             {title}
             {/* a new key plays the new choice */}

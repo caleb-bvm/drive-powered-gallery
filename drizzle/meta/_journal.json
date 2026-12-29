@@ -78,6 +78,13 @@
       "when": 1798472484357,
       "tag": "0010_gallery_link",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798521683536,
+      "tag": "0011_cover_focus",
+      "breakpoints": true
     }
   ]
 }

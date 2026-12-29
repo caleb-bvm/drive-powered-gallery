@@ -9,7 +9,7 @@ import { ratioOf } from '@/lib/photo-rows';
 import { replaceOnWall } from '@/lib/portfolio';
 import { IconExpand, IconLeft, IconRight } from '@/components/icons';
 import { Both, Card, Dialog, Fields, Text, Year } from './form';
-import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, ShotGrid, small, type CropFrame } from './photos';
+import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, PhotoDialog, ShotGrid, small, type CropFrame } from './photos';
 import { CategoryPicker } from './CategoryPicker';
 import { DrivePicker } from './DrivePicker';
 import type { DrivePhoto } from './FolderBrowser';
@@ -40,69 +40,6 @@ const pieceImgs = (d: SiteContent) => d.work.pieces.map((x) => x.img);
 const pieceWith = (d: SiteContent, src: string) => d.work.pieces.find((x) => x.img.src === src) ?? d.work.pieces.find((x) => x.photos?.some((y) => y.src === src));
 const wallImgs = (d: SiteContent) => d.portfolio.wall.map((x) => x.img);
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
-
-/** A photo in the window that edits it: what shows of it, its words, replace it, take it out, go to the next one. */
-export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, more, onClose, children }: { title: string; /** it has a lot beside the photo: the window takes the whole screen */ more?: boolean; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** the places that cut it */ frames: CropFrame[]; onClose: () => void; children?: React.ReactNode }) {
-  // an upright photo has its words beside it; a wide one, under it. With a lot to fill in, or a low screen, only a very wide one goes on top
-  const ratio = ratioOf(img);
-  return (
-    <Dialog
-      title={title}
-      size={`photo ${ratio < (more || window.innerHeight < 800 ? 1.8 : 1.15) ? 'beside' : 'over'}${more ? ' more' : ''}` as const}
-      ratio={ratio}
-      onClose={onClose}
-      nav={
-        onGo &&
-        at !== undefined &&
-        of !== undefined &&
-        of > 1 && (
-          <div className="turn">
-            <button type="button" className="ib" aria-label="Previous photo" disabled={at === 0} onClick={() => onGo(at - 1)}>
-              <IconLeft />
-            </button>
-            <span className="t">
-              {at + 1} / {of}
-            </span>
-            <button type="button" className="ib" aria-label="Next photo" disabled={at === of - 1} onClick={() => onGo(at + 1)}>
-              <IconRight />
-            </button>
-          </div>
-        )
-      }
-      foot={
-        <>
-          <div className="acts">
-            {onReplace && <AddFromDrive className="pill" label="Replace" busy={busy} onClick={onReplace} />}
-            {onRemove && (
-              <button type="button" className="pill quiet" onClick={onRemove}>
-                {removeLabel}
-              </button>
-            )}
-          </div>
-          <button type="button" className="pill solid" onClick={onClose}>
-            Done
-          </button>
-        </>
-      }
-    >
-      {/* a new photo starts again from its first frame */}
-      {onFocus ? (
-        <CropStage key={at} img={img} frames={frames} onFocus={onFocus} busy={!!busy}>
-          {children}
-        </CropStage>
-      ) : (
-        <div className="crop">
-          <div className="plate">
-            <img className="whole" src={small(img, 1280)} alt="" />
-          </div>
-          <div className="photowords">
-            <div className="words">{children}</div>
-          </div>
-        </div>
-      )}
-    </Dialog>
-  );
-}
 
 export function SiteEditor({ initial, categories, initialTab, withPage }: { initial: SiteContent; /** the services that have a page: the ones with packages */ withPage: CoverageId[]; categories: Category[]; initialTab?: string }) {
   const [saved, setSaved] = useState(() => clone(initial));

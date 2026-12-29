@@ -8,7 +8,7 @@ import { deliveryEmail, reminderEmail, type Delivery } from '@/lib/email/deliver
 import { END, isEmail, isLocalUrl, TOP, type EmailText } from '@/lib/email/frame';
 import { quoteEmail, quoteHead } from '@/lib/email/quote';
 import { env } from '@/lib/env';
-import { focusOf } from '@/lib/focus-store';
+import { coverFocusOf } from '@/lib/focus-store';
 import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
 import { MailError, sendMail, type Attachment, type Picture } from '@/lib/mail';
 import type { MailRef, SampleKind } from '@/lib/mail-types';
@@ -56,7 +56,7 @@ async function coverOf(album: Album) {
   if (!p?.previewVersion) return null;
   const key = previewKey(album.id, p.id, 'lg', p.previewVersion);
   const read = async () => (await getStore().get(key))?.body ?? null;
-  return { key, focus: await focusOf(previewKey(album.id, p.id, 'sm', p.previewVersion)), read };
+  return { key, focus: await coverFocusOf(album, p), read };
 }
 
 async function delivery(album: Album, note: string, lang?: Lang, write = deliveryEmail): Promise<Built> {
