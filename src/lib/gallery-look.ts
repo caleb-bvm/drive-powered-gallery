@@ -20,6 +20,19 @@ export const HEADERS = [
   { id: 'laurel', name: 'Laurel', hint: 'Leaves open one by one' },
   { id: 'signature', name: 'Signature', hint: 'A stroke of gold ink' },
   { id: 'confetti', name: 'Confetti', hint: 'Thrown, and it goes on falling' },
+  // clean strokes in flat colours (components/site/stage/lines.ts)
+  { id: 'orbits', name: 'Orbits', hint: 'The ring, with fine circles', quiet: true },
+  { id: 'starburst', name: 'Starburst', hint: 'Fine rays around the name', quiet: true },
+  { id: 'sparkles', name: 'Sparkles', hint: 'They open and close', quiet: true },
+  { id: 'stripes', name: 'Stripes', hint: 'Four bands, from the seventies', quiet: true },
+  { id: 'lineheart', name: 'Heart and echoes', hint: 'One stroke that repeats', quiet: true },
+  { id: 'globe', name: 'Globe', hint: 'It turns, with a star around', quiet: true },
+  { id: 'retrosun', name: 'Retro sun', hint: 'It rises over the horizon', quiet: true },
+  { id: 'waves', name: 'Waves', hint: 'A ribbon of fine threads', quiet: true },
+  { id: 'tiara', name: 'Line crown', hint: 'Lands on the first letter', quiet: true },
+  { id: 'flutter', name: 'Line butterflies', hint: 'A few, that come and go', quiet: true },
+  { id: 'links', name: 'Linked circles', hint: 'Two that meet, like rings', quiet: true },
+  { id: 'daisies', name: 'Daisies', hint: 'Open flowers that turn', quiet: true },
   { id: 'none', name: 'Only the name', hint: 'Nothing moves' },
 ] as const;
 

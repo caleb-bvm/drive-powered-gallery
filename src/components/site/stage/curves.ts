@@ -1,6 +1,9 @@
 /* The lines the scenes draw, made to the measure of each name: they enter by one edge of the header and leave by the other. */
 import { MAX_POINTS } from './glsl';
 
+/** Enough for a glow; a clean stroke takes all there are. */
+const POINTS = 72;
+
 /** Where the words are, in CSS pixels from the corner of the header. */
 export interface Place {
   w: number;
@@ -59,7 +62,7 @@ const pack = (pts: P[], width: (s: number, dx: number, dy: number) => number) =>
 };
 
 /** One line that goes under the name, closes in a heart where it ends and goes on. */
-function heart({ w, em, name }: Place): number[] {
+function heart({ w, em, name }: Place, count = POINTS): number[] {
   const foot = name.y + name.h + em * 0.05;
   const s = Math.min(em * 1.05, name.h * 0.95 + em * 0.2);
   // the heart stands beside the last letter, and always whole
@@ -91,7 +94,7 @@ function heart({ w, em, name }: Place): number[] {
         [Math.max(cx + s * 2, cx + (w - cx) * 0.75), foot + em * 0.02],
         [Math.max(cx + s * 2.6, w + em * 0.3), foot - em * 0.3],
       ],
-      MAX_POINTS,
+      count,
     ),
     (_, dx, dy) => 0.011 + 0.009 * Math.abs(dx * 0.5 + dy * 0.86),
   );
@@ -123,7 +126,7 @@ function signature({ w, em, name }: Place): number[] {
         [Math.max(cx + loop * 3, cx + (w - cx) * 0.72), foot - em * 0.3],
         [Math.max(cx + loop * 4, w + em * 0.4), foot - em * 0.16],
       ],
-      MAX_POINTS,
+      POINTS,
     ),
     // the nib is wide in one direction and thin in the other
     (s, dx, dy) => (0.015 + 0.042 * Math.abs(dx * 0.5 + dy * 0.86)) * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, s * 1.02)) ** 0.5),
@@ -161,4 +164,4 @@ function laurel({ w, h, em, name }: Place): number[] {
   return [...pack(through(one, 18), thin), ...pack(through(two, 18), thin)];
 }
 
-export const curveFor = (kind: string, at: Place): number[] => (kind === 'heart' ? heart(at) : kind === 'signature' ? signature(at) : kind === 'laurel' ? laurel(at) : []);
+export const curveFor = (kind: string, at: Place): number[] => (kind === 'heart' ? heart(at) : kind === 'lineheart' ? heart(at, MAX_POINTS) : kind === 'signature' ? signature(at) : kind === 'laurel' ? laurel(at) : []);

@@ -71,7 +71,7 @@ const Sprig = ({ className }: { className: string }) => (
   </svg>
 );
 
-const draw: Record<Exclude<HeaderId, 'orbit' | 'none'>, () => React.ReactNode> = {
+const draw: Record<Exclude<HeaderId, 'none' | 'orbit' | keyof typeof LIKE>, () => React.ReactNode> = {
   crown: () => (
     <svg className="crown" viewBox="0 0 100 74">
       <path className="mark" d="M14 54 5 20 29 36 50 7 71 36 95 20 86 54Z" />
@@ -139,7 +139,24 @@ const draw: Record<Exclude<HeaderId, 'orbit' | 'none'>, () => React.ReactNode> =
   confetti: () => BITS.map((b, i) => <i key={i} className={`k${b.kind}`} style={at({ '--x': `${b.x}%`, '--y': `${b.y}%`, '--turn': `${b.turn}deg`, '--at': `${b.wait}s` })} />),
 };
 
-export function NameMark({ kind }: { kind: HeaderId }) {
+/** The quiet scenes have no drawing of their own here: the one that looks most like each. */
+const LIKE = {
+  orbits: 'orbit',
+  starburst: 'rays',
+  sparkles: 'starlight',
+  stripes: 'signature',
+  lineheart: 'heart',
+  globe: 'orbit',
+  retrosun: 'rays',
+  waves: 'signature',
+  tiara: 'crown',
+  flutter: 'butterflies',
+  links: 'rings',
+  daisies: 'laurel',
+} as const satisfies Partial<Record<HeaderId, HeaderId>>;
+
+export function NameMark({ kind: asked }: { kind: HeaderId }) {
+  const kind = asked in LIKE ? LIKE[asked as keyof typeof LIKE] : (asked as Exclude<HeaderId, keyof typeof LIKE>);
   if (kind === 'none') return null;
   if (kind === 'orbit') return <Orbit />;
   return (

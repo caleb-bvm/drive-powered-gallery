@@ -798,7 +798,7 @@ td.t{white-space:nowrap}
 .mini small{display:block;font-size:12px}
 .mini b{font:400 36px/1 var(--display);font-variation-settings:'opsz' 42}
 .mhead{position:relative;isolation:isolate;padding:36px var(--s5) var(--s4)}
-.mhead small{margin-top:18px;color:var(--g-mute)}
+.mhead small{margin-top:18px;color:var(--g-ink)}
 .mname{--mark:var(--g-mark);--star:var(--g-star);--ink:var(--g-ink);--wait:.1s;--reach:20px;position:relative;display:inline-block;max-width:88%;overflow-wrap:anywhere;isolation:isolate}
 .mname .mk-orbit{inset:-7px -16px -9px -12px;rotate:-4deg}
 .mname .mk-orbit .mk-flash{width:22px;left:94%;top:18%}
@@ -807,6 +807,9 @@ td.t{white-space:nowrap}
 .gicon{display:block;flex:none;object-fit:contain}
 .mtab .gicon{width:16px;height:16px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(8.6rem,25% - var(--s2)),1fr));gap:var(--s2)}
+.hkind{display:grid;gap:var(--s2)}
+.hkind+.hkind{margin-top:var(--s3)}
+.hkind p{margin:0;font-size:.92rem}
 .hcard{padding:0;display:grid;grid-template-rows:auto 1fr;text-align:left;overflow:hidden}
 .hstage{position:relative;isolation:isolate;display:grid;place-items:center;height:112px;overflow:hidden;background:var(--black);color:var(--g-ink)}
 .hstage .mname{max-width:none;font:400 46px/.92 var(--display);font-variation-settings:'opsz' 42;white-space:nowrap}

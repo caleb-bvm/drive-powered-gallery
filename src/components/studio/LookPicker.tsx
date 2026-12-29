@@ -86,6 +86,12 @@ function HeaderCard({ id, name, hint, on, sample, look, onPick }: { id: HeaderId
   );
 }
 
+const quiet = (h: (typeof HEADERS)[number]) => 'quiet' in h;
+const KINDS = [
+  { name: 'Clean strokes', say: 'Flat colours and fine lines, as on the site.', all: HEADERS.filter(quiet) },
+  { name: 'Light and metal', say: 'Fuller, with glow, depth and texture.', all: HEADERS.filter((h) => !quiet(h)) },
+];
+
 function HeaderPicker({ value, onChange, name, palette }: { value: HeaderId; onChange: (h: HeaderId) => void; name: string; palette: Palette }) {
   const first = name.trim().split(/\s+/)[0];
   const sample = first && first.length <= 9 ? first : 'Sofía';
@@ -93,11 +99,18 @@ function HeaderPicker({ value, onChange, name, palette }: { value: HeaderId; onC
     <div className="palgroup" role="group" aria-label="Animation of the header">
       <span className="lbl">Animation of the header</span>
       <span className="fhint">What moves behind the name, across the whole header, when the gallery and its show open. Point at one or tap it to play it.</span>
-      <div className="hcards" style={themeVars(palette) as CSSProperties}>
-        {HEADERS.map((h) => (
-          <HeaderCard key={h.id} {...h} on={value === h.id} sample={sample} look={Object.values(palette).join()} onPick={() => onChange(h.id)} />
-        ))}
-      </div>
+      {KINDS.map((k) => (
+        <div key={k.name} className="hkind" role="group" aria-label={k.name}>
+          <p>
+            <b>{k.name}</b> {k.say}
+          </p>
+          <div className="hcards" style={themeVars(palette) as CSSProperties}>
+            {k.all.map(({ id, name, hint }) => (
+              <HeaderCard key={id} id={id} name={name} hint={hint} on={value === id} sample={sample} look={Object.values(palette).join()} onPick={() => onChange(id)} />
+            ))}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

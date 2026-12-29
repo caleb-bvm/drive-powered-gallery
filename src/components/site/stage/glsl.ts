@@ -6,12 +6,13 @@
  * Lengths are CSS pixels from the top left corner, and most sizes are parts of
  * uEm, the size of the letters, so a scene fits a phone, a television and a card
  * of the Studio. Only the colours of the gallery are used, and `finish` keeps
- * the light down behind the words, whatever a scene paints there.
+ * the words easy to read, whatever a scene paints behind them.
  */
 import type { HeaderId } from '@/lib/gallery-look';
+import { FLAT, LINES } from './lines';
 
 /** Points a line can have (curves.ts). */
-export const MAX_POINTS = 72;
+export const MAX_POINTS = 120;
 
 const COMMON = `#version 300 es
 precision highp float;
@@ -27,7 +28,8 @@ uniform vec3 uS;        // second colour, as seen on it
 uniform vec3 uH;        // the hottest light
 uniform vec3 uD;        // specks: a light on a dark background, a drop of colour on a light one
 uniform float uLight;   // 1 on a light background
-uniform vec2 uCap;      // how much may cover the background behind small and large words
+uniform vec2 uLim;      // the lightest (or darkest) it may get behind small and large words, as luminance
+uniform float uK;       // pixels drawn for each one of the page
 uniform sampler2D uText;  // r: the letters of the name, g: the small words
 uniform sampler2D uWing;  // r: which colour, g: how lit, a: shape
 uniform vec4 uC[${MAX_POINTS}]; // a line: x, y, how far along (0 to 1), width
@@ -54,17 +56,30 @@ float flare(vec2 d){
 }
 // what goes over what is there already
 void lay(inout vec4 acc, vec3 c, float a){ a = sat(a); acc = vec4(c*a, a) + acc*(1. - a); }
-vec4 finish(vec4 acc, vec2 p, float part){
+float lum(vec3 c){ return dot(pow(c, vec3(2.2)), vec3(.2126, .7152, .0722)); }
+// Behind words nothing is erased: a scene goes on as it is, and only what comes near the limit is eased under it (limitFor in caps.ts).
+void hold(inout vec3 c, inout float a, float limit, float part, float amount, float tint){
+  if (amount < .004) return;
+  float lg = lum(uG), way = limit > lg ? 1. : -1., room = max((limit - lg)*way, 0.)*part + 1e-4;
+  vec3 c2 = c; float a2 = a;
+  for (int i = 0; i < 3; i++){
+    float x = (lum(mix(uG, c2, a2)) - lg)*way; if (x <= room*.6) break;
+    float y = i > 0 ? min(x, room) : room*(.6 + .4*(1. - exp(-(x/room - .6)/.4)));
+    // it keeps its colour instead of turning grey
+    if (i == 0 && tint > 0.) c2 = mix(c2, uM, min(.85, (1. - y/x)*1.4)); else a2 *= y/x;
+  }
+  c = mix(c, c2, amount); a = mix(a, a2, amount);
+}
+vec4 finish(vec4 acc, vec2 p, float part, float grain){
   float a = sat(acc.a);
   if (a < .002) return vec4(0);
   vec3 c = acc.rgb/max(acc.a, .001);
-  if (uLight > .5) a = mix(pow(a, 1.55)*.8, a, smoothstep(.55, .95, a));
-  float small = smoothstep(.0, .86, textureLod(uText, p/uRes, 1.).g);
-  float big = smoothstep(.02, .45, max(letters(p, 1.5), letters(p, 3.)));
-  a = mix(a, min(a, uCap.y)*part, big);
-  a = mix(a, min(a, uCap.x)*part, small);
+  if (uLight > .5 && grain > 0.) a = mix(pow(a, 1.55)*.8, a, smoothstep(.55, .95, a));
+  hold(c, a, uLim.y, part, smoothstep(.02, .45, max(letters(p, 1.5), letters(p, 3.))), grain);
+  // a flat colour changes only right behind the small words; light does it from afar
+  hold(c, a, uLim.x, part, smoothstep(grain > 0. ? 0. : .7, grain > 0. ? .8 : .96, textureLod(uText, p/uRes, 1.).g), grain);
   // grain, as on the rest of the page; it also hides the steps of a soft light
-  a = sat(a + (h2(p*1.7 + fract(uT)*31.) - .5)*(.012 + .07*a*(1. - a)));
+  a = sat(a + (h2(p*1.7 + fract(uT)*31.) - .5)*(.012 + .07*a*(1. - a))*grain);
   return vec4(c*a, a);
 }
 `;
@@ -72,8 +87,7 @@ vec4 finish(vec4 acc, vec2 p, float part){
 const GROUND_VERT = `#version 300 es
 void main(){ gl_Position = vec4(vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.), 0., 1.); }`;
 
-const ground = (scene: string) => `${COMMON}
-uniform float uK;       // pixels drawn for each one of the page
+const ground = (scene: string, part = 1, grain = 1) => `${COMMON}
 uniform float uPxH;
 out vec4 o;
 // specks of dust that light up in their turn; the size is in letters
@@ -116,7 +130,7 @@ vec3 metal(vec3 n, vec3 rd, vec3 base){
 ${scene}
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uPxH - gl_FragCoord.y)/uK;
-  o = finish(scene(p), p, 1.);
+  o = finish(scene(p), p, ${part.toFixed(2)}, ${grain.toFixed(1)});
 }`;
 
 /* ---- the grounds --------------------------------------------------------- */
@@ -583,19 +597,19 @@ void main(){
   gl_Position = vec4(p.x/uRes.x*2. - 1., 1. - p.y/uRes.y*2., 0., 1.);
 }`;
 
-const pieceFrag = (shape: string) => `${COMMON}
+const pieceFrag = (shape: string, grain = 1) => `${COMMON}
 in vec2 vUv; in vec4 vTone; flat in int vKind; in vec2 vP; out vec4 o;
 ${shape}
 void main(){
   vec4 c = shape(vUv);                       // colour and how much it covers
   c.a *= vTone.z; if (c.a < .003) discard;
-  float small = smoothstep(.03, .3, textureLod(uText, vP/uRes, 3.).g);
-  c.a *= (1. - .6*small)*(1. - .45*smoothstep(.05, .5, letters(vP, 3.)));
-  o = finish(vec4(c.rgb*c.a, c.a), vP, .8);
+  c.a *= 1. - .45*smoothstep(.05, .5, letters(vP, 3.))*${grain.toFixed(1)};
+  o = finish(vec4(c.rgb*c.a, c.a), vP, ${grain ? '.6' : '1.'}, ${grain.toFixed(1)});
 }`;
 
 const lit = `vec3 tone(float m, float l){ vec3 b = mix(uM, uS, m); return l < 1. ? mix(b*mix(.22, .5, uLight), b, l) : mix(b, vec3(1), sat(l - 1.)); }`;
 
+/** Fourteen of them fly in the scene of light and seven, of lines, in the quiet one. */
 const flock = {
   count: () => 28,
   vert: pieceVert(`
@@ -644,6 +658,18 @@ vec4 shape(vec2 uv){
   float m = sat(k.r + (vTone.x - .5)*.7);
   return vec4(tone(m, vTone.y*(.35 + 1.1*k.g)), a);
 }`),
+};
+
+/* the same butterflies, drawn with one line: the background fills them, so that what is behind doesn't cross them */
+const outlined = {
+  ...flock,
+  count: () => 14,
+  vert: flock.vert.replace('mix(.95, .5, off)', '1.'),
+  frag: pieceFrag(`
+vec4 shape(vec2 uv){
+  vec4 t = texture(uWing, uv); float line = t.r/max(t.a, .01);
+  return vec4(mix(uG, vTone.x > .5 ? uS : uM, line), t.a);
+}`, 0),
 };
 
 const leaves = {
@@ -750,22 +776,27 @@ export interface Pieces {
 export interface Scene {
   ground: string;
   pieces?: Pieces;
+  /** Clean strokes, without glow or grain: it is drawn with every pixel of the screen. */
+  flat?: boolean;
   /** Seconds until its entrance is over; a still picture shows it a little later. */
   settled: number;
 }
 export type SceneId = Exclude<HeaderId, 'none'>;
 
 export const VERT = GROUND_VERT;
+const quiet = Object.fromEntries(Object.entries(LINES).map(([id, [scene, settled]]) => [id, { ground: ground(FLAT + scene, 1, 0), settled, flat: true, ...(id === 'flutter' ? { pieces: outlined } : {}) }])) as Record<keyof typeof LINES, Scene>;
+
 export const SCENES: Record<SceneId, Scene> = {
+  ...quiet,
   orbit: { ground: ground(orbit), settled: 3.4 },
   crown: { ground: ground(crown), settled: 3.6 },
-  butterflies: { ground: ground(butterflies), pieces: flock, settled: 4.4 },
+  butterflies: { ground: ground(butterflies, 0.6), pieces: flock, settled: 4.4 },
   starlight: { ground: ground(starlight), settled: 2.5 },
   comet: { ground: ground(comet), settled: 3.4 },
   rays: { ground: ground(rays), settled: 4 },
-  rings: { ground: ground(rings), pieces: bokeh, settled: 3.6 },
+  rings: { ground: ground(rings, 0.6), pieces: bokeh, settled: 3.6 },
   heart: { ground: ground(heart), settled: 3.6 },
-  laurel: { ground: ground(laurel), pieces: leaves, settled: 3.8 },
+  laurel: { ground: ground(laurel, 0.6), pieces: leaves, settled: 3.8 },
   signature: { ground: ground(signature), settled: 3.5 },
-  confetti: { ground: ground(confetti), pieces: paper, settled: 3.2 },
+  confetti: { ground: ground(confetti, 0.6), pieces: paper, settled: 3.2 },
 };

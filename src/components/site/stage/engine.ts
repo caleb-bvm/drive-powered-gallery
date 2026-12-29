@@ -8,11 +8,11 @@
  * the pace, and a device that can't keep up draws fewer pixels.
  */
 import { cleanHex, luminance } from '@/lib/palette';
-import { capFor, hotOf, share } from './caps';
+import { hotOf, limitFor } from './caps';
 import { curveFor, type Place } from './curves';
 import { SCENES, VERT, type SceneId } from './glsl';
 
-const UNIFORMS = ['uRes', 'uT', 'uEm', 'uNm', 'uTop', 'uG', 'uM', 'uS', 'uH', 'uD', 'uLight', 'uCap', 'uText', 'uWing', 'uC', 'uCn', 'uK', 'uPxH'] as const;
+const UNIFORMS = ['uRes', 'uT', 'uEm', 'uNm', 'uTop', 'uG', 'uM', 'uS', 'uH', 'uD', 'uLight', 'uLim', 'uText', 'uWing', 'uC', 'uCn', 'uK', 'uPxH'] as const;
 type Uniforms = Partial<Record<(typeof UNIFORMS)[number], WebGLUniformLocation | null>>;
 interface Program {
   p: WebGLProgram;
@@ -30,11 +30,14 @@ export interface Options {
 
 /** Most pixels one header draws in a frame; the light is soft, so a large screen doesn't need all of its own. */
 const MAX_PIXELS = 1_500_000;
+/** Clean strokes do need them, and they cost much less. */
+const MAX_FLAT = 4_000_000;
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 let gl: WebGL2RenderingContext | null = null;
 let sheet: HTMLCanvasElement | null = null;
 let wing: WebGLTexture | null = null;
+let wingLine: WebGLTexture | null = null;
 let ext: { COMPLETION_STATUS_KHR: number } | null = null;
 let programs = new Map<string, Program | 'wait' | 'bad'>();
 let waiting = new Map<string, WebGLProgram>();
@@ -57,7 +60,7 @@ function context(): WebGL2RenderingContext | null {
     // a phone takes it back when it needs the memory; twice is enough to stop asking
     const all = [...stages];
     gl = null;
-    wing = null;
+    wing = wingLine = null;
     programs = new Map();
     waiting = new Map();
     if (++losses > 2) broken = true;
@@ -65,6 +68,7 @@ function context(): WebGL2RenderingContext | null {
     wake();
   });
   wing = texture(gl, drawWing());
+  wingLine = texture(gl, drawWingLine());
   return gl;
 }
 
@@ -117,6 +121,9 @@ function program(g: WebGL2RenderingContext, key: string, vert: string, frag: str
   return ready;
 }
 
+const FORE = 'M8 150C26 96 92 26 188 12 226 8 250 24 244 58 236 104 196 146 132 160 86 168 40 164 8 158Z';
+const HIND = 'M8 160C52 162 120 160 168 176 204 190 214 224 198 252 186 272 168 270 158 284 150 304 134 314 118 300 74 268 26 214 8 168Z';
+
 /** One wing, painted once: red says which of the two colours, green how lit it is. The body is at the left edge. */
 function drawWing(): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -124,8 +131,7 @@ function drawWing(): HTMLCanvasElement {
   c.height = 320;
   const x = c.getContext('2d')!;
   const tint = (m: number, l: number, a = 1) => `rgba(${Math.round(m * 255)},${Math.round(l * 255)},0,${a})`;
-  const fore = new Path2D('M8 150C26 96 92 26 188 12 226 8 250 24 244 58 236 104 196 146 132 160 86 168 40 164 8 158Z');
-  const hind = new Path2D('M8 160C52 162 120 160 168 176 204 190 214 224 198 252 186 272 168 270 158 284 150 304 134 314 118 300 74 268 26 214 8 168Z');
+  const [fore, hind] = [new Path2D(FORE), new Path2D(HIND)];
   const veins: [Path2D, number[][]][] = [
     [hind, [[196, 196], [206, 226], [186, 262], [152, 288], [118, 300], [84, 270], [48, 228]]],
     [fore, [[170, 16], [214, 14], [244, 34], [240, 74], [216, 112], [176, 144], [120, 160], [90, 52]]],
@@ -178,6 +184,43 @@ function drawWing(): HTMLCanvasElement {
   return c;
 }
 
+/** The same wing in one line: red is the line, and the rest of its shape the background. */
+function drawWingLine(): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = 256;
+  c.height = 320;
+  const x = c.getContext('2d')!;
+  x.lineJoin = x.lineCap = 'round';
+  const draw = (d: string, inner: number, cx: number, cy: number) => {
+    const path = new Path2D(d);
+    x.fillStyle = '#000';
+    x.fill(path);
+    x.strokeStyle = '#f00';
+    x.lineWidth = 9;
+    x.stroke(path);
+    // a drop inside, as in the tattoos of those years
+    x.save();
+    x.translate(cx, cy);
+    x.scale(inner, inner);
+    x.translate(-cx, -cy);
+    x.fillStyle = '#f00';
+    x.fill(path);
+    x.restore();
+  };
+  draw(HIND, 0.42, 128, 226);
+  draw(FORE, 0.46, 158, 84);
+  x.fillStyle = '#f00';
+  x.beginPath();
+  x.ellipse(0, 172, 9, 56, 0, 0, 7);
+  x.fill();
+  x.lineWidth = 7;
+  x.beginPath();
+  x.moveTo(2, 122);
+  x.quadraticCurveTo(10, 70, 46, 48);
+  x.stroke();
+  return c;
+}
+
 const vec3 = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as [number, number, number];
 
 class Stage {
@@ -187,7 +230,7 @@ class Stage {
   private text: WebGLTexture | null = null;
   private mask = document.createElement('canvas');
   private line: number[] = [];
-  private tones!: { g: number[]; m: number[]; s: number[]; h: number[]; d: number[]; light: number; cap: number[] };
+  private tones!: { g: number[]; m: number[]; s: number[]; h: number[]; d: number[]; light: number; lim: number[] };
   private seen = false;
   private began = 0;
   private last = 0;
@@ -330,13 +373,13 @@ class Stage {
       all.b = Math.max(all.b, r.y + r.h);
     });
     if (near.length) {
-      // the light goes down little by little around them, so no edge is seen; less towards the name, where the drawings are
+      // where a scene has to mind them; it changes little by little, so no edge is seen
       const steps = 24;
       const soft = Math.min(72, Math.max(26, em * 0.75));
       m.fillStyle = `rgb(0 ${Math.ceil(255 / steps)} 0)`;
       for (let i = 0; i < steps; i++) {
         const out = 3 + (soft * i) / (steps - 1);
-        const up = 2 + (Math.min(soft, em * 0.2) * i) / (steps - 1);
+        const up = 2 + (Math.min(soft, em * 0.4) * i) / (steps - 1);
         m.beginPath();
         const at = [all.l - out - 4, all.t - up, all.r - all.l + (out + 4) * 2, all.b - all.t + up + out] as const;
         if (m.roundRect) m.roundRect(...at, out + 8);
@@ -354,10 +397,8 @@ class Stage {
     const mark = tone('--mark', '#c9180e');
     const star = tone('--star', '#c9180e');
     const ink = tone('--ink', '#f1f0ec');
-    const mute = near[0] ? (cleanHex(getComputedStyle(near[near.length - 1]).getPropertyValue('--mute')) ?? ink) : ink;
     const light = luminance(ground) > 0.4;
     const hot = hotOf(star, light);
-    const lights = [mark, star, hot];
     this.tones = {
       g: vec3(ground),
       m: vec3(mark),
@@ -365,7 +406,7 @@ class Stage {
       h: vec3(hot),
       d: vec3(light ? star : hot),
       light: light ? 1 : 0,
-      cap: [share(Math.min(capFor(mute, ground, lights, 4.5), capFor(ink, ground, lights, 4.5))), share(capFor(ink, ground, lights, 3.4))],
+lim: [limitFor(ink, ground, 4.6), limitFor(ink, ground, 3.2)],
     };
   }
 
@@ -390,7 +431,7 @@ class Stage {
     if (t > scene.settled + 0.6 && gap < 30) return;
     if (this.last && gap < 200 && t < scene.settled) {
       this.slow = this.slow * 0.9 + (gap > 24 ? 0.1 : 0);
-      if (this.slow > 0.55 && this.ease > 0.45) {
+      if (this.slow > 0.55 && this.ease > (scene.flat ? 0.7 : 0.45)) {
         this.ease *= 0.78;
         this.slow = 0;
       }
@@ -399,7 +440,7 @@ class Stage {
 
     const { w, h, em } = this.place;
     const dpr = Math.min(window.devicePixelRatio || 1, 2) * this.ease;
-    const k = Math.min(dpr, Math.sqrt(MAX_PIXELS / (w * h)));
+    const k = Math.min(dpr, Math.sqrt((scene.flat ? MAX_FLAT : MAX_PIXELS) / (w * h)));
     const [pw, ph] = [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
     if (sheet.width < pw || sheet.height < ph) {
       sheet.width = Math.max(sheet.width, pw);
@@ -440,7 +481,7 @@ class Stage {
     g.uniform3fv(u.uH!, c.h);
     g.uniform3fv(u.uD!, c.d);
     g.uniform1f(u.uLight!, c.light);
-    g.uniform2fv(u.uCap!, c.cap);
+    g.uniform2fv(u.uLim!, c.lim);
     g.uniform1f(u.uK!, k);
     g.uniform1f(u.uPxH!, ph);
     if (this.line.length) {
@@ -451,7 +492,7 @@ class Stage {
     g.bindTexture(g.TEXTURE_2D, this.text);
     g.uniform1i(u.uText!, 0);
     g.activeTexture(g.TEXTURE1);
-    g.bindTexture(g.TEXTURE_2D, wing);
+    g.bindTexture(g.TEXTURE_2D, SCENES[this.kind].flat ? wingLine : wing);
     g.uniform1i(u.uWing!, 1);
     g.activeTexture(g.TEXTURE0);
   }

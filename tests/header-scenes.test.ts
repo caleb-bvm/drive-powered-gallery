@@ -1,21 +1,21 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { capFor, hotOf, share } from '../src/components/site/stage/caps.ts';
+import { limitFor } from '../src/components/site/stage/caps.ts';
 import { iconUrl } from '../src/lib/gallery-look.ts';
 import { metalOn, relief } from '../src/lib/icon-relief.ts';
-import { contrast, luminance, mix, PRESETS, themeVars } from '../src/lib/palette.ts';
+import { contrast, luminance, PRESETS, themeVars } from '../src/lib/palette.ts';
 
-test('the light behind the words never makes them hard to read, with any palette', () => {
+test('what a scene may paint behind the words never makes them hard to read, with any palette', () => {
   const custom = ['#ff0000', '#00ff88', '#808080', '#ffffff', '#000000'].map((c, i, all) => ({ id: c, colors: { ground: c, paper: '#ffffff', accent: all[(i + 1) % 5], second: all[(i + 2) % 5] } }));
   for (const { id, colors } of [...PRESETS, ...custom]) {
-    const v = themeVars(colors);
-    const lights = [v['--g-mark'], v['--g-star'], hotOf(v['--g-star'], luminance(colors.ground) > 0.4)];
-    for (const [ink, min] of [[v['--g-ink'], 4.5], [v['--g-mute'], 4.5]] as const) {
-      const part = share(capFor(ink, colors.ground, lights, min));
-      for (const c of lights) {
-        const twice = mix(mix(colors.ground, c, part), c, part);
-        assert.ok(contrast(ink, twice) >= min - 0.12, `${id} ${ink} ${c} ${contrast(ink, twice)}`);
-      }
+    const ink = themeVars(colors)['--g-ink'];
+    const [i, g] = [luminance(ink), luminance(colors.ground)];
+    for (const min of [4.6, 3.2]) {
+      // what a scene may turn the background into, at most
+      const l = limitFor(ink, colors.ground, min);
+      const read = (Math.max(i, l) + 0.05) / (Math.min(i, l) + 0.05);
+      assert.ok(read >= Math.min(min, contrast(ink, colors.ground)) - 0.001, `${id} ${min} ${read}`);
+      assert.ok(i > g ? l >= g : l <= g, `${id} never on the other side of the background`);
     }
   }
 });

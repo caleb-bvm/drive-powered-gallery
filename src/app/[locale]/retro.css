@@ -1821,7 +1821,7 @@ a:hover > .pill.sm,
   background: var(--bg);
 }
 /* room for the crown over the first letter */
-.ghead.wears-crown {
+.ghead:is(.wears-crown, .wears-tiara) {
   padding-top: calc(var(--case) + clamp(48px, 3.8vw, 92px) + 0.3 * var(--h1));
 }
 /* past the end of the words, whatever the name */
@@ -1841,6 +1841,10 @@ a:hover > .pill.sm,
 .ghead .meta {
   margin-top: var(--s2);
   font-size: var(--say);
+}
+/* the animation goes behind them too */
+.ghead:not(.wears-none) .meta {
+  color: var(--ink);
 }
 /* clear of the name's tails and its ring, also when there is no date or place to say */
 .ghead h1 + .meta {
@@ -2639,6 +2643,10 @@ a:hover > .pill.sm,
 }
 .slsay.dim {
   color: var(--mute);
+}
+/* the animation goes behind it */
+.sl-title .slsay.dim {
+  color: var(--ink);
 }
 .sl-chapter {
   overflow: hidden;
