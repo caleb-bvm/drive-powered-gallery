@@ -274,7 +274,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
           >
             {coverImg && (
               <div className="covernow">
-                <CoverCuts img={coverImg} onFrame={() => setFraming(true)} />
+                <CoverCuts img={coverImg} onPress={() => setFraming(true)} />
                 <div>
                   <span className="small">How it opens. If it cuts what matters, choose the part that shows.</span>
                   <button type="button" className="pill" onClick={() => setFraming(true)}>
@@ -289,7 +289,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
 
         {step === 'look' && (
           <Card title="Look" hint="How the client’s gallery is dressed. You can change it after publishing.">
-            <LookPicker value={look} onChange={setLook} name={name} photo={cover ? thumb(cover) : undefined} saved={palettes} toast={toast} bare />
+            <LookPicker value={look} onChange={setLook} name={name} saved={palettes} toast={toast} />
           </Card>
         )}
 

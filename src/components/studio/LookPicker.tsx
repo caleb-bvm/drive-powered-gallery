@@ -5,7 +5,7 @@ import { NameMark } from '@/components/site/retro/NameMark';
 import { cleanInitials, HEADERS, iconColors, ICONS, iconSvg, initialsOf, type HeaderId } from '@/lib/gallery-look';
 import { samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
 import { Text } from './form';
-import { PalettePicker, PalettePreview } from './PalettePicker';
+import { PalettePicker } from './PalettePicker';
 
 export interface Look {
   palette: Palette;
@@ -109,37 +109,25 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
   );
 }
 
-/** Everything that dresses a client's gallery, beside a preview of it. */
+/** Everything that dresses a client's gallery. The form that holds it shows the preview beside. */
 export function LookPicker({
   value,
   onChange,
   name,
-  photo,
   saved,
   toast,
-  bare,
 }: {
   value: Look;
   onChange: (l: Look) => void;
   name: string;
-  photo?: string;
   saved: NamedPalette[];
   toast: (s: string) => void;
-  /** Without the preview, for a form that has it beside. */
-  bare?: boolean;
 }) {
   return (
-    <div className="palwork">
-      <div className="looks">
-        <PalettePicker value={value.palette} onChange={(palette) => onChange({ ...value, palette })} saved={saved} toast={toast} />
-        <HeaderPicker value={value.header} onChange={(header) => onChange({ ...value, header })} name={name} palette={value.palette} />
-        <IconPicker value={value.icon} onChange={(icon) => onChange({ ...value, icon })} name={name} palette={value.palette} />
-      </div>
-      {!bare && (
-      <div className="palside">
-        <PalettePreview colors={value.palette} name={name} photo={photo} header={value.header} icon={<GalleryIcon icon={value.icon} palette={value.palette} />} />
-      </div>
-      )}
+    <div className="looks">
+      <PalettePicker value={value.palette} onChange={(palette) => onChange({ ...value, palette })} saved={saved} toast={toast} />
+      <HeaderPicker value={value.header} onChange={(header) => onChange({ ...value, header })} name={name} palette={value.palette} />
+      <IconPicker value={value.icon} onChange={(icon) => onChange({ ...value, icon })} name={name} palette={value.palette} />
     </div>
   );
 }

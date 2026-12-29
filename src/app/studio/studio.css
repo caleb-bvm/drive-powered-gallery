@@ -730,6 +730,12 @@ td.t{white-space:nowrap}
 .f .colour input[type=color]{flex:none;width:48px;height:34px;padding:3px;border:1px solid var(--edge);border-radius:7px;background:none;cursor:pointer}
 .palsave{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
 .palsave input{flex:1 1 200px;width:auto}
+.jump{display:none}
+@media(max-width:600px){
+ .jump{position:sticky;top:calc(var(--s4)*-1);z-index:3;display:flex;gap:var(--s2);min-height:max-content;margin:calc(var(--s4)*-1) calc(var(--s4)*-1) 0;padding:var(--s2) var(--s4);overflow-x:auto;scrollbar-width:none;border-bottom:1px solid var(--line);background:var(--bg)}
+ .jump button{flex:none;min-height:40px}
+ .jump~.palwork :is(.fields,.covernow,.palgroup),.jump~.palwork .palside{scroll-margin-top:68px}
+}
 /* the preview goes beside the choices where the page has room, and under them where it doesn't */
 .palwork{display:flex;flex-wrap:wrap;gap:var(--gap)}
 .looks{flex:999 1 30rem;display:grid;gap:var(--gap);align-content:start}
@@ -751,8 +757,6 @@ td.t{white-space:nowrap}
 .mtab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gicon{display:block;flex:none;object-fit:contain}
 .mtab .gicon{width:16px;height:16px}
-.mphone{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);font-size:.875rem;line-height:1.4;color:#b5b2ad}
-.mphone .gicon{width:52px;height:52px}
 .palnow .gicon{width:28px;height:28px}
 .hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(8.6rem,25% - var(--s2)),1fr));gap:var(--s2)}
 .hcard{padding:0;display:grid;grid-template-rows:auto 1fr;text-align:left;overflow:hidden}

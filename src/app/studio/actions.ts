@@ -307,11 +307,13 @@ export async function retryProcessing(id: string): Promise<Result> {
 
 export async function saveDetails(
   id: string,
-  d: { name: string; eventType: string; eventDate: string; place: string; coverPhotoId: string | null; coverFocus: Focus | null; allowZip: boolean; emailLang: string },
+  d: Pick<PublishInput, 'palette' | 'header' | 'icon'> & { name: string; eventType: string; eventDate: string; place: string; coverPhotoId: string | null; coverFocus: Focus | null; allowZip: boolean; emailLang: string },
 ): Promise<Result> {
   try {
     await requireAdmin();
     if (!d.name.trim()) return { ok: false, error: 'Names cannot be empty.' };
+    const palette = cleanPalette(d.palette);
+    if (!palette) return { ok: false, error: BAD_COLOURS };
     await updateAlbumDetails(id, {
       name: d.name,
       eventType: await validCategory(d.eventType),
@@ -322,6 +324,7 @@ export async function saveDetails(
       allowZip: d.allowZip,
       emailLang: d.emailLang === 'en' ? 'en' : 'es',
     });
+    await setAlbumLook(id, { palette: paletteToStore(palette), header: cleanHeader(d.header), icon: cleanIcon(d.icon) });
     revalidatePath(`/studio/albums/${id}`);
     return { ok: true };
   } catch (e) {
@@ -352,19 +355,6 @@ export async function removeAlbum(id: string): Promise<Result> {
 }
 
 /* ---- look: colours, animation of the name, icon ----------------------------------------------------------- */
-
-export async function saveLook(id: string, look: Pick<PublishInput, 'palette' | 'header' | 'icon'>): Promise<Result> {
-  try {
-    await requireAdmin();
-    const palette = cleanPalette(look.palette);
-    if (!palette) return { ok: false, error: BAD_COLOURS };
-    await setAlbumLook(id, { palette: paletteToStore(palette), header: cleanHeader(look.header), icon: cleanIcon(look.icon) });
-    revalidatePath(`/studio/albums/${id}`);
-    return { ok: true };
-  } catch (e) {
-    return fail(e);
-  }
-}
 
 /** Keep colours to use them again: a new entry, or an existing one with its name and colours changed. */
 export async function keepPalette(name: string, colors: Palette, id?: string): Promise<Result<{ palette: NamedPalette }>> {

@@ -13,9 +13,9 @@ const coverFrames = (img: Img): CropFrame[] => [
   ...(ratioOf(img) < 1 ? [{ id: 'mail', name: 'Email', ratio: 1240 / 1160 }] : []),
 ];
 
-/** How the cover opens in each place, and the way to change it. */
-export const CoverCuts = ({ img, onFrame }: { img: Img; onFrame: () => void }) => (
-  <button type="button" className="covercuts" style={{ '--sum': coverFrames(img).reduce((n, f) => n + f.ratio, 0) } as CSSProperties} aria-label="Choose what shows of the cover" onClick={onFrame}>
+/** How the cover opens in each place; pressing it leads to where it is changed. */
+export const CoverCuts = ({ img, label = 'Choose what shows of the cover', onPress }: { img: Img; label?: string; onPress: () => void }) => (
+  <button type="button" className="covercuts" style={{ '--sum': coverFrames(img).reduce((n, f) => n + f.ratio, 0) } as CSSProperties} aria-label={label} onClick={onPress}>
     {coverFrames(img).map((f) => (
       <span key={f.id} style={{ '--r': f.ratio } as CSSProperties}>
         <Cut img={img} ratio={f.ratio} />
