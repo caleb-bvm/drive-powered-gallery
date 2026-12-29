@@ -160,6 +160,44 @@ export function Num({ value, onChange, min = 0, max = Infinity, step = 1, unit, 
   );
 }
 
+/** A year: typed, or one more and one less. Only a whole year counts; empty is none. */
+export function Year({ value, onChange, label = 'Year' }: { value: string; onChange: (v: string) => void; label?: string }) {
+  const [text, setText] = useState<string | null>(null);
+  const by = (n: number) => (setText(null), onChange(value ? String(Math.min(2099, Math.max(1900, Number(value) + n))) : String(new Date().getFullYear())));
+  return (
+    <Text
+      label={label}
+      inputMode="numeric"
+      autoComplete="off"
+      maxLength={4}
+      eg={String(new Date().getFullYear())}
+      value={text ?? value}
+      onFocus={(e) => e.currentTarget.select()}
+      onBlur={() => setText(null)}
+      onKeyDown={(e) => {
+        if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+        e.preventDefault();
+        by(e.key === 'ArrowUp' ? 1 : -1);
+      }}
+      onChange={(v) => {
+        const t = v.replace(/\D/g, '');
+        setText(t);
+        if (!t || /^(19|20)\d{2}$/.test(t)) onChange(t);
+      }}
+      after={
+        <span className="step2">
+          <button type="button" tabIndex={-1} aria-label="The year before" onClick={() => by(-1)}>
+            <IconMinus />
+          </button>
+          <button type="button" tabIndex={-1} aria-label="The year after" onClick={() => by(1)}>
+            <IconPlus />
+          </button>
+        </span>
+      }
+    />
+  );
+}
+
 /** A text that grows with what is written, so nothing is ever cut. */
 export function Area({ label, tag, hint, bad, size = 'full', id, value, onChange, eg, ...rest }: Typed<TextareaHTMLAttributes<HTMLTextAreaElement>>) {
   const auto = useId();
@@ -234,7 +272,7 @@ export function Switch({ label, hint, on, set, disabled, size = 'l' }: { label: 
 /* ---- a text in both languages ------------------------------------------------ */
 
 /** One text in Spanish and in English: two cells that go together. */
-export function Both({ label, hint, bad, v, on, area, list, maxLength, eg, short }: { label: string; hint?: ReactNode; bad?: ReactNode; v: Bi; on: (v: Bi) => void; area?: boolean; /** a few words: both languages share the row on a phone too */ short?: boolean; list?: string; maxLength?: number; /** an example, in Spanish */ eg?: string }) {
+export function Both({ label, hint, bad, v, on, area, maxLength, eg, short }: { label: string; hint?: ReactNode; bad?: ReactNode; v: Bi; on: (v: Bi) => void; area?: boolean; /** a few words: both languages share the row on a phone too */ short?: boolean; maxLength?: number; /** an example, in Spanish */ eg?: string }) {
   const id = useId();
   const half = (lang: 'es' | 'en') => {
     const at = `${id}-${lang}`;
@@ -252,7 +290,7 @@ export function Both({ label, hint, bad, v, on, area, list, maxLength, eg, short
     };
     return (
       <Field id={at} label={label} tag={<b>{lang.toUpperCase()}</b>} size="l" {...under}>
-        {list ? <input {...props} list={`${list}-${lang}`} /> : <textarea {...props} rows={area ? 2 : 1} className={area ? undefined : 'one'} onKeyDown={(e) => !area && e.key === 'Enter' && e.preventDefault()} />}
+        <textarea {...props} rows={area ? 2 : 1} className={area ? undefined : 'one'} onKeyDown={(e) => !area && e.key === 'Enter' && e.preventDefault()} />
       </Field>
     );
   };
@@ -296,10 +334,9 @@ const OFF_MS = 150;
 
 /**
  * A window over the page for one thing: a photo, a note, the look of a
- * gallery. It turns on like the tube of the site. Escape and Close leave it;
- * with something unsaved it asks first.
+ * gallery. Escape and Close leave it; with something unsaved it asks first.
  */
-export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall' | /** opens without the tube */ 'tall plain' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
+export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | 'tall' | /** a list to choose from: keeps its height while it is filtered */ 'wide list' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   const [off, setOff] = useState(false);
   useUnsavedGuard(dirty, onSave);

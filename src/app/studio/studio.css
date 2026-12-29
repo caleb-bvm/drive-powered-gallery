@@ -235,8 +235,6 @@ label.pill:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 /* away from a card, the slip has edges of its own */
 :is(.dbody,.confirm,.palwork div,.group,.palgroup,.mailform,.words,.offer,.login form,.stack)>.fields{overflow:clip;border:1px solid var(--rule);border-radius:12px}
 .pair{flex:1 1 100%}
-/* side by side, what is written starts at the same height with a hint or without */
-.pair .f input:not([type=color]){flex:none}
 .flabel{margin:var(--s4) var(--pad) var(--s2)!important;font-size:1.4rem}
 .f,.toggle,.offered{flex:1 1 14rem;background:var(--field)}
 :is(.f,.toggle).s{flex-basis:8.6rem}
@@ -298,17 +296,38 @@ label.pill:focus-within{outline:2px solid var(--ink);outline-offset:2px}
 .f>.seg button{flex:1 1 0;min-height:32px;padding-inline:6px}
 .seg button{transition:background .18s,color .18s}
 
+/* the cell that opens a list */
+.opener{flex:1;width:100%;min-height:34px;padding:3px 26px 3px 0;border:0;font-size:1.1rem;line-height:1.45;text-align:left;outline:0;overflow-wrap:anywhere;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23c9180e' stroke-width='1.8'/%3E%3C/svg%3E") no-repeat right 2px center}
+.f:has(.opener) .lbl>small{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.opener i{font-style:normal;color:var(--mute)}
+/* the list of categories: cells that fill their rows, like the fields */
+.catgroup{display:grid;gap:var(--s2)}
+.catgroup h3{margin:0;font-size:1.4rem}
+.cats{display:flex;flex-wrap:wrap;gap:1px;overflow:clip;border:1px solid var(--rule);border-radius:12px;background:var(--rule)}
+.cats button{flex:1 1 11rem;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);min-height:56px;padding:7px var(--s4);border:0;background:var(--field);color:var(--ink);font-size:1.05rem;font-weight:500;line-height:1.3;text-align:left;overflow-wrap:anywhere;transition:background .15s,color .15s}
+.cats small{display:block;font-size:.88rem;font-weight:400;color:var(--mute)}
+.cats svg{flex:none;width:22px;height:22px}
+.cats button[aria-pressed=true]{background:var(--signal);color:#fff}
+.cats button[aria-pressed=true] small{color:inherit}
+.cats button:focus-visible{outline:2px solid var(--signal);outline-offset:-3px}
+.cats button[aria-pressed=true]:focus-visible{outline-color:#fff}
+.catnew{display:flex;align-items:center;justify-content:center;gap:var(--s2);min-height:72px;padding:var(--s3) var(--s4);border:1.5px dashed var(--edge);border-radius:12px;background:none;color:var(--ink);font-size:1.1rem;font-weight:500;overflow-wrap:anywhere}
+.catnew svg{flex:none;width:22px;height:22px;color:var(--signal)}
+@media(hover:hover){.cats button:not([aria-pressed=true]):hover{background:var(--ink);color:var(--bg)}.cats button:hover small{color:inherit}.catnew:hover{border-color:var(--ink)}}
+
 /* ---- windows --------------------------------------------------------------- */
 .dlg{margin:auto;width:min(720px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);padding:0;border:0;border-radius:18px;background:var(--paperclean),var(--bg);color:var(--ink);overflow:hidden;--gap:var(--s5)}
 .dlg.wide{width:min(1180px,calc(100vw - 32px))}
 .dlg.tall{width:min(1560px,calc(100vw - 32px));height:calc(100dvh - 32px)}
-.dlg[open]{display:flex;flex-direction:column;animation:tubeon .3s var(--out)}
+.dlg[open]{display:flex;flex-direction:column;animation:fade .2s}
 .dlg[open]::backdrop{animation:fade .2s}
-.dlg.off[open]{animation:tubeoff .15s ease-in forwards}
-/* the preview of the site just appears */
-.dlg.plain[open]{animation:fade .2s}
-.dlg.plain.off[open]{animation:fade .15s reverse forwards}
-.dlg.off[open]::backdrop{animation:fade .15s reverse forwards}
+:is(.dlg.off[open],.dlg.off[open]::backdrop){animation:fade .15s reverse forwards}
+/* it hangs from the top, so it ends where the list does and never jumps while it is filtered */
+.dlg.list{margin-top:16px}
+.dlg.list .find{flex:1 1 100%}
+.dlg.list .chips{flex:1 1 100%;min-width:0}
+.dlg.list .chip{flex:1 0 auto}
+.dlg.list .chip em{display:none}
 .dlg::backdrop{background:#0c0b0bd9}
 .dlg>:is(header,footer){flex:none;display:flex;align-items:center;gap:var(--s2) var(--s3);padding:10px var(--s5)}
 .dlg>header{border-bottom:1px solid var(--rule)}
@@ -657,8 +676,6 @@ td.t{white-space:nowrap}
 @keyframes tune{from{filter:grayscale(1) contrast(1.5) brightness(.5)}}
 @keyframes wave{to{background-position:-300% 0}}
 @keyframes sweep{from{translate:0 -10%}to{translate:0 100%}}
-@keyframes tubeon{from{clip-path:inset(49.6% 0);filter:brightness(1.6)}to{clip-path:inset(0)}}
-@keyframes tubeoff{from{clip-path:inset(0)}to{clip-path:inset(49.6% 0);filter:brightness(1.6)}}
 @keyframes burst{from{opacity:0;scale:.2;rotate:-120deg}}
 :is(.cards,.side,.dgrid>div)>.card,.prints>.print,.catlist>li{animation:settle .36s var(--out) backwards}
 :is(.card,.print,li):nth-child(2){animation-delay:35ms}
@@ -812,8 +829,6 @@ td.t{white-space:nowrap}
  .shots.big{--h:14rem}
  :is(.f,.toggle).m{flex-basis:12rem}
  .photowords .pair.short>.f{flex-basis:8rem}
- .pair.short .f input:not([type=color]){font-size:1rem}
- .pair.short input::-webkit-calendar-picker-indicator{display:none!important}
  .f{padding-inline:14px}
  .wsteps button{flex-direction:column;gap:3px;min-height:60px;font-size:.8rem}
  .wbar .need{order:-1;flex:1 1 100%;font-size:.875rem;line-height:1.3}
@@ -826,6 +841,7 @@ td.t{white-space:nowrap}
  .pals{grid-template-columns:repeat(3,minmax(0,1fr))}
  .hcards{grid-template-columns:repeat(2,minmax(0,1fr))}
  .dlg,.dlg.wide,.dlg.tall{width:100vw;height:100dvh;max-height:none;border-radius:0}
+ .dlg.list{margin:0 auto}
  .dlg>:is(header,footer),.dbody{padding-inline:var(--s4)}
  .dlg.photo,.dlg.photo.over,.dlg.photo.over.more{width:100vw}
  .dlg.photo .photowords{padding:var(--s4) var(--s4) var(--s5)}
@@ -833,6 +849,7 @@ td.t{white-space:nowrap}
  .dlg>footer{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--s3))}
  .dbody{flex:1}
  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(var(--side)*-1);padding-inline:var(--side);max-width:100vw}
+ .dlg.list .chips{margin-inline:calc(var(--s4)*-1);padding-inline:var(--s4)}
  .bar .small{margin-left:0}
  /* more channels than fit: the last one in sight fades, to say that it goes on */
  .tabs{width:auto;max-width:none;margin-inline:calc(var(--side)*-1);padding-inline:var(--side);border-radius:0;mask-image:linear-gradient(90deg,#000 88%,#0000)}

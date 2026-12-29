@@ -3,7 +3,7 @@ import { requireAdminPage } from '@/lib/admin';
 import { albumCodes, albumEvents, eventCounts, getAlbum, getAlbumPhotos, linkToken } from '@/lib/albums';
 import { previewUrl } from '@/lib/session';
 import { env } from '@/lib/env';
-import { allCategories } from '@/lib/categories-db';
+import { allCategories, usedCategories } from '@/lib/categories-db';
 import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
 import { savedPalettes } from '@/lib/palettes-db';
 import { listClients } from '@/lib/quotes';
@@ -16,12 +16,13 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const album = await getAlbum(id);
   if (!album) notFound();
-  const [codes, { photos, chapters, favourites }, events, counts, categories, palettes, clients] = await Promise.all([
+  const [codes, { photos, chapters, favourites }, events, counts, categories, used, palettes, clients] = await Promise.all([
     albumCodes(id),
     getAlbumPhotos(id),
     albumEvents(id),
     eventCounts(id),
     allCategories(),
+    usedCategories(),
     savedPalettes(),
     listClients(),
   ]);
@@ -58,6 +59,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
       }}
       clients={clients.map(({ name, email }) => ({ name, email }))}
       categories={categories}
+      used={used}
       palettes={palettes}
       code={codes.client ?? ''}
       guestCode={codes.guest}

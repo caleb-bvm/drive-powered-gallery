@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { changeCode, changeLink, close, extend, removeAlbum, retryProcessing, saveDetails, saveLook, switchReminder, sync } from '@/app/studio/actions';
 import { albumState, daysLeft, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
-import { categoryLabel, type Category } from '@/lib/categories';
+import { categoryLabel, categoryOf, NO_CATEGORY, OTHER, type Category } from '@/lib/categories';
 import { deliveryChat, deliveryEmail } from '@/lib/email/delivery';
 import { isLocalUrl } from '@/lib/email/frame';
 import { accessUrl } from '@/lib/gallery-link';
@@ -14,7 +14,7 @@ import { remindAt, reminderState } from '@/lib/reminder';
 import type { HeaderId } from '@/lib/gallery-look';
 import type { KnownClient } from '@/lib/mail-types';
 import { ORIGINAL, paletteName, type NamedPalette, type Palette } from '@/lib/palette';
-import { CategorySelect } from './CategorySelect';
+import { CategoryPicker } from './CategoryPicker';
 import { GalleryIcon, headerName, iconName, LookPicker, sameLook, type Look } from './LookPicker';
 import { Swatch } from './PalettePicker';
 import { CodeField } from './CodeField';
@@ -54,6 +54,8 @@ interface Props {
   };
   clients: KnownClient[];
   categories: Category[];
+  /** the ones albums already have */
+  used: Category[];
   palettes: NamedPalette[];
   code: string;
   guestCode: string | null;
@@ -96,7 +98,7 @@ const when = (iso: string) => {
   return `${fmt(day).replace(/ \d{4}$/, '')}, ${hm}`;
 };
 
-export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, code, guestCode, link, linkOn, counts, photos, chapters, favourites, events }: Props) {
+export function AlbumDetail({ siteUrl, album: a, clients, categories, used, palettes, code, guestCode, link, linkOn, counts, photos, chapters, favourites, events }: Props) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [pending, start] = useTransition();
@@ -520,7 +522,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, palettes, 
         >
           <Fields>
             <Text size="full" id="enm" label="Names" value={edit.name} maxLength={60} onChange={(name) => setEdit({ ...edit, name })} />
-            <CategorySelect id="eev" value={edit.eventType} categories={categories} onChange={(eventType) => setEdit({ ...edit, eventType })} />
+            <CategoryPicker id="eev" value={categoryOf(edit.eventType, categories)} categories={categories} used={used} none={NO_CATEGORY} onPick={(c) => setEdit({ ...edit, eventType: c.id ?? OTHER.id })} />
             <Text label="Date" type="date" value={edit.eventDate} onChange={(eventDate) => setEdit({ ...edit, eventDate })} />
             <Text label="Place" tag="optional" eg="Suchitoto, El Salvador" value={edit.place} maxLength={80} onChange={(place) => setEdit({ ...edit, place })} />
             <Choice label="Language of the emails" options={LANGS} value={edit.emailLang === 'en' ? 'en' : 'es'} onChange={(emailLang) => setEdit({ ...edit, emailLang })} />

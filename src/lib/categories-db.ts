@@ -32,6 +32,12 @@ export async function categoryUsage(): Promise<Record<string, number>> {
   return Object.fromEntries(rows.map((r) => [r.id, Number(r.n)]));
 }
 
+/** The categories albums have, the most used first. */
+export async function usedCategories(): Promise<Category[]> {
+  const [all, usage] = await Promise.all([allCategories(), categoryUsage()]);
+  return all.filter((x) => usage[x.id]).sort((a, b) => usage[b.id] - usage[a.id]);
+}
+
 export class CategoryError extends Error {}
 
 const clean = (s: string, max = 40) => s.replace(/\s+/g, ' ').trim().slice(0, max);

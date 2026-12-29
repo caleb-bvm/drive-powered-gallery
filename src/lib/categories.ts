@@ -145,6 +145,11 @@ export const BUILTIN_CATEGORIES: Category[] = [
 /** The fallback for albums without a category, or whose category was removed. */
 export const OTHER: Category = { id: 'other', es: 'Sesión', en: 'Session', group: 'custom' };
 
+/** The way out of the list of an album. */
+export const NO_CATEGORY = { ...OTHER, label: 'Other' };
+
+export const categoryOf = (id: string, all: Category[]) => all.find((x) => x.id === id) ?? OTHER;
+
 export const BUILTIN_IDS = new Set([...BUILTIN_CATEGORIES.map((x) => x.id), OTHER.id]);
 
 export function categoryLabel(id: string, locale: string, all: Category[] = BUILTIN_CATEGORIES): string {
@@ -169,44 +174,42 @@ export function slugify(label: string) {
     .slice(0, 40);
 }
 
-/* ---- the "Type and year" of a piece: "Paisaje, 2026" ----------------------- */
+/* ---- the category and year of a piece --------------------------------------- */
 
-/** Everyday names that are not in the list word for word. */
-const SHORT = [{ es: 'Retrato', en: 'Portrait' }];
-
-const plain = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .trim();
-
-/** Splits "Paisaje, 2026" into its type and the rest. `en` is there only when the type is a known category. */
-function splitType(text: string, all: Category[]): { type: string; rest: string; en?: string } {
-  const ends = [text.length, text.indexOf(','), text.search(/\s\d{1,4}(?!\d)/)].filter((i) => i >= 0);
-  const cuts = ends.map((i) => {
-    const type = text.slice(0, i).trimEnd();
-    return { type: plain(type), rest: text.slice(type.length) };
-  });
-  for (const cut of cuts) {
-    const hit = cut.type && [...all, ...SHORT].find((x) => plain(x.es) === cut.type);
-    if (hit) return { ...cut, en: hit.en.trim() || hit.es };
-  }
-  return cuts.reduce((a, b) => (b.type.length < a.type.length ? b : a));
+/*
+ * A piece keeps both in one text per language, as the site prints it:
+ * "Paisaje, 2026". The Studio shows and changes them apart.
+ */
+interface Words {
+  es: string;
+  en: string;
 }
 
-/**
- * The English of "Type and year" after its Spanish changes from `prev` to `es`.
- * A category from the list brings its own English name, and the year is copied.
- * An English written by hand stays until another category is chosen.
- */
-export function followType(prev: { es: string; en: string }, es: string, all: Category[] = BUILTIN_CATEGORIES): string {
-  const was = splitType(prev.es, all);
-  const now = splitType(es, all);
-  const auto = was.en !== undefined && prev.en === was.en + was.rest;
-  if (now.en !== undefined && (auto || !prev.en.trim() || now.type !== was.type)) return now.en + now.rest;
-  if (now.type !== was.type) return auto ? '' : prev.en;
-  // same type, written by hand: only the year follows
-  if (was.rest && prev.en.endsWith(was.rest)) return prev.en.slice(0, -was.rest.length) + now.rest;
-  return prev.en;
+const split = (text: string) => {
+  const m = /^(.*?)[\s,]*\b((?:19|20)\d{2})\s*$/.exec(text);
+  return m ? { type: m[1].trim(), year: m[2] } : { type: text.trim(), year: '' };
+};
+
+export const metaType = (meta: Words): Words => ({ es: split(meta.es).type, en: split(meta.en).type });
+export const metaYear = (meta: Words) => split(meta.es).year || split(meta.en).year;
+
+/** The same text with another category or another year. The part that isn't given stays as it was written. */
+export function changeMeta(meta: Words, to: { type?: Words; year?: string }): Words {
+  const type = to.type ? { es: to.type.es, en: to.type.en.trim() || to.type.es } : metaType(meta);
+  const year = to.year ?? metaYear(meta);
+  const join = (t: string) => [t.trim(), year].filter(Boolean).join(', ');
+  // an English left empty shows the Spanish: a year alone would hide it
+  return { es: join(type.es), en: type.es && !type.en ? '' : join(type.en) };
+}
+
+/** The categories the pieces have, the most used first. */
+export function typesInUse(pieces: { meta: Words }[]): Words[] {
+  const seen = new Map<string, Words & { n: number }>();
+  for (const { meta } of pieces) {
+    const t = metaType(meta);
+    if (!t.es) continue;
+    const key = slugify(t.es);
+    seen.set(key, { ...(seen.get(key) ?? t), n: (seen.get(key)?.n ?? 0) + 1 });
+  }
+  return [...seen.values()].sort((a, b) => b.n - a.n).map(({ es, en }) => ({ es, en }));
 }

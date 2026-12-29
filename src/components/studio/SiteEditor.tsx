@@ -1,14 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, useTransition } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { copyDrivePhoto, draftSite, saveSite, uploadImage } from '@/app/studio/actions';
 import { slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
-import { followType, type Category } from '@/lib/categories';
+import { changeMeta, metaType, metaYear, typesInUse, type Category } from '@/lib/categories';
 import type { CoverageId } from '@/lib/coverage';
 import { ratioOf } from '@/lib/photo-rows';
 import { IconExpand, IconLeft, IconRight } from '@/components/icons';
-import { Both, Card, Dialog, Fields, Text } from './form';
+import { Both, Card, Dialog, Fields, Text, Year } from './form';
 import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, ShotGrid, small, type CropFrame } from './photos';
+import { CategoryPicker } from './CategoryPicker';
 import { DrivePicker } from './DrivePicker';
 import type { DrivePhoto } from './FolderBrowser';
 import { PortfolioPanel } from './PortfolioPanel';
@@ -105,7 +106,6 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const [c, setC] = useState(() => clone(initial));
   const [tab, setTab] = useState<SiteTab>(() => (TABS.some(([k]) => k === initialTab) ? (initialTab as SiteTab) : 'hero'));
   const [toast, Toast] = useToast();
-  const listId = useId();
   const [pending, start] = useTransition();
   /** What is on its way, and how far it is. */
   const [up, setUp] = useState<{ key: string; text: string } | null>(null);
@@ -425,15 +425,10 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
         >
           <Fields>
             <Both short label="Title" eg="Amanecer sobre Atitlán" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
-            <Both
-              short
-              label="Type and year"
-              eg="Boda, 2026"
-              hint="The English fills in."
-              v={w.meta}
-              list={listId}
-              on={(v) => set((d) => (d.work.pieces[open].meta = v.es === w.meta.es ? v : { es: v.es, en: followType(w.meta, v.es, categories) }))}
-            />
+            <div className="pair short">
+              <CategoryPicker id="piece-cat" value={metaType(w.meta)} categories={categories} used={typesInUse(pieces)} none={{ ...EMPTY, label: 'No category' }} onPick={(type) => set((d) => (d.work.pieces[open].meta = changeMeta(w.meta, { type })))} />
+              <Year key={w.img.src} value={metaYear(w.meta)} onChange={(year) => set((d) => (d.work.pieces[open].meta = changeMeta(w.meta, { year })))} />
+            </div>
             {!!w.photos?.length && (
               <>
                 <Both label="Line under the title" eg="Una mañana de niebla en el lago." v={w.intro ?? EMPTY} on={(v) => set((d) => (d.work.pieces[open].intro = v))} />
@@ -470,13 +465,6 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
         }
         note={up?.text ?? `${changes.length || 'Some'} change${changes.length === 1 ? '' : 's'} not on the site yet`}
       />
-      {(['es', 'en'] as const).map((lang) => (
-        <datalist key={lang} id={`${listId}-${lang}`}>
-          {categories.map((cat) => (
-            <option key={cat.id} value={lang === 'en' ? cat.en || cat.es : cat.es} />
-          ))}
-        </datalist>
-      ))}
       {Toast}
     </>
   );

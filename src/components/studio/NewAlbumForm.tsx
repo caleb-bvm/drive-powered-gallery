@@ -5,11 +5,11 @@ import { useRouter } from 'next/navigation';
 import { albumProgress, publishAlbum, scanFolder } from '@/app/studio/actions';
 import { fmt, gb } from '@/lib/studio-format';
 import { readFolderName } from '@/lib/folder-name';
-import type { Category } from '@/lib/categories';
+import { categoryOf, NO_CATEGORY, OTHER, type Category } from '@/lib/categories';
 import { DEFAULT_HEADER } from '@/lib/gallery-look';
 import type { KnownClient } from '@/lib/mail-types';
 import { ORIGINAL, type NamedPalette } from '@/lib/palette';
-import { CategorySelect } from './CategorySelect';
+import { CategoryPicker } from './CategoryPicker';
 import { GalleryIcon, LookPicker, type Look } from './LookPicker';
 import { CodeField, type CodeStatus } from './CodeField';
 import { FolderBrowser } from './FolderBrowser';
@@ -36,7 +36,7 @@ type Guess = 'name' | 'eventDate' | 'eventType';
 const SAID: Record<Guess, string> = { name: 'names', eventDate: 'date', eventType: 'type of event' };
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 
-export function NewAlbumForm({ driveMode, categories, palettes, clients, places }: { driveMode: string; categories: Category[]; palettes: NamedPalette[]; clients: KnownClient[]; /** of earlier albums */ places: string[] }) {
+export function NewAlbumForm({ driveMode, categories, used, palettes, clients, places }: { driveMode: string; categories: Category[]; /** the ones albums already have */ used: Category[]; palettes: NamedPalette[]; clients: KnownClient[]; /** of earlier albums */ places: string[] }) {
   const router = useRouter();
   const [toast, Toast] = useToast();
   const [name, setName] = useState('');
@@ -217,7 +217,7 @@ export function NewAlbumForm({ driveMode, categories, palettes, clients, places 
           <Card title="Client and event" hint={guessed.length ? `Filled in from the folder: ${guessed.map((g) => SAID[g]).join(', ')}. Change anything that isn’t right.` : 'The client reads this in the gallery and in the email.'}>
             <Fields>
               <Text size="full" id="nm" label="Names" eg="Sofía & Andrés" maxLength={60} value={name} onChange={(v) => (by('name'), setName(v))} />
-              <CategorySelect id="ev" value={eventType} categories={categories} onChange={(v) => (by('eventType'), setEventType(v))} />
+              <CategoryPicker id="ev" value={categoryOf(eventType, categories)} categories={categories} used={used} none={NO_CATEGORY} onPick={(c) => (by('eventType'), setEventType(c.id ?? OTHER.id))} />
               <Text id="dt" label="Date" type="date" value={eventDate} onChange={(v) => (by('eventDate'), setEventDate(v))} />
               <Text id="pl" label="Place" tag="optional" eg="Suchitoto, El Salvador" list="places" maxLength={80} value={place} onChange={setPlace} />
               <Text id="cem" label="Client’s email" tag="optional" type="email" list="cknown" eg="ana@gmail.com" maxLength={160} hint="Nothing is sent now." value={email} onChange={setEmail} />

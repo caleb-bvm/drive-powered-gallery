@@ -23,6 +23,19 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
   const ghostRef = useRef<HTMLDivElement>(null);
   const live = useRef({ onMove, onTap });
   live.current = { onMove, onTap };
+  /**
+   * Let go without dragging. It counts on the click that follows: a window
+   * opened before it would get that click. Now and then a phone sends none, and
+   * then it counts by itself.
+   */
+  const tapped = useRef<{ id: string; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const tap = () => {
+    const t = tapped.current;
+    if (!t) return;
+    clearTimeout(t.timer);
+    tapped.current = null;
+    live.current.onTap(t.id);
+  };
   const drag = useRef<{ id: string; pointer: number; x: number; y: number; touch: boolean; active: boolean; /** the last photo it passed over, where and when */ last?: { over: string; x: number; y: number; at: number }; timer?: ReturnType<typeof setTimeout>; raf?: number } | null>(null);
 
   const place = (x: number, y: number, drop = false) => {
@@ -82,6 +95,7 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
       grid.removeEventListener('touchmove', stop);
       const d = drag.current;
       clearTimeout(d?.timer);
+      clearTimeout(tapped.current?.timer);
       if (d?.raf) cancelAnimationFrame(d.raf);
       drag.current = null;
     };
@@ -116,12 +130,13 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
     },
     onPointerUp: () => {
       const d = drag.current;
-      const tap = !!d && !d.active;
+      const still = !!d && !d.active;
       // dropped before the last change settled: it still goes where it was let go
       if (d?.active) place(d.x, d.y, true);
       end();
-      if (tap) live.current.onTap(id);
+      if (still) tapped.current = { id, timer: setTimeout(tap, 150) };
     },
+    onClick: tap,
     onPointerCancel: end,
     onContextMenu: (e: React.MouseEvent) => e.preventDefault(),
   });

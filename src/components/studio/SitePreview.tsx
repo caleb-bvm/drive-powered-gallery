@@ -219,7 +219,7 @@ export function SiteReview({ tab: first, cov, onCov, onTab, drawn, sync, withPag
   return (
     <Dialog
       title="Preview"
-      size="tall plain"
+      size="tall"
       onClose={onClose}
       foot={
         <>
