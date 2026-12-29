@@ -17,12 +17,12 @@ export const moved = <T,>(list: T[], from: number, to: number): T[] => {
  * drag is a tap. The page, or the window the photos are in, scrolls by itself
  * while one is held near an edge.
  */
-export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, over: string) => void; onTap: (id: string) => void; disabled?: boolean }) {
+export function useSortable({ onMove, onDrop, onTap, disabled }: { onMove: (id: string, over: string) => void; /** the one held was let go */ onDrop?: (id: string) => void; onTap: (id: string) => void; disabled?: boolean }) {
   const [dragId, setDragId] = useState<string | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const ghostRef = useRef<HTMLDivElement>(null);
-  const live = useRef({ onMove, onTap });
-  live.current = { onMove, onTap };
+  const live = useRef({ onMove, onDrop, onTap });
+  live.current = { onMove, onDrop, onTap };
   /**
    * Let go without dragging. It counts on the click that follows: a window
    * opened before it would get that click. Now and then a phone sends none, and
@@ -83,6 +83,7 @@ export function useSortable({ onMove, onTap, disabled }: { onMove: (id: string, 
     if (d.raf) cancelAnimationFrame(d.raf);
     drag.current = null;
     setDragId(null);
+    if (d.active) live.current.onDrop?.(d.id);
   };
 
   // while dragging with a finger, it moves the photo instead of the page

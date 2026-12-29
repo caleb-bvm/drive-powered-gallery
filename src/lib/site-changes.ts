@@ -2,7 +2,7 @@
  * What is different between the site as it is published and as it is being
  * edited, in the words of the Studio. It is what the photographer reads before publishing.
  */
-import type { Bi, Img, SiteContent } from '@/lib/content-types';
+import { piecePhotos, type Bi, type Img, type Piece, type SiteContent } from './content-types.ts';
 import type { CoverageId } from '@/lib/coverage';
 
 export type SiteTab = 'hero' | 'work' | 'services' | 'portfolio' | 'about' | 'contact';
@@ -48,14 +48,34 @@ export function siteChanges(was: SiteContent, now: SiteContent): Change[] {
   const out: Change[] = [];
   const add = (tab: SiteTab, list: string[]) => list.forEach((t) => out.push({ tab, text: t[0].toUpperCase() + t.slice(1) }));
   add('hero', [
-    ...words({ ...was.hero }, { ...now.hero }, { title: 'title', line: 'line under the title' }),
+    ...words({ ...was.hero }, { ...now.hero }, { title: 'title', line: 'subtitle' }),
     ...photos(was.hero.slides.map((s) => ({ img: s.img, words: s.caption })), now.hero.slides.map((s) => ({ img: s.img, words: s.caption })), 'slide', 'slides'),
   ]);
-  const pieces = (c: SiteContent): Item[] => c.work.pieces.map(({ img, title, meta, intro, slug, photos: p }) => ({ img, words: [title, meta, intro ?? ({ es: '', en: '' } satisfies Bi), slug ?? '', p ?? []] }));
-  add('work', [...words({ ...was.work }, { ...now.work }, { intro: 'line on the home page' }), ...photos(pieces(was), pieces(now), 'piece', 'pieces').map((t) => t.replace('with new words', 'with new words or series'))]);
+  // a piece with another cover is still the same piece
+  const covers = new Set(was.work.pieces.map((p) => p.img.src));
+  const nowCovers = new Set(now.work.pieces.map((p) => p.img.src));
+  const left = was.work.pieces.filter((p) => !nowCovers.has(p.img.src));
+  /** The covers that were, of the pieces that have another one now. */
+  const changed = new Set<string>();
+  const cover = (p: Piece): Img => {
+    if (covers.has(p.img.src)) return p.img;
+    const own = new Set(piecePhotos(p).map((x) => x.src));
+    const at = left.findIndex((x) => piecePhotos(x).some((y) => own.has(y.src)));
+    if (at < 0) return p.img;
+    const [old] = left.splice(at, 1);
+    changed.add(old.img.src);
+    return old.img;
+  };
+  const item = (p: Piece, img: Img): Item => {
+    const list = piecePhotos(p).map((x) => x.src);
+    return { img, words: [p.title, p.meta, p.intro ?? ({ es: '', en: '' } satisfies Bi), p.slug ?? '', changed.has(img.src) ? list.sort() : list] };
+  };
+  const after = now.work.pieces.map((p) => item(p, cover(p)));
+  const before = was.work.pieces.map((p) => item(p, p.img));
+  add('work', [...words({ ...was.work }, { ...now.work }, { intro: 'line on the home page' }), ...photos(before, after, 'piece', 'pieces').map((t) => t.replace('with new words', 'with new words or series')), ...(changed.size ? [`${many(changed.size, 'piece', 'pieces')} with another cover`] : [])]);
   for (const id of Object.keys(PAGES) as CoverageId[]) add('services', photos(bare(was.services[id]), bare(now.services[id]), 'photo', 'photos').map((t) => `${PAGES[id]}: ${t}`));
   add('portfolio', [
-    ...words({ ...was.portfolio }, { ...now.portfolio }, { intro: 'line under the title', lead: 'opening photo', hidden: 'which photos are shown' }),
+    ...words({ ...was.portfolio }, { ...now.portfolio }, { intro: 'subtitle', lead: 'opening photo', hidden: 'which photos are shown' }),
     ...photos(was.portfolio.photos.map((p) => ({ img: p.img, words: p.caption })), now.portfolio.photos.map((p) => ({ img: p.img, words: p.caption })), 'photo', 'photos'),
   ]);
   add('about', words({ ...was.about }, { ...now.about }, { title: 'title', p1: 'first paragraph', p2: 'second paragraph', portrait: 'portrait' }));

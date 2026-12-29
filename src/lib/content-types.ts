@@ -24,12 +24,14 @@ export interface Bi {
 
 /** One piece of the selected work. With a slug and series photos it opens its own page (/portfolio/slug). */
 export interface Piece {
+  /** The cover, which is also the first photo of its series. */
   img: Img;
   title: Bi;
   meta: Bi;
   slug?: string;
   /** One line under the title on the series page. */
   intro?: Bi;
+  /** The rest of the series, after the cover. Read them all with `piecePhotos`. */
   photos?: Img[];
 }
 
@@ -67,6 +69,16 @@ export const slugify = (text: string) =>
 
 /** A piece gets its own page only when it has a slug and at least one series photo. */
 export const hasSeries = (p: Piece): p is Piece & { slug: string; photos: Img[] } => !!p.slug && !!p.photos?.length;
+
+/** Every photo of a piece, each once, the cover first. */
+export const piecePhotos = (p: Piece): Img[] => [p.img, ...(p.photos ?? []).filter((x) => x.src !== p.img.src)];
+
+/** Gives a piece its photos in order: the first one becomes the cover. */
+export function setPiecePhotos(p: Piece, [cover, ...rest]: Img[]) {
+  if (!cover) return;
+  p.img = cover;
+  p.photos = rest;
+}
 
 export const pick = (b: Bi | undefined, locale: string) => (locale === 'en' && b?.en?.trim() ? b.en : (b?.es ?? ''));
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { copyDrivePhoto, draftSite, saveSite, uploadImage } from '@/app/studio/actions';
-import { slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
+import { piecePhotos, setPiecePhotos, slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
 import { changeMeta, metaType, metaYear, typesInUse, type Category } from '@/lib/categories';
 import type { CoverageId } from '@/lib/coverage';
 import { ratioOf } from '@/lib/photo-rows';
@@ -35,6 +35,8 @@ const ON_HOME = 5;
 const EMPTY = { es: '', en: '' };
 const slideImgs = (d: SiteContent) => d.hero.slides.map((x) => x.img);
 const pieceImgs = (d: SiteContent) => d.work.pieces.map((x) => x.img);
+/** The piece a photo belongs to, by its cover or, if that changed meanwhile, by any of its photos. */
+const pieceWith = (d: SiteContent, src: string) => d.work.pieces.find((x) => x.img.src === src) ?? d.work.pieces.find((x) => x.photos?.some((y) => y.src === src));
 const ownImgs = (d: SiteContent) => d.portfolio.photos.map((x) => x.img);
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
@@ -251,7 +253,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
               <Card title="Words over the photos">
                 <Fields>
                   <Both label="Title" eg="La luz, esperando ser encontrada." v={c.hero.title} on={(v) => set((d) => (d.hero.title = v))} />
-                  <Both label="Line under the title" area eg="Retratos, bodas y paisajes desde El Salvador." v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
+                  <Both label="Subtitle" area eg="Retratos, bodas y paisajes desde El Salvador." v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
                 </Fields>
               </Card>
               <Card title="Slideshow" hint="Drag to order. Press one to frame it, caption it or replace it.">
@@ -280,11 +282,12 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   label="Pieces, in order"
                   captions
                   shots={pieces.map((x, i) => ({
-                    id: x.img.src,
+                    // two pieces can have the same cover
+                    id: pieces.findIndex((y) => y.img.src === x.img.src) === i ? x.img.src : `${x.img.src}#${i}`,
                     src: small(x.img),
                     ratio: ratioOf(x.img),
                     name: x.title.es || x.title.en || 'Untitled',
-                    note: x.photos?.length ? `Series of ${x.photos.length}` : x.meta.es || x.meta.en,
+                    note: x.photos?.length ? `Series of ${piecePhotos(x).length}` : x.meta.es || x.meta.en,
                     badge: i < ON_HOME ? 'Home' : undefined,
                   }))}
                   onMove={(from, to) => set((d) => (d.work.pieces = moved(d.work.pieces, from, to)))}
@@ -418,30 +421,30 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           busy={busy('replace')}
           onClose={() => setOpen(null)}
           onFocus={(f) => set((d) => (d.work.pieces[open].img.focus = f))}
-          onReplace={() => fromDrive('replace', false, pieceImgs, (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.img = img; }))}
+          onReplace={() => fromDrive('replace', false, (d) => [...pieceImgs(d), ...(pieceWith(d, w.img.src)?.photos ?? [])], (img) => set((d) => { const x = pieceWith(d, w.img.src); if (x) setPiecePhotos(x, piecePhotos(x).map((y) => (y.src === w.img.src ? img : y))); }))}
           onRemove={pieces.length > 1 ? () => (set((d) => d.work.pieces.splice(open, 1)), setOpen(null)) : undefined}
-          removeLabel={w.photos?.length ? 'Remove with series' : 'Remove'}
+          removeLabel="Remove piece"
           frames={[{ id: 'cut', name: 'When it is cut', ratio: ratioOf(w.img) >= 1 ? 1 : 1.2 }]}
         >
           <Fields>
             <Both short label="Title" eg="Amanecer sobre Atitlán" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
             <div className="pair short">
               <CategoryPicker id="piece-cat" value={metaType(w.meta)} categories={categories} used={typesInUse(pieces)} none={{ ...EMPTY, label: 'No category' }} onPick={(type) => set((d) => (d.work.pieces[open].meta = changeMeta(w.meta, { type })))} />
-              <Year key={w.img.src} value={metaYear(w.meta)} onChange={(year) => set((d) => (d.work.pieces[open].meta = changeMeta(w.meta, { year })))} />
+              <Year key={open} value={metaYear(w.meta)} onChange={(year) => set((d) => (d.work.pieces[open].meta = changeMeta(w.meta, { year })))} />
             </div>
             {!!w.photos?.length && (
               <>
-                <Both label="Line under the title" eg="Una mañana de niebla en el lago." v={w.intro ?? EMPTY} on={(v) => set((d) => (d.work.pieces[open].intro = v))} />
+                <Both label="Subtitle" eg="Una mañana de niebla en el lago." v={w.intro ?? EMPTY} on={(v) => set((d) => (d.work.pieces[open].intro = v))} />
                 <Text size="full" label="Address" prefix="/portfolio/" value={w.slug ?? ''} placeholder={slugify(w.title.en || w.title.es) || 'from-the-title'} hint="Empty: made from the English title." onChange={(v) => set((d) => (d.work.pieces[open].slug = v.toLowerCase().replace(/[^a-z0-9-]/g, '-')))} />
               </>
             )}
           </Fields>
           <SeriesFields
-            key={w.img.src}
+            key={open}
             piece={w}
-            busy={busy(`series-${w.img.src}`)}
+            busy={busy(`series-${open}`)}
             onChange={(fn) => set((d) => fn(d.work.pieces[open]))}
-            onAdd={() => fromDrive(`series-${w.img.src}`, true, (d) => d.work.pieces.find((y) => y.img.src === w.img.src)?.photos ?? [], (img) => set((d) => { const x = d.work.pieces.find((y) => y.img.src === w.img.src); if (x) x.photos = [...(x.photos ?? []), img]; }))}
+            onAdd={() => fromDrive(`series-${open}`, true, (d) => { const x = pieceWith(d, w.img.src); return x ? piecePhotos(x) : []; }, (img) => set((d) => { const x = pieceWith(d, w.img.src); if (x) setPiecePhotos(x, [...piecePhotos(x), img]); }))}
           />
         </PhotoDialog>
       )}
@@ -470,18 +473,21 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   );
 }
 
-/** The page of a piece: its photos. Without them the piece stays a picture that doesn't open. */
+/** The photos of a piece. The first is its cover; with more than one it opens a page of its own. */
 function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: string; onChange: (fn: (p: Piece) => void) => void; onAdd: () => void }) {
-  const photos = piece.photos ?? [];
+  const photos = piecePhotos(piece);
+  const change = (fn: (list: Img[]) => Img[]) => onChange((p) => setPiecePhotos(p, fn(piecePhotos(p))));
   return (
     <section className="group">
-      <h3>Its series</h3>
-      {!photos.length && <p className="small">Add photos and the piece opens a page of its own.</p>}
+      <h3>Photos</h3>
+      <p className="small">{photos.length > 1 ? 'The first one is the cover. To change it, move another to the first place.' : 'This is the cover. Add more and the piece opens a page of its own.'}</p>
       <ShotGrid
-        label="Photos of the series, in order"
-        shots={photos.map((img, i) => ({ id: img.src, src: small(img), ratio: ratioOf(img), name: `Photo ${i + 1}` }))}
-        onMove={(from, to) => onChange((p) => (p.photos = moved(p.photos ?? [], from, to)))}
-        onRemove={(i) => onChange((p) => p.photos?.splice(i, 1))}
+        label="Photos of the piece, the cover first"
+        first="Make cover"
+        shots={photos.map((img, i) => ({ id: img.src, src: small(img), ratio: ratioOf(img), name: i ? `Photo ${i + 1}` : 'Cover', badge: i ? undefined : 'Cover' }))}
+        onMove={(from, to) => change((list) => moved(list, from, to))}
+        // while photos are on their way, they need the ones that are here to find their piece
+        onRemove={photos.length > 1 && !busy ? (i) => change((list) => list.filter((_, k) => k !== i)) : undefined}
         add={<AddFromDrive busy={busy} onClick={onAdd} />}
       />
     </section>

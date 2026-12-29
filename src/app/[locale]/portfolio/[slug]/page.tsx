@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getContent } from '@/lib/content';
-import { hasSeries, pick } from '@/lib/content-types';
+import { hasSeries, pick, piecePhotos } from '@/lib/content-types';
 import { SeriesPhotos } from '@/components/site/SeriesPhotos';
 import { IconLeft } from '@/components/icons';
 import { SiteFooter } from '@/components/site/SiteFooter';
@@ -35,6 +35,7 @@ export default async function SeriesPage({ params }: Params) {
   const found = await findSeries(slug);
   if (!found) notFound();
   const { piece } = found;
+  const photos = piecePhotos(piece);
   const t = await getTranslations('series');
   const title = pick(piece.title, locale);
   const intro = pick(piece.intro, locale);
@@ -50,9 +51,9 @@ export default async function SeriesPage({ params }: Params) {
           </Link>
           <h1>{title}</h1>
           {intro && <p className="sintro">{intro}</p>}
-          <p className="small">{[meta, t('count', { count: piece.photos.length })].filter(Boolean).join(' · ')}</p>
+          <p className="small">{[meta, t('count', { count: photos.length })].filter(Boolean).join(' · ')}</p>
         </header>
-        <SeriesPhotos photos={piece.photos} title={title} label={t('photo')} />
+        <SeriesPhotos photos={photos} title={title} label={t('photo')} />
       </main>
       <SiteFooter />
     </>

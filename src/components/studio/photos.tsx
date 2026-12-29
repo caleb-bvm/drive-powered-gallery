@@ -8,7 +8,7 @@ import { ratioOf } from '@/lib/photo-rows';
 import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
 import { IconClose, IconLarge, IconLeft, IconRight, IconSmall } from '@/components/icons';
 import { Dialog, Plus, Seg, Tick } from './form';
-import { useSortable } from './useSortable';
+import { moved, useSortable } from './useSortable';
 
 export const small = (img: Img, width = 640) => (isMediaSrc(img.src) ? mediaUrl(img.src, width) : img.src);
 
@@ -112,15 +112,35 @@ export interface Shot {
  * Photos in order. Drag one to its place. A tap opens it when there is
  * something to open; if not, it picks it, and the buttons above move it.
  */
-export function ShotGrid({ shots, onMove, onOpen, onRemove, add, label, disabled, captions }: { shots: Shot[]; /** from one position to another */ onMove: (from: number, to: number) => void; onOpen?: (i: number) => void; onRemove?: (i: number) => void; add?: ReactNode; label: string; disabled?: boolean; captions?: boolean }) {
+export function ShotGrid({ shots: given, onMove, onOpen, onRemove, add, label, disabled, captions, first = 'To start' }: { shots: Shot[]; /** from one position to another */ onMove: (from: number, to: number) => void; onOpen?: (i: number) => void; onRemove?: (i: number) => void; add?: ReactNode; label: string; disabled?: boolean; captions?: boolean; /** what the button that moves one to the first place says */ first?: string }) {
   const [picked, setPicked] = useState<string | null>(null);
+  /** The order while one is being dragged. It is handed over once, on letting go, so nothing around the photos changes under the finger. */
+  const [held, setHeld] = useState<string[] | null>(null);
+  const order = useRef<string[] | null>(null);
+  const hold = (ids: string[] | null) => ((order.current = ids), setHeld(ids));
+  const shots = held ? [...held.flatMap((id) => given.find((s) => s.id === id) ?? []), ...given.filter((s) => !held.includes(s.id))] : given;
   const at = (id: string) => shots.findIndex((s) => s.id === id);
   const go = (id: string, to: number) => {
     const from = at(id);
     if (from >= 0 && to >= 0 && to < shots.length && from !== to) onMove(from, to);
   };
   const tap = (id: string) => (onOpen ? onOpen(at(id)) : setPicked((p) => (p === id ? null : id)));
-  const { dragId, gridRef, ghostRef, tile } = useSortable({ disabled, onTap: tap, onMove: (id, over) => (setPicked(onOpen ? null : id), go(id, at(over))) });
+  const { dragId, gridRef, ghostRef, tile } = useSortable({
+    disabled,
+    onTap: tap,
+    onMove: (id, over) => {
+      const ids = order.current ?? given.map((s) => s.id);
+      if (!ids.includes(id) || !ids.includes(over)) return;
+      setPicked(onOpen ? null : id);
+      hold(moved(ids, ids.indexOf(id), ids.indexOf(over)));
+    },
+    onDrop: (id) => {
+      const to = order.current?.indexOf(id) ?? -1;
+      hold(null);
+      const from = given.findIndex((s) => s.id === id);
+      if (from >= 0 && to >= 0 && from !== to) onMove(from, to);
+    },
+  });
   useSlide(gridRef, shots.map((s) => s.id).join('\n'));
   const n = picked ? at(picked) : -1;
   const now = shots[n];
@@ -153,7 +173,7 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, label, disabled
           {now && (
             <span className="acts">
               <button type="button" className="copy" disabled={n <= 0} onClick={() => go(now.id, 0)}>
-                To start
+                {first}
               </button>
               <button type="button" className="ib" aria-label="Move earlier" disabled={n <= 0} onClick={() => go(now.id, n - 1)}>
                 <IconLeft />

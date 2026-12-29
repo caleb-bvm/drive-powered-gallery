@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { siteChanges } from '../src/lib/site-changes.ts';
-import { DEFAULT_CONTENT } from '../src/lib/content-types.ts';
+import { DEFAULT_CONTENT, piecePhotos, setPiecePhotos } from '../src/lib/content-types.ts';
 
 const edit = (fn: (d: typeof DEFAULT_CONTENT) => void) => {
   const d = structuredClone(DEFAULT_CONTENT);
@@ -19,4 +19,30 @@ test('words, photos and their order are told apart', () => {
   assert.deepEqual(edit((d) => (d.work.pieces[1].title.es = 'x')), ['work: 1 piece with new words or series']);
   assert.deepEqual(edit((d) => d.services.bodas.push({ src: '/a', w: 3, h: 2 })), ['services: Weddings: 1 photo added']);
   assert.deepEqual(edit((d) => (d.contact.phone = '1')), ['contact: Phone']);
+});
+
+const img = (src: string) => ({ src, w: 3, h: 2 });
+
+test('the cover is the first photo of a piece, and is there once', () => {
+  const p = { img: img('a'), title: { es: '', en: '' }, meta: { es: '', en: '' }, photos: [img('b'), img('a'), img('c')] };
+  assert.deepEqual(piecePhotos(p).map((x) => x.src), ['a', 'b', 'c']);
+  setPiecePhotos(p, [img('c'), img('a'), img('b')]);
+  assert.equal(p.img.src, 'c');
+  assert.deepEqual(piecePhotos(p).map((x) => x.src), ['c', 'a', 'b']);
+  setPiecePhotos(p, []);
+  assert.equal(p.img.src, 'c');
+});
+
+test('a piece with another cover is not told as a new piece', () => {
+  const was = structuredClone(DEFAULT_CONTENT);
+  was.work.pieces[1].photos = [img('b'), img('c')];
+  const say = (fn: (d: typeof was) => void) => {
+    const d = structuredClone(was);
+    fn(d);
+    return siteChanges(was, d).map((c) => c.text);
+  };
+  const p = was.work.pieces[1];
+  assert.deepEqual(say((d) => setPiecePhotos(d.work.pieces[1], [img('b'), p.img, img('c')])), ['1 piece with another cover']);
+  assert.deepEqual(say((d) => setPiecePhotos(d.work.pieces[1], [p.img, img('c'), img('b')])), ['1 piece with new words or series']);
+  assert.deepEqual(say((d) => d.work.pieces.splice(1, 1)), ['1 piece removed']);
 });
