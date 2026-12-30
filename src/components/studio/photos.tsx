@@ -334,7 +334,7 @@ export const Cut = ({ img, ratio }: { img: Img; ratio?: number }) => <img classN
 /** The hole a slide fills on the opening screen: all of it, or its part when it shares it. */
 export function heroHole(photos: Img[], at: number, shape: Shape) {
   const part = heroFrames(photos.map(ratioOf), shape).flat().find((p) => p.item === at)?.part ?? 1;
-  return shape === 'wide' ? FRAME.wide * part : FRAME.tall / part;
+  return FRAME[shape] * part;
 }
 
 /** One moment of the opening slideshow: the photo alone, or with the ones that share the screen with it. */

@@ -330,9 +330,6 @@ a:hover > .pill.sm,
   min-height: 0;
   overflow: hidden;
 }
-.hslides.tall .slide {
-  flex-direction: column;
-}
 .slide.on {
   opacity: 1;
 }

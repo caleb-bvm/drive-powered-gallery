@@ -628,9 +628,8 @@ td.t{white-space:nowrap}
 /* the site in small */
 .screen{position:relative;overflow:hidden;border-radius:8px;background:var(--coal);color:#f1f0ec}
 .screen.wide{aspect-ratio:1.6}
-.screen.tall{aspect-ratio:.6}
+.screen.tall{aspect-ratio:1.1}
 .panels{position:absolute;inset:0;display:flex;gap:2px}
-.tall .panels{flex-direction:column}
 .panels>div{flex:1 1 0;overflow:hidden}
 
 /* ---- the preview: the real pages, in a frame ------------------------------- */

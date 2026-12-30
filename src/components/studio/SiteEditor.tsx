@@ -203,7 +203,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   onOpen={setOpen}
                   add={<AddFromDrive busy={busy('hero')} onClick={() => fromDrive('hero', true, slideImgs, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
                 />
-                <p className="small">Photos fill the screen. Upright ones share it on a computer, wide ones on a phone.</p>
+                <p className="small">Photos fill the screen. Upright ones share it on a computer. On a phone they pass one at a time.</p>
               </Card>
             </>
           )}
@@ -340,7 +340,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null)) : undefined}
           frames={[
             { id: 'wide', name: 'Computer', ratio: heroHole(slides.map((x) => x.img), open, 'wide'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" />, shape: 1.6 },
-            { id: 'tall', name: 'Phone', ratio: heroHole(slides.map((x) => x.img), open, 'tall'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" />, shape: 0.6 },
+            { id: 'tall', name: 'Phone', ratio: heroHole(slides.map((x) => x.img), open, 'tall'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" />, shape: 1.1 },
           ]}
         >
           <Fields>
