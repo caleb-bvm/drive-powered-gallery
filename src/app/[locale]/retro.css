@@ -48,6 +48,8 @@
   /* the top of the television's case, where the name and the language sit; the screen starts below it */
   --case: calc(env(safe-area-inset-top, 0px) + 64px);
   --pagetop: calc(var(--case) + clamp(44px, 6vw, 104px));
+  /* the frame between the picture and the edge of the window, as in tube/shape.ts */
+  --lip: clamp(6px, 0.85vw, 20px);
 }
 
 /* on black: the glass, the hero, the footer, the client's gallery and the viewer */
@@ -148,15 +150,66 @@ h3 {
   font-stretch: 125%;
 }
 
-/* ---- the glass ---------------------------------------------------------- */
+/* ---- the picture tube: its case (Screen.tsx) and its light (tube/light.ts) ---- */
 .screen {
   position: fixed;
-  inset: var(--case) 0 0;
+  inset: 0;
   z-index: 24;
-  width: 100%;
-  height: calc(100% - var(--case));
-  fill: var(--black);
+  overflow: hidden;
+  /* the case, which the light reads from here */
+  color: var(--black);
   pointer-events: none;
+}
+/* where the picture is, before the frame goes around it */
+.screen i {
+  position: absolute;
+  inset: var(--case) 0 0;
+}
+.screen :is(svg, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.screen svg {
+  fill: currentColor;
+}
+/* the light of the screen reaches the case, behind the name and the language */
+.screen + .top {
+  background: none;
+}
+
+/* the page goes over the curve of the glass: what comes in from below or leaves above is turned away */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .piece,
+    .sph,
+    .wall button,
+    .doors li {
+      animation: over-glass linear both;
+      animation-timeline: view(block var(--case) 0px);
+    }
+  }
+}
+/* it turns on its edge nearest the middle, which stays in its place: only the far one goes away */
+@keyframes over-glass {
+  0% {
+    transform-origin: 50% 0;
+    transform: perspective(1200px) rotateX(-26deg);
+  }
+  30% {
+    transform-origin: 50% 0;
+    transform: perspective(1200px) rotateX(0deg);
+  }
+  30.01%,
+  70% {
+    transform-origin: 50% 100%;
+    transform: perspective(1200px) rotateX(0deg);
+  }
+  100% {
+    transform-origin: 50% 100%;
+    transform: perspective(1200px) rotateX(26deg);
+  }
 }
 
 /* ---- drawn marks -------------------------------------------------------- */
@@ -291,6 +344,75 @@ h3 {
   border-color: var(--mark);
   background: var(--mark);
   box-shadow: 0 0 10px 1px var(--mark);
+}
+/* the dial: a needle over the pages of the site, which moves on as the page is read */
+.tuner {
+  position: absolute;
+  left: 50%;
+  bottom: 9px;
+  width: clamp(460px, 38vw, 820px);
+  translate: -50% 0;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  color: var(--mute);
+  font-size: clamp(12px, 0.72vw, 15px);
+  font-stretch: 125%;
+}
+.tuner a {
+  position: relative;
+  padding: var(--s2) 0 17px;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.3s;
+}
+.tuner a:hover,
+.tuner a.on {
+  color: var(--ink);
+}
+/* the scale: a fine line for each step and a tall one for each page */
+.tuner::before,
+.tuner a::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+}
+.tuner::before {
+  inset-inline: 10%;
+  height: 6px;
+  background: repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px calc((100% - 1px) / 40));
+}
+.tuner a::after {
+  left: 50%;
+  width: 1px;
+  height: 12px;
+  background: var(--ink);
+}
+.tuner b {
+  position: absolute;
+  z-index: 1;
+  bottom: -3px;
+  left: 10%;
+  width: 80%;
+  height: 18px;
+  pointer-events: none;
+  /* its own width is the length of the scale, so a percentage is a place on it */
+  translate: calc(var(--at, 0) * 25%) 0;
+  transition: translate 0.7s var(--out);
+}
+.tuner b::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 -1px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--mark);
+  box-shadow: 0 0 10px 1px var(--mark);
+}
+@media (max-width: 1100px) {
+  .tuner {
+    display: none;
+  }
 }
 /* photos that open a page start where the screen does */
 .hslides,
@@ -3098,7 +3220,7 @@ a:hover > .pill.sm,
 /* it hangs from the case at the top of the page, and stays there when the page moves */
 .bulbs {
   position: absolute;
-  inset: var(--case) 0 auto;
+  inset: calc(var(--case) + var(--lip)) 0 auto;
   z-index: 13;
   display: flex;
   justify-content: center;
