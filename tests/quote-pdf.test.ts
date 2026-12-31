@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { quotePdf, quotePdfName } from '../src/lib/pdf/quote-pdf.ts';
+import { CHAT } from '../src/lib/email/frame.ts';
 import type { Quote, QuoteLine } from '../src/lib/sales-types.ts';
 
 const line = (x: Partial<QuoteLine>): QuoteLine => ({ kind: 'item', serviceId: null, nameEs: 'Clásica', nameEn: 'Classic', descEs: '', descEn: '', includesEs: '5 horas\nGalería privada', includesEn: '', qty: 1, unitCents: 29500, unit: 'flat', parts: [], notes: [], ...x });
@@ -18,6 +19,7 @@ test('a quote becomes a PDF of one page, with its link only when there is one', 
   assert.equal(pages(b), 1);
   assert.ok(b.toString('latin1').includes('https://x.com/quote/abc'));
   assert.ok(!(await quotePdf(quote, { url: '', contact })).toString('latin1').includes('x.com'));
+  assert.ok(b.toString('latin1').includes(`wa.me/50370000000?text=${encodeURIComponent(CHAT.es.quote(quote.number))}`));
 });
 
 test('anything typed in the Studio fits, over as many pages as it takes', async () => {

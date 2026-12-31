@@ -42,7 +42,7 @@
     "seeSeries": "Ver serie",
     "pause": "Pausar la presentación",
     "play": "Reproducir la presentación",
-    "contactText": "¡Hola, Caleb! ¿Cómo estás? Estuve viendo tu sitio y ¡me gustó mucho tu trabajo! Me encantaría platicarte de algo que quiero hacer.",
+    "contactText": "¡Hola, Caleb! Vi tu sitio y quería escribirte.",
     "seeAllWork": "Ver más fotos",
     "aboutMore": "Conóceme",
     "street": "Street",
@@ -73,7 +73,7 @@
     "revealLabel": "Presentación de la galería",
     "preparing": "Tu galería se está preparando. Vuelve a intentarlo en unos minutos.",
     "help": "¿No encuentras tu código? Escríbeme por WhatsApp",
-    "helpText": "¡Hola, Caleb! ¿Cómo estás? Ya quiero ver las fotos, pero no encuentro el código de mi galería. ¿Me lo podrías pasar, porfa?"
+    "helpText": "¡Hola, Caleb! No encuentro el código de mi galería, ¿me lo podrías pasar, porfa?"
   },
   "gallery": {
     "metaPlace": "{event} en {place}, {date}.",
@@ -165,7 +165,7 @@
     "from": "desde {price}",
     "launch": "Precio de lanzamiento",
     "cta": "Pide tu cotización",
-    "ctaText": "¡Hola, Caleb! ¿Cómo estás? Vi tu trabajo y ¡me encantó! Quisiera una cotización para algo que tengo en mente, ¿te cuento los detalles?",
+    "ctaText": "¡Hola, Caleb! Quería preguntarte por una cotización.",
     "terms": "Términos y condiciones",
     "allPrices": "Ver todos los precios",
     "includesTitle": "Todas las coberturas incluyen",
@@ -177,7 +177,7 @@
     "seePackages": "Ver paquetes y precios",
     "seePackagesPlain": "Ver paquetes",
     "ask": "Pedir {name}",
-    "askText": "¡Hola, Caleb! ¿Cómo estás? Estuve viendo tu página de {group} y me gustó el paquete {name}. Me encantaría saber más y ver qué fechas hay libres.",
+    "askText": "¡Hola, Caleb! Quería preguntarte por el paquete {name} ({group}).",
     "hoursLine": "{hours} horas de cobertura",
     "lines": {
       "xv": "Sesión, fiesta o ambas",
@@ -250,7 +250,7 @@
     "acceptNote": "Tu fecha queda apartada cuando recibo el anticipo del {pct}%.",
     "acceptFailed": "No se pudo aceptar. Escríbeme por WhatsApp.",
     "question": "Tengo una pregunta",
-    "questionText": "¡Hola, Caleb! ¿Cómo estás? Estuve viendo la cotización {number}, ¡gracias por prepararla! Me quedó una duda, ¿te puedo preguntar?",
+    "questionText": "¡Hola, Caleb! Tengo una duda sobre la cotización {number}.",
     "print": "Imprimir o guardar PDF"
   },
   "terms": {

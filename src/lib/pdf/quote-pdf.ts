@@ -9,7 +9,7 @@ import path from 'node:path';
 import PDFDocument from 'pdfkit';
 import en from '../../messages/en.json' with { type: 'json' };
 import es from '../../messages/es.json' with { type: 'json' };
-import { whatsapp, type Contact } from '../email/frame.ts';
+import { CHAT, whatsapp, type Contact } from '../email/frame.ts';
 import { drawable, fit } from '../email/lettering.ts';
 import { formatDate, formatHours, formatUsd, lineTotal, mergeParts, ON_CAMERA, partLabel, quoteTotals, scaleParts, shares, sumHours } from '../pricing.ts';
 import { bi, splitLines, type NoteSnap, type Quote } from '../sales-types.ts';
@@ -311,7 +311,7 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
 
   /* ---- the end: his signature alone on the page, or a plain foot ------------- */
 
-  const wa = whatsapp(contact.phone);
+  const wa = whatsapp(contact.phone, CHAT[L].quote(q.number));
   const ig = contact.instagram.trim().replace(/^@/, '');
   const ways: [string, string][] = [];
   if (wa) ways.push([`WhatsApp ${contact.phone.trim()}`, wa]);

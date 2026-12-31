@@ -42,7 +42,7 @@
     "seeSeries": "See the series",
     "pause": "Pause the slideshow",
     "play": "Play the slideshow",
-    "contactText": "Hi Caleb! How are you? I was looking around your website and I really like your work! I'd love to tell you about something I want to do.",
+    "contactText": "Hi Caleb! I saw your website and wanted to write to you.",
     "seeAllWork": "See more photos",
     "aboutMore": "About me",
     "street": "Street",
@@ -73,7 +73,7 @@
     "revealLabel": "Gallery reveal",
     "preparing": "Your gallery is still being prepared. Try again in a few minutes.",
     "help": "Can't find your code? Message me on WhatsApp",
-    "helpText": "Hi Caleb! How are you? I can't wait to see the photos, but I can't find the code for my gallery. Could you send it to me, please?"
+    "helpText": "Hi Caleb! I can't find the code for my gallery. Could you send it to me, please?"
   },
   "gallery": {
     "metaPlace": "{event} at {place}, {date}.",
@@ -165,7 +165,7 @@
     "from": "from {price}",
     "launch": "Launch price",
     "cta": "Ask for a quote",
-    "ctaText": "Hi Caleb! How are you? I saw your work and loved it! I'd like a quote for something I have in mind. Can I tell you the details?",
+    "ctaText": "Hi Caleb! I wanted to ask you about a quote.",
     "terms": "Terms and conditions",
     "allPrices": "See all prices",
     "includesTitle": "Every coverage includes",
@@ -177,7 +177,7 @@
     "seePackages": "See packages and prices",
     "seePackagesPlain": "See packages",
     "ask": "Ask for {name}",
-    "askText": "Hi Caleb! How are you? I was looking at your {group} page and I like the {name} package. I'd love to know more and see which dates are open.",
+    "askText": "Hi Caleb! I wanted to ask you about the {name} package ({group}).",
     "hoursLine": "{hours} hours of coverage",
     "lines": {
       "xv": "Session, party or both",
@@ -250,7 +250,7 @@
     "acceptNote": "Your date is held once I receive the {pct}% deposit.",
     "acceptFailed": "It couldn't be accepted. Write to me on WhatsApp.",
     "question": "I have a question",
-    "questionText": "Hi Caleb! How are you? I've been going over quote {number}, thank you for putting it together! There's one thing I'm not sure about, can I ask you?",
+    "questionText": "Hi Caleb! I have a question about quote {number}.",
     "print": "Print or save as PDF"
   },
   "terms": {

@@ -6,7 +6,7 @@
  */
 import { formatDate, formatUsd, quoteTotals, sendText } from '../pricing.ts';
 import { quotePath, type Quote } from '../sales-types.ts';
-import { button, esc, frame, heading, isLocalUrl, para, plate, QUOTE_TONE, SANS, slip, type Contact, type EmailText } from './frame.ts';
+import { button, CHAT, esc, frame, heading, isLocalUrl, para, plate, QUOTE_TONE, SANS, slip, type Contact, type EmailText } from './frame.ts';
 
 const TEXT = {
   es: {
@@ -94,5 +94,5 @@ export function quoteEmail(q: Quote, siteUrl: string, contact: Contact = { phone
 
   const head = quoteHead(q);
   const preview = [`${t.total}: ${total}`, facts.find(([k]) => k === t.until)?.join(' ')].filter(Boolean).join('. ');
-  return { subject, title: hello, tone, text, html: frame({ lang: L, subject, preview, topAlt: [head.title, head.label].filter(Boolean).join('. '), topHref: url || undefined, body, tone, contact, siteUrl }) };
+  return { subject, title: hello, tone, text, html: frame({ lang: L, subject, preview, topAlt: [head.title, head.label].filter(Boolean).join('. '), topHref: url || undefined, body, tone, contact, chat: CHAT[L].quote(q.number), siteUrl }) };
 }

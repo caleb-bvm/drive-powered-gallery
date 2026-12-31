@@ -157,6 +157,18 @@ export function whatsapp(phone: string, text = ''): string {
   return `https://wa.me/${digits.length === 8 ? `503${digits}` : digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`;
 }
 
+/** What a client sends from the WhatsApp link of an email or of the PDF. No emoji: wa.me breaks them. */
+export const CHAT = {
+  es: {
+    gallery: '¡Hola, Caleb! Te escribo por mi galería.',
+    quote: (n: string) => `¡Hola, Caleb! Te escribo por la cotización ${n}.`,
+  },
+  en: {
+    gallery: 'Hi Caleb! I’m writing about my gallery.',
+    quote: (n: string) => `Hi Caleb! I’m writing about quote ${n}.`,
+  },
+};
+
 const instagram = (handle: string) => {
   const h = handle.trim().replace(/^@/, '');
   return /^[\w.]+$/.test(h) ? `https://www.instagram.com/${h}/` : '';
@@ -174,16 +186,18 @@ export interface FrameInput {
   body: string;
   tone: Tone;
   contact: Contact;
+  /** The message ready in the WhatsApp link. */
+  chat: string;
   /** The address of the site, for its textures and its font. */
   siteUrl: string;
 }
 
-export function frame({ lang, subject, preview, topAlt, topHref, body, tone: t, contact, siteUrl }: FrameInput): string {
+export function frame({ lang, subject, preview, topAlt, topHref, body, tone: t, contact, chat, siteUrl }: FrameInput): string {
   const site = isLocalUrl(siteUrl) ? '' : siteUrl;
   const img = (cid: string, alt: string) =>
     `<img src="cid:${cid}" width="600" alt="${esc(alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0;background:${t.art};color:${t.artInk};font:bold 26px/1.3 ${SANS};text-align:center">`;
   const ways = [
-    [whatsapp(contact.phone), 'WhatsApp'],
+    [whatsapp(contact.phone, chat), 'WhatsApp'],
     [instagram(contact.instagram), 'Instagram'],
   ].filter(([href]) => href);
   const top = img(TOP, topAlt);

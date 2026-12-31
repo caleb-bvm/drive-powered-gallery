@@ -53,7 +53,7 @@ test('the delivery carries the code, the way in and the last day', () => {
   const m = deliveryEmail(delivery, 'https://fotos.example.com', contact);
   assert.equal(m.subject, 'Tus fotografías están listas · Sofía & Andrés');
   for (const s of ['312 fotografías del 14 de noviembre de 2026, en Suchitoto', 'SOFI22', 'https://fotos.example.com/access#SOFI22', 'todos juntos', '14 de febrero de 2027']) assert.ok(m.text.includes(s), s);
-  assert.ok(m.html.includes('href="https://fotos.example.com/access#SOFI22"') && m.html.includes('https://wa.me/50370000000'));
+  assert.ok(m.html.includes('href="https://fotos.example.com/access#SOFI22"') && m.html.includes('https://wa.me/50370000000?text=%C2%A1Hola%2C%20Caleb!'));
   const en = deliveryEmail({ ...delivery, lang: 'en', allowZip: false, photoCount: 1, eventDate: null, place: '' }, 'https://x.com', contact);
   assert.ok(en.text.includes('with one photograph.') && en.text.includes('https://x.com/en/access#SOFI22') && !en.text.includes('all together'));
 });
@@ -98,6 +98,7 @@ test('the textures come from the site, never inside a style, and never from this
 
 test('Gmail cuts messages over 102 KB', () => {
   assert.ok(Buffer.byteLength(quoteEmail({ ...quote, message: 'ñ'.repeat(2000) }, 'https://x.com', contact).html) < 100_000);
+  assert.ok(quoteEmail(quote, 'https://x.com', contact).html.includes(encodeURIComponent(`Te escribo por la cotización ${quote.number}.`)));
   assert.ok(Buffer.byteLength(deliveryEmail(delivery, 'https://x.com', contact).html) < 20_000);
 });
 

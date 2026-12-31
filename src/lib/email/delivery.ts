@@ -5,7 +5,7 @@
 import type { Palette } from '../palette.ts';
 import { accessUrl } from '../gallery-link.ts';
 import { formatDate, type Lang } from '../pricing.ts';
-import { button, esc, frame, heading, isLocalUrl, para, plate, SANS, slip, galleryTone, type Contact, type EmailText } from './frame.ts';
+import { button, CHAT, esc, frame, heading, isLocalUrl, para, plate, SANS, slip, galleryTone, type Contact, type EmailText } from './frame.ts';
 
 export interface Delivery {
   lang: Lang;
@@ -139,7 +139,7 @@ export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): E
     'Caleb',
   ].join('\n');
 
-  return { subject, title: t.title, tone, text, html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact, siteUrl }) };
+  return { subject, title: t.title, tone, text, html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact, chat: CHAT[d.lang].gallery, siteUrl }) };
 }
 
 /** A week before a gallery closes: short, with the same way in. */
@@ -155,6 +155,6 @@ export function reminderEmail(d: Delivery, siteUrl: string, contact: Contact): E
     title: t.title,
     tone,
     text: [`${t.title}: ${d.name}`, '', intro, '', ...text, '', t.done, t.more, '', 'Caleb'].join('\n'),
-    html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact, siteUrl }),
+    html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact, chat: CHAT[d.lang].gallery, siteUrl }),
   };
 }
