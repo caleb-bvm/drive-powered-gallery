@@ -998,14 +998,11 @@ a:hover > .pill.sm,
 }
 /* at once, also under reduced motion, where everything else gets a very short transition */
 body,
-.held :is(.top, .rail, .screen) {
+.held :is(.top, .rail) {
   transition: none !important;
 }
 .held .top {
   right: var(--sb, 0px);
-}
-.held .screen {
-  width: calc(100% - var(--sb, 0px));
 }
 .held .rail {
   margin-right: var(--sb, 0px);

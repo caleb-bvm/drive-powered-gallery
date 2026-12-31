@@ -1,6 +1,6 @@
 # Design
 
-The public site is a retro-futurist broadcast: pages seen through the curved glass of an old tube, on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio shares the look with rules of its own (see The Studio).
+The public site is a retro-futurist broadcast: pages on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio shares the look with rules of its own (see The Studio).
 
 ## Colour
 
@@ -9,7 +9,7 @@ Three colours: black, white and red. There is no fourth: anything that needs to 
 | Name | Value | Use |
 | --- | --- | --- |
 | Red | `#c9180e` | Titles on paper, the main button, the services section, client access |
-| Black | `#0c0b0b` | The television's case, the hero, the photo plates, About, every service card, the footer, the opening of the client's gallery, and the viewer |
+| Black | `#0c0b0b` | The header, the hero, the photo plates, About, every service card, the footer, the opening of the client's gallery, and the viewer |
 | White | `#ebeae6` | Paper; `#f1f0ec` for words on black |
 
 Two textures: a fine film grain (`--film`) on black and red, and recycled paper with fibres and dark specks (`--recycled`) on white grounds. Every page uses them, client galleries and the footer included. Where small print sits straight on it (terms, quotes, the access card) the same paper goes without specks (`--paperclean`). Slips, plates and boxes that hold small print on paper stay plain.
@@ -32,7 +32,7 @@ The icon is a drawing or up to three initials on the main colour of the gallery.
 
 ### Christmas on the public site
 
-One switch (Studio > Site > Home) dresses the whole public site, still in black, white and red: snow (`Snow.tsx`), a string of bulbs under the case at the top of each page, pines on the horizon of the footer and snowflakes in the ticker (`retro/Christmas.tsx`). Snow takes the colour of the titles of each part, falls thin on paper and turns faint over anything to read, and stays off cards, photos in the page and anything to press; it settles under the first photo, and the pointer pushes it. It never takes a press, it stops when something covers the page, and with less motion asked for it doesn't snow and the bulbs stay lit. Quotes and client galleries never wear it, and there is no snow on the terms.
+One switch (Studio > Site > Home) dresses the whole public site, still in black, white and red: snow (`Snow.tsx`), a string of bulbs under the header at the top of each page, pines on the horizon of the footer and snowflakes in the ticker (`retro/Christmas.tsx`). Snow takes the colour of the titles of each part, falls thin on paper and turns faint over anything to read, and stays off cards, photos in the page and anything to press; it settles under the first photo, and the pointer pushes it. It never takes a press, it stops when something covers the page, and with less motion asked for it doesn't snow and the bulbs stay lit. Quotes and client galleries never wear it, and there is no snow on the terms.
 
 ## Type
 
@@ -46,19 +46,6 @@ One switch (Studio > Site > Home) dresses the whole public site, still in black,
 
 The flash (eight-point burst), the orbit around the opening title, the horizon that closes every page except `/about`, right before the contact section (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone and only in the footer. All in `src/components/site/retro/`.
 
-## The picture tube
-
-Every page is seen on the same television, and what is on the screen reaches its frame. Two layers in `Screen.tsx` share one outline (`tube/shape.ts`), measured in pixels, so corners are round and sides bow the same on any screen:
-
-- The case, a drawing in the colour of `--black` shaped before the first paint. It is all there is without WebGL.
-- The light (`tube/light.ts`), one WebGL canvas. The frame is a glossy moulding that mirrors what is beside it: red next to the red section, white next to paper, the colours of each photo that goes by. It comes from a copy of the page of 48 by 27 dots, made of its grounds, cards and photos. On the glass there is a soft edge, a glint and a window, which move with the pointer or as the phone is tilted, and stay faint enough to read through.
-
-Each page is a channel (`tube/signal.ts`): static comes in when a link is pressed, covers the wait and clears when the page is here. It is dark and never flashes. A change of photo in the slideshow only sends one faint band across.
-
-Photos and doors in the page go over the curve of the glass (`over-glass`): they turn away as they come in from below and leave above, on the edge nearest the middle, so they never touch their neighbours. Photos of a client's gallery don't, because they are measured and moved.
-
-It draws only when something changes. With less motion asked for, the frame still takes the light of the page, and there is no static, no turning and no moving reflection. A new section with a colour of its own goes in `PLATES`.
-
 ## Footer
 
 The invitation on the left; on the right, three plates with every way to answer (`.fways`): WhatsApp on the light one, mail and Instagram on dark ones, each address in the display face at a size that fits it on one line, and red under the pointer. Then the signature and the access key. The last row holds the links to the rest of the site and, at the other end, the small print; on narrow screens the small print goes above the links.
@@ -66,14 +53,14 @@ The invitation on the left; on the right, three plates with every way to answer 
 ## Photos
 
 - A photo starts in black and white, then tunes in to its own colours as it comes into view, like the hero. It never stays without colour, and no photo is tinted red.
-- The top of the page is the television's case (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. Between them, on screens over 1100 px, is the dial (`Tuner`): the pages of the site on a scale, and a red needle that moves on as the page is read and ends on Contact. It repeats the rail for the pointer only. The curved screen starts below the case, and nothing in it floats over the content.
+- The top of the page is a plain black header (`--case`, 64 px, 56 on phones): the name on the left with a red star, the language on the right as two lamps, lit on the one in use. The page starts below it, and nothing floats over the content.
 - On a service page every kind of information has its own title and shape (`.block`): the packages are black cards with white prices, what is included is a slip of paper, how he works is a black plate, the other coverages are small black doors.
 - Prices, and the photos of each service, can be turned off in Studio > Site > Services (`servicesOff`); what was chosen is kept. Without prices (`.noprices`) nothing of them is sent to the page: the line that says what each service or package is takes their place in the display face, and titles stop naming them. Without its cover, or without photos, a service page is set in type across the whole width, and on the list a service without photos has its name on a black poster where its photo would be.
 - Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
 - A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a black plate joined to its lower edge (`.piece`), never loose on the paper.
 - An open photo (`.lb`, on the site and in client galleries) is shown whole on film grain, between two flat black strips: close and the count, with the red star, at the upper left, the zoom at the right, its name in the display face below and, in a client's gallery, favourite and download in the middle of that lower strip. Its corners are square on phones and while zoomed, so nothing is lost. A favourite has a red heart.
 - Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.
-- The picture tube covers every public page, client galleries included, where it takes their colours. Only quotes and an open photo stay clear of it. See The picture tube.
+- There is no television frame around the site or the client galleries: Caleb had it removed on 2026-12-31. The page reaches the edges of the window. Do not bring it back.
 - In a client's gallery photos keep their identity as they move: a new size, order or chapter makes them travel to their new place, an opened photo grows from its place in the grid and goes back to it. Small answers (a heart, a tick, a lamp) play once. Reduced motion turns all of it off.
 - A client's gallery can be watched as a show, on a television (`Show`): it turns on like a tube, the gallery's animation fills the screen behind the name, each chapter opens on a red card with the flash turning behind it, and the photos pass whole, from black and white to colour, with a slow camera move. Two upright photos share a wide screen. The end sets behind the horizon and the show starts over. The buttons live on two black strips that leave when nobody touches them. Its sizes come from the shorter side of the screen.
 - The client's gallery opens in black, with its animation across the header behind the name of the event. Its chapters are channels, each with a lamp that lights red; that strip holds nothing else. How the photos are shown (a size dial with a red knob, and their order) sits beside the title of the chapter. Its floating bar is the site's rail: round icons with a red label on hover, and leaving in red on its own. The photos lie on paper with nothing darkening them; each button over a photo has its own corner (choose at the upper right, favourite at the lower left, download at the lower right), all one size that grows with the photo; a chosen photo sits on red, and the page ends with the site's own footer.
@@ -82,7 +69,7 @@ The invitation on the left; on the right, three plates with every way to answer 
 
 The control room of the same broadcast, in `src/app/studio/studio.css` (it does not load `retro.css`). Working comes first: where the look gets in the way of reading, typing or finding something, the look gives way.
 
-- The case is at the left and holds a menu with its names always in sight; on phones the case goes on top and the menu under the thumb. The glass is flatter than the site's and never covers the work.
+- The case is at the left and holds a menu with its names always in sight; on phones the case goes on top and the menu under the thumb. Its curved glass is flat and never covers the work.
 - The work lies on the paper without specks, softened. Fields are white with a dark edge, 16 px or more, and red while in use. Labels are ink, never grey.
 - Red is for the title of the page, the main button, what is chosen and what needs attention. Black plates (`.dark`) hold what is final or private: totals, codes, hours of work.
 - A lamp says what is on (`.lamp`): lit for an open gallery or a quote that waits, a red ring for something still to finish, unlit for what is over. A word always goes with it.
@@ -125,4 +112,4 @@ Letter size (`src/lib/pdf/quote-pdf.ts`). The head is black with the title large
 
 ## Motion
 
-Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. The star of the horizon lights up as the end of the page comes into view. With reduced motion everything is still.
+A change of page is a change of channel (`Static.tsx`): static fills the window under the header and the rail when a link is pressed, covers the wait and clears when the page is here, in about 0.7 s. It is dark and never flashes. Every load of the home page turns on like a tube: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. The star of the horizon lights up as the end of the page comes into view. With reduced motion everything is still.

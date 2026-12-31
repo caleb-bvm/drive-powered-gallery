@@ -1,6 +1,6 @@
 /*
  * The look of the public site: a retro-futurist broadcast.
- * Pages are seen through curved glass, on recycled paper, with whole sections
+ * Pages lie on recycled paper, with whole sections
  * drenched in signal red or black. Three colours in all: black, white and red.
  * Photos tune in from a red and black print to their own colours, and stay that way.
  *
@@ -45,14 +45,12 @@
   --round: clamp(16px, 1.5vw, 30px);
   --lift: 0 1px 2px #0c0b0b24, 0 10px 18px -12px #0c0b0b47;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  /* the top of the television's case, where the name and the language sit; the screen starts below it */
+  /* the header, a black bar with the name and the language; the page starts below it */
   --case: calc(env(safe-area-inset-top, 0px) + 64px);
   --pagetop: calc(var(--case) + clamp(44px, 6vw, 104px));
-  /* the frame between the picture and the edge of the window, as in tube/shape.ts */
-  --lip: clamp(6px, 0.85vw, 20px);
 }
 
-/* on black: the glass, the hero, the footer, the client's gallery and the viewer */
+/* on black: the header, the hero, the footer, the client's gallery and the viewer */
 .hero,
 .wlead,
 .sfoot,
@@ -150,66 +148,18 @@ h3 {
   font-stretch: 125%;
 }
 
-/* ---- the picture tube: its case (Screen.tsx) and its light (tube/light.ts) ---- */
-.screen {
+/* ---- static between pages (Static.tsx), under the header and the rail ----- */
+.static {
   position: fixed;
   inset: 0;
   z-index: 24;
-  overflow: hidden;
-  /* the case, which the light reads from here */
-  color: var(--black);
-  pointer-events: none;
-}
-/* where the picture is, before the frame goes around it */
-.screen i {
-  position: absolute;
-  inset: var(--case) 0 0;
-}
-.screen :is(svg, canvas) {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
 }
-.screen svg {
-  fill: currentColor;
-}
-/* the light of the screen reaches the case, behind the name and the language */
-.screen + .top {
-  background: none;
-}
-
-/* the page goes over the curve of the glass: what comes in from below or leaves above is turned away */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .piece,
-    .sph,
-    .wall button,
-    .doors li {
-      animation: over-glass linear both;
-      animation-timeline: view(block var(--case) 0px);
-    }
-  }
-}
-/* it turns on its edge nearest the middle, which stays in its place: only the far one goes away */
-@keyframes over-glass {
-  0% {
-    transform-origin: 50% 0;
-    transform: perspective(1200px) rotateX(-26deg);
-  }
-  30% {
-    transform-origin: 50% 0;
-    transform: perspective(1200px) rotateX(0deg);
-  }
-  30.01%,
-  70% {
-    transform-origin: 50% 100%;
-    transform: perspective(1200px) rotateX(0deg);
-  }
-  100% {
-    transform-origin: 50% 100%;
-    transform: perspective(1200px) rotateX(26deg);
-  }
+.static[hidden] {
+  display: none;
 }
 
 /* ---- drawn marks -------------------------------------------------------- */
@@ -290,7 +240,7 @@ h3 {
   }
 }
 
-/* ---- the case: name plate and language ---------------------------------- */
+/* ---- the header: name and language ---------------------------------- */
 .top {
   background: var(--black);
 }
@@ -344,75 +294,6 @@ h3 {
   border-color: var(--mark);
   background: var(--mark);
   box-shadow: 0 0 10px 1px var(--mark);
-}
-/* the dial: a needle over the pages of the site, which moves on as the page is read */
-.tuner {
-  position: absolute;
-  left: 50%;
-  bottom: 9px;
-  width: clamp(460px, 38vw, 820px);
-  translate: -50% 0;
-  display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  color: var(--mute);
-  font-size: clamp(12px, 0.72vw, 15px);
-  font-stretch: 125%;
-}
-.tuner a {
-  position: relative;
-  padding: var(--s2) 0 17px;
-  text-align: center;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: color 0.3s;
-}
-.tuner a:hover,
-.tuner a.on {
-  color: var(--ink);
-}
-/* the scale: a fine line for each step and a tall one for each page */
-.tuner::before,
-.tuner a::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-}
-.tuner::before {
-  inset-inline: 10%;
-  height: 6px;
-  background: repeating-linear-gradient(90deg, var(--edge) 0 1px, transparent 1px calc((100% - 1px) / 40));
-}
-.tuner a::after {
-  left: 50%;
-  width: 1px;
-  height: 12px;
-  background: var(--ink);
-}
-.tuner b {
-  position: absolute;
-  z-index: 1;
-  bottom: -3px;
-  left: 10%;
-  width: 80%;
-  height: 18px;
-  pointer-events: none;
-  /* its own width is the length of the scale, so a percentage is a place on it */
-  translate: calc(var(--at, 0) * 25%) 0;
-  transition: translate 0.7s var(--out);
-}
-.tuner b::before {
-  content: '';
-  position: absolute;
-  inset: 0 auto 0 -1px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--mark);
-  box-shadow: 0 0 10px 1px var(--mark);
-}
-@media (max-width: 1100px) {
-  .tuner {
-    display: none;
-  }
 }
 /* photos that open a page start where the screen does */
 .hslides,
@@ -716,12 +597,12 @@ a:hover > .pill.sm,
   z-index: 0;
   width: fit-content;
   max-width: 11ch;
-  /* on a low screen, three lines and their ring still fit between the case and the words below */
+  /* on a low screen, three lines and their ring still fit between the header and the words below */
   font-size: min(var(--h1), max(44px, (100svh - var(--case) - 262px - 3.2vw) * 0.325));
 }
 .herotext .mk-orbit {
   /* the title's box is wider than its lines, and the ring must stay off the photo's subject;
-     on the left it stops short of the curved edge of the screen, which would cut it */
+     on the left it stops short of the edge of the window, which would cut it */
   inset: -9% 9% -7% max(-11%, 1vw + 14px - var(--side));
   rotate: -7deg;
 }
@@ -778,7 +659,7 @@ a:hover > .pill.sm,
 .sechead p {
   font-size: var(--read);
 }
-/* the photo and its plate are one piece, on the black of the television's case */
+/* the photo and its plate are one piece, on black */
 .piece {
   --bg: var(--black);
   --ink: #f1f0ec;
@@ -807,7 +688,7 @@ a:hover > .pill.sm,
 }
 
 /* ---- an open photo ------------------------------------------------------ */
-/* the photo is shown whole on the grain of the film, between two strips of the television's case */
+/* the photo is shown whole on the grain of the film, between two black strips */
 .lb {
   background: var(--film), var(--black);
   animation: lbin 0.25s ease;
@@ -816,7 +697,7 @@ a:hover > .pill.sm,
 .lbbot {
   background: var(--black);
 }
-/* where the set is, written like the name on the case */
+/* where the set is, written like the name in the header */
 .lb .count {
   display: flex;
   align-items: center;
@@ -1086,8 +967,7 @@ a:hover > .pill.sm,
   border: 0;
   background: var(--film), var(--black);
   padding-top: calc(var(--section) + clamp(12px, 2vw, 48px));
-  /* clear of the curve of the glass at the very end */
-  padding-bottom: calc(var(--s7) + 12px);
+  padding-bottom: var(--s7);
 }
 .fask p {
   margin-top: var(--s5);
@@ -1934,7 +1814,7 @@ a:hover > .pill.sm,
   inset: -0.16em calc(max(-0.42em, 10px - var(--side)) + var(--slack, 0px)) -0.18em max(-0.3em, 10px - var(--side));
   rotate: -4deg;
 }
-/* its animation fills the header, under the case; the words and the buttons lie on it */
+/* its animation fills the top of the page, under the header; the words and the buttons lie on it */
 .ghead .scene {
   top: var(--case);
   height: calc(100% - var(--case));
@@ -2591,7 +2471,7 @@ a:hover > .pill.sm,
 .pane.ghost {
   pointer-events: none;
 }
-/* a photo going home passes under the chapters (15), the glass and the remote, like the grid it returns to */
+/* a photo going home passes under the chapters (15), the header and the remote, like the grid it returns to */
 .veil {
   position: fixed;
   inset: 0;
@@ -2849,7 +2729,7 @@ a:hover > .pill.sm,
     translate: 0 14vmin;
   }
 }
-/* -- the buttons, on the two strips of the case -- */
+/* -- the buttons, on the two black strips -- */
 .show .lbtop,
 .show .lbbot {
   position: absolute;
@@ -3198,7 +3078,7 @@ a:hover > .pill.sm,
 
 @media print {
   .crt,
-  .screen {
+  .static {
     display: none;
   }
   body {
@@ -3207,7 +3087,7 @@ a:hover > .pill.sm,
 }
 
 /* ---- Christmas (Christmas.tsx, Snow.tsx) --------------------------------- */
-/* in front of the page and behind the glass, the case and the rail */
+/* in front of the page and behind the header and the rail */
 .snow {
   position: fixed;
   inset: 0;
@@ -3217,10 +3097,10 @@ a:hover > .pill.sm,
   height: 100lvh;
   pointer-events: none;
 }
-/* it hangs from the case at the top of the page, and stays there when the page moves */
+/* it hangs from the header at the top of the page, and stays there when the page moves */
 .bulbs {
   position: absolute;
-  inset: calc(var(--case) + var(--lip)) 0 auto;
+  inset: var(--case) 0 auto;
   z-index: 13;
   display: flex;
   justify-content: center;

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { Img } from '@/lib/content-types';
 import { heroFrames, type HeroPanel, type Shape } from '@/lib/hero-frames';
 import { ratioOf } from '@/lib/photo-rows';
@@ -8,7 +8,6 @@ import { IconPause, IconPlay } from '@/components/icons';
 import { glideToSection } from './glide';
 import { SiteImage } from './SiteImage';
 import { Orbit } from './retro/Marks';
-import { hop } from './tube/signal';
 
 interface Slide {
   img: Img;
@@ -70,16 +69,12 @@ export function Hero({
   // Only the first slide loads with the page; each next one loads while the current one shows.
   const [mounted, setMounted] = useState(1);
   const [playing, setPlaying] = useState(false);
-  const turned = useRef(false);
   const many = total > 1;
 
   const mountNext = (n: number) => setMounted((m) => Math.max(m, Math.min(total, n + 2)));
 
   useEffect(() => {
     if (i > 0) mountNext(i);
-    // the first photo is the one the page opens with
-    if (i > 0 || turned.current) hop();
-    turned.current ||= i > 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [i]);
 

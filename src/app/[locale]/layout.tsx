@@ -7,7 +7,7 @@ import { siteDisplay, siteText } from '@/app/fonts';
 import { TopBar } from '@/components/site/TopBar';
 import { Rail } from '@/components/site/Rail';
 import { JsFlag } from '@/components/site/JsFlag';
-import { Screen } from '@/components/site/retro/Screen';
+import { Static } from '@/components/site/retro/Static';
 import { Christmas } from '@/components/site/Christmas';
 import { getContent } from '@/lib/content';
 import { currentGallery } from '@/lib/session';
@@ -52,7 +52,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
       <body>
         <JsFlag locale={locale} />
         <NextIntlClientProvider>
-          <Screen />
+          <Static />
           <TopBar />
           <Rail prices={!content.servicesOff?.prices} gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, glyph: icon && iconGlyph(icon) } : null} />
           {!content.xmasOff && <Christmas />}
