@@ -117,7 +117,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const run = (fn: () => Promise<{ ok: boolean; error?: string } & Record<string, unknown>>, done: string | ((r: Record<string, unknown>) => string)) =>
     start(async () => {
       setError('');
-      const r = await fn();
+      const r = await fn().catch(() => ({ ok: false, error: 'It could not be saved. Reload the page and try again.' }));
       if (!r.ok) return setError(r.error ?? 'Something went wrong.');
       setAsk(null);
       setNewCode('');

@@ -169,7 +169,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
       emailLang,
       clientEmail: email,
       ...look,
-    });
+    }).catch(() => ({ ok: false as const, error: 'No answer came back. Look in Albums whether it was created; if not, reload this page and try again.' }));
     if (!r.ok) {
       setPublishing(null);
       setError(r.error);
