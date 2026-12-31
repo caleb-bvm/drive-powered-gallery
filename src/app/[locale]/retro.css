@@ -430,7 +430,7 @@ a:hover > .pill.sm,
 /* ---- the home page turns on ----
    0 to 0.35 s: black. To 0.75 s: a line of light runs across the middle.
    To 1.65 s: two black halves part from the line while the picture stretches
-   out of it and cools from white to its own colours. */
+   out of it and cools from white to its own colours. Only as a visit starts. */
 .crt {
   position: fixed;
   inset: 0;
@@ -438,6 +438,9 @@ a:hover > .pill.sm,
   overflow: hidden;
   pointer-events: none;
   animation: crt-off 0s 1.75s forwards;
+}
+html:not(.power-on) .crt.home {
+  display: none;
 }
 .crt i {
   position: absolute;
@@ -465,7 +468,7 @@ a:hover > .pill.sm,
   box-shadow: 0 0 12px 2px #fff, 0 0 46px 8px #ffffff99;
   animation: crt-line 0.5s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both, crt-fade 0.35s linear 0.9s forwards;
 }
-.crt ~ .hero {
+.power-on .crt ~ .hero {
   /* the squeezed picture must not be taken for a jump in the page, which would scroll it */
   overflow-anchor: none;
   transform-origin: 50% 50svh;

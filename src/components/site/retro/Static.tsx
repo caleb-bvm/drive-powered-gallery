@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { calm } from '../motion';
+import { POWER_ON } from './PowerOn';
 
 /*
  * Each page is a channel: static comes in when a link is pressed, covers the wait
@@ -22,7 +23,11 @@ let left = -Infinity;
 let arrived = -Infinity;
 let wake = () => {};
 
+/** The home page turns on only as the visit starts: the first change of page ends that, even halfway. */
+const started = () => document.documentElement.classList.remove(POWER_ON);
+
 function leave() {
+  started();
   const now = performance.now();
   if (arrived >= left || now - left > LOST) left = now;
   wake();
@@ -159,7 +164,10 @@ export function Static() {
   useEffect(() => {
     // a page drawn again by a change of language arrives too
     if (first.current && arrived >= left) first.current = false;
-    else arrive();
+    else {
+      if (!first.current) started();
+      arrive();
+    }
     first.current = false;
   }, [pathname]);
 
