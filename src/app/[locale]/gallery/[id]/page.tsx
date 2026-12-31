@@ -87,7 +87,7 @@ export default async function GalleryPage({ params }: { params: Promise<{ locale
       {/* the colours of this gallery, for as long as its page is open */}
       {theme && <style>{theme}</style>}
       <GalleryView data={data} />
-      <SiteFooter />
+      <SiteFooter plain />
     </div>
   );
 }

@@ -5,10 +5,11 @@ import { getContent } from '@/lib/content';
 import { pick } from '@/lib/content-types';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconInstagram, IconKey, IconMail, IconWhatsApp } from '@/components/icons';
+import { Forest } from './retro/Christmas';
 import { Horizon } from './retro/Marks';
 
 /** The close of every public page: the invitation, every way to answer it, then the rest of the site. */
-export async function SiteFooter() {
+export async function SiteFooter({ plain }: { /** never dressed for Christmas: the galleries of clients */ plain?: boolean }) {
   const locale = await getLocale();
   const [c, t, th, tn, ts] = await Promise.all([
     getContent(),
@@ -28,6 +29,7 @@ export async function SiteFooter() {
   return (
     <footer className="sfoot gut" id="contact">
       <Horizon />
+      {!plain && !c.xmasOff && <Forest />}
       <div className="fmain">
         <div className="fask">
           <h2>{pick(c.contact.heading, locale)}</h2>

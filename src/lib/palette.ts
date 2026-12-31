@@ -51,6 +51,7 @@ export const PRESETS: NamedPalette[] = [
   p('emerald', 'Emerald and gold', '#0b2a22', '#f4f2e7', '#1d7355', '#dfba66'),
   p('ocean', 'Ocean and coral', '#0a2e36', '#f1f7f5', '#0d757d', '#f7a28e'),
   p('gold', 'Black and gold', '#100e0a', '#f6f1e5', '#8d671c', '#e6c36f'),
+  p('christmas', 'Christmas', '#0c2a1f', '#f7f3ea', '#b3241c', '#e9cf8f'),
 ];
 
 /* ---- reading a colour --------------------------------------------------- */

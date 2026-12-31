@@ -47,7 +47,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         }))}
       />
 
-      <Ticker items={[...offered, t('street'), t('landscapes')]} />
+      <Ticker items={[...offered, t('street'), t('landscapes')]} snow={!c.xmasOff} />
 
       <section className="sec gut" id="series">
         <div className="sechead">

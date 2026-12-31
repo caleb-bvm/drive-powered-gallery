@@ -87,9 +87,11 @@ function HeaderCard({ id, name, hint, on, sample, look, onPick }: { id: HeaderId
 }
 
 const quiet = (h: (typeof HEADERS)[number]) => 'quiet' in h;
+const xmas = (h: (typeof HEADERS)[number]) => 'xmas' in h;
 const KINDS = [
   { name: 'Clean strokes', say: 'Flat colours and fine lines, as on the site.', all: HEADERS.filter(quiet) },
-  { name: 'Light and metal', say: 'Fuller, with glow, depth and texture.', all: HEADERS.filter((h) => !quiet(h)) },
+  { name: 'Christmas', say: 'Clean strokes too, for December. Red and green, or any colours.', all: HEADERS.filter(xmas) },
+  { name: 'Light and metal', say: 'Fuller, with glow, depth and texture.', all: HEADERS.filter((h) => !quiet(h) && !xmas(h)) },
 ];
 
 function HeaderPicker({ value, onChange, name, palette }: { value: HeaderId; onChange: (h: HeaderId) => void; name: string; palette: Palette }) {

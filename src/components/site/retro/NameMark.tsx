@@ -139,7 +139,7 @@ const draw: Record<Exclude<HeaderId, 'none' | 'orbit' | keyof typeof LIKE>, () =
   confetti: () => BITS.map((b, i) => <i key={i} className={`k${b.kind}`} style={at({ '--x': `${b.x}%`, '--y': `${b.y}%`, '--turn': `${b.turn}deg`, '--at': `${b.wait}s` })} />),
 };
 
-/** The quiet scenes have no drawing of their own here: the one that looks most like each. */
+/** The quiet and the Christmas scenes have no drawing of their own here: the one that looks most like each. */
 const LIKE = {
   orbits: 'orbit',
   starburst: 'rays',
@@ -153,6 +153,13 @@ const LIKE = {
   flutter: 'butterflies',
   links: 'rings',
   daisies: 'laurel',
+  snowfall: 'starlight',
+  lights: 'starlight',
+  xmastree: 'heart',
+  ornaments: 'starlight',
+  pinegarland: 'laurel',
+  northstar: 'starlight',
+  pines: 'signature',
 } as const satisfies Partial<Record<HeaderId, HeaderId>>;
 
 export function NameMark({ kind: asked }: { kind: HeaderId }) {

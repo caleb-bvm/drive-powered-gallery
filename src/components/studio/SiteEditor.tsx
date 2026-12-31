@@ -8,7 +8,7 @@ import type { CoverageId } from '@/lib/coverage';
 import { ratioOf } from '@/lib/photo-rows';
 import { replaceOnWall } from '@/lib/portfolio';
 import { IconExpand, IconLeft, IconRight } from '@/components/icons';
-import { Both, Card, Dialog, Fields, Text, Year } from './form';
+import { Both, Card, Dialog, Fields, Switch, Text, Year } from './form';
 import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, PhotoDialog, ShotGrid, small, type CropFrame } from './photos';
 import { CategoryPicker } from './CategoryPicker';
 import { DrivePicker } from './DrivePicker';
@@ -204,6 +204,18 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   add={<AddFromDrive busy={busy('hero')} onClick={() => fromDrive('hero', true, slideImgs, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
                 />
                 <p className="small">Photos fill the screen. Upright ones share it on a computer. On a phone they pass one at a time.</p>
+              </Card>
+              <Card title="Christmas">
+                <Fields>
+                  <Switch
+                    label="Christmas effects on the public site"
+                    hint={c.xmasOff ? 'Off. The site looks as it does the rest of the year.' : 'Snow, a string of bulbs and a small forest at the foot, on every public page. Turn it off when the season ends.'}
+                    on={!c.xmasOff}
+                    // as it was published, so that turning it back leaves nothing to publish
+                    set={(v) => set((d) => { if (v && saved.xmasOff === undefined) delete d.xmasOff; else d.xmasOff = !v; })}
+                  />
+                </Fields>
+                <p className="small">Client galleries have their own: choose a Christmas animation in each album.</p>
               </Card>
             </>
           )}

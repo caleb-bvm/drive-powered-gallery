@@ -10,6 +10,7 @@
  */
 import type { HeaderId } from '@/lib/gallery-look';
 import { FLAT, LINES } from './lines';
+import { FROST, XMAS } from './xmas';
 
 /** Points a line can have (curves.ts). */
 export const MAX_POINTS = 120;
@@ -786,8 +787,11 @@ export type SceneId = Exclude<HeaderId, 'none'>;
 export const VERT = GROUND_VERT;
 const quiet = Object.fromEntries(Object.entries(LINES).map(([id, [scene, settled]]) => [id, { ground: ground(FLAT + scene, 1, 0), settled, flat: true, ...(id === 'flutter' ? { pieces: outlined } : {}) }])) as Record<keyof typeof LINES, Scene>;
 
+const xmas = Object.fromEntries(Object.entries(XMAS).map(([id, [scene, settled]]) => [id, { ground: ground(FLAT + FROST + scene, 1, 0), settled, flat: true }])) as Record<keyof typeof XMAS, Scene>;
+
 export const SCENES: Record<SceneId, Scene> = {
   ...quiet,
+  ...xmas,
   orbit: { ground: ground(orbit), settled: 3.4 },
   crown: { ground: ground(crown), settled: 3.6 },
   butterflies: { ground: ground(butterflies, 0.6), pieces: flock, settled: 4.4 },

@@ -59,3 +59,8 @@ test('what is turned off on the services is told, and its photos are kept', () =
   assert.deepEqual(doorPhotos(d, ['bodas', 'xv', 'eventos']), { xv: img('c'), eventos: img('e') });
   assert.deepEqual(doorPhotos(d, ['bodas', 'xv', 'retratos']), {});
 });
+
+test('Christmas is on until it is turned off, and the change is told', () => {
+  assert.deepEqual(edit((d) => (d.xmasOff = false)), []);
+  assert.deepEqual(edit((d) => (d.xmasOff = true)), ['hero: Christmas effects off']);
+});

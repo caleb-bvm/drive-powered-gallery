@@ -100,6 +100,37 @@ function heart({ w, em, name }: Place, count = POINTS): number[] {
   );
 }
 
+/** One line that comes under the name, climbs from side to side as a tree, and ends at its top. */
+function xmastree({ w, h, em, name }: Place): number[] {
+  const foot = name.y + name.h + em * 0.08;
+  const tall = Math.min(em * 1.5, foot - em * 0.31);
+  const room = w - name.x - name.w;
+  // thinner where the name leaves little room
+  const half = Math.min(tall * 0.36, Math.max(room * 0.44, em * 0.2));
+  // on a phone it stands at the end of the name, whole
+  const cx = Math.min(name.x + name.w + Math.max(half * 1.5, room * 0.3), w - half * 1.12);
+  // the line waves over the whole way, however short the name is
+  const run = cx - half * 0.7;
+  const rows = 6;
+  const zig = Array.from({ length: rows }, (_, i): P[] => {
+    const up = i / rows;
+    const reach = half * (1 - up) ** 0.9;
+    const y = foot - tall * (0.13 + 0.82 * up);
+    const s = i % 2 ? 1 : -1;
+    // it turns round at each end instead of making a corner
+    return [
+      [cx, y + tall * 0.045],
+      [cx + s * reach * 0.86, y + tall * 0.022],
+      [cx + s * reach, y - tall * 0.012],
+      [cx + s * reach * 0.84, y - tall * 0.04],
+    ];
+  }).flat();
+  return pack(
+    through([[-em * 0.3, foot - em * 0.02], [run * 0.33, foot + em * 0.06], [run * 0.68, foot + em * 0.01], [run, foot + em * 0.05], [cx + half * 0.6, foot + em * 0.03], [cx + half * 0.95, foot - tall * 0.05], ...zig, [cx, foot - tall]], MAX_POINTS),
+    (_, dx, dy) => 0.009 + 0.008 * Math.abs(dx * 0.5 + dy * 0.86),
+  );
+}
+
 /** A flourish of a broad pen: under the name and back, a loop after it, and out. */
 function signature({ w, em, name }: Place): number[] {
   const foot = name.y + name.h + em * 0.04;
@@ -164,4 +195,4 @@ function laurel({ w, h, em, name }: Place): number[] {
   return [...pack(through(one, 18), thin), ...pack(through(two, 18), thin)];
 }
 
-export const curveFor = (kind: string, at: Place): number[] => (kind === 'heart' ? heart(at) : kind === 'lineheart' ? heart(at, MAX_POINTS) : kind === 'signature' ? signature(at) : kind === 'laurel' ? laurel(at) : []);
+export const curveFor = (kind: string, at: Place): number[] => (kind === 'heart' ? heart(at) : kind === 'lineheart' ? heart(at, MAX_POINTS) : kind === 'xmastree' ? xmastree(at) : kind === 'signature' ? signature(at) : kind === 'laurel' ? laurel(at) : []);

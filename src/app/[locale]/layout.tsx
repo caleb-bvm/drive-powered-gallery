@@ -8,6 +8,7 @@ import { TopBar } from '@/components/site/TopBar';
 import { Rail } from '@/components/site/Rail';
 import { JsFlag } from '@/components/site/JsFlag';
 import { Screen } from '@/components/site/retro/Screen';
+import { Christmas } from '@/components/site/Christmas';
 import { getContent } from '@/lib/content';
 import { currentGallery } from '@/lib/session';
 import { cleanIcon, iconGlyph } from '@/lib/gallery-look';
@@ -54,6 +55,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
           <Screen />
           <TopBar />
           <Rail prices={!content.servicesOff?.prices} gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, glyph: icon && iconGlyph(icon) } : null} />
+          {!content.xmasOff && <Christmas />}
           {children}
         </NextIntlClientProvider>
       </body>

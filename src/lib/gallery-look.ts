@@ -33,6 +33,14 @@ export const HEADERS = [
   { id: 'flutter', name: 'Line butterflies', hint: 'A few, that come and go', quiet: true },
   { id: 'links', name: 'Linked circles', hint: 'Two that meet, like rings', quiet: true },
   { id: 'daisies', name: 'Daisies', hint: 'Open flowers that turn', quiet: true },
+  // the same strokes, for December (components/site/stage/xmas.ts)
+  { id: 'snowfall', name: 'Snowfall', hint: 'Snowflakes that turn as they fall', xmas: true },
+  { id: 'lights', name: 'String lights', hint: 'Bulbs that light in turns', xmas: true },
+  { id: 'xmastree', name: 'One-line tree', hint: 'A stroke that climbs to its star', xmas: true },
+  { id: 'ornaments', name: 'Ornaments', hint: 'They drop in and swing', xmas: true },
+  { id: 'pinegarland', name: 'Pine garland', hint: 'Branches with berries in threes', xmas: true },
+  { id: 'northstar', name: 'Star of Bethlehem', hint: 'The sky turns around it', xmas: true },
+  { id: 'pines', name: 'Snowy pines', hint: 'A small forest under the moon', xmas: true },
   { id: 'none', name: 'Only the name', hint: 'Nothing moves' },
 ] as const;
 

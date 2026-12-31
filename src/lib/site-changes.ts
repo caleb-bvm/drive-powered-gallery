@@ -62,6 +62,7 @@ export function siteChanges(was: SiteContent, now: SiteContent): Change[] {
     ...words({ ...was.hero }, { ...now.hero }, { title: 'title', line: 'subtitle' }),
     ...photos(was.hero.slides.map((s) => ({ img: s.img, words: s.caption })), now.hero.slides.map((s) => ({ img: s.img, words: s.caption })), 'slide', 'slides'),
   ]);
+  if (!was.xmasOff !== !now.xmasOff) add('hero', [now.xmasOff ? 'Christmas effects off' : 'Christmas effects on']);
   // a piece with another cover is still the same piece
   const covers = new Set(was.work.pieces.map((p) => p.img.src));
   const nowCovers = new Set(now.work.pieces.map((p) => p.img.src));
