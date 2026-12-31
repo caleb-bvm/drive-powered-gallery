@@ -24,6 +24,7 @@ import {
   setPhotoOrder,
   switchLink,
   syncAlbum,
+  takeOut,
   updateAlbumDetails,
   CodeError,
 } from '@/lib/albums';
@@ -276,6 +277,19 @@ export async function sync(id: string): Promise<Result<{ added: number; removed:
     after(() => processAlbum(id));
     revalidatePath(`/studio/albums/${id}`);
     return { ok: true, ...r };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
+/** Photos of a published album that the client stops seeing. */
+export async function takeOutPhotos(id: string, ids: string[]): Promise<Result<{ removed: number }>> {
+  try {
+    await requireAdmin();
+    if (!isIds(ids)) return { ok: false, error: 'The choice of photos could not be read.' };
+    const removed = await takeOut(id, ids);
+    revalidatePath(`/studio/albums/${id}`);
+    return { ok: true, removed };
   } catch (e) {
     return fail(e);
   }

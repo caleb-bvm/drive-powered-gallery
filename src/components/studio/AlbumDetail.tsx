@@ -66,6 +66,7 @@ const EVENT_NAMES: Record<string, string> = {
   reminded: 'Reminder sent',
   reminder_failed: 'Reminder not sent',
   synced: 'Synced from Drive',
+  taken_out: 'Taken out',
   extended: 'Extended',
   reopened: 'Reopened',
   reordered: 'Reordered',
@@ -110,12 +111,13 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const url = accessUrl(siteUrl, message.lang, link);
   const away = isLocalUrl(siteUrl);
 
-  // While previews are being made, refresh every few seconds
+  // While previews are being made, also of photos added to a live album, refresh every few seconds
+  const making = a.status === 'processing' || (a.status === 'live' && a.processed < a.photoCount);
   useEffect(() => {
-    if (a.status !== 'processing') return;
+    if (!making) return;
     const t = setInterval(() => router.refresh(), 2500);
     return () => clearInterval(t);
-  }, [a.status, router]);
+  }, [making, router]);
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string } & Record<string, unknown>>, done: string | ((r: Record<string, unknown>) => string)) =>
     start(async () => {
@@ -204,7 +206,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
             ))}
           </div>
           <AlbumDetails album={a} photos={photos} chapters={chapters} categories={categories} used={used} palettes={palettes} toast={toast} />
-          <PhotoOrder albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} toast={toast} />
+          <PhotoOrder albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} favourites={favourites} toast={toast} />
           <LeftOutCard photos={a.leftOut} pending={pending} onAdd={(ids) => run(() => addLeftOut(a.id, ids), (r) => `${r.added} added to the album`)} />
           <Card
             title="Client favourites"

@@ -426,7 +426,49 @@ export async function syncAlbum(albumId: string): Promise<{ added: number; remov
   return { added: added.length, removed: removed.length, changed };
 }
 
-/** Photos that were left out when the album was made go in after all. */
+/**
+ * Photos leave a published album, with their previews and hearts. Their files
+ * in Drive are not touched, and syncs don't bring them back (`bringBack` does).
+ */
+export async function takeOut(albumId: string, ids: string[]): Promise<number> {
+  const db = await getDb();
+  const gone = await db.transaction(async (tx) => {
+    const [album] = await tx.select().from(schema.albums).where(eq(schema.albums.id, albumId)).for('update');
+    if (!album) throw new Error('Album not found');
+    const photos = await tx.select().from(schema.photos).where(eq(schema.photos.albumId, albumId)).orderBy(asc(schema.photos.sort));
+    const no = new Set(ids);
+    const gone = photos.filter((p) => no.has(p.id));
+    const stay = photos.filter((p) => !no.has(p.id));
+    if (!gone.length) return gone;
+    if (!stay.length) throw new Error('Leave at least one photo in the album.');
+    await tx.delete(schema.photos).where(and(eq(schema.photos.albumId, albumId), inArray(schema.photos.id, gone.map((p) => p.id))));
+    const [{ left }] = await tx.select({ left: sql<number>`count(*)::int` }).from(schema.photos).where(and(eq(schema.photos.albumId, albumId), pending));
+    const keepsCover = stay.some((p) => p.id === album.coverPhotoId);
+    const files = new Set(gone.map((p) => p.driveFileId));
+    await tx
+      .update(schema.albums)
+      .set({
+        photoCount: stay.length,
+        processedCount: stay.length - left,
+        leftOut: [...album.leftOut.filter((p) => !files.has(p.id)), ...gone.map((p) => ({ id: p.driveFileId, name: p.name }))],
+        coverPhotoId: keepsCover ? album.coverPhotoId : (stay.find((p) => p.previewVersion > 0) ?? stay[0]).id,
+        coverFocus: keepsCover ? album.coverFocus : null,
+        updatedAt: new Date(),
+      })
+      .where(eq(schema.albums.id, albumId));
+    return gone;
+  });
+  if (!gone.length) return 0;
+  for (const p of gone)
+    for (const size of ['sm', 'lg'] as const)
+      await getStore()
+        .removePrefix(previewKey(albumId, p.id, size, p.previewVersion))
+        .catch((e) => console.error('[take out]', e));
+  await logEvent(albumId, 'taken_out', `${gone.length} photo${gone.length === 1 ? '' : 's'}: ${gone.map((p) => p.name).join(', ')}`);
+  return gone.length;
+}
+
+/** Photos that were left out of the album, when it was made or later, go in after all. */
 export async function bringBack(albumId: string, ids: string[]) {
   const db = await getDb();
   const album = await getAlbum(albumId);

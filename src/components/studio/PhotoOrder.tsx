@@ -6,6 +6,7 @@ import { resetOrder, saveOrder } from '@/app/studio/actions';
 import { ratioOf } from '@/lib/photo-rows';
 import { Card, Confirm, Seg } from './form';
 import { ShotGrid } from './photos';
+import { TakeOut } from './TakeOut';
 import { SaveBar } from './SaveBar';
 import { moved } from './useSortable';
 
@@ -23,6 +24,7 @@ interface Props {
   photos: OrderItem[];
   chapters: { id: string; name: string }[];
   custom: boolean;
+  favourites: string[];
   toast: (s: string) => void;
 }
 
@@ -36,7 +38,7 @@ function grouped(photos: OrderItem[]): Groups {
 }
 
 /** The order clients see by default. It changes only inside a chapter. */
-export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) {
+export function PhotoOrder({ albumId, photos, chapters, custom, favourites, toast }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const byId = useMemo(() => new Map(photos.map((p) => [p.id, p])), [photos]);
@@ -55,6 +57,7 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
   );
   const [tab, setTab] = useState(tabs[0]?.id ?? LOOSE);
   const [askReset, setAskReset] = useState(false);
+  const [taking, setTaking] = useState(false);
 
   // New photos from the server (after saving or a sync): an unsaved order keeps
   // its photos where they are, drops removed ones and adds new ones at the end.
@@ -103,15 +106,21 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
 
   return (
     <Card
-      title="Photo order"
+      title="Photos and their order"
       hint={`${custom ? 'Your own order' : 'The order of Drive, by file name'}. Drag a photo to its place; on a phone, press and hold it first.`}
       aside={
-        custom &&
         !dirty &&
         !askReset && (
-          <button type="button" className="pill quiet" onClick={() => setAskReset(true)}>
-            Back to Drive order
-          </button>
+          <>
+            {custom && (
+              <button type="button" className="pill quiet" onClick={() => setAskReset(true)}>
+                Back to Drive order
+              </button>
+            )}
+            <button type="button" className="pill" onClick={() => setTaking(true)}>
+              Take photos out
+            </button>
+          </>
         )
       }
     >
@@ -132,6 +141,7 @@ export function PhotoOrder({ albumId, photos, chapters, custom, toast }: Props) 
         onMove={(from, to) => setGroups((g) => ({ ...g, [tab]: moved(g[tab] ?? [], from, to) }))}
       />
       <SaveBar dirty={dirty} pending={pending} onSave={save} onDiscard={() => setGroups(initial)} label="Save order" note="Photo order changed" />
+      {taking && <TakeOut albumId={albumId} photos={photos} tabs={tabs} favourites={favourites} toast={toast} onClose={() => setTaking(false)} />}
     </Card>
   );
 }
