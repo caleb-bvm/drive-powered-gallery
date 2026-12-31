@@ -5,9 +5,8 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { glideToSection } from './glide';
 import { Flash } from './retro/Marks';
-import { Tuner } from './Tuner';
 
-/** The top of the television's case: the name on its plate, and the language, a lamp lit on the one in use. Every section, client access included, is in the floating rail (a dock on phones). */
+/** The header, a black bar: the name, and the language, a lamp lit on the one in use. Every section, client access included, is in the floating rail (a dock on phones). */
 export function TopBar() {
   const t = useTranslations('nav');
   const locale = useLocale();
@@ -44,7 +43,6 @@ export function TopBar() {
         <Flash />
         Caleb&apos;s Gallery
       </Link>
-      <Tuner />
       <div className="lang" role="group" aria-label={t('language')}>
         {/* pathname is the internal route; next-intl adds /en in English */}
         <Link href={here} locale="es" aria-current={locale === 'es'} lang="es" scroll={false}>

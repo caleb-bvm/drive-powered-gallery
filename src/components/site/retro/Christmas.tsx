@@ -1,6 +1,6 @@
 /*
- * What the public site wears in December: a string of bulbs under the case of
- * the television, a small forest on the horizon of the footer and snowflakes in
+ * What the public site wears in December: a string of bulbs under the
+ * header, a small forest on the horizon of the footer and snowflakes in
  * the ticker. Snow.tsx makes it snow. It all goes with one switch (Studio >
  * Site > Home), and none of it is on quotes or on the galleries of clients,
  * which have Christmas scenes of their own to choose from.
