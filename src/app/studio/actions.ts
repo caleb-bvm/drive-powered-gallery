@@ -7,6 +7,7 @@ import { revalidatePath } from 'next/cache';
 import { requireAdmin, authMethods, passwordMatches, setAdmin, clearAdmin } from '@/lib/admin';
 import { getDrive, type FolderHit, type FolderListing } from '@/lib/drive';
 import {
+  bringBack,
   closeAlbum,
   codeOwner,
   createAlbum,
@@ -114,14 +115,14 @@ export async function searchFolders(text: string): Promise<Result<{ hits: Folder
 }
 
 export async function scanFolder(id: string): Promise<
-  Result<{ name: string; photoCount: number; totalBytes: number; chapters: { name: string; count: number }[]; candidates: { id: string; name: string; chapter: string; ratio?: number }[] }>
+  Result<{ name: string; photoCount: number; totalBytes: number; chapters: { name: string; count: number }[]; candidates: { id: string; name: string; chapter: string; size: number; ratio?: number }[] }>
 > {
   try {
     await requireAdmin();
     const s = await getDrive().scanFolder(id);
     const all = [
-      ...s.looseImages.map((i) => ({ id: i.id, name: i.name, chapter: '', ratio: i.ratio })),
-      ...s.chapters.flatMap((c) => c.images.map((i) => ({ id: i.id, name: i.name, chapter: c.name, ratio: i.ratio }))),
+      ...s.looseImages.map((i) => ({ id: i.id, name: i.name, chapter: '', size: i.size, ratio: i.ratio })),
+      ...s.chapters.flatMap((c) => c.images.map((i) => ({ id: i.id, name: i.name, chapter: c.name, size: i.size, ratio: i.ratio }))),
     ];
     return {
       ok: true,
@@ -129,7 +130,7 @@ export async function scanFolder(id: string): Promise<
       photoCount: s.photoCount,
       totalBytes: s.totalBytes,
       chapters: s.chapters.map((c) => ({ name: c.name, count: c.images.length })),
-      // Every photo can be the cover; the picker pages through them
+      // Every photo, to choose which ones go in and which one is the cover
       candidates: all,
     };
   } catch (e) {
@@ -152,6 +153,7 @@ export async function lookAtCover(id: string): Promise<Result<{ ratio: number; f
 
 /* ---- albums ------------------------------------------------------------ */
 
+const isIds = (ids: unknown): ids is string[] => Array.isArray(ids) && ids.length <= 20000 && ids.every((x) => typeof x === 'string');
 const BAD_COLOURS = 'One of the colours is not complete. Write it as # and six letters or numbers.';
 
 export interface PublishInput {
@@ -160,6 +162,8 @@ export interface PublishInput {
   eventDate: string;
   place: string;
   driveFolderId: string;
+  /** Photos of the folder that don't go in the album. */
+  leftOut: string[];
   coverDriveFileId: string | null;
   coverFocus: Focus | null;
   code: string;
@@ -180,6 +184,7 @@ export async function publishAlbum(input: PublishInput): Promise<Result<{ id: st
     if (!input.name.trim()) return { ok: false, error: 'Write the names for the reveal.' };
     const palette = cleanPalette(input.palette);
     if (!palette) return { ok: false, error: BAD_COLOURS };
+    if (!isIds(input.leftOut)) return { ok: false, error: 'The choice of photos could not be read.' };
     const days = [30, 60, 90, 180].includes(input.days) ? input.days : 90;
     const id = await createAlbum({
       name: input.name,
@@ -187,6 +192,7 @@ export async function publishAlbum(input: PublishInput): Promise<Result<{ id: st
       eventDate: /^\d{4}-\d{2}-\d{2}$/.test(input.eventDate) ? input.eventDate : null,
       place: input.place,
       driveFolderId: input.driveFolderId,
+      leftOut: input.leftOut,
       coverDriveFileId: input.coverDriveFileId,
       coverFocus: cleanFocus(input.coverFocus),
       code: input.code,
@@ -275,10 +281,24 @@ export async function sync(id: string): Promise<Result<{ added: number; removed:
   }
 }
 
+/** Photos that were left out of the album go in. */
+export async function addLeftOut(id: string, ids: string[]): Promise<Result<{ added: number }>> {
+  try {
+    await requireAdmin();
+    if (!isIds(ids)) return { ok: false, error: 'The choice of photos could not be read.' };
+    const { added } = await bringBack(id, ids);
+    after(() => processAlbum(id));
+    revalidatePath(`/studio/albums/${id}`);
+    return { ok: true, added };
+  } catch (e) {
+    return fail(e);
+  }
+}
+
 export async function saveOrder(id: string, ids: string[]): Promise<Result> {
   try {
     await requireAdmin();
-    if (!Array.isArray(ids) || ids.length > 20000 || ids.some((x) => typeof x !== 'string')) return { ok: false, error: 'That order could not be read.' };
+    if (!isIds(ids)) return { ok: false, error: 'That order could not be read.' };
     await setPhotoOrder(id, ids);
     revalidatePath(`/studio/albums/${id}`);
     return { ok: true };

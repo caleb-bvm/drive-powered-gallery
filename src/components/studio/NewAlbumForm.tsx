@@ -18,8 +18,8 @@ import { CodeField, type CodeStatus } from './CodeField';
 import { FolderBrowser } from './FolderBrowser';
 import { PalettePreview } from './PalettePicker';
 import { MailComposer } from './MailComposer';
-import { Card, Choice, Fields, LANGS, Switch, Text, Wrong } from './form';
-import { PhotoChooser, Sheet } from './photos';
+import { Card, Choice, Fields, LANGS, Seg, Switch, Text, Wrong } from './form';
+import { PhotoChooser, Sheet, useBig } from './photos';
 import { useToast } from './Toast';
 import { useUnsavedGuard } from './SaveBar';
 
@@ -54,7 +54,17 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
   const [folderPath, setFolderPath] = useState<string[]>([]);
   const [scan, setScan] = useState<Scan | null>(null);
   const [scanning, setScanning] = useState(false);
-  const [cover, setCover] = useState<string | null>(null);
+  /** Photos of the folder taken out of the album. */
+  const [out, setOut] = useState<ReadonlySet<string>>(new Set());
+  /** Looking for another folder while one is in use. */
+  const [browsing, setBrowsing] = useState(false);
+  const [chapter, setChapter] = useState('*');
+  const [big, sizeButton] = useBig();
+  const all = scan?.candidates ?? [];
+  const candidates = all.filter((c) => !out.has(c.id));
+  const [coverPick, setCover] = useState<string | null>(null);
+  // a cover that is taken out leaves its place to the first photo, and has it again if it comes back
+  const cover = candidates.some((c) => c.id === coverPick) ? coverPick : (candidates[0]?.id ?? null);
   /** What the server saw in the chosen cover: its shape and its subject. */
   const [seen, setSeen] = useState<{ id: string; ratio: number; focus: Focus } | null>(null);
   /** The part of the cover chosen by hand. */
@@ -97,6 +107,11 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
   const coverRatio = saw?.ratio ?? scan?.candidates.find((c) => c.id === cover)?.ratio;
   const coverImg = cover && coverRatio ? { src: `${thumb(cover)}&large`, w: Math.round(coverRatio * 1000), h: 1000, focus: framed ?? saw?.focus } : null;
 
+  // what comes next starts at its top, never halfway down
+  const toTop = () => {
+    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' });
+  };
+
   const lastPick = useRef(0);
   const pickFolder = async (id: string, path: string[]) => {
     const pick = ++lastPick.current;
@@ -105,6 +120,8 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
     setFolderErr('');
     setScan(null);
     setCover(null);
+    setOut(new Set());
+    setChapter('*');
     setScanning(true);
     const r = await scanFolder(id).catch(() => ({ ok: false as const, error: 'Drive didn’t answer. Try again.' }));
     // another folder was chosen while this one was being counted
@@ -125,13 +142,16 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
       for (const k of Object.keys(fill) as Guess[]) if (!touched.current.has(k)) fill[k](values[k] || blank[k]);
       setGuessed(did);
     }
-    setCover(r.candidates[0]?.id ?? null);
+    if (r.photoCount) {
+      setBrowsing(false);
+      toTop();
+    }
   };
 
   const guestReady = !guestOn || (guestOk && guest !== code);
-  const done: Record<Step, boolean> = { folder: !!scan?.photoCount, client: !!name.trim(), cover: !!cover, look: true, access: codeOk && guestReady };
+  const done: Record<Step, boolean> = { folder: !!candidates.length, client: !!name.trim(), cover: !!cover, look: true, access: codeOk && guestReady };
   const missing = [
-    !done.folder && { at: 'folder' as Step, name: 'the folder' },
+    !done.folder && { at: 'folder' as Step, name: all.length ? 'at least one photo' : 'the folder' },
     !done.client && { at: 'client' as Step, name: 'the names' },
     done.folder && !done.cover && { at: 'cover' as Step, name: 'the cover' },
     !codeOk && { at: 'access' as Step, name: 'the access code' },
@@ -141,8 +161,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
   const at = STEPS.findIndex((x) => x.id === step);
   const go = (to: Step) => {
     setStep(to);
-    // the next step starts at its top, never halfway down
-    if (top.current && top.current.getBoundingClientRect().top < 0) top.current.scrollIntoView({ block: 'start' });
+    toTop();
   };
   const by = (k: Guess) => {
     touched.current.add(k);
@@ -152,13 +171,14 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
   const publish = async () => {
     if (!ready || !folder) return;
     setError('');
-    setPublishing({ processed: 0, total: scan?.photoCount ?? 0, status: 'processing' });
+    setPublishing({ processed: 0, total: candidates.length, status: 'processing' });
     const r = await publishAlbum({
       name,
       eventType,
       eventDate,
       place,
       driveFolderId: folder,
+      leftOut: [...out],
       coverDriveFileId: cover,
       coverFocus: framed,
       code,
@@ -193,7 +213,28 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
     );
   const pct = publishing ? Math.round((publishing.processed / Math.max(1, publishing.total)) * 100) : 0;
 
-  const candidates = scan?.candidates ?? [];
+  const chapters = [...new Set(all.map((c) => c.chapter))].map((name) => ({ name, n: candidates.filter((c) => c.chapter === name).length }));
+  const inView = chapter === '*' ? all : all.filter((c) => c.chapter === chapter);
+  const anyOut = inView.some((c) => out.has(c.id));
+  const toggle = (id: string) =>
+    setOut((o) => {
+      const next = new Set(o);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
+  /** The ones in view, all in or all out. */
+  const putAll = (into: boolean) =>
+    setOut((o) => {
+      const next = new Set(o);
+      for (const c of inView) into ? next.delete(c.id) : next.add(c.id);
+      return next;
+    });
+  const withPhotos = chapters.filter((c) => c.name && c.n).length;
+  const summary = [
+    out.size ? `${candidates.length} of ${all.length} photos` : `${all.length} photo${all.length === 1 ? '' : 's'}`,
+    `${withPhotos} chapter${withPhotos === 1 ? '' : 's'}`,
+    gb(candidates.reduce((n, c) => n + c.size, 0)),
+  ].join(', ');
   // the first ones, and always the one chosen
   const few = candidates.slice(0, FEW);
   const chosen = candidates.find((c) => c.id === cover);
@@ -211,26 +252,36 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
       </nav>
       <form className="cards" key={step} onSubmit={(e) => e.preventDefault()} autoComplete="off" noValidate>
         {step === 'folder' && (
-          <Card title="Photos" hint="Open the client’s folder and use it. Its subfolders become chapters, in the order of their names.">
+          <Card title="Photos" hint={all.length && !browsing ? 'Every photo goes in the album except the ones you uncheck. Press one to take it out or put it back.' : 'Open the client’s folder and use it. Its subfolders become chapters, in the order of their names.'}>
             {folder && (
               <div className="picked">
                 <b>{folderPath.slice(1).join(' / ')}</b>
-                <small>{scanning ? 'Counting photos…' : scan ? `${scan.photoCount} photos, ${scan.chapters.length} chapter${scan.chapters.length === 1 ? '' : 's'}, ${gb(scan.totalBytes)}` : ''}</small>
-                {scan && !scan.photoCount && <span className="fhint bad">No photos in this folder or its first level of subfolders. Open the folder of the event itself and use that one.</span>}
-                {scan && scan.chapters.length > 0 && (
-                  <div className="chaps">
-                    {scan.chapters.map((c) => (
-                      <span key={c.name}>
-                        {c.name}
-                        <em>{c.count}</em>
-                      </span>
-                    ))}
-                  </div>
+                <small aria-live="polite">{scanning ? 'Counting photos…' : scan ? summary : ''}</small>
+                {all.length > 0 && (
+                  <button type="button" className="pill" onClick={() => setBrowsing(!browsing)}>
+                    {browsing ? 'Keep this folder' : 'Change folder'}
+                  </button>
                 )}
+                {scan && !scan.photoCount && <span className="fhint bad">No photos in this folder or its first level of subfolders. Open the folder of the event itself and use that one.</span>}
               </div>
             )}
             <Wrong>{folderErr}</Wrong>
-            <FolderBrowser selected={scan && !scan.photoCount ? null : folder} onPick={pickFolder} />
+            {all.length > 0 && !browsing ? (
+              <>
+                <div className="ptools">
+                  {chapters.length > 1 && <Seg label="Chapter" value={chapter} onChange={setChapter} options={[{ id: '*', name: 'All', n: candidates.length }, ...chapters.map((c) => ({ id: c.name, name: c.name || 'Loose photos', n: c.n }))]} />}
+                  <div className="acts">
+                    <button type="button" className="copy" onClick={() => putAll(anyOut)}>
+                      {anyOut ? 'Check all' : 'Uncheck all'}
+                    </button>
+                    {sizeButton}
+                  </div>
+                </div>
+                <Sheet key={chapter} keeping big={big} photos={inView.map((c) => ({ ...c, thumb: thumb(c.id) }))} chosen={candidates.map((c) => c.id)} onPick={toggle} />
+              </>
+            ) : (
+              <FolderBrowser selected={scan && !scan.photoCount ? null : folder} onPick={pickFolder} />
+            )}
             {driveMode === 'mock' && <p className="small">Development: reading the sample folders on disk.</p>}
           </Card>
         )}
@@ -283,7 +334,7 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
                 </div>
               </div>
             )}
-            {few.length ? <Sheet photos={few.map((c) => ({ ...c, thumb: thumb(c.id) }))} chosen={cover ? [cover] : []} onPick={setCover} /> : <p className="small">{scanning ? 'Reading the folder…' : 'Choose the folder first, in Photos.'}</p>}
+            {few.length ? <Sheet photos={few.map((c) => ({ ...c, thumb: thumb(c.id) }))} chosen={cover ? [cover] : []} onPick={setCover} /> : <p className="small">{scanning ? 'Reading the folder…' : all.length ? 'Check at least one photo first, in Photos.' : 'Choose the folder first, in Photos.'}</p>}
           </Card>
         )}
 
@@ -354,11 +405,11 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
           photo={cover ? thumb(cover) : undefined}
           photoAt={coverImg ? focusPosition(coverImg) : undefined}
           shots={candidates.slice(0, 3).map((c) => thumb(c.id))}
-          count={scan?.photoCount}
-          chapter={scan?.chapters[0]?.name}
+          count={scan ? candidates.length : undefined}
+          chapter={chapters.find((c) => c.name && c.n)?.name}
           header={look.header}
           icon={<GalleryIcon icon={look.icon} palette={look.palette} flat />}
-          line={[place.trim() || 'Place', scan ? `${scan.photoCount} photographs` : 'its photographs'].join('. ')}
+          line={[place.trim() || 'Place', scan ? `${candidates.length} photographs` : 'its photographs'].join('. ')}
         />
       </aside>
 

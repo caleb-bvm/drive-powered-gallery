@@ -429,6 +429,7 @@ td.t{white-space:nowrap}
 .ptools{display:flex;align-items:center;gap:var(--s2) var(--s4);flex-wrap:wrap}
 .ptools>.crumbs{flex:1 1 12rem}
 .ptools>.ib:last-child{margin-left:auto}
+.ptools>.acts{flex:1 0 auto;flex-wrap:nowrap;justify-content:space-between}
 .dbody>.ptools,.dbody>.browser>.ptools{position:sticky;top:calc(var(--s4)*-1);z-index:3;margin:calc(var(--s4)*-1) calc(var(--s5)*-1) 0;padding:var(--s3) var(--s5);background:var(--bg);border-bottom:1px solid var(--line)}
 /* steps of a new album: the lamps say what is ready */
 .wizard>.wsteps{grid-column:1/-1}
@@ -459,6 +460,9 @@ td.t{white-space:nowrap}
 .here{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);flex-wrap:wrap}
 .loading{color:var(--mute);margin:0;padding:var(--s3) 0}
 .picked{display:grid;gap:var(--s1);padding:var(--s3) var(--s4);border:1.5px solid var(--signal);border-radius:10px;animation:settle .3s var(--out)}
+.picked:has(>.pill){grid-template-columns:minmax(0,1fr) auto;column-gap:var(--s3)}
+.picked>.pill{grid-column:2;grid-row:1/3;align-self:center}
+.picked>.fhint{grid-column:1/-1}
 .picked b{font-weight:600;overflow-wrap:anywhere}
 .picked small{color:var(--mute);font-size:.92rem}
 .covernow{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3) var(--s4)}
@@ -539,6 +543,13 @@ td.t{white-space:nowrap}
 .cell.off .shot img{opacity:.35}
 .pickable .shot i{display:grid;place-items:center;left:auto;right:6px;top:6px;width:30px;height:30px;padding:0;background:var(--signal);font-size:.94rem;animation:pop .22s var(--out)}
 .shot i svg{width:17px;height:17px}
+/* everything goes in unless it is taken out: the ones out are the ones that stand out */
+.keeping .shot[aria-pressed=true]{box-shadow:none}
+.keeping .shot[aria-pressed=true] i{background:var(--coal)}
+.keeping .shot[aria-pressed=false]{background:var(--panel);box-shadow:inset 0 0 0 1.5px var(--edge)}
+.keeping .shot[aria-pressed=false] img{opacity:.28;filter:grayscale(1);animation:none}
+.keeping .shot[aria-pressed=false] i{background:var(--field);box-shadow:inset 0 0 0 2px var(--ink)}
+@media(hover:hover){.keeping .shot[aria-pressed=true]:hover{box-shadow:0 0 0 2px var(--ink)}}
 /* on the photo, whether the portfolio shows it */
 .eye{position:absolute;right:6px;top:6px;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:#0c0b0bb8;color:#fff;transition:background .2s,scale .15s}
 .eye[aria-pressed=false]{background:var(--signal)}

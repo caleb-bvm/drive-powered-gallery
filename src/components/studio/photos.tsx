@@ -431,18 +431,19 @@ export interface Candidate {
 }
 
 /** Photos to choose from, in rows. The mark says it is chosen, with its number when there are several. */
-export function Sheet({ photos, chosen, onPick, onUse, numbered, big }: { photos: Omit<Candidate, 'chapter'>[]; chosen: string[]; onPick: (id: string) => void; /** pressed twice */ onUse?: (id: string) => void; numbered?: boolean; big?: boolean }) {
+export function Sheet({ photos, chosen, onPick, onUse, numbered, big, keeping }: { /** all start chosen: what stands out is the ones taken out */ keeping?: boolean; photos: Omit<Candidate, 'chapter'>[]; chosen: string[]; onPick: (id: string) => void; /** pressed twice */ onUse?: (id: string) => void; numbered?: boolean; big?: boolean }) {
   const [shown, end] = useMore(photos.length);
+  const place = new Map(chosen.map((id, i) => [id, i]));
   return (
     <>
-      <div className={`shots pickable${big ? ' big' : ''}`}>
+      <div className={`shots pickable${big ? ' big' : ''}${keeping ? ' keeping' : ''}`}>
         {photos.slice(0, shown).map((p) => {
-          const n = chosen.indexOf(p.id);
+          const n = place.get(p.id) ?? -1;
           return (
             <Cell key={p.id} ratio={p.ratio}>
               <button type="button" className="shot" aria-pressed={n >= 0} aria-label={p.name} title={p.name} onClick={() => onPick(p.id)} onDoubleClick={onUse && (() => onUse(p.id))}>
                 <img src={p.thumb} alt="" loading="lazy" />
-                {n >= 0 && <i>{numbered ? n + 1 : <Tick />}</i>}
+                {n >= 0 ? <i>{numbered ? n + 1 : <Tick />}</i> : keeping && <i />}
               </button>
             </Cell>
           );

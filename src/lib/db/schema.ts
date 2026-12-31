@@ -1,5 +1,6 @@
 import type { Focus } from '../content-types.ts';
 import type { Palette } from '../palette.ts';
+import type { LeftOut } from '../left-out.ts';
 import {
   pgTable,
   text,
@@ -30,6 +31,8 @@ export const albums = pgTable('albums', {
   coverFocus: jsonb('cover_focus').$type<Focus>(),
   /** Michael set the photo order by hand in the Studio; syncs keep it. */
   customOrder: boolean('custom_order').notNull().default(false),
+  /** Photos of its Drive folder that Michael left out of the album; syncs don't add them. */
+  leftOut: jsonb('left_out').$type<LeftOut[]>().notNull().default([]),
   /** processing | live | error | closed */
   status: text('status').notNull().default('processing'),
   /** Bumped whenever the code changes: signs out every device on the old one. */

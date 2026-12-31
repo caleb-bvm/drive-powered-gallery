@@ -9,6 +9,7 @@ import { inTime, makePreviews, streamToBuffer } from '@/lib/images';
 import { decrypt, encrypt, hmac, randomId } from '@/lib/crypto';
 import { isValidCodeFormat, normalizeCode } from '@/lib/codes';
 import { readLinkToken } from '@/lib/gallery-link';
+import { leaveOut } from '@/lib/left-out';
 import { manualOrder, syncedOrder } from '@/lib/photo-order';
 import type { Focus } from '@/lib/content-types';
 import type { HeaderId } from '@/lib/gallery-look';
@@ -123,6 +124,8 @@ export interface NewAlbumInput {
   eventDate: string | null;
   place: string;
   driveFolderId: string;
+  /** Drive ids of the photos of the folder that don't go in the album. */
+  leftOut: string[];
   coverDriveFileId: string | null;
   /** The part of it chosen to show; null = found by itself */
   coverFocus: Focus | null;
@@ -170,8 +173,10 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
     await assertUsable(guest);
     if (guest === code) throw new CodeError('The guest code must be different from the client code.');
   }
-  const scan = await getDrive().scanFolder(input.driveFolderId);
-  if (!scan.photoCount) throw new Error('That Drive folder has no photos yet.');
+  const whole = await getDrive().scanFolder(input.driveFolderId);
+  if (!whole.photoCount) throw new Error('That Drive folder has no photos yet.');
+  const { scan, out } = leaveOut(whole, input.leftOut);
+  if (!scan.photoCount) throw new Error('Every photo of the folder is left out. Check at least one, in Photos.');
 
   const db = await getDb();
   const id = randomId(9);
@@ -200,6 +205,7 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
       header: input.header,
       icon: input.icon,
       photoCount: rows.length,
+      leftOut: out,
     });
     await tx.insert(schema.accessCodes).values({ hash: codeHash(code), albumId: id, role: 'client', codeEnc: encrypt(code) });
     if (guest) await tx.insert(schema.accessCodes).values({ hash: codeHash(guest), albumId: id, role: 'guest', codeEnc: encrypt(guest) });
@@ -356,12 +362,12 @@ export function startResuming() {
   setInterval(look, 10 * 60_000).unref();
 }
 
-/** Re-read the Drive folder: add new photos, drop deleted ones, refresh edited ones. */
+/** Re-read the Drive folder: add new photos, drop deleted ones, refresh edited ones. The ones left out stay out. */
 export async function syncAlbum(albumId: string): Promise<{ added: number; removed: number; changed: number }> {
   const db = await getDb();
   const [album] = await db.select().from(schema.albums).where(eq(schema.albums.id, albumId));
   if (!album) throw new Error('Album not found');
-  const scan = await getDrive().scanFolder(album.driveFolderId);
+  const { scan, out } = leaveOut(await getDrive().scanFolder(album.driveFolderId), album.leftOut.map((p) => p.id));
   const existing = await db.select().from(schema.photos).where(eq(schema.photos.albumId, albumId));
   const chapters = await db.select().from(schema.chapters).where(eq(schema.chapters.albumId, albumId));
 
@@ -406,6 +412,7 @@ export async function syncAlbum(albumId: string): Promise<{ added: number; remov
       .update(schema.albums)
       .set({
         photoCount: total,
+        leftOut: out,
         processedCount: total - left,
         coverPhotoId: cover,
         coverFocus: cover === album.coverPhotoId ? album.coverFocus : null,
@@ -417,6 +424,15 @@ export async function syncAlbum(albumId: string): Promise<{ added: number; remov
   });
   await logEvent(albumId, 'synced', `${added.length} added, ${removed.length} removed, ${changed} updated`);
   return { added: added.length, removed: removed.length, changed };
+}
+
+/** Photos that were left out when the album was made go in after all. */
+export async function bringBack(albumId: string, ids: string[]) {
+  const db = await getDb();
+  const album = await getAlbum(albumId);
+  if (!album) throw new Error('Album not found');
+  await db.update(schema.albums).set({ leftOut: album.leftOut.filter((p) => !ids.includes(p.id)) }).where(eq(schema.albums.id, albumId));
+  return syncAlbum(albumId);
 }
 
 /* ---- photo order ------------------------------------------------------- */

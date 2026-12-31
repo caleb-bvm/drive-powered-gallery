@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { changeCode, changeLink, close, extend, removeAlbum, retryProcessing, switchReminder, sync } from '@/app/studio/actions';
+import { addLeftOut, changeCode, changeLink, close, extend, removeAlbum, retryProcessing, switchReminder, sync } from '@/app/studio/actions';
 import { albumState, daysLeft, fmt, local, stateLabel, TZ } from '@/lib/studio-format';
 import { categoryLabel, type Category } from '@/lib/categories';
 import { deliveryChat, deliveryEmail } from '@/lib/email/delivery';
@@ -12,9 +12,11 @@ import { accessUrl } from '@/lib/gallery-link';
 import { whatsappLink } from '@/lib/pricing';
 import { remindAt, reminderState } from '@/lib/reminder';
 import type { KnownClient } from '@/lib/mail-types';
+import type { LeftOut } from '@/lib/left-out';
 import type { NamedPalette } from '@/lib/palette';
 import { AlbumDetails, type AlbumFacts, type AlbumPhoto } from './AlbumDetails';
 import { CodeField } from './CodeField';
+import { LeftOutCard } from './LeftOutCard';
 import { PhotoOrder } from './PhotoOrder';
 import { MailComposer } from './MailComposer';
 import { Card, Confirm, Switch } from './form';
@@ -29,6 +31,7 @@ interface Props {
     processed: number;
     publishError: string | null;
     customOrder: boolean;
+    leftOut: LeftOut[];
     clientEmail: string;
     deliveryNote: string;
     deliveredAt: string | null;
@@ -202,6 +205,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
           </div>
           <AlbumDetails album={a} photos={photos} chapters={chapters} categories={categories} used={used} palettes={palettes} toast={toast} />
           <PhotoOrder albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} toast={toast} />
+          <LeftOutCard photos={a.leftOut} pending={pending} onAdd={(ids) => run(() => addLeftOut(a.id, ids), (r) => `${r.added} added to the album`)} />
           <Card
             title="Client favourites"
             hint="Useful for prints or an album layout."

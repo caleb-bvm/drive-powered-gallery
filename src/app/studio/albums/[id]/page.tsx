@@ -53,6 +53,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
         coverPhotoId: album.coverPhotoId,
         coverFocus: album.coverFocus,
         customOrder: album.customOrder,
+        leftOut: album.leftOut,
         palette: album.palette,
         header: cleanHeader(album.header),
         icon: cleanIcon(album.icon),

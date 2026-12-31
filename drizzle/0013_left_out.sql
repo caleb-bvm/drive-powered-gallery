@@ -1,0 +1,1 @@
+ALTER TABLE "albums" ADD COLUMN "left_out" jsonb DEFAULT '[]'::jsonb NOT NULL;
