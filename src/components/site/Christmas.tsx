@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname } from '@/i18n/navigation';
-import { Bulbs } from './retro/Christmas';
+import { Garland } from './retro/Garland';
 import { Snow } from './Snow';
 
 /** The Christmas of the public site. Quotes and the galleries of clients stay as they are. */
@@ -10,7 +10,7 @@ export function Christmas() {
   if (/^\/(quote|gallery)/.test(pathname)) return null;
   return (
     <>
-      <Bulbs />
+      <Garland />
       <Snow />
     </>
   );

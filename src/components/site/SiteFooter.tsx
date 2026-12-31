@@ -5,7 +5,7 @@ import { getContent } from '@/lib/content';
 import { pick } from '@/lib/content-types';
 import { whatsappLink } from '@/lib/pricing';
 import { IconArrow, IconInstagram, IconKey, IconMail, IconWhatsApp } from '@/components/icons';
-import { Forest } from './retro/Christmas';
+import { Forest } from './retro/Forest';
 import { Horizon } from './retro/Marks';
 
 /** The close of every public page: the invitation, every way to answer it, then the rest of the site. */

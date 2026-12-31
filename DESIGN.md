@@ -32,7 +32,14 @@ The icon is a drawing or up to three initials on the main colour of the gallery.
 
 ### Christmas on the public site
 
-One switch (Studio > Site > Home) dresses the whole public site, still in black, white and red: snow (`Snow.tsx`), a string of bulbs under the header at the top of each page, pines on the horizon of the footer and snowflakes in the ticker (`retro/Christmas.tsx`). Snow takes the colour of the titles of each part, falls thin on paper and turns faint over anything to read, and stays off cards, photos in the page and anything to press; it settles under the first photo, and the pointer pushes it. It never takes a press, it stops when something covers the page, and with less motion asked for it doesn't snow and the bulbs stay lit. Quotes and client galleries never wear it, and there is no snow on the terms.
+One switch (Studio > Site > Home) dresses the whole public site. The three colours don't hold for these ornaments (Caleb asked for the colours of Christmas, 31 December 2026): bulbs in red, amber, green, blue and pink, green pine, gold, and snow with a cold tint. The rest of the page keeps black, white and red.
+
+- **Garland** (`retro/Garland.tsx`), under the header at the top of each page: pine in swags, old ceramic bulbs and glass balls. The bulbs come on one after another and change of rhythm every few seconds; each lights the needles around it. The balls swing, and the pointer pushes them.
+- **Forest** (`retro/Forest.tsx`), on the horizon of the footer: snow instead of the red light, pines, some with lights in every colour and some only in warm ones, and a cabin with smoke. The lights colour the snow under them. It is taller on the home page.
+- **Snow** (`Snow.tsx`): white with a soft glow and some golden specks on black and red, ice blue and thin on paper, faint over anything to read. It stays off cards, photos in the page and anything to press. It settles under the first photo, over lights that shine through it, and the pointer pushes it.
+- **Ticker** (`retro/Christmas.tsx`): bulbs, balls and snowflakes between the words.
+
+Glow is what a light does to what is near it, so it stays close to its bulb and never washes over words. What doesn't move is painted once (`retro/xmas-art.ts`) and stamped on a canvas that rests when it is off screen or something covers the page (`retro/useScene.ts`). None of it takes a press. With less motion asked for it doesn't snow and every light stays on, still. There are no stars: the trees end in a small lamp. Quotes and client galleries never wear any of it, and there is no snow on the terms.
 
 ## Type
 

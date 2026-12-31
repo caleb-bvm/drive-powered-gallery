@@ -1,69 +1,59 @@
 /*
- * What the public site wears in December: a string of bulbs under the
- * header, a small forest on the horizon of the footer and snowflakes in
- * the ticker. Snow.tsx makes it snow. It all goes with one switch (Studio >
- * Site > Home), and none of it is on quotes or on the galleries of clients,
- * which have Christmas scenes of their own to choose from.
+ * What the public site wears in December: a garland with coloured bulbs under
+ * the header (Garland.tsx), a forest with its lights on the horizon of the
+ * footer (Forest.tsx), snow (Snow.tsx) and, here, the ornaments of the ticker.
+ * It all goes with one switch (Studio > Site > Home), and none of it is on
+ * quotes or on the galleries of clients, which have Christmas scenes of their
+ * own to choose from.
  */
-import type { CSSProperties } from 'react';
+const ARM = 'M50 50V8M50 23 38 13M50 23 62 13M50 37 41 29M50 37 59 29';
 
-const ARM = 'M50 50V5M50 21 38 11M50 21 62 11M50 35 41 27M50 35 59 27';
-
-export const FlakeMark = () => (
-  <svg className="mk-flash mk-flake" viewBox="0 0 100 100" aria-hidden="true">
+const FLAKE = (
+  <g fill="none" stroke="#bfe6ff" strokeWidth="6" strokeLinecap="round">
     {[0, 60, 120, 180, 240, 300].map((a) => (
       <path key={a} d={ARM} transform={`rotate(${a} 50 50)`} />
     ))}
-  </svg>
+  </g>
+);
+/** One of the bulbs of the garland, lit. */
+const lamp = (glass: string, hot: string, turn: number) => (
+  <g transform={`rotate(${turn} 50 50)`}>
+    <path fill={glass} d="M50 24c17 2 24 15 24 29 0 18-13 31-24 45-11-14-24-27-24-45 0-14 7-27 24-29Z" />
+    <path fill={hot} d="M50 34c10 1 14 10 14 19 0 12-8 21-14 29-6-8-14-17-14-29 0-9 4-18 14-19Z" />
+    <path fill="#2f5c45" d="M39 4h22v23H39z" />
+  </g>
+);
+/** A glass ball with the pressed dish of the old ones. */
+const ball = (glass: string, rim: string) => (
+  <>
+    <path fill="#d9a94f" d="M42 9h16v14H42z" />
+    <circle cx="50" cy="57" r="37" fill={glass} />
+    <circle cx="50" cy="57" r="24" fill={rim} />
+    <circle cx="50" cy="57" r="16" fill={glass} />
+    <circle cx="50" cy="57" r="8" fill="#fff3d0" />
+    <ellipse cx="29" cy="37" rx="9" ry="4.5" fill="#fff" opacity="0.85" transform="rotate(-45 29 37)" />
+  </>
 );
 
-/** One span of the string, from nail to nail; enough of them for the widest screen. */
-const SPANS = 16;
-const BULBS = Array.from({ length: 6 }, (_, i) => {
-  const u = (i + 0.5) / 6;
-  return { x: u * 240, y: 2 + 88 * u * (1 - u), turn: (1 - 2 * u) * -16 };
-});
-
-export function Bulbs() {
-  return (
-    <div className="bulbs" aria-hidden="true">
-      {Array.from({ length: SPANS }, (_, n) => (
-        <svg key={n} viewBox="0 0 240 62">
-          <path className="wire" d="M0 2Q120 46 240 2" />
-          {BULBS.map(({ x, y, turn }, i) => (
-            <g key={i} transform={`translate(${x} ${y.toFixed(1)}) rotate(${turn.toFixed(1)})`}>
-              <path className="glass" d="M0 5C6 5 9 9.500 9 14.500 9 21 4 27 0 33-4 27-9 21-9 14.500-9 9.500-6 5 0 5Z" />
-              <path className="socket" d="M-4-1.500H4V6H-4Z" />
-            </g>
-          ))}
-        </svg>
-      ))}
-    </div>
-  );
-}
-
-const PINE = 'M50 4 68 42H59L79 78H67L92 122H56V140H44V122H8L33 78H21L41 42H32Z';
-/** Where each stands along the horizon (0 to 1) and how tall it is. */
-const FOREST: [number, number, string?][] = [
-  [0.045, 0.62],
-  [0.085, 1],
-  [0.125, 0.74, 'red'],
-  [0.155, 0.5],
-  [0.235, 0.42],
-  // clear of the rail, on a computer
-  [0.79, 0.46],
-  [0.835, 0.8],
-  [0.872, 0.56, 'white'],
-  [0.91, 0.95],
+/** In the order they pass, each with the colour of its glow. */
+const ORNAMENTS = [
+  { glow: '#ffb02e', draw: lamp('#ffb02e', '#fff0c4', 14) },
+  { glow: '#8fd0ff', draw: FLAKE },
+  { glow: '#26d668', draw: lamp('#26d668', '#d6ffe2', -12) },
+  { glow: '#ff5c9e', draw: ball('#c2286a', '#ffc766') },
+  { glow: '#4a97ff', draw: lamp('#3f8dff', '#d8eaff', 10) },
+  { glow: '#8fd0ff', draw: FLAKE },
+  { glow: '#ffb02e', draw: ball('#0f7f58', '#ffc766') },
 ];
 
-/** Pines on the edge of the planet that closes a page (Horizon). */
-export const Forest = () => (
-  <span className="forest" aria-hidden="true">
-    {FOREST.map(([x, tall, look = '']) => (
-      <svg key={x} className={look} viewBox="0 0 100 140" style={{ left: `${x * 100}%`, '--up': ((220 / 60) * x * (1 - x)).toFixed(3), '--tall': tall } as CSSProperties}>
-        <path d={PINE} />
+/** A small ornament with its light around it. */
+export function Ornament({ n }: { n: number }) {
+  const { glow, draw } = ORNAMENTS[n % ORNAMENTS.length];
+  return (
+    <i className="orn" style={{ color: glow }}>
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        {draw}
       </svg>
-    ))}
-  </span>
-);
+    </i>
+  );
+}

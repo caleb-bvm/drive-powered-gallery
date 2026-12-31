@@ -209,7 +209,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                 <Fields>
                   <Switch
                     label="Christmas effects on the public site"
-                    hint={c.xmasOff ? 'Off. The site looks as it does the rest of the year.' : 'Snow, a string of bulbs and a small forest at the foot, on every public page. Turn it off when the season ends.'}
+                    hint={c.xmasOff ? 'Off. The site looks as it does the rest of the year.' : 'Snow, a pine garland with coloured lights and a lit forest at the foot, on every public page. Turn it off when the season ends.'}
                     on={!c.xmasOff}
                     // as it was published, so that turning it back leaves nothing to publish
                     set={(v) => set((d) => { if (v && saved.xmasOff === undefined) delete d.xmasOff; else d.xmasOff = !v; })}

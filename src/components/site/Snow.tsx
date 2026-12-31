@@ -3,9 +3,10 @@
 /*
  * Snow over the public site: dots and line snowflakes on one canvas in front of
  * the page, which never takes a press. Each part of the page gives it the colour
- * of its titles, so it is white on black and red, and red on paper, where only a
- * few fall because that is where there is more to read. It settles on the edge
- * under the first photo, moves with the page as if it were in front of it, and
+ * of its titles, so it is white on black and red, with a soft glow and some golden
+ * specks, and on paper it is ice blue and thin, because that is where there is
+ * more to read. It settles on the edge under the first photo, over a string of
+ * lights that shine through it, moves with the page as if it were in front of it, and
  * the pointer pushes it aside.
  *
  * With less motion asked for it doesn't snow.
@@ -13,6 +14,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from '@/i18n/navigation';
 import { calm } from './motion';
+import { glow, LAMPS, stamp, WARM } from './retro/xmas-art';
 
 /** Parts of the page with a ground of their own; the rest is paper. */
 const GROUNDS = '.hero, .ticker, .wlead, .svsum, .access, .about, .sfoot';
@@ -25,6 +27,8 @@ const WORDS = ':is(main, .sfoot) :is(h1, h2, h3, p, li, label, dt, dd), .hero .c
 type Box = [left: number, top: number, right: number, bottom: number];
 /** Each column of the snow that settles, in CSS pixels. */
 const COL = 5;
+/** The snow on paper. */
+const ICE = '#7fa9c2';
 
 interface Flake {
   x: number;
@@ -83,6 +87,9 @@ export function Snow() {
     let words: Box[] = [];
     let controls: Box[] = [];
     let cards: Box[] = [];
+    const soft = glow([206, 232, 255], 64);
+    const gold = glow(WARM, 64);
+    const lights = LAMPS.map((l) => glow(l));
     let raf = 0;
     let last = 0;
     let began = 0;
@@ -194,6 +201,14 @@ export function Snow() {
           const faint = read.some(on);
           c.globalAlpha = Math.min(1, t / 1.6) * (faint ? 0.3 : 0.6 + 0.4 * f.z);
           c.lineWidth = 0.9 + 0.7 * f.z;
+          const golden = all && f.kind < 0 && flakes.indexOf(f) % 4 === 0;
+          if (all && !faint) {
+            // the specks breathe
+            const a = c.globalAlpha;
+            stamp(c, golden ? gold : soft, f.x, f.y, golden ? 9 + f.size * 5 : f.size * (f.kind < 0 ? 4 : 2.2), a * (golden ? 0.6 + 0.4 * Math.sin(t * 1.4 + f.phase) : 0.5));
+            c.globalAlpha = a;
+          }
+          c.fillStyle = golden ? '#ffe2a6' : ink;
           c.beginPath();
           drawFlake(c, f, t);
           if (f.kind < 0) c.fill();
@@ -204,23 +219,40 @@ export function Snow() {
       // each part in its colour, and paper between them
       let from = 0;
       const seen = grounds.map((g) => ({ ...g, r: g.el.getBoundingClientRect() })).filter(({ r }) => r.bottom > 0 && r.top < h && r.height).sort((a, b) => a.r.top - b.r.top);
-      const paper = getComputedStyle(document.body).getPropertyValue('--title').trim() || '#c9180e';
       for (const g of seen) {
-        if (g.r.top > from) paint(paper, from, g.r.top, false);
+        if (g.r.top > from) paint(ICE, from, g.r.top, false);
         paint(g.ink, Math.max(0, g.r.top, from), Math.min(h, g.r.bottom), true);
         from = Math.max(from, g.r.bottom);
       }
-      if (from < h) paint(paper, from, h, false);
+      if (from < h) paint(ICE, from, h, false);
 
       if (hero && hero.bottom > 0 && hero.bottom - deep * 2 < h) {
         const grown = 1 - Math.exp(-Math.max(0, t - 1) / 9);
+        const snowAt = (i: number) => hero.bottom - deep * hill(i * COL) * grown - (bank[i] ?? 0);
         c.globalAlpha = 1;
-        c.fillStyle = '#f1f0ec';
+        const cold = c.createLinearGradient(0, hero.bottom - deep, 0, hero.bottom);
+        cold.addColorStop(0, '#f4f8fa');
+        cold.addColorStop(1, '#c3d3de');
+        c.fillStyle = cold;
         c.beginPath();
         c.moveTo(0, hero.bottom + 1);
-        for (let i = 0; i < bank.length; i++) c.lineTo(i * COL, hero.bottom - deep * hill(i * COL) * grown - bank[i]);
+        for (let i = 0; i < bank.length; i++) c.lineTo(i * COL, snowAt(i));
         c.lineTo(w, hero.bottom + 1);
         c.fill();
+        // the lights under it: a pool of colour in the snow, and a little of it in the air
+        const gap = phone ? 74 : 128;
+        for (let i = 0; i < w / gap; i++) {
+          const x = (i + 0.5 + 0.22 * Math.sin(i * 2.4)) * gap;
+          const y = snowAt(Math.round(x / COL)) + deep * 0.2;
+          const level = grown * (0.62 + 0.38 * Math.sin(t * 0.9 + i * 1.9));
+          const light = lights[i % lights.length];
+          c.save();
+          c.clip();
+          stamp(c, light, x, y, deep * 3.4, level, deep * 2);
+          stamp(c, light, x, y, deep * 1.6, level);
+          c.restore();
+          stamp(c, light, x, y, deep * 2.6, level * 0.55);
+        }
         // what is too steep slides down
         for (let i = 1; i < bank.length - 1; i++) bank[i] += ((bank[i - 1] + bank[i + 1]) / 2 - bank[i]) * 0.02;
       }
