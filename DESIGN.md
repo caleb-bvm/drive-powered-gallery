@@ -34,7 +34,7 @@ The icon is a drawing or up to three initials on the main colour of the gallery.
 
 One switch (Studio > Site > Home) dresses the whole public site. The three colours don't hold for these ornaments (Caleb asked for the colours of Christmas, 31 December 2026): bulbs in red, amber, green, blue and pink, green pine, gold, and snow with a cold tint. The rest of the page keeps black, white and red.
 
-- **Garland** (`retro/Garland.tsx`), under the header at the top of each page: pine in swags, old ceramic bulbs and glass balls. The bulbs come on one after another and change of rhythm every few seconds; each lights the needles around it. The balls swing, and the pointer pushes them.
+- **Garland** (`retro/Garland.tsx`), under the header at the top of each page: pine in swags, old ceramic bulbs and glass balls. The bulbs come on one after another and change of rhythm every few seconds; each lights the needles around it. The balls swing on their own; the pointer doesn't move them (Caleb, 31 December 2026).
 - **Forest** (`retro/Forest.tsx`), on the horizon of the footer: snow instead of the red light, pines, some with lights in every colour and some only in warm ones, and a cabin with smoke. The lights colour the snow under them. It is taller on the home page.
 - **Snow** (`Snow.tsx`): white with a soft glow and some golden specks on black and red, ice blue and thin on paper, faint over anything to read. It stays off cards, photos in the page and anything to press. It settles under the first photo, over lights that shine through it, and the pointer pushes it.
 - **Ticker** (`retro/Christmas.tsx`): bulbs, balls and snowflakes between the words.

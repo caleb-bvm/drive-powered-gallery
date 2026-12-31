@@ -5,9 +5,10 @@
  * old coloured bulbs in it and glass balls that hang from the nails. The bulbs
  * come on one after another, then change of rhythm now and then: each at its own
  * pace, a wave that runs along, one colour after another. Each one lights the
- * needles around it. The pointer sets the balls swinging.
+ * needles around it. The balls swing on their own, always the same: the pointer
+ * doesn't move them.
  */
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
 import { ball, bulb, dice, glow, LAMPS, plate, rgba, stamp, to, twig, WHITE, type C2, type RGB } from './xmas-art';
 import { useScene, type Scene } from './useScene';
 
@@ -15,10 +16,9 @@ const GLASS: RGB[] = [[214, 158, 58], [22, 132, 92], [196, 40, 44], [44, 98, 186
 /** Seconds each rhythm lasts. */
 const TURN = 13;
 
-interface Ball { x: number; y: number; long: number; r: number; img: HTMLCanvasElement; angle: number; speed: number; phase: number }
-interface Pointer { x: number; y: number; push: number }
+interface Ball { x: number; y: number; long: number; r: number; img: HTMLCanvasElement; phase: number }
 
-function garland(w: number, h: number, k: number, pointer: Pointer): Scene {
+function garland(w: number, h: number, k: number): Scene {
   const rnd = dice(24);
   /** Everything grows a little with the window. */
   const s = Math.max(0.74, Math.min(1.5, w / 1700));
@@ -86,7 +86,7 @@ function garland(w: number, h: number, k: number, pointer: Pointer): Scene {
   const balls: Ball[] = [];
   const hang = (x: number, long: number, size: number, tone: number) => {
     if (x < -4 || x > w + 4) return;
-    balls.push({ x, y: curve(x).y + 2 * s, long: long * s, r: size * s, img: ball(GLASS[tone % GLASS.length], size * s, k, (tone + balls.length) % 2 === 0), angle: 0, speed: 0, phase: rnd() * 6.3 });
+    balls.push({ x, y: curve(x).y + 2 * s, long: long * s, r: size * s, img: ball(GLASS[tone % GLASS.length], size * s, k, (tone + balls.length) % 2 === 0), phase: rnd() * 6.3 });
   };
   for (let n = 0; n <= swags; n++) {
     // shorter on a phone, where the title of a page is close
@@ -108,14 +108,11 @@ function garland(w: number, h: number, k: number, pointer: Pointer): Scene {
       c.lineWidth = 1;
       c.strokeStyle = 'rgba(214,176,98,0.9)';
       for (const b of balls) {
-        // a pendulum in a light wind
-        const near = Math.exp(-(((pointer.x - b.x) / (70 * s)) ** 2)) * (pointer.y < h * 1.25 ? 1 : 0);
-        b.speed += (-Math.sin(b.angle) * (420 / b.long) + Math.sin(t * 0.8 + b.phase) * 0.35 + pointer.push * near * 0.5) * dt;
-        b.speed *= Math.exp(-0.75 * dt);
-        b.angle = Math.max(-1, Math.min(1, b.angle + b.speed * dt));
+        // a pendulum in a light wind: the longer its thread, the slower
+        const angle = still ? 0 : 0.15 * Math.sin(t * (10 / Math.sqrt(b.long)) + b.phase) * (0.75 + 0.25 * Math.sin(t * 0.37 + b.phase * 2));
         c.save();
         c.translate(b.x, b.y);
-        c.rotate(b.angle);
+        c.rotate(angle);
         c.beginPath();
         c.moveTo(0, 0);
         c.lineTo(0, b.long - b.r * 0.4);
@@ -123,7 +120,6 @@ function garland(w: number, h: number, k: number, pointer: Pointer): Scene {
         c.drawImage(b.img, -b.r * 1.2, b.long - b.r * 0.7, b.r * 2.4, b.r * 2.8);
         c.restore();
       }
-      pointer.push *= Math.exp(-6 * dt);
       c.drawImage(pine, 0, 0, w, h);
 
       for (const l of lamps) {
@@ -154,19 +150,6 @@ function garland(w: number, h: number, k: number, pointer: Pointer): Scene {
 
 export function Garland() {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const pointer = useRef<Pointer>({ x: -999, y: 9999, push: 0 });
-  useScene(canvas, (w, h, k) => garland(w, h, k, pointer.current));
-  useEffect(() => {
-    const move = (e: PointerEvent) => {
-      const el = canvas.current;
-      if (!el || e.pointerType !== 'mouse' || window.scrollY > el.clientHeight) return;
-      const box = el.getBoundingClientRect();
-      const p = pointer.current;
-      [p.x, p.y] = [e.clientX - box.left, e.clientY - box.top];
-      p.push = Math.max(-60, Math.min(60, p.push + e.movementX * 1.6));
-    };
-    window.addEventListener('pointermove', move, { passive: true });
-    return () => window.removeEventListener('pointermove', move);
-  }, []);
+  useScene(canvas, (w, h, k) => garland(w, h, k));
   return <canvas ref={canvas} className="garland" aria-hidden="true" />;
 }
