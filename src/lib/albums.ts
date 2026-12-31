@@ -173,7 +173,7 @@ export async function createAlbum(input: NewAlbumInput): Promise<string> {
     await assertUsable(guest);
     if (guest === code) throw new CodeError('The guest code must be different from the client code.');
   }
-  const whole = await getDrive().scanFolder(input.driveFolderId);
+  const whole = await (await getDrive()).scanFolder(input.driveFolderId);
   if (!whole.photoCount) throw new Error('That Drive folder has no photos yet.');
   const { scan, out } = leaveOut(whole, input.leftOut);
   if (!scan.photoCount) throw new Error('Every photo of the folder is left out. Check at least one, in Photos.');
@@ -267,7 +267,7 @@ async function makeAlbumPreviews(albumId: string, auto: boolean): Promise<void> 
     // the ones left halfway go last, so they never hold back the others
     .orderBy(asc(schema.photos.previewTries), asc(schema.photos.sort));
 
-  const drive = getDrive();
+  const drive = await getDrive();
   const store = getStore();
   let failed = 0;
   // Counted, not added up: it stays right after a restart or a sync
@@ -367,7 +367,7 @@ export async function syncAlbum(albumId: string): Promise<{ added: number; remov
   const db = await getDb();
   const [album] = await db.select().from(schema.albums).where(eq(schema.albums.id, albumId));
   if (!album) throw new Error('Album not found');
-  const { scan, out } = leaveOut(await getDrive().scanFolder(album.driveFolderId), album.leftOut.map((p) => p.id));
+  const { scan, out } = leaveOut(await (await getDrive()).scanFolder(album.driveFolderId), album.leftOut.map((p) => p.id));
   const existing = await db.select().from(schema.photos).where(eq(schema.photos.albumId, albumId));
   const chapters = await db.select().from(schema.chapters).where(eq(schema.chapters.albumId, albumId));
 

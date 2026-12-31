@@ -363,7 +363,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
               set={(on) => run(() => changeLink(a.id, on ? 'on' : 'off'), on ? 'Link on' : 'Link off. The code still works')}
             />
             {linkOn && <p className="linkurl">{url}</p>}
-            {linkOn && away && <p className="small">This site has no public address yet (SITE_URL in deploy/.env), so the link only opens on this computer.</p>}
+            {linkOn && away && <p className="small">This site has no public address yet (Settings, Site address), so the link only opens on this computer.</p>}
             <div className="acts">
               {linkOn && (
                 <>

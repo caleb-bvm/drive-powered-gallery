@@ -14,7 +14,7 @@ const ERRORS: Record<string, string> = {
 export default async function Login({ searchParams }: { searchParams: Promise<{ e?: string }> }) {
   if (await getAdmin()) redirect('/studio');
   const { e } = await searchParams;
-  const on = authMethods();
+  const on = await authMethods();
   return (
     <main className="login">
       <div>
@@ -39,7 +39,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
           </form>
         )}
         {!on.google && !on.password && !on.dev && (
-          <p className="err">Sign-in is not configured. Set ADMIN_PASSWORD, or GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET.</p>
+          <p className="err">Sign-in is not configured. Set ADMIN_PASSWORD, or GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, in the file of the server.</p>
         )}
       </div>
     </main>

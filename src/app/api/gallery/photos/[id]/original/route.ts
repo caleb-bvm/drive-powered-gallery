@@ -21,7 +21,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
     .limit(1);
   if (!p) return new Response('Not found', { status: 404 });
 
-  const stream = await getDrive().openOriginal(p.driveFileId);
+  const stream = await (await getDrive()).openOriginal(p.driveFileId);
   await logEvent(g.album.id, 'download', [p.name, `${(p.sizeBytes / 1024 ** 2).toFixed(1)} MB`, await describeVisitor()].join(', '));
   const headers: Record<string, string> = {
     'Content-Type': p.mime,

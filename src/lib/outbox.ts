@@ -7,7 +7,7 @@ import { closing, deliveryTop, filmBand, quoteTop, signature, signatureLight } f
 import { deliveryEmail, reminderEmail, type Delivery } from '@/lib/email/delivery';
 import { END, isEmail, isLocalUrl, TOP, type EmailText } from '@/lib/email/frame';
 import { quoteEmail, quoteHead } from '@/lib/email/quote';
-import { env } from '@/lib/env';
+import { siteUrl } from '@/lib/settings';
 import { coverFocusOf } from '@/lib/focus-store';
 import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
 import { MailError, sendMail, type Attachment, type Picture } from '@/lib/mail';
@@ -37,7 +37,7 @@ interface Built extends EmailText {
   blocked: string;
 }
 
-const NO_ADDRESS = 'This site has no public address yet (SITE_URL in deploy/.env), so the client could not open the gallery. You can send yourself a test.';
+const NO_ADDRESS = 'This site has no public address yet (Settings, Site address), so the client could not open the gallery. You can send yourself a test.';
 
 async function contact() {
   const { phone, instagram } = (await publishedContent()).contact;
@@ -60,6 +60,7 @@ async function coverOf(album: Album) {
 }
 
 async function delivery(album: Album, note: string, lang?: Lang, write = deliveryEmail): Promise<Built> {
+  const site = await siteUrl();
   const { client } = await albumCodes(album.id);
   const data: Delivery = {
     lang: lang ?? (album.emailLang === 'en' ? 'en' : 'es'),
@@ -81,22 +82,23 @@ async function delivery(album: Album, note: string, lang?: Lang, write = deliver
       ? 'The previews are still being made. Send it when the gallery is live.'
       : !albumIsOpen(album)
         ? 'This gallery is not open, so the code would not work.'
-        : isLocalUrl(env.siteUrl)
+        : isLocalUrl(site)
           ? NO_ADDRESS
           : '';
-  return { ...write(data, env.siteUrl, await contact()), to: album.clientEmail, pictures: await pictures(art, closing(album.palette)), files: [], blocked };
+  return { ...write(data, site, await contact()), to: album.clientEmail, pictures: await pictures(art, closing(album.palette)), files: [], blocked };
 }
 
 /** The quote as a document, the same one that goes with its email. */
 export async function pdfOf(q: Quote): Promise<Attachment> {
-  const url = isLocalUrl(env.siteUrl) ? '' : `${env.siteUrl}${quotePath(q.token, q.lang)}`;
+  const site = await siteUrl();
+  const url = isLocalUrl(site) ? '' : `${site}${quotePath(q.token, q.lang)}`;
   const content = await quotePdf(q, { url, contact: await contact(), art: { film: filmBand, sign: await signature() } });
   return { filename: quotePdfName(q), content, contentType: 'application/pdf' };
 }
 
 async function quote(q: Quote): Promise<Built> {
   const blocked = q.status !== 'accepted' && isExpired(q.validUntil) ? 'This quote has expired. Move “Valid until” forward and save it first.' : '';
-  return { ...quoteEmail(q, env.siteUrl, await contact()), to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), signatureLight(), true), files: [await pdfOf(q)], blocked };
+  return { ...quoteEmail(q, await siteUrl(), await contact()), to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), signatureLight(), true), files: [await pdfOf(q)], blocked };
 }
 
 /* ---- examples, for the Email page: the latest real one, or an invented one ---- */
@@ -109,7 +111,7 @@ async function sample(what: SampleKind, lang: Lang): Promise<Built> {
     const [latest] = (await listAlbums()).filter((a) => a.status === 'live');
     if (latest) return { ...(await delivery(latest, latest.deliveryNote, lang, write)), to: '' };
     const d: Delivery = { lang, name: 'Sofía & Andrés', eventDate: todaySV(), place: 'Suchitoto', photoCount: 312, code: 'SOFI22', link: null, until: addDays(todaySV(), 90), allowZip: true, note: '', palette: null };
-    return { ...write(d, env.siteUrl, await contact()), to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), closing(null)) };
+    return { ...write(d, await siteUrl(), await contact()), to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), closing(null)) };
   }
   const [latest] = await listQuotes();
   const real = latest && (await getQuote(latest.id));

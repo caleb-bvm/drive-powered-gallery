@@ -12,7 +12,7 @@ import { Christmas } from '@/components/site/Christmas';
 import { getContent } from '@/lib/content';
 import { currentGallery } from '@/lib/session';
 import { cleanIcon, iconGlyph } from '@/lib/gallery-look';
-import { env } from '@/lib/env';
+import { siteUrl } from '@/lib/settings';
 import '../tokens.css';
 import './site.css';
 import './quote.css';
@@ -30,7 +30,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'meta' });
   return {
-    metadataBase: new URL(env.siteUrl),
+    metadataBase: new URL(await siteUrl()),
     title: { default: t('title'), template: `%s · ${t('title')}` },
     description: t('description'),
     alternates: { canonical: locale === 'es' ? '/' : '/en', languages: { es: '/', en: '/en' } },

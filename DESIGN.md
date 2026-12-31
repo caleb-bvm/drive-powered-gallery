@@ -91,6 +91,7 @@ The control room of the same broadcast, in `src/app/studio/studio.css` (it does 
 - A category is chosen from its whole list (`CategoryPicker`), never typed or picked from a native menu: the ones in use first, then every kind in cells that fill their rows, with a search in both languages and a way to add one there. One press chooses. Category and year are always two fields.
 - Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.
 - What changes is saved from one bar at the bottom; on a phone it takes the place of the menu while there is something to save. Sections of a page stay at the top as it scrolls.
+- Settings (`SettingsEditor`) holds the technical values. Each card saves by itself, after the server has tried the value; a lamp says if it works now. What could close the way in asks for the Studio password in the same slip, only once something changed. Passwords, secrets and keys are never shown, only that there is one.
 - Movement is short, happens once and never blocks a press: cards settle in under 0.4 s, windows fade in and out (never the power-on of the site, which is for its home page only), a photo tunes in from black and white, photos slide to their new place, a line sweeps the preview while it is drawn again, and a published album lights the star. With reduced motion everything is still.
 
 ## Emails

@@ -32,7 +32,7 @@ async function zipResponse(g: OpenGallery, chosen: Photo[], label: string, filen
   const chapters = await db.select().from(schema.chapters).where(eq(schema.chapters.albumId, albumId));
   const folder = new Map(chapters.map((c) => [c.id, `${String(c.sort + 1).padStart(2, '0')} ${c.name}`.replace(/[\\/:*?"<>|]/g, '-')]));
   const used = new Set<string>();
-  const drive = getDrive();
+  const drive = await getDrive();
   const entries = chosen.map((p) => {
     let name = p.chapterId && folder.get(p.chapterId) ? `${folder.get(p.chapterId)}/${p.name}` : p.name;
     for (let i = 2; used.has(name); i++) name = name.replace(/(\.[^.]+)?$/, ` (${i})$1`);

@@ -52,7 +52,7 @@ async function stored(id: string): Promise<Img | null> {
  * one, an edited original gets another, and nothing of Drive can be read in it.
  */
 export async function sitePhotoFromDrive(fileId: string): Promise<Img> {
-  const drive = getDrive();
+  const drive = await getDrive();
   const file = await drive.image(fileId);
   if (!file) throw new Error('That photo is not in your library any more.');
   if (file.size > MAX_BYTES) throw new Error('That file is over 200 MB. Export a JPEG of it.');

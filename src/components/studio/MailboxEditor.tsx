@@ -6,10 +6,10 @@ import { connectMail, disconnectMail, previewMail, testMail } from '@/app/studio
 import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
-import { Card, Confirm, Fields, LANGS, Seg, Text, Wrong } from './form';
+import { Card, Confirm, Fields, LANGS, Num, Seg, Text, Wrong } from './form';
 import { useToast } from './Toast';
 
-type Status = { address: string; source: 'studio' | 'settings' | null; lost: boolean };
+type Status = { address: string; source: 'studio' | 'settings' | null; server: { host: string; port: number } | null; lost: boolean };
 
 export function MailboxEditor({ status, suggested, sendsLinks }: { status: Status; suggested: string; sendsLinks: boolean }) {
   const router = useRouter();
@@ -18,13 +18,16 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
   const [open, setOpen] = useState(!status.source);
   const [address, setAddress] = useState(status.address || suggested);
   const [password, setPassword] = useState('');
+  const [other, setOther] = useState(!!status.server);
+  const [host, setHost] = useState(status.server?.host ?? '');
+  const [port, setPort] = useState<number | null>(status.server?.port ?? 465);
   const [error, setError] = useState('');
   const [leaving, setLeaving] = useState(false);
 
   const connect = () =>
     start(async () => {
       setError('');
-      const r = await connectMail(address, password);
+      const r = await connectMail(address, password, other ? { host, port } : null);
       if (!r.ok) return setError(r.error);
       setPassword('');
       setOpen(false);
@@ -49,7 +52,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
           {status.source && (
             <p>
               Emails leave from <b>{status.address}</b>, stay in your Sent folder, and clients reply to you there.
-              {status.source === 'settings' && ' It comes from deploy/.env; what you connect here takes its place.'}
+              {status.source === 'settings' && ' It comes from the file of the server; what you connect here takes its place.'}
             </p>
           )}
           {status.lost && <p className="err">The password saved here can’t be read any more, because APP_SECRET changed. Write it again.</p>}
@@ -61,25 +64,40 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
                 connect();
               }}
             >
+              <Seg
+                label="Mail provider"
+                value={other ? 'other' : 'gmail'}
+                onChange={(k) => (setOther(k === 'other'), setError(''))}
+                options={[
+                  { id: 'gmail', name: 'Gmail' },
+                  { id: 'other', name: 'Another provider' },
+                ]}
+              />
               <Fields>
-              <Text size="full" id="mbaddr" label="Gmail address" type="email" autoComplete="off" maxLength={160} value={address} onChange={setAddress} eg="name@gmail.com" />
+              {other && (
+                <>
+                  <Text id="mbhost" label="Outgoing server (SMTP)" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={120} value={host} onChange={setHost} eg="smtp.name.com" />
+                  <Num id="mbport" label="Port" min={1} max={65535} value={port} onChange={setPort} />
+                </>
+              )}
+              <Text size="full" id="mbaddr" label={other ? 'Email address' : 'Gmail address'} type="email" autoComplete="off" maxLength={160} value={address} onChange={setAddress} eg="name@gmail.com" />
               <Text
                 id="mbpass"
                 size="full"
-                label="App password"
+                label={other ? 'Password' : 'App password'}
                 type="password"
                 autoComplete="new-password"
                 spellCheck={false}
-                maxLength={80}
-                hint="The 16 letters Google gives you. Kept encrypted, never shown again."
+                maxLength={other ? 200 : 80}
+                hint={other ? 'Kept encrypted, never shown again.' : 'The 16 letters Google gives you. Kept encrypted, never shown again.'}
                 value={password}
                 onChange={setPassword}
               />
               </Fields>
               <Wrong>{error}</Wrong>
               <div className="acts">
-                <button type="submit" className="pill solid" disabled={pending || !address.trim() || !password}>
-                  {pending ? 'Checking with Google…' : 'Connect'}
+                <button type="submit" className="pill solid" disabled={pending || !address.trim() || !password || (other && !host.trim())}>
+                  {pending ? 'Checking…' : 'Connect'}
                 </button>
                 {status.source && (
                   <button type="button" className="pill quiet" disabled={pending} onClick={() => (setOpen(false), setPassword(''), setError(''))}>
@@ -110,7 +128,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
           )}
         </Card>
 
-        {open && (
+        {open && !other && (
           <Card title="Get the app password">
             <ol className="how">
               <li>
@@ -134,7 +152,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
         )}
         {!sendsLinks && (
           <Card title="Before writing to clients">
-            <p>This site still has no public address (SITE_URL in deploy/.env). Until it does, galleries can’t be emailed to clients and quotes go without their link. Tests to yourself work.</p>
+            <p>This site still has no public address (Settings, Site address). Until it does, galleries can’t be emailed to clients and quotes go without their link. Tests to yourself work.</p>
           </Card>
         )}
       </div>

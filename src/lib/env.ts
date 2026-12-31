@@ -41,6 +41,10 @@ function secret(): string {
 
 export const env = {
   isProd,
+  /** What is saved in Studio > Settings is left out: the way back in after a wrong value (src/lib/settings.ts). */
+  ignoreStudioSettings: str('STUDIO_SETTINGS').toLowerCase() === 'off',
+  // The address, the sign-in and Drive are here only as the file gives them: read them through settings(), where the Studio's go on top
+  siteUrlSet: str('SITE_URL') !== '',
   siteUrl: str('SITE_URL', 'http://localhost:3000').replace(/\/$/, ''),
   get secret() {
     return secret();
@@ -66,6 +70,7 @@ export const env = {
   driveRootFolderId: str('DRIVE_ROOT_FOLDER_ID'),
   // The key can sit in a file (GOOGLE_SERVICE_ACCOUNT_FILE, e.g. a Docker secret)
   // or inline in GOOGLE_SERVICE_ACCOUNT_JSON. The file wins when both are set.
+  hasServiceAccount: Boolean(str('GOOGLE_SERVICE_ACCOUNT_FILE') || str('GOOGLE_SERVICE_ACCOUNT_JSON')),
   get serviceAccountJson() {
     const file = str('GOOGLE_SERVICE_ACCOUNT_FILE');
     return file ? fs.readFileSync(file, 'utf8') : str('GOOGLE_SERVICE_ACCOUNT_JSON');

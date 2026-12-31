@@ -6,6 +6,7 @@ import type { DriveSource, DriveFolder, DriveImage, FolderHit, FolderListing, Fo
 import { IMAGE_MIME } from './types';
 import { browseCompare, naturalCompare, sortChapters } from './names';
 import { parseExifTime } from '@/lib/exif';
+import { SettingError } from '@/lib/settings-format';
 
 /*
  * Google Drive through a service account. Michael shares his photo library
@@ -19,6 +20,8 @@ const META_TTL = 10 * 60_000;
 
 /** A value inside a Drive query string literal */
 const literal = (v: string) => v.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+
+const statusOf = (e: unknown) => Number((e as { status?: number }).status ?? (e as { code?: number }).code) || undefined;
 
 function parseKey(raw: string) {
   const text = raw.trim().startsWith('{') ? raw : Buffer.from(raw, 'base64').toString('utf8');
@@ -107,12 +110,46 @@ export class GoogleDrive implements DriveSource {
     return null;
   }
 
+  /** For Studio > Settings: does Google take the key, and does it open the library? Says what is wrong if not. */
+  async check(): Promise<{ name: string }> {
+    try {
+      await this.auth.getAccessToken();
+    } catch (e) {
+      const status = (e as { response?: { status?: number } }).response?.status;
+      const damaged = /OSSL|PEM|DECODER/i.test(`${(e as { code?: string }).code} ${(e as Error).message}`);
+      if (damaged || status === 400 || status === 401) throw new SettingError('Google does not accept this key. It may have been deleted: create another one and use its file.');
+      throw new SettingError('Google did not answer. Try again in a moment.');
+    }
+    try {
+      const { data } = await this.api.files.get({ fileId: this.rootFolderId, fields: 'name, mimeType, trashed', supportsAllDrives: true });
+      if (data.mimeType !== FOLDER) throw new SettingError('That link is of a file, not of a folder.');
+      if (data.trashed) throw new SettingError('That folder is in the trash of Drive.');
+      return { name: data.name ?? '' };
+    } catch (e) {
+      if (e instanceof SettingError) throw e;
+      if (/has not been used|is disabled/i.test((e as Error).message ?? '')) throw new SettingError('The Google Drive API is not turned on in the project of this key. Turn it on in Google Cloud > APIs & Services > Library.');
+      if (statusOf(e) === 404) throw new SettingError('The key works, but it can’t open that folder. Share the folder with the account of the key, as Viewer.');
+      throw new SettingError('Google Drive did not answer. Try again in a moment.');
+    }
+  }
+
+  /** False only when Google says it can't; without an answer it throws. */
+  async canOpen(fileId: string): Promise<boolean> {
+    try {
+      await this.withRetry(() => this.api.files.get({ fileId, fields: 'id', supportsAllDrives: true }));
+      return true;
+    } catch (e) {
+      if (statusOf(e) === 404) return false;
+      throw new SettingError('Google Drive did not answer, so nothing was saved. Try again in a moment.');
+    }
+  }
+
   async listFolder(folderId?: string): Promise<FolderListing> {
     const id = folderId || this.rootFolderId;
     const path = await this.pathTo(id);
     if (!path && id === this.rootFolderId) {
       throw new Error(
-        "Can't open the library folder in Drive. Share it with the service account's email as Viewer, and check that DRIVE_ROOT_FOLDER_ID is its ID.",
+        "Can't open the library folder in Drive. Share it with the service account's email as Viewer, and check its link in Studio > Settings.",
       );
     }
     if (!path) throw new Error('That folder is not inside your photo library.');

@@ -3,7 +3,7 @@ import { and, eq, gt, isNotNull, lte, or, isNull, ne } from 'drizzle-orm';
 import { logEvent } from '@/lib/albums';
 import { getDb, schema } from '@/lib/db';
 import { isLocalUrl } from '@/lib/email/frame';
-import { env } from '@/lib/env';
+import { siteUrl } from '@/lib/settings';
 import { MailError, sendMail } from '@/lib/mail';
 import { buildMail } from '@/lib/outbox';
 import { goodHour, REMIND_DAYS, reminderDue } from '@/lib/reminder';
@@ -12,7 +12,7 @@ const { albums, events } = schema;
 
 /** Send every reminder that is due. Each one is claimed first, so it can never go twice. */
 export async function sendReminders(now = new Date()): Promise<number> {
-  if (isLocalUrl(env.siteUrl) || !goodHour(now)) return 0;
+  if (!goodHour(now) || isLocalUrl(await siteUrl())) return 0;
   const db = await getDb();
   const soon = await db
     .select()
