@@ -11,7 +11,7 @@ const PARTS: { key: keyof Palette; name: string; hint: string }[] = [
   { key: 'ground', name: 'Background', hint: 'Opening, bars and footer' },
   { key: 'paper', name: 'Paper', hint: 'Behind the photos' },
   { key: 'accent', name: 'Main colour', hint: 'Buttons, titles, the ring' },
-  { key: 'second', name: 'Second colour', hint: 'Stars and favourite hearts' },
+  { key: 'second', name: 'Second colour', hint: 'Small lights and favourite hearts' },
 ];
 
 export function Swatch({ colors }: { colors: Palette }) {
@@ -174,15 +174,8 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
   );
 }
 
-const STAR = 'M50 0 52.5 44 69 31 56 47.5 100 50 56 52.5 69 69 52.5 56 50 100 47.5 56 31 69 44 52.5 0 50 44 47.5 31 31 47.5 44Z';
-
 /** The gallery in small, with the very tones its page will use. */
 export function PalettePreview({ colors, name, photo, photoAt = 'center', shots = [], count, chapter, header, icon, line }: { colors: Palette; name: string; photo?: string; /** CSS position of the part of it that shows */ photoAt?: string; header: HeaderId; icon: React.ReactNode; /** Other photos of the gallery, for its grid. */ shots?: string[]; count?: number; chapter?: string; /** What goes under the name. */ line: string }) {
-  const star = (
-    <svg viewBox="0 0 100 100" aria-hidden="true">
-      <path d={STAR} fill="currentColor" />
-    </svg>
-  );
   const title = name.trim() || 'Client names';
   return (
     <div className="preview">
@@ -218,7 +211,6 @@ export function PalettePreview({ colors, name, photo, photoAt = 'center', shots 
           </div>
         </div>
         <div className="mcard">
-          {star}
           <b>{chapter || 'Chapter'}</b>
         </div>
       </div>

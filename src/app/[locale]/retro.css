@@ -184,15 +184,6 @@ h3 {
 .mk-horizon .light {
   fill: currentColor;
 }
-.mk-horizon .mk-flash {
-  position: absolute;
-  color: var(--star);
-  left: 71%;
-  top: 25%;
-  width: clamp(34px, 4.4vw, 112px);
-  height: auto;
-  translate: -50% -50%;
-}
 /* whole pixels, or the grain on it would blur */
 @supports (width: round(1.5px, 1px)) {
   .mk-horizon {
@@ -222,23 +213,6 @@ h3 {
 .aboutmain .mk-horizon {
   display: none;
 }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .mk-horizon {
-      view-timeline: --dawn block;
-    }
-    .mk-horizon .mk-flash {
-      animation: glint linear both;
-      animation-timeline: --dawn;
-      animation-range: cover 0% cover 14%;
-    }
-  }
-}
-@keyframes glint {
-  from {
-    transform: scale(0) rotate(-90deg);
-  }
-}
 
 /* ---- the header: name and language ---------------------------------- */
 .top {
@@ -249,15 +223,6 @@ h3 {
   font: 400 31px/1 var(--display);
   font-variation-settings: 'opsz' 24;
   letter-spacing: -0.01em;
-}
-.top .brand .mk-flash {
-  width: 22px;
-  height: 22px;
-  color: var(--star);
-  transition: rotate 0.7s var(--out);
-}
-.top .brand:hover .mk-flash {
-  rotate: 180deg;
 }
 .lang {
   gap: var(--s2);
@@ -639,7 +604,14 @@ a:hover > .pill.sm,
   padding: 1.1em 1.6em 1.5em 0;
   animation: travel 80s linear infinite;
 }
-.ticker .mk-flash {
+.ticker .dot {
+  flex: none;
+  width: 0.36em;
+  height: 0.36em;
+  border-radius: 50%;
+  background: var(--red);
+}
+.ticker .mk-flake {
   width: 1.4em;
   height: 1.4em;
   color: var(--red);
@@ -706,11 +678,6 @@ a:hover > .pill.sm,
   font-variation-settings: 'opsz' 24;
   letter-spacing: -0.01em;
   color: var(--ink);
-}
-.lb .count .mk-flash {
-  width: 22px;
-  height: 22px;
-  color: var(--star);
 }
 /* the zoom is a small remote of its own */
 .zoomctl {
@@ -839,9 +806,6 @@ a:hover > .pill.sm,
 @media (max-width: 600px) {
   .lb .count {
     font-size: 25px;
-  }
-  .lb .count .mk-flash {
-    display: none;
   }
   .zoomctl .pct {
     min-width: 46px;
@@ -1698,14 +1662,6 @@ a:hover > .pill.sm,
 .access {
   background: var(--film), var(--red);
 }
-.access .safe {
-  inset: auto auto -34vmin -30vmin;
-  width: 110vmin;
-  aspect-ratio: 1;
-  background: #b0130a;
-  mask: url('/brand/flash.svg') center / contain no-repeat;
-  -webkit-mask: url('/brand/flash.svg') center / contain no-repeat;
-}
 .acc h1 {
   max-width: 11ch;
   font-size: clamp(64px, 8.6vw, 200px);
@@ -1744,13 +1700,6 @@ a:hover > .pill.sm,
 .boxes input:focus {
   border-color: var(--red);
   box-shadow: 0 0 0 3px #c9180e40;
-}
-.lost {
-  position: absolute;
-  right: 10vw;
-  bottom: 12vh;
-  width: min(34vw, 380px);
-  height: auto;
 }
 
 /* ---- the reveal and the client's gallery -------------------------------- */
@@ -2162,11 +2111,6 @@ a:hover > .pill.sm,
   font-size: var(--read);
   text-align: left;
 }
-.empty .mk-flash {
-  width: clamp(56px, 6vw, 140px);
-  height: auto;
-  color: var(--star);
-}
 .grid:empty {
   padding-block: clamp(20px, 2vw, 48px) 0;
 }
@@ -2344,9 +2288,6 @@ a:hover > .pill.sm,
 }
 .rollname > p {
   animation-delay: 0.08s;
-}
-.empty .mk-flash {
-  animation: fire 0.9s var(--out) 0.15s backwards;
 }
 /* over a photo */
 @media (hover: hover) {
@@ -2671,21 +2612,6 @@ a:hover > .pill.sm,
   color: var(--a-ink, #fff);
   animation: rise 0.9s var(--out) 0.45s backwards;
 }
-.sl-chapter .slstar {
-  position: absolute;
-  width: 130vmin;
-  height: auto;
-  right: -38vmin;
-  bottom: -46vmin;
-  color: var(--a-star, #b0130a);
-  animation: wheel 4.5s var(--out);
-}
-@keyframes wheel {
-  from {
-    rotate: -50deg;
-    scale: 0.6;
-  }
-}
 .sl-end .slsay {
   /* clear of the tails of the name */
   margin-top: max(30px, 4vmin);
@@ -2718,11 +2644,6 @@ a:hover > .pill.sm,
 }
 .slsun .mk-horizon {
   --rise: 9vmin;
-  view-timeline: none;
-}
-.slsun .mk-horizon .mk-flash {
-  width: 9vmin;
-  animation: fire 0.9s var(--out) 1.6s backwards;
 }
 @keyframes sunup {
   from {

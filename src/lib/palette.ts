@@ -16,7 +16,7 @@ export interface Palette {
   paper: string;
   /** The main colour: buttons, titles on paper, the ring, the chapter cards of the show. */
   accent: string;
-  /** The small lights: stars and favourite hearts. */
+  /** The small lights of its animation and the favourite hearts. */
   second: string;
 }
 
@@ -157,12 +157,6 @@ export function themeVars({ ground, paper, accent, second }: Palette): Record<st
   // the opening develops out of black and its words lie on the photo: always the dark side of the background
   let deep = ground;
   while (luminance(deep) > 0.012) deep = mix(deep, '#000000', 0.12);
-  // the flash that turns behind the chapter's name, never strong enough to fight it
-  let star = contrast(second, accent) < 1.12 ? mix(accent, light(aInk) ? '#ffffff' : '#000000', 0.16) : second;
-  while (contrast(star, aInk) < TEXT && contrast(accent, aInk) >= TEXT && star !== accent) {
-    const next = mix(star, accent, 0.2);
-    star = next === star ? accent : next;
-  }
   return {
     '--black': ground,
     '--bone': paper,
@@ -203,7 +197,6 @@ export function themeVars({ ground, paper, accent, second }: Palette): Record<st
     // on the main colour
     '--a-ink': aInk,
     '--a-soft': quiet(aInk, accent, 0.1),
-    '--a-star': star,
   };
 }
 
@@ -221,6 +214,6 @@ export function adjusted({ ground, paper, accent, second }: Palette): string[] {
   const out: string[] = [];
   if (visibleOn(accent, ground) !== accent) out.push('The main colour gets a stronger tone in the ring and the lights, to be seen on the background.');
   if (visibleOn(accent, paper) !== accent) out.push('The main colour gets a stronger tone in the titles, to be read on the paper.');
-  if (visibleOn(second, ground) !== second) out.push('The second colour gets a stronger tone in the stars and hearts, to be seen on the background.');
+  if (visibleOn(second, ground) !== second) out.push('The second colour gets a stronger tone in the small lights and hearts, to be seen on the background.');
   return out;
 }

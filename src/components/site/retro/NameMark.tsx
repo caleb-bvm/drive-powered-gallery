@@ -165,7 +165,7 @@ const LIKE = {
 export function NameMark({ kind: asked }: { kind: HeaderId }) {
   const kind = asked in LIKE ? LIKE[asked as keyof typeof LIKE] : (asked as Exclude<HeaderId, keyof typeof LIKE>);
   if (kind === 'none') return null;
-  if (kind === 'orbit') return <Orbit />;
+  if (kind === 'orbit') return <Orbit star />;
   return (
     <span className={`nm nm-${kind}`} aria-hidden="true">
       {draw[kind]()}

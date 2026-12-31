@@ -9,7 +9,6 @@ import { justify } from '@/lib/justify';
 import { focusPosition } from '@/lib/site-images';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
 import { IconCheck, IconClose, IconDown, IconHeart, IconLarge, IconLeave, IconSelect, IconShow, IconSmall, IconSort } from '@/components/icons';
-import { Flash } from './retro/Marks';
 import { HeaderScene } from './stage/HeaderScene';
 import { FLASH_FLAG } from './AccessView';
 import { Viewer } from './Viewer';
@@ -721,7 +720,6 @@ export function GalleryView({ data }: { data: GalleryData }) {
           </div>
           {!shown.length && (
             <p className="empty gut">
-              <Flash />
               {filter === 'favs' ? t('empty') : t('preparing')}
             </p>
           )}

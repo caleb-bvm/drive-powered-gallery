@@ -1,6 +1,7 @@
 /*
- * The drawn marks of the site. The flash (an eight-point burst, as a camera
- * flash fires), the orbit that swings around a title, and the horizon that closes a page.
+ * The drawn marks of the site. The horizon that closes a page, and what
+ * the header of a client's gallery can wear: the orbit that swings around a title
+ * and the flash (an eight-point burst), which appears nowhere else.
  */
 import { useId, type CSSProperties } from 'react';
 
@@ -21,7 +22,7 @@ export const Flash = ({ className = '', style }: { className?: string; style?: C
 );
 
 /** A ring that is thin on one side and thick on the other, drawn once when it appears. */
-export function Orbit({ className = '' }: { className?: string }) {
+export function Orbit({ className = '', star }: { className?: string; /** with a flash on it: only in the galleries of clients */ star?: boolean }) {
   // every ring needs its own mask: two with one name would share the first one, already drawn
   const mask = `orbit${useId()}`;
   return (
@@ -37,7 +38,7 @@ export function Orbit({ className = '' }: { className?: string }) {
           d="M0 75a200 74 0 1 0 400 0a200 74 0 1 0-400 0ZM1 74a199.2 71.6 0 1 1 398.4 0a199.2 71.6 0 1 1-398.4 0Z"
         />
       </svg>
-      <Flash />
+      {star && <Flash />}
     </span>
   );
 }
@@ -49,6 +50,5 @@ export const Horizon = () => (
       <path className="ground" d="M0 60Q720-50 1440 60Z" />
       <path className="light" d="M0 60Q720-50 1440 60Q800-31 0 60Z" />
     </svg>
-    <Flash />
   </span>
 );

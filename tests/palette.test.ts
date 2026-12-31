@@ -21,7 +21,6 @@ const readable = (c: Palette, name: string) => {
   ok('--a-ink', '--red', 4.5, 'words on the main colour');
   ok('--a-soft', '--red', 4.5, 'soft words on the main colour');
   ok('--a-ink', '--red-hover', 4.5, 'words on a pressed button');
-  ok('--a-ink', '--a-star', 4.5, 'the chapter over its star');
 };
 
 test('every preset can be read', () => {

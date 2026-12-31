@@ -43,7 +43,7 @@ export function Bulbs() {
 }
 
 const PINE = 'M50 4 68 42H59L79 78H67L92 122H56V140H44V122H8L33 78H21L41 42H32Z';
-/** Where each stands along the horizon (0 to 1) and how tall it is; the star of the horizon keeps its place at 0.71. */
+/** Where each stands along the horizon (0 to 1) and how tall it is. */
 const FOREST: [number, number, string?][] = [
   [0.045, 0.62],
   [0.085, 1],

@@ -72,8 +72,6 @@ button{cursor:pointer}
 .menu{position:fixed;inset:0 auto 0 0;z-index:40;width:var(--menu);display:flex;flex-direction:column;gap:var(--s5);padding:var(--s5) var(--s4) var(--s5);background:var(--coal);overflow-y:auto;scrollbar-width:none}
 .brand{display:flex;align-items:center;gap:10px;padding:0 10px;text-decoration:none}
 .brand b{font:400 1.8rem/1 var(--display);font-variation-settings:'opsz' 24;letter-spacing:-.01em;white-space:nowrap}
-.brand .mk-flash{width:22px;height:22px;color:var(--signal);transition:rotate .7s var(--out)}
-.brand:hover .mk-flash{rotate:180deg}
 .menu nav{display:grid;gap:2px}
 .mi{display:flex;align-items:center;gap:12px;min-height:46px;padding:0 12px;border-radius:12px;color:#d6d3ce;font-weight:500;text-decoration:none;transition:background .15s,color .15s}
 .mi svg{flex:none;width:21px;height:21px}
@@ -757,14 +755,14 @@ td.t{white-space:nowrap}
 @keyframes tune{from{filter:grayscale(1) contrast(1.5) brightness(.5)}}
 @keyframes wave{to{background-position:-300% 0}}
 @keyframes sweep{from{translate:0 -10%}to{translate:0 100%}}
-@keyframes burst{from{opacity:0;scale:.2;rotate:-120deg}}
+@keyframes burst{from{opacity:0;scale:.2}}
 :is(.cards,.side,.dgrid>div)>.card,.prints>.print,.catlist>li{animation:settle .36s var(--out) backwards}
 :is(.card,.print,li):nth-child(2){animation-delay:35ms}
 :is(.card,.print,li):nth-child(3){animation-delay:70ms}
 :is(.card,.print,li):nth-child(4){animation-delay:.105s}
 :is(.card,.print,li):nth-child(n+5){animation-delay:.14s}
-/* published: the star of the site turns on */
-.sheet.won>h3::before{content:"";display:block;width:64px;height:64px;margin-bottom:var(--s3);background:var(--signal);clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);animation:burst .6s var(--out)}
+/* published: a lamp turns on */
+.sheet.won>h3::before{content:"";display:block;width:22px;height:22px;margin:6px 0 var(--s4) 6px;border-radius:50%;background:var(--signal);box-shadow:0 0 18px 2px var(--signal);animation:burst .6s var(--out)}
 .savebar>span{font-weight:500}
 .savebar>span small{margin-left:var(--s3);font-weight:400;font-size:.875rem;color:var(--mute)}
 .savebar .err{padding:var(--s2) var(--s4);flex:1 1 12em;border-radius:20px}
@@ -849,7 +847,6 @@ td.t{white-space:nowrap}
 .mgrid svg{position:absolute;left:5px;bottom:5px;width:22px;padding:4px;border-radius:50%;background:var(--black);border:1px solid var(--g-ink);color:var(--g-star)}
 .mcard{position:relative;overflow:hidden;background:var(--red);color:var(--a-ink);padding:var(--s4);text-align:center}
 .mcard b{position:relative}
-.mcard svg{position:absolute;width:120px;right:-24px;bottom:-54px;color:var(--a-star)}
 
 /* ---- narrower screens ------------------------------------------------------ */
 @media(max-width:1180px){

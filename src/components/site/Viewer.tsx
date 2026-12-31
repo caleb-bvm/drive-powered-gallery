@@ -5,7 +5,6 @@ import { useTranslations } from 'next-intl';
 import type { GPhoto } from '@/lib/gallery-types';
 import { IconClose, IconDown, IconHeart, IconLeft, IconMinus, IconPlus, IconRight } from '@/components/icons';
 import { calm, flyIn, turn, useHeldPage } from './motion';
-import { Flash } from './retro/Marks';
 
 export const MAX_ZOOM = 4;
 const TAP_ZOOM = 2.5;
@@ -435,7 +434,6 @@ export function Viewer({
             <span>{t('close')}</span>
           </button>
           <span className="count" aria-live="polite">
-            <Flash />
             <span>{t('of', { n: index + 1, total })}</span>
           </span>
         </div>

@@ -4,7 +4,6 @@ import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { glideToSection } from './glide';
-import { Flash } from './retro/Marks';
 
 /** The header, a black bar: the name, and the language, a lamp lit on the one in use. Every section, client access included, is in the floating rail (a dock on phones). */
 export function TopBar() {
@@ -40,7 +39,6 @@ export function TopBar() {
           }
         }}
       >
-        <Flash />
         Caleb&apos;s Gallery
       </Link>
       <div className="lang" role="group" aria-label={t('language')}>

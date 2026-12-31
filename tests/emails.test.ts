@@ -87,6 +87,15 @@ test('his note goes as text, in the colours of any gallery', () => {
   }
 });
 
+test('the textures come from the site, never inside a style, and never from this computer', () => {
+  for (const p of PRESETS) {
+    const { html } = deliveryEmail({ ...delivery, note: 'Gracias', palette: p.colors }, 'https://x.com', contact);
+    assert.match(html, /background="https:\/\/x\.com\/textures\/mail-film(-light)?\.png"/, p.name);
+    assert.ok(![...html.matchAll(/style="([^"]*)"/g)].some(([, s]) => s.includes('url(')), p.name);
+  }
+  assert.ok(!reminderEmail(delivery, 'http://localhost:3000', contact).html.includes('/textures/'));
+});
+
 test('Gmail cuts messages over 102 KB', () => {
   assert.ok(Buffer.byteLength(quoteEmail({ ...quote, message: 'ñ'.repeat(2000) }, 'https://x.com', contact).html) < 100_000);
   assert.ok(Buffer.byteLength(deliveryEmail(delivery, 'https://x.com', contact).html) < 20_000);
@@ -123,7 +132,7 @@ test('everything in an email can be read, whatever the four colours', () => {
 
 test('the reminder says when it closes and how to get in', () => {
   const m = reminderEmail(delivery, 'https://fotos.example.com', contact);
-  assert.equal(m.subject, 'Tu galería cierra el 14 de febrero de 2027 · Sofía & Andrés');
+  assert.equal(m.subject, '¿Ya guardaste tus fotografías? · Sofía & Andrés');
   for (const s of ['14 de febrero de 2027', 'SOFI22', 'https://fotos.example.com/access#SOFI22', 'más tiempo']) assert.ok(m.text.includes(s) && (s.startsWith('https') || m.html.includes(s)), s);
   assert.match(reminderEmail({ ...delivery, lang: 'en' }, 'https://x.com', contact).text, /need more time/);
 });

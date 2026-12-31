@@ -3,9 +3,9 @@ import { eq, sql } from 'drizzle-orm';
 import { albumCodes, getAlbum, linkToken, listAlbums, logEvent } from '@/lib/albums';
 import { publishedContent } from '@/lib/content';
 import { getDb, schema } from '@/lib/db';
-import { closing, deliveryTop, filmBand, quoteTop, signature, signatureLight } from '@/lib/email/art';
+import { deliveryTop, filmBand, headline, quoteTop, signature, signatureOn } from '@/lib/email/art';
 import { deliveryEmail, reminderEmail, type Delivery } from '@/lib/email/delivery';
-import { END, isEmail, isLocalUrl, TOP, type EmailText } from '@/lib/email/frame';
+import { END, HEAD, isEmail, isLocalUrl, TOP, type EmailText } from '@/lib/email/frame';
 import { quoteEmail, quoteHead } from '@/lib/email/quote';
 import { siteUrl } from '@/lib/settings';
 import { coverFocusOf } from '@/lib/focus-store';
@@ -44,9 +44,10 @@ async function contact() {
   return { phone, instagram };
 }
 
-const pictures = async (top: Promise<Buffer>, end: Promise<Buffer>, alone = false): Promise<Picture[]> => [
+const pictures = async (top: Promise<Buffer>, { title, tone }: EmailText): Promise<Picture[]> => [
   { cid: TOP, filename: 'calebs-gallery.jpg', content: await top, contentType: 'image/jpeg' },
-  { cid: END, filename: alone ? 'caleb.png' : 'caleb.jpg', content: await end, contentType: alone ? 'image/png' : 'image/jpeg' },
+  { cid: HEAD, filename: 'title.png', content: await headline(title, tone), contentType: 'image/png' },
+  { cid: END, filename: 'caleb.png', content: await signatureOn(tone), contentType: 'image/png' },
 ];
 
 async function coverOf(album: Album) {
@@ -85,7 +86,8 @@ async function delivery(album: Album, note: string, lang?: Lang, write = deliver
         : isLocalUrl(site)
           ? NO_ADDRESS
           : '';
-  return { ...write(data, site, await contact()), to: album.clientEmail, pictures: await pictures(art, closing(album.palette)), files: [], blocked };
+  const mail = write(data, site, await contact());
+  return { ...mail, to: album.clientEmail, pictures: await pictures(art, mail), files: [], blocked };
 }
 
 /** The quote as a document, the same one that goes with its email. */
@@ -98,7 +100,8 @@ export async function pdfOf(q: Quote): Promise<Attachment> {
 
 async function quote(q: Quote): Promise<Built> {
   const blocked = q.status !== 'accepted' && isExpired(q.validUntil) ? 'This quote has expired. Move “Valid until” forward and save it first.' : '';
-  return { ...quoteEmail(q, await siteUrl(), await contact()), to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), signatureLight(), true), files: [await pdfOf(q)], blocked };
+  const mail = quoteEmail(q, await siteUrl(), await contact());
+  return { ...mail, to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), mail), files: [await pdfOf(q)], blocked };
 }
 
 /* ---- examples, for the Email page: the latest real one, or an invented one ---- */
@@ -111,7 +114,8 @@ async function sample(what: SampleKind, lang: Lang): Promise<Built> {
     const [latest] = (await listAlbums()).filter((a) => a.status === 'live');
     if (latest) return { ...(await delivery(latest, latest.deliveryNote, lang, write)), to: '' };
     const d: Delivery = { lang, name: 'Sofía & Andrés', eventDate: todaySV(), place: 'Suchitoto', photoCount: 312, code: 'SOFI22', link: null, until: addDays(todaySV(), 90), allowZip: true, note: '', palette: null };
-    return { ...write(d, await siteUrl(), await contact()), to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), closing(null)) };
+    const mail = write(d, await siteUrl(), await contact());
+    return { ...mail, to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), mail) };
   }
   const [latest] = await listQuotes();
   const real = latest && (await getQuote(latest.id));

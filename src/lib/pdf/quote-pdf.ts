@@ -21,7 +21,6 @@ const FOOT = 52;
 const [BLACK, RED, INK, MUTE, LINE, BONE, ASH] = ['#0c0b0b', '#c9180e', '#141312', '#5a5855', '#d5d3ce', '#f1f0ec', '#b5b2ad'];
 /** As on the private page: where the hours go. */
 const SHADES = ['#c9180e', '#141312', '#e4746a', '#8b8884', '#7d0f08', '#c4c1bb', '#f0aca5'];
-const STAR = 'M50 0 52.49 43.99 69.09 30.91 56.01 47.51 100 50 56.01 52.49 69.09 69.09 52.49 56.01 50 100 47.51 56.01 30.91 69.09 43.99 52.49 0 50 43.99 47.51 30.91 30.91 47.51 43.99Z';
 
 const LABELS = {
   es: { client: 'Para', date: 'Fecha', place: 'Lugar', until: 'Válida hasta', see: 'Ver y aceptar en línea', totalSmall: 'Total (USD, sin IVA)' },
@@ -99,9 +98,6 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     doc.text(clean(text), x, y, opts(s));
     return h;
   };
-  const star = (cx: number, cy: number, size: number, color: string) => {
-    doc.save().translate(cx - size / 2, cy - size / 2).scale(size / 100).path(STAR).fill(color).restore();
-  };
   const rule = (y: number, color = LINE) => doc.moveTo(M, y).lineTo(W - M, y).lineWidth(0.7).strokeColor(color).stroke();
   const black = async (y: number, h: number) => {
     doc.rect(0, y, W, h).fill(BLACK);
@@ -129,9 +125,8 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
   const last = first + step * (f.lines.length - 1);
   const head = last + 58;
   await black(0, head);
-  star(M + 8, 34, 17, RED);
   set({ face: 'display', size: 25, color: BONE });
-  doc.text('Caleb’s Gallery', M + 24, 42, { baseline: 'alphabetic', lineBreak: false });
+  doc.text('Caleb’s Gallery', M, 42, { baseline: 'alphabetic', lineBreak: false });
   set({ face: 'display', size: f.size, color: BONE });
   f.lines.forEach((l, i) => doc.text(l, M, first + step * i, { baseline: 'alphabetic', lineBreak: false, characterSpacing: f.size * -0.014 }));
   set({ size: 11, color: BONE });

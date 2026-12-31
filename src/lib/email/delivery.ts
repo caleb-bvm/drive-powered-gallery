@@ -5,7 +5,7 @@
 import type { Palette } from '../palette.ts';
 import { accessUrl } from '../gallery-link.ts';
 import { formatDate, type Lang } from '../pricing.ts';
-import { button, esc, frame, heading, isLocalUrl, para, plate, slip, galleryTone, type Contact, type EmailText } from './frame.ts';
+import { button, esc, frame, heading, isLocalUrl, para, plate, SANS, slip, galleryTone, type Contact, type EmailText } from './frame.ts';
 
 export interface Delivery {
   lang: Lang;
@@ -37,14 +37,14 @@ const TEXT = {
     fav: 'Marcar tus favoritas con el corazón.',
     zip: 'Descargar los originales en resolución completa, uno por uno o todos juntos.',
     one: 'Descargar los originales en resolución completa.',
-    until: (d: string) => `Tu galería estará abierta hasta el ${d}. Descarga tus fotografías antes de esa fecha.`,
+    until: (d: string) => `Tu galería estará abierta hasta el ${d}, para que las veas con calma y descargues las que quieras conservar.`,
     reply: 'Si necesitas algo, responde a este correo.',
     soon: {
-      subject: (n: string, d: string) => `Tu galería cierra el ${d} · ${n}`,
-      title: 'Tu galería cierra pronto',
-      intro: (d: string) => `¡Hola! Tu galería privada estará abierta hasta el ${d}. Descarga tus fotografías antes de esa fecha.`,
-      done: 'Si ya las descargaste, no tienes que hacer nada.',
-      more: 'Si necesitas más tiempo, responde a este correo.',
+      subject: (n: string) => `¿Ya guardaste tus fotografías? · ${n}`,
+      title: 'Tus fotografías te esperan',
+      intro: (d: string) => `¡Hola! Quería asegurarme de que tengas todas tus fotografías. Tu galería sigue abierta hasta el ${d}, así que aún puedes volver a verlas y descargar las que te falten.`,
+      done: 'Si ya las guardaste, no tienes que hacer nada. ¡Que las disfrutes!',
+      more: 'Si necesitas más tiempo, responde a este correo y lo vemos.',
     },
   },
   en: {
@@ -59,14 +59,14 @@ const TEXT = {
     fav: 'Mark your favourites with the heart.',
     zip: 'Download the originals in full resolution, one by one or all together.',
     one: 'Download the originals in full resolution.',
-    until: (d: string) => `Your gallery stays open until ${d}. Download your photographs before then.`,
+    until: (d: string) => `Your gallery stays open until ${d}, so you can take your time and download the ones you want to keep.`,
     reply: 'If you need anything, reply to this email.',
     soon: {
-      subject: (n: string, d: string) => `Your gallery closes on ${d} · ${n}`,
-      title: 'Your gallery closes soon',
-      intro: (d: string) => `Hi! Your private gallery stays open until ${d}. Download your photographs before then.`,
-      done: 'If you already have them, there is nothing to do.',
-      more: 'If you need more time, reply to this email.',
+      subject: (n: string) => `Have you saved your photographs? · ${n}`,
+      title: 'Your photographs are waiting',
+      intro: (d: string) => `Hi! I wanted to make sure you have all your photographs. Your gallery is still open until ${d}, so you can see them again and download any you are missing.`,
+      done: 'If you already saved them, there is nothing to do. Enjoy them!',
+      more: 'If you need more time, reply to this email and we’ll sort it out.',
     },
   },
 };
@@ -80,7 +80,8 @@ export function deliveryChat(d: Pick<Delivery, 'lang' | 'code' | 'link' | 'until
 function wayIn(d: Pick<Delivery, 'lang' | 'code' | 'link' | 'palette'>, siteUrl: string) {
   const t = TEXT[d.lang];
   const tone = galleryTone(d.palette);
-  const door = isLocalUrl(siteUrl) ? '' : accessUrl(siteUrl, d.lang);
+  const site = isLocalUrl(siteUrl) ? '' : siteUrl;
+  const door = site && accessUrl(site, d.lang);
   // the link opens the gallery by itself; without it, the code goes written in the boxes
   const url = door && accessUrl(siteUrl, d.lang, d.link ?? d.code);
   const at = door.replace(/^https?:\/\//, '');
@@ -89,12 +90,13 @@ function wayIn(d: Pick<Delivery, 'lang' | 'code' | 'link' | 'palette'>, siteUrl:
     plate(
       `<span style="font-size:15px;color:${tone.plateMute}">${t.code}</span><br><span style="display:inline-block;padding-top:6px;font-size:38px;line-height:1.15;font-weight:bold;letter-spacing:7px;margin-right:-7px;color:${tone.plateInk}">${esc(d.code)}</span>`,
       tone,
+      site,
       'center',
     ),
     door && para(esc(t.how(at)), { size: 14, color: tone.mute, gap: 30 }),
   ];
   const text = [...(url ? [`${t.open}: ${url}`] : []), `${t.code}: ${d.code}`];
-  return { tone, url, html, text };
+  return { tone, site, url, html, text };
 }
 
 export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): EmailText {
@@ -109,10 +111,10 @@ export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): E
   const body = [
     heading(t.title, tone),
     para(esc(intro), { gap: 24 }),
-    slip(d.note, tone),
+    slip(d.note, tone, way.site),
     ...way.html,
     para(`<b>${t.does}</b>`, { gap: 8 }),
-    `<ul style="margin:0 0 24px;padding:0 0 0 20px">${can.map((c) => `<li style="margin:0 0 6px;font:17px/1.5 Arial,Helvetica,sans-serif;color:${tone.ink}">${c}</li>`).join('')}</ul>`,
+    `<ul style="margin:0 0 24px;padding:0 0 0 20px">${can.map((c) => `<li style="margin:0 0 6px;font:17px/1.5 ${SANS};color:${tone.ink}">${c}</li>`).join('')}</ul>`,
     para(esc(until)),
     para(t.reply, { gap: 24 }),
   ]
@@ -137,7 +139,7 @@ export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): E
     'Caleb',
   ].join('\n');
 
-  return { subject, text, html: frame({ lang: d.lang, subject, preview: until, topAlt: d.name, topHref: url || undefined, body, tone, contact }) };
+  return { subject, title: t.title, tone, text, html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact, siteUrl }) };
 }
 
 /** A week before a gallery closes: short, with the same way in. */
@@ -145,12 +147,14 @@ export function reminderEmail(d: Delivery, siteUrl: string, contact: Contact): E
   const t = TEXT[d.lang].soon;
   const { tone, url, html, text } = wayIn(d, siteUrl);
   const day = formatDate(d.until, d.lang);
-  const subject = t.subject(d.name, day);
+  const subject = t.subject(d.name);
   const intro = t.intro(day);
   const body = [heading(t.title, tone), para(esc(intro), { gap: 24 }), ...html, para(t.done), para(t.more, { gap: 24 })].filter(Boolean).join('\n');
   return {
     subject,
+    title: t.title,
+    tone,
     text: [`${t.title}: ${d.name}`, '', intro, '', ...text, '', t.done, t.more, '', 'Caleb'].join('\n'),
-    html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact }),
+    html: frame({ lang: d.lang, subject, preview: intro, topAlt: d.name, topHref: url || undefined, body, tone, contact, siteUrl }),
   };
 }

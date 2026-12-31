@@ -7,7 +7,7 @@ import { focusPosition } from '@/lib/site-images';
 import { buildSlides, findSlide, type Slide } from '@/lib/slides';
 import { IconClose, IconExpand, IconLeft, IconPause, IconPlay, IconRight, IconShrink } from '@/components/icons';
 import { useHeldPage } from './motion';
-import { Flash, Horizon } from './retro/Marks';
+import { Horizon } from './retro/Marks';
 import { HeaderScene } from './stage/HeaderScene';
 import type { HeaderId } from '@/lib/gallery-look';
 
@@ -244,12 +244,9 @@ export function Show({
         </div>
       )}
       {s.kind === 'chapter' && (
-        <>
-          <Flash className="slstar" />
-          <p className="slbig" style={{ '--len': Math.max(6, s.name.length) } as CSSProperties}>
-            {s.name}
-          </p>
-        </>
+        <p className="slbig" style={{ '--len': Math.max(6, s.name.length) } as CSSProperties}>
+          {s.name}
+        </p>
       )}
       {s.kind === 'photos' && (
         <div className={`set${s.photos.length > 1 ? ' pair' : ''}`} style={{ '--sum': s.sum } as CSSProperties}>
@@ -315,7 +312,6 @@ export function Show({
           </button>
           {shownNow > 0 && (
             <span className="count">
-              <Flash />
               <span>{t('of', { n: shownNow, total: photos.length })}</span>
             </span>
           )}

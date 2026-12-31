@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { IconArrow, IconDials, IconLeave, IconMail, IconPlus, IconTag } from '@/components/icons';
-import { Flash } from '@/components/site/retro/Marks';
 
 const P = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': true } as const;
 
@@ -23,7 +22,6 @@ export function StudioMenu({ email, logout }: { email: string; logout: () => Pro
   const current = (href: string) => (isIn(path, href) ? true : undefined);
   const brand = (
     <Link className="brand" href="/studio" aria-label="Caleb's Gallery, Studio">
-      <Flash />
       <b>Studio</b>
     </Link>
   );

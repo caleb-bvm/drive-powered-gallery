@@ -33,3 +33,14 @@ for (const name of ['paper', 'paper-clean']) {
   const r = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).avif({ quality: 60, effort: 7 }).toFile(to);
   console.log(to, Math.round(r.size / 1024), 'KB');
 }
+
+/* The same three as small PNG tiles for the emails (src/lib/email/frame.ts): mail programs read no AVIF. */
+for (const [from, name, size, colours] of [
+  ['film.png', 'film', 256, 64],
+  ['film-light.avif', 'film-light', 256, 64],
+  ['paper-clean-grain.avif', 'paper', 700, 16],
+]) {
+  const to = `public/textures/mail-${name}.png`;
+  const r = await sharp(`public/textures/${from}`).resize(size).png({ palette: true, colours, compressionLevel: 9, effort: 10 }).toFile(to);
+  console.log(to, Math.round(r.size / 1024), 'KB');
+}

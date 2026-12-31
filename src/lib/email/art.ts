@@ -4,22 +4,21 @@ import path from 'node:path';
 import sharp, { type OverlayOptions } from 'sharp';
 import type { Focus } from '@/lib/content-types';
 import { iconColors, iconSvg, type HeaderId } from '@/lib/gallery-look';
-import { ORIGINAL, themeVars, type Palette } from '@/lib/palette';
+import { contrast, ORIGINAL, themeVars, type Palette } from '@/lib/palette';
+import { HEAD_WIDTH, type Tone } from './frame';
 import { drawable, fit, line } from './lettering';
 
 /*
  * The pictures of the emails. What carries the look of the site (its header,
- * the display face, the horizon, the signature) is drawn here,
- * because no mail program loads fonts and the dark modes repaint colours but
- * never pictures. Each one is a whole rectangle with its own background, twice
- * the size it is shown at.
+ * the display face, the signature) is drawn here, because
+ * most mail programs load no fonts and the dark modes repaint colours but never
+ * pictures. The top is a whole rectangle with its own background; what lies on
+ * the colour of the message is transparent. All are twice the size they are
+ * shown at.
  */
 
 const W = 1200;
-const STAR = 'M50 0 52.49 43.99 69.09 30.91 56.01 47.51 100 50 56.01 52.49 69.09 69.09 52.49 56.01 50 100 47.51 56.01 30.91 69.09 43.99 52.49 0 50 43.99 47.51 30.91 30.91 47.51 43.99Z';
 const RING = 'M0 75a200 74 0 1 0 400 0a200 74 0 1 0-400 0ZM1 74a199.2 71.6 0 1 1 398.4 0a199.2 71.6 0 1 1-398.4 0Z';
-
-const star = (cx: number, cy: number, size: number, fill: string) => `<path transform="translate(${cx - size / 2} ${cy - size / 2}) scale(${size / 100})" d="${STAR}" fill="${fill}"/>`;
 
 const publicFile = (...p: string[]) => path.join(process.cwd(), 'public', ...p);
 
@@ -39,14 +38,13 @@ interface Tones {
   ground: string;
   ink: string;
   mark: string;
-  star: string;
   light: boolean;
 }
 
 function tones(palette: Palette | null): Tones {
-  if (!palette) return { ground: ORIGINAL.ground, ink: '#f1f0ec', mark: ORIGINAL.accent, star: ORIGINAL.accent, light: false };
+  if (!palette) return { ground: ORIGINAL.ground, ink: '#f1f0ec', mark: ORIGINAL.accent, light: false };
   const v = themeVars(palette);
-  return { ground: palette.ground, ink: v['--g-ink'], mark: v['--g-mark'], star: v['--g-star'], light: v['--g-scheme'] === 'light' };
+  return { ground: palette.ground, ink: v['--g-ink'], mark: v['--g-mark'], light: v['--g-scheme'] === 'light' };
 }
 
 async function paint(height: number, c: Tones, layers: OverlayOptions[]): Promise<Buffer> {
@@ -62,7 +60,7 @@ const svg = (h: number, body: string) => Buffer.from(`<svg xmlns="http://www.w3.
 
 const CASE = 124;
 /** The header: the name of the site, as on every page. */
-const brand = (c: Tones) => star(66, CASE / 2, 38, c.mark) + line('display', 'Caleb’s Gallery', { x: 102, y: CASE / 2 + 18, size: 56, fill: c.ink });
+const brand = (c: Tones) => line('display', 'Caleb’s Gallery', { x: 48, y: CASE / 2 + 18, size: 56, fill: c.ink });
 
 /** The part of a photo that keeps its subject, in the proportions asked for. */
 async function crop(photo: Buffer, w: number, h: number, focus: Focus | null): Promise<Buffer> {
@@ -83,24 +81,46 @@ export const signature = () => keep('sign', async () => sharp(await bareSign(400
 
 const bareSign = (width: number) => sharp(fs.readFileSync(publicFile('brand', 'bvm.png'))).ensureAlpha().trim().resize({ width }).png().toBuffer();
 
+const CLEAR = { r: 0, g: 0, b: 0, alpha: 0 };
+
 /**
- * His signature alone on a transparent ground, white, for the end of a quote's
- * email. A thin black edge, unseen on black, keeps it in sight where a mail
- * program turns the black of the message into white.
+ * A drawing on a transparent ground with a thin edge in the colour it lies on:
+ * unseen there, it keeps the drawing in sight where a mail program repaints
+ * that colour for its dark mode.
  */
-export const signatureLight = () =>
-  keep('sign light', async () => {
-    const pad = 8;
-    const white = await sharp(await bareSign(320)).extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-    const { width, height } = await sharp(white).metadata();
-    const ink = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${ORIGINAL.ground}"/></svg>`);
-    const shape = await sharp(ink).composite([{ input: white, blend: 'dest-in' }]).png().toBuffer();
-    const around = Array.from({ length: 16 }, (_, i) => [Math.round(Math.cos((i * Math.PI) / 8) * 5), Math.round(Math.sin((i * Math.PI) / 8) * 5)]);
-    const wide = await sharp(shape).extend({ top: pad, bottom: pad, left: pad, right: pad, background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-    return sharp({ create: { width: width + pad * 2, height: height + pad * 2, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
-      .composite([...around.map(([x, y]) => ({ input: shape, left: pad + x, top: pad + y })), { input: wide }, { input: white, left: pad, top: pad }])
-      .png()
-      .toBuffer();
+async function edged(drawing: Buffer, edge: string): Promise<Buffer> {
+  const pad = 8;
+  const { width, height } = await sharp(drawing).metadata();
+  const flat = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><rect width="100%" height="100%" fill="${edge}"/></svg>`);
+  const shape = await sharp(flat).composite([{ input: drawing, blend: 'dest-in' }]).png().toBuffer();
+  const around = Array.from({ length: 16 }, (_, i) => [Math.round(Math.cos((i * Math.PI) / 8) * 5), Math.round(Math.sin((i * Math.PI) / 8) * 5)]);
+  return sharp({ create: { width: width + pad * 2, height: height + pad * 2, channels: 4, background: CLEAR } })
+    .composite([...around.map(([x, y]) => ({ input: shape, left: pad + x, top: pad + y })), { input: drawing, left: pad, top: pad }])
+    .png()
+    .toBuffer();
+}
+
+/** His signature alone, for the end of an email: white on a dark colour, black on a light one. */
+export const signatureOn = (t: Pick<Tone, 'body' | 'ink'>) =>
+  keep(`sign ${t.body} ${t.ink}`, async () => {
+    const white = await bareSign(320);
+    return edged(contrast(t.ink, '#ffffff') > contrast(t.ink, '#000000') ? await sharp(white).negate({ alpha: false }).png().toBuffer() : white, t.body);
+  });
+
+/** The words that open the message, in the display face of the site. As wide as the text under them (HEAD_WIDTH). */
+export const headline = (text: string, t: Pick<Tone, 'body' | 'ink'>) =>
+  keep(JSON.stringify(['headline', text, t.body, t.ink]), async () => {
+    // the edge at the left goes almost whole, so the words start where the text under them does
+    const cut = 5;
+    const w = HEAD_WIDTH * 2 - 16 + cut;
+    // a greeting whose name can't be drawn goes without it
+    const f = fit(drawable(text).replace(/ +!/g, '!'), { width: w - 8, max: 2, largest: 124, smallest: 80, track: -10 });
+    const step = f.size * 0.96;
+    const base = f.size * 0.86;
+    const h = Math.ceil(base + step * (f.lines.length - 1) + f.size * 0.28);
+    const body = f.lines.map((l, i) => line('display', l, { x: 0, y: base + step * i, size: f.size, fill: t.ink, track: -10 })).join('');
+    const drawn = await edged(await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">${body}</svg>`)).png().toBuffer(), t.body);
+    return sharp(drawn).extract({ left: cut, top: 0, width: HEAD_WIDTH * 2, height: h + 16 }).png().toBuffer();
   });
 
 export interface DeliveryArt {
@@ -137,7 +157,6 @@ export function deliveryTop(a: DeliveryArt): Promise<Buffer> {
     if (ring) {
       const [rw, rh] = [1060, block + 150];
       body += `<path transform="translate(${W / 2 - rw / 2} ${mid - rh / 2}) scale(${rw / 400} ${rh / 150})" fill-rule="evenodd" fill="${c.mark}" d="${RING}"/>`;
-      body += star(W / 2 + rw * 0.42, mid - rh * 0.271, 84, c.star);
     }
     t.lines.forEach((l, i) => {
       body += line('display', l, { x: W / 2, y: mid - block / 2 + t.size * 0.72 + step * i, size: t.size, fill: c.ink, track: -10, anchor: 'middle' });
@@ -168,22 +187,5 @@ export function quoteTop(q: { title: string; label: string }): Promise<Buffer> {
     });
     if (title) body += line('wide', drawable(q.label), { x: 50, y: last + 92, size: 32, fill: c.ink });
     return paint(h, c, [{ input: svg(h, body), left: 0, top: 0 }]);
-  });
-}
-
-/** The end of every page: the light coming over the horizon, and his signature. */
-export function closing(palette: Palette | null): Promise<Buffer> {
-  return keep(JSON.stringify(['closing', palette]), async () => {
-    const c = tones(palette);
-    const h = 400;
-    const arc = `<path d="M0 150Q600 34 1200 150Q660 52 0 150Z" fill="${c.mark}"/>${star(W / 2, 94, 116, c.star)}`;
-    const raw = sharp(fs.readFileSync(publicFile('brand', 'bvm.png'))).ensureAlpha().trim().resize({ width: 340, height: 170, fit: 'inside' });
-    const sign = await raw.png().toBuffer({ resolveWithObject: true });
-    // his signature is white: on a light background it is printed in black
-    const ink = c.light ? await sharp(sign.data).negate({ alpha: false }).png().toBuffer() : sign.data;
-    return paint(h, c, [
-      { input: svg(h, arc), left: 0, top: 0 },
-      { input: ink, left: Math.round((W - sign.info.width) / 2), top: 184 },
-    ]);
   });
 }

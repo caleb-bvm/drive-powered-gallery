@@ -158,7 +158,6 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
 
   return (
     <main className="access view-in">
-      <div className="safe" />
       <div className="acc gut">
         <div>
           <h1>{t('title')}</h1>
