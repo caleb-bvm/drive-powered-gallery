@@ -10,7 +10,7 @@ import { Cut, PhotoDialog, type CropFrame } from './photos';
 const coverFrames = (img: Img): CropFrame[] => [
   { id: 'wide', name: 'Computer', ratio: 1.6 },
   { id: 'tall', name: 'Phone', ratio: 0.5 },
-  ...(ratioOf(img) < 1 ? [{ id: 'mail', name: 'Email', ratio: 1240 / 1160 }] : []),
+  ...(ratioOf(img) < 1 ? [{ id: 'mail', name: 'Email', ratio: 1200 / 1122 }] : []),
 ];
 
 /** How the cover opens in each place; pressing it leads to where it is changed. */

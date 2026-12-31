@@ -8,8 +8,8 @@ import { ORIGINAL, themeVars, type Palette } from '@/lib/palette';
 import { drawable, fit, line } from './lettering';
 
 /*
- * The pictures of the emails. What carries the look of the site (the case of
- * the television, the display face, the horizon, the signature) is drawn here,
+ * The pictures of the emails. What carries the look of the site (its header,
+ * the display face, the horizon, the signature) is drawn here,
  * because no mail program loads fonts and the dark modes repaint colours but
  * never pictures. Each one is a whole rectangle with its own background, twice
  * the size it is shown at.
@@ -61,14 +61,8 @@ async function paint(height: number, c: Tones, layers: OverlayOptions[]): Promis
 const svg = (h: number, body: string) => Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${Math.round(h)}">${body}</svg>`);
 
 const CASE = 124;
-/** The case of the television: the name of the site, as on every page. */
+/** The header: the name of the site, as on every page. */
 const brand = (c: Tones) => star(66, CASE / 2, 38, c.mark) + line('display', 'Caleb’s Gallery', { x: 102, y: CASE / 2 + 18, size: 56, fill: c.ink });
-
-/** The curved glass every page is seen through, around a box. */
-function glass(x: number, y: number, w: number, h: number): string {
-  const p = (px: number, py: number) => `${(x + (w * px) / 100).toFixed(1)} ${(y + (h * py) / 100).toFixed(1)}`;
-  return `M${p(0.4, 5)}Q${p(0.3, 1.8)} ${p(2.6, 1.6)}Q${p(50, -1)} ${p(97.4, 1.6)}Q${p(99.7, 1.8)} ${p(99.6, 5)}Q${p(100.6, 50)} ${p(99.6, 95)}Q${p(99.7, 98.2)} ${p(97.4, 98.4)}Q${p(50, 101)} ${p(2.6, 98.4)}Q${p(0.3, 98.2)} ${p(0.4, 95)}Q${p(-0.6, 50)} ${p(0.4, 5)}Z`;
-}
 
 /** The part of a photo that keeps its subject, in the proportions asked for. */
 async function crop(photo: Buffer, w: number, h: number, focus: Focus | null): Promise<Buffer> {
@@ -117,7 +111,7 @@ export interface DeliveryArt {
   photo: { key: string; focus: Focus | null; read: () => Promise<Buffer | null> } | null;
 }
 
-/** The gallery as it opens: the cover behind the glass and the name inside its ring. */
+/** The gallery as it opens: the cover from edge to edge and the name inside its ring. */
 export function deliveryTop(a: DeliveryArt): Promise<Buffer> {
   return keep(JSON.stringify(['delivery', a.name, a.palette, a.header, a.icon, a.photo?.key, a.photo?.focus]), async () => {
     const c = tones(a.palette);
@@ -126,11 +120,9 @@ export function deliveryTop(a: DeliveryArt): Promise<Buffer> {
     const photo = await a.photo?.read();
     if (photo) {
       const m = await sharp(photo).metadata();
-      const [x, w] = [20, W - 40];
-      const h = m.height > m.width ? 1160 : 774;
-      const mask = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><path d="${glass(0, 0, w, h)}" fill="#fff"/></svg>`);
-      const framed = await sharp(await crop(photo, w, h, a.photo!.focus)).ensureAlpha().composite([{ input: mask, blend: 'dest-in' }]).png().toBuffer();
-      layers.push({ input: framed, left: x, top: y });
+      // an upright one is framed in the Studio in this same shape (CoverFrame.tsx)
+      const h = m.height > m.width ? 1122 : 800;
+      layers.push({ input: await crop(photo, W, h, a.photo!.focus), left: 0, top: y });
       y += h;
     }
     const ring = a.header === 'orbit';
