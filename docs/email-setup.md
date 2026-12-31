@@ -39,12 +39,12 @@ the album's activity says why and the site tries again every half hour.
 
 ## The public address
 
-`SITE_URL` in `deploy/.env` must be the public address of the site. With
+The address in **Studio > Settings** (or `SITE_URL` in `deploy/.env`) must be the public address of the site. With
 `localhost`, a link would not open for the client: galleries can't be sent
 (tests can), reminders wait, and quotes go with their PDF but without their link.
 
 ## Settings in a file
 
 `MAIL_USER` and `MAIL_PASSWORD` in `deploy/.env` still work while nothing is
-connected in the Studio. For a mailbox outside Gmail, set `MAIL_HOST` and
-`MAIL_PORT` there; the address and the password can still go in the Studio.
+connected in the Studio. For a mailbox outside Gmail, choose **Another provider** in
+**Email** and write its server and port (or `MAIL_HOST` and `MAIL_PORT` in the file).

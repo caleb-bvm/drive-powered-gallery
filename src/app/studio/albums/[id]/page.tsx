@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { requireAdminPage } from '@/lib/admin';
 import { albumCodes, albumEvents, eventCounts, getAlbum, getAlbumPhotos, linkToken } from '@/lib/albums';
 import { previewUrl } from '@/lib/session';
-import { env } from '@/lib/env';
+import { siteUrl } from '@/lib/settings';
 import { focusOf, readFocus } from '@/lib/focus-store';
 import { previewKey } from '@/lib/storage';
 import { allCategories, usedCategories } from '@/lib/categories-db';
@@ -35,7 +35,7 @@ export default async function AlbumPage({ params }: { params: Promise<{ id: stri
 
   return (
     <AlbumDetail
-      siteUrl={env.siteUrl}
+      siteUrl={await siteUrl()}
       album={{
         id: album.id,
         name: album.name,

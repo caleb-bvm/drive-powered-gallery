@@ -10,6 +10,10 @@ email, an issue or a commit.
 | 2 | **Photo library folder ID** | Tells the site which Drive folder holds your photos (e.g. "Photo Repository"). | `DRIVE_ROOT_FOLDER_ID` in `deploy/.env` |
 | 3 | **OAuth client** (ID + secret) | Lets *you* sign in to the Studio with your Google account. Only the emails in `ADMIN_EMAILS` get in. | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` in `deploy/.env` |
 
+Once the site is running, all three can also be changed in **Studio > Settings**, without
+touching the server: the key is uploaded there, and the Studio checks each one with Google
+before saving it.
+
 It takes about 20 minutes. Use the Google account that owns the photos.
 
 ---

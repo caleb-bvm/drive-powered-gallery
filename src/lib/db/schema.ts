@@ -183,10 +183,20 @@ export const siteContent = pgTable('site_content', {
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });
 
+/** What is saved in Studio > Settings, over deploy/.env (src/lib/settings.ts). Every value is encrypted. */
+export const serverSettings = pgTable('server_settings', {
+  key: text('key').primaryKey(),
+  valueEnc: text('value_enc').notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+});
+
 /** The mailbox emails are sent from (single row, id = 1). The app password is encrypted and never leaves the server. */
 export const mailbox = pgTable('mailbox', {
   id: integer('id').primaryKey(),
   address: text('address').notNull(),
+  /** Its outgoing server; null = the one of deploy/.env, or Gmail. */
+  host: text('host'),
+  port: integer('port'),
   passwordEnc: text('password_enc').notNull(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 });

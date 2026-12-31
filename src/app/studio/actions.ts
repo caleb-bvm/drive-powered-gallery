@@ -4,7 +4,7 @@ import sharp from 'sharp';
 import { after } from 'next/server';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
-import { requireAdmin, authMethods, passwordMatches, setAdmin, clearAdmin } from '@/lib/admin';
+import { requireAdmin, authMethods, wrongPassword, setAdmin, clearAdmin } from '@/lib/admin';
 import { getDrive, type FolderHit, type FolderListing } from '@/lib/drive';
 import {
   bringBack,
@@ -43,9 +43,7 @@ import { sitePhotoFromDrive, storeSitePhoto } from '@/lib/site-photos';
 import { findFocus } from '@/lib/focus';
 import { cleanFocus } from '@/lib/site-images';
 import { isEmail } from '@/lib/email/frame';
-import { env } from '@/lib/env';
-import { clientIp } from '@/lib/request';
-import { isBlocked, recordAttempt } from '@/lib/ratelimit';
+import { settings } from '@/lib/settings';
 
 type Result<T = object> = ({ ok: true } & T) | { ok: false; error: string };
 
@@ -58,21 +56,15 @@ const fail = (e: unknown): { ok: false; error: string } => {
 /* ---- sign-in ----------------------------------------------------------- */
 
 export async function passwordLogin(_: unknown, form: FormData): Promise<{ error: string } | undefined> {
-  if (!authMethods().password) return { error: 'Password sign-in is off.' };
-  // Same throttle as access codes, kept per IP: 5 wrong tries in 15 minutes
-  const ip = await clientIp();
-  const key = `studio:${ip}`;
-  if (await isBlocked(key, key)) return { error: 'Too many tries. Wait 15 minutes and try again.' };
-  await new Promise((r) => setTimeout(r, 400));
-  const ok = passwordMatches(String(form.get('password') ?? ''));
-  await recordAttempt(key, key, ok);
-  if (!ok) return { error: 'Wrong password.' };
-  await setAdmin(env.adminEmails[0] ?? 'admin', 'password');
+  if (!(await authMethods()).password) return { error: 'Password sign-in is off.' };
+  const error = await wrongPassword(String(form.get('password') ?? ''));
+  if (error) return { error };
+  await setAdmin((await settings()).adminEmails[0] ?? 'admin', 'password');
   redirect('/studio');
 }
 
 export async function devLogin() {
-  if (!authMethods().dev) return;
+  if (!(await authMethods()).dev) return;
   await setAdmin('dev@localhost', 'dev');
   redirect('/studio');
 }
@@ -100,7 +92,7 @@ export async function checkCode(raw: string, albumId?: string) {
 export async function browseFolder(id?: string): Promise<Result<{ listing: FolderListing }>> {
   try {
     await requireAdmin();
-    return { ok: true, listing: await getDrive().listFolder(id) };
+    return { ok: true, listing: await (await getDrive()).listFolder(id) };
   } catch (e) {
     return fail(e);
   }
@@ -109,7 +101,7 @@ export async function browseFolder(id?: string): Promise<Result<{ listing: Folde
 export async function searchFolders(text: string): Promise<Result<{ hits: FolderHit[] }>> {
   try {
     await requireAdmin();
-    return { ok: true, hits: await getDrive().searchFolders(text.slice(0, 80)) };
+    return { ok: true, hits: await (await getDrive()).searchFolders(text.slice(0, 80)) };
   } catch (e) {
     return fail(e);
   }
@@ -120,7 +112,7 @@ export async function scanFolder(id: string): Promise<
 > {
   try {
     await requireAdmin();
-    const s = await getDrive().scanFolder(id);
+    const s = await (await getDrive()).scanFolder(id);
     const all = [
       ...s.looseImages.map((i) => ({ id: i.id, name: i.name, chapter: '', size: i.size, ratio: i.ratio })),
       ...s.chapters.flatMap((c) => c.images.map((i) => ({ id: i.id, name: i.name, chapter: c.name, size: i.size, ratio: i.ratio }))),
@@ -143,7 +135,7 @@ export async function scanFolder(id: string): Promise<
 export async function lookAtCover(id: string): Promise<Result<{ ratio: number; focus: Focus }>> {
   try {
     await requireAdmin();
-    const photo = await getDrive().thumbnail(id);
+    const photo = await (await getDrive()).thumbnail(id);
     if (!photo) return { ok: false, error: 'Drive has no preview of that photo yet.' };
     const { autoOrient } = await sharp(photo).metadata();
     return { ok: true, ratio: autoOrient.width / autoOrient.height, focus: await findFocus(photo) };

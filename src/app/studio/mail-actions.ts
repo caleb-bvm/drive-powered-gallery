@@ -15,10 +15,10 @@ const fail = (e: unknown): { ok: false; error: string } => {
 };
 
 /** The password goes in and never comes back: no action or page returns it. */
-export async function connectMail(address: string, password: string): Promise<Result<{ address: string }>> {
+export async function connectMail(address: string, password: string, server: { host: string; port: number | null } | null): Promise<Result<{ address: string }>> {
   try {
     await requireAdmin();
-    await connectMailbox(address, password);
+    await connectMailbox(address, password, server);
     revalidatePath('/studio', 'layout');
     return { ok: true, address: (await mailStatus()).address };
   } catch (e) {

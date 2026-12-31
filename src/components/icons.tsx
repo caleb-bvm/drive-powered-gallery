@@ -12,6 +12,9 @@ export const IconPerson = () => (
 export const IconMail = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="M4.5 7.5l7.5 5.5 7.5-5.5" /></svg>
 );
+export const IconDials = () => (
+  <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><path d="M4 7h8.5M17.5 7H20M4 17h2.5M11.5 17H20" /><circle cx="15" cy="7" r="2.5" /><circle cx="9" cy="17" r="2.5" /></svg>
+);
 export const IconInstagram = () => (
   <svg viewBox="0 0 24 24" {...P} aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4.5" /><circle cx="12" cy="12" r="3.6" /><path d="M16.6 7.4h.01" /></svg>
 );

@@ -487,6 +487,13 @@ td.t{white-space:nowrap}
 /* ---- email ---------------------------------------------------------------- */
 .menu .foot .mi[aria-current=true]{background:var(--ink);color:var(--coal)}
 .mailpage{grid-template-columns:minmax(0,clamp(340px,27vw,560px)) minmax(0,1fr)}
+.setpage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap) clamp(24px,2vw,44px);align-items:start}
+.setpage .lbl small{white-space:nowrap}
+.setpage code{overflow-wrap:anywhere;font:inherit;font-weight:600}
+.keyfile{position:relative;cursor:pointer}
+.fixed{display:grid;gap:var(--s3)}
+.fixed dt{font-weight:600}
+.fixed dd{margin:0;color:var(--mute);font-size:.94rem}
 .how{display:grid;gap:var(--s3);padding-left:1.3em}
 .how li::marker{color:var(--signal);font-weight:600}
 .mailview{display:flex;flex-direction:column;gap:var(--s3)}
@@ -846,7 +853,7 @@ td.t{white-space:nowrap}
 
 /* ---- narrower screens ------------------------------------------------------ */
 @media(max-width:1180px){
- .cols,.dgrid,.mailpage{grid-template-columns:minmax(0,1fr)}
+ .cols,.dgrid,.mailpage,.setpage{grid-template-columns:minmax(0,1fr)}
  .wizard:not(:has(.looks))>.side{display:none}
  .side{position:static}
  .dgrid>.dside{order:-1}

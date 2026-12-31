@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { requireAdminPage } from '@/lib/admin';
 import { getCosts, getTravel, listNotes, listServices } from '@/lib/catalog';
 import { getQuote, listClients } from '@/lib/quotes';
-import { env } from '@/lib/env';
+import { siteUrl } from '@/lib/settings';
 import { addDays, todaySV } from '@/lib/pricing';
 import type { Quote } from '@/lib/sales-types';
 import { QuoteBuilder } from '@/components/studio/QuoteBuilder';
@@ -57,7 +57,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
           {quote.id && <p>{[quote.client?.name, quote.title].filter(Boolean).join('. ')}</p>}
         </div>
       </div>
-      <QuoteBuilder initial={quote} services={services.filter((s) => s.active)} notes={notes} costs={costs} travel={travel} clients={clients} siteUrl={env.siteUrl} />
+      <QuoteBuilder initial={quote} services={services.filter((s) => s.active)} notes={notes} costs={costs} travel={travel} clients={clients} siteUrl={await siteUrl()} />
     </main>
   );
 }

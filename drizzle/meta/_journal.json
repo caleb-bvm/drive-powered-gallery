@@ -99,6 +99,13 @@
       "when": 1798689715264,
       "tag": "0013_left_out",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798691856872,
+      "tag": "0014_server_settings",
+      "breakpoints": true
     }
   ]
 }
