@@ -49,7 +49,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   return (
     <Page className="s-page">
       <header className="s-head">
-        <Link className="m-icon tonal m-state s-back" href="/studio/quotes" transitionTypes={BACK} aria-label="Quotes">
+        <Link className="m-icon m-state s-back" href="/studio/quotes" transitionTypes={BACK} aria-label="Quotes">
           <SymArrowBack />
         </Link>
         <div className="grow">

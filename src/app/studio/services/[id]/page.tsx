@@ -45,7 +45,7 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
   return (
     <Page className="s-page">
       <header className="s-head">
-        <Link className="m-icon tonal m-state s-back" href="/studio/services" transitionTypes={BACK} aria-label="Services">
+        <Link className="m-icon m-state s-back" href="/studio/services" transitionTypes={BACK} aria-label="Services">
           <SymArrowBack />
         </Link>
         <div className="grow">

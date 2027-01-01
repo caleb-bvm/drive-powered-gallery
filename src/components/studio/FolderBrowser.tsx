@@ -58,7 +58,7 @@ export function FolderBrowser({ selected = null, onPick, photos }: { selected?: 
     const n = ++seq.current;
     setLoading(true);
     setError('');
-    const r = await browseFolder(id);
+    const r = await browseFolder(id).catch(() => ({ ok: false as const, error: 'The folder could not be read. Check the connection and open it again.' }));
     if (n !== seq.current) return;
     if (!r.ok) {
       // A remembered folder may have moved or been deleted: start at the top instead

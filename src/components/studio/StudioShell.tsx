@@ -45,8 +45,8 @@ export function StudioShell({ email, logout }: { email: string; logout: () => Pr
   useScrollMarks();
   const out = () => start(() => logout());
   const rest = PLACES.filter((p) => p.more);
-  // on a phone the button to make things is only on the lists, where nothing is under it
-  const list = PLACES.some((p) => p.href === path);
+  // on a phone the button to make things is only on the two lists that it adds to
+  const list = path === '/studio' || path === '/studio/quotes';
 
   return (
     <>
