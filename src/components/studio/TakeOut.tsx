@@ -34,7 +34,7 @@ export function TakeOut({ albumId, photos, tabs, favourites, toast, onClose }: {
   return (
     <Dialog
       title="Take photos out"
-      size="tall"
+      size="tall list"
       dirty={out.length > 0}
       onClose={onClose}
       foot={

@@ -7,6 +7,7 @@ import { gb } from '@/lib/studio-format';
 import { Find } from './Find';
 import { Wrong } from './form';
 import { Sheet, useBig } from './photos';
+import { tried } from './tried';
 
 type Listing = Extract<Awaited<ReturnType<typeof browseFolder>>, { ok: true }>['listing'];
 type Hit = Extract<Awaited<ReturnType<typeof searchFolders>>, { ok: true }>['hits'][number];
@@ -87,7 +88,7 @@ export function FolderBrowser({ selected = null, onPick, photos }: { selected?: 
     setSearching(true);
     const t = setTimeout(async () => {
       const n = ++searchSeq.current;
-      const r = await searchFolders(q);
+      const r = await tried(searchFolders(q), 'The search got no answer. Check the connection and try again.');
       if (n !== searchSeq.current) return;
       setSearching(false);
       if (!r.ok) return setError(r.error);
@@ -136,6 +137,8 @@ export function FolderBrowser({ selected = null, onPick, photos }: { selected?: 
         </div>
       ) : (
         <>
+          {/* its place is kept, so the folders don't move down when it comes */}
+          {!listing && loading && <div className="ch-where" aria-hidden="true" />}
           {listing && here && (
             <div className="ch-where">
               <div className="grow">

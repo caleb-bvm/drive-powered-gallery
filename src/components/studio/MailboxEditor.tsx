@@ -8,6 +8,7 @@ import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
 import { Card, Confirm, Fields, LANGS, Num, Seg, State, Text, Wrong } from './form';
+import { tried } from './tried';
 import { SymSend } from '@/components/m3/icons';
 import { THROUGH } from '@/components/m3/Page';
 import { useSnack } from '@/components/m3/Snack';
@@ -30,7 +31,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
   const connect = () =>
     start(async () => {
       setError('');
-      const r = await connectMail(address, password, other ? { host, port } : null);
+      const r = await tried(connectMail(address, password, other ? { host, port } : null));
       if (!r.ok) return setError(r.error);
       setPassword('');
       setOpen(false);
@@ -40,7 +41,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
   const disconnect = () =>
     start(async () => {
       setError('');
-      const r = await disconnectMail();
+      const r = await tried(disconnectMail());
       if (!r.ok) return setError(r.error);
       setLeaving(false);
       setOpen(true);
@@ -202,7 +203,7 @@ function Templates({ connected, toast }: { connected: boolean; toast: (s: string
   const test = () =>
     start(async () => {
       setError('');
-      const r = await testMail({ kind: 'sample', what, lang });
+      const r = await tried(testMail({ kind: 'sample', what, lang }), 'No answer came back. Look in your mailbox before sending it again.');
       if (!r.ok) return setError(r.error);
       toast(`Test sent to ${r.to}`);
     });

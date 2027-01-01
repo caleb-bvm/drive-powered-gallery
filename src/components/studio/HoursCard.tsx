@@ -20,7 +20,7 @@ export function HoursCard({ parts, empty, rows, children }: { parts: HoursPart[]
   const most = Math.max(...parts.map((p) => p.hours));
   return (
     <Card tone="high" title="Only you see this">
-      {parts.length ? (
+      {hours > 0 ? (
         <>
           <ul className="sa-hours">
             {parts.map((p) => (

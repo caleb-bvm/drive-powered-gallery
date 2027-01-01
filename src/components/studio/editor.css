@@ -95,8 +95,10 @@
   display: flex;
   flex: none;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
+  gap: 8px 12px;
+}
+.ed-views > .m-icon:last-child {
+  margin-inline-start: auto;
 }
 .ed-views .m-seg > * {
   min-width: 52px;
@@ -221,14 +223,13 @@
   display: flex;
   flex-direction: column;
   gap: 12px;
-  padding: 0 12px 12px;
+  padding: 0 var(--in) 12px;
   overflow: visible;
   container: pane / inline-size;
 }
 .s-dbody > .ed-views {
   position: relative;
   z-index: 1;
-  justify-content: flex-start;
 }
 .ed-views > :first-child:not(.m-seg) {
   display: flex;
@@ -539,11 +540,6 @@
   gap: 8px;
 }
 /* two photos of a camera share a row, also where the form is narrow */
-@media (max-width: 599.98px) {
-  .ed-form .shots {
-    --h: 6.6rem;
-  }
-}
 @media (min-width: 1200px) and (max-width: 1439.98px) {
   .ed-form .shots {
     --h: 8rem;

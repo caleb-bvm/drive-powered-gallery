@@ -11,6 +11,7 @@ import { SymAdd, SymArrowDownward, SymArrowUpward, SymRequestQuote, SymVisibilit
 import { FORWARD } from '@/components/m3/Page';
 import { useSnack } from '@/components/m3/Snack';
 import { Card } from './form';
+import { tried } from './tried';
 
 function priceText(s: Service) {
   const u = UNIT_LABEL[s.unit].en;
@@ -26,7 +27,7 @@ export function ServicesList({ services, costs }: { services: Service[]; costs: 
 
   const move = (id: string, dir: -1 | 1) =>
     start(async () => {
-      const r = await reorderService(id, dir);
+      const r = await tried(reorderService(id, dir));
       if (!r.ok) return toast(r.error);
       router.refresh();
     });

@@ -8,6 +8,7 @@ import type { Service } from '@/lib/sales-types';
 import { useSnack } from '@/components/m3/Snack';
 import { Card, Fields, Num, Switch, Text } from './form';
 import { SaveBar } from './SaveBar';
+import { tried } from './tried';
 
 export function CostsEditor({ initial, services }: { initial: CostSettings; services: Service[] }) {
   const router = useRouter();
@@ -27,7 +28,7 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
     start(async () => {
       setError('');
       if (hourCents === null) return setError('Write the value of your hour as a number, like 20.');
-      const r = await updateCosts(live);
+      const r = await tried(updateCosts(live));
       if (!r.ok) return setError(r.error);
       setC(r.costs);
       setSaved(r.costs);

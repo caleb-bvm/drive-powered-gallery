@@ -57,7 +57,7 @@ export function QuotesList({ quotes }: { quotes: QuoteSummary[] }) {
                     <Icon fill />
                   </span>
                   <span className="sa-who">
-                    <b className="t-title-m em">{x.clientName || x.number}</b>
+                    {x.clientName ? <b className="t-title-m em">{x.clientName}</b> : <b className="t-title-m muted">No client yet</b>}
                     <small>
                       {x.title || 'No event yet'}
                       {x.eventDate && <span> {fmt(x.eventDate)}</span>}

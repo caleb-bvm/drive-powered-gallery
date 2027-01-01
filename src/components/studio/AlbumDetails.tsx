@@ -18,6 +18,7 @@ import { GalleryIcon, headerName, iconName, LookPicker, type Look } from './Look
 import { PalettePreview, Swatch } from './PalettePicker';
 import { Cut, PhotoChooser } from './photos';
 import { Tabs } from './Tabs';
+import { tried } from './tried';
 
 export interface AlbumPhoto {
   id: string;
@@ -95,7 +96,7 @@ export function AlbumDetails({ album: a, photos, chapters, categories, used, pal
   const save = () =>
     start(async () => {
       setError('');
-      const r = await saveDetails(a.id, { ...edit, ...look });
+      const r = await tried(saveDetails(a.id, { ...edit, ...look }));
       if (!r.ok) return setError(r.error);
       setPart(null);
       toast('Details saved. The client sees them the next time the gallery loads');
@@ -114,6 +115,7 @@ export function AlbumDetails({ album: a, photos, chapters, categories, used, pal
     <>
       <Card
         title="Details"
+        className="al-what"
         aside={
           <button type="button" className="m-btn tonal m-state" onClick={() => open('event')}>
             <SymEdit />

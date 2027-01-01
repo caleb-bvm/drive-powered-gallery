@@ -1,8 +1,8 @@
 # Design
 
-This file describes the original interface, the emails and the Studio. The second one, Material 3 Expressive, which Caleb can turn on for the whole site in Studio > Site > Look, has its own rules in `DESIGN-M3.md`.
+This file describes the original interface of the public site, the emails and the PDF of a quote. The second one, Material 3 Expressive, which Caleb can turn on for the whole site in Studio > Site > Look, has its own rules in `DESIGN-M3.md`, and so does the Studio.
 
-The public site is a retro-futurist broadcast: pages on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio shares the look with rules of its own (see The Studio).
+The public site is a retro-futurist broadcast: pages on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout).
 
 ## Colour
 
@@ -76,32 +76,7 @@ The invitation on the left; on the right, three plates with every way to answer 
 
 ## The Studio
 
-The control room of the same broadcast, in `src/app/studio/studio.css` (it does not load `retro.css`). Working comes first: where the look gets in the way of reading, typing or finding something, the look gives way.
-
-- The case is at the left and holds a menu with its names always in sight; on phones the case goes on top and the menu under the thumb. Its curved glass is flat and never covers the work.
-- The work lies on the paper without specks, softened. Fields are white with a dark edge, 16 px or more, and red while in use. Labels are ink, never grey.
-- Red is for the title of the page, the main button, what is chosen and what needs attention. Black plates (`.dark`) hold what is final or private: totals, codes, hours of work.
-- A lamp says what is on (`.lamp`): lit for an open gallery or a quote that waits, a red ring for something still to finish, unlit for what is over. A word always goes with it.
-- Imbue only for titles, names and figures from 24 px. Everything read or typed is Archivo. Sizes are in rem and grow a little on large screens.
-- A form is a printed slip (`form.tsx`): a card with a band for its title and, up to its edges, cells that touch with one ruled line between them. The label is inside the cell, over what is typed, and the whole cell can be pressed. A cell asks for some room (`size`: s, m, l or full) and grows until its row is full, so a form leaves no holes on any screen.
-- An empty field shows an example that starts with “e.g.”, so it is never taken for something written. A unit, a language or “optional” goes at the end of the label's line. Help is one short line under the value.
-- A text for the public is two cells together, ES and EN. An empty English says that the Spanish is shown. Texts grow with what is written; nothing is cut.
-- What the Studio can already know, it fills in: the names, date and type of an album from its Drive folder, a client from their name, a code that isn't easy to guess. It says so, and never writes over what was typed by hand.
-- Photos lie whole in rows that fill the width (`photos.tsx`): drag to order, press to open. To frame one, the piece the site shows is lit over the whole photo and is dragged with the mouse or a finger; each place that cuts it differently has its own result to press (`CropStage`).
-- Photos of the site come from Drive through one window (`DrivePicker`), which walks folders like a new album does; the chosen ones carry a red edge and their number, and wait in a tray at the foot. Only the portrait is a file of the device.
-- The portfolio holds only what is added to it by hand (`lib/portfolio.ts`): photos of the rest of the site, which keep the words of their own section, or photos of Drive. Its order is the one of the wall, and the first one shown opens the page.
-- The preview of the site is the site: its real pages drawn with what is being edited (`SitePreview`, `lib/site-draft.ts`), beside the form on a computer and over the whole screen from its Preview button. It lists what is not published yet and publishes from there. Only someone signed in to the Studio, inside that frame, sees a draft.
-- A new album goes by steps that can be opened in any order; their lamps say which are ready. Once its folder is chosen, the first step shows every photo of it, all in: a press takes one out, and it stays there, faded and without its tick. What is left out stays out when the album is synced (`leftOut`), and waits in a card of the album's page in case it goes in after all. Photos of a published album are taken out from its page the same way (`TakeOut`), and wait in that card too.
-- Everything of an album that can be changed after publishing is in one window, Details: the event, the cover, the colours, the animation and the icon, with the gallery in small beside them and one button that saves it all. It has four parts, one in sight at a time (event and cover, colours, animation, icon), and a red dot marks the ones with changes not saved yet. On a phone the gallery in small stays over the choices. On the page of the album its card is a slip whose cells each open their part.
-- The cover of an album shows as it opens on a computer, on a phone and in the email (`CoverFrame.tsx`), in a new album and in its details, and is framed there. What is chosen (`coverFocus`) goes with that cover: another one starts with the part found by itself.
-- The window of a photo (`PhotoDialog`) gives it a dark plate from edge to edge, as large as the screen allows, and takes its shape from it: words beside an upright photo, under a wide one. On a phone the photo runs across the whole screen. Its small results show only when several places cut it differently.
-- What edits one thing opens in a window (`Dialog`); what can’t be undone asks in place (`Confirm`). New forms use these pieces instead of their own fields, switches or icons.
-- The first photo of a piece is its cover, in the Studio and on its page: `piecePhotos` and `setPiecePhotos` read and write them together. A drag changes the order once, on letting go.
-- A category is chosen from its whole list (`CategoryPicker`), never typed or picked from a native menu: the ones in use first, then every kind in cells that fill their rows, with a search in both languages and a way to add one there. One press chooses. Category and year are always two fields.
-- Lists have a search field (the / key goes to it) and filters with their counts. A whole card or row opens; the code of an album is copied from its card.
-- What changes is saved from one bar at the bottom; on a phone it takes the place of the menu while there is something to save. Sections of a page stay at the top as it scrolls.
-- Settings (`SettingsEditor`) holds the technical values. Each card saves by itself, after the server has tried the value; a lamp says if it works now. What could close the way in asks for the Studio password in the same slip, only once something changed. Passwords, secrets and keys are never shown, only that there is one.
-- Movement is short, happens once and never blocks a press: cards settle in under 0.4 s, windows fade in and out (never the power-on of the site, which is for its home page only), a photo tunes in from black and white, photos slide to their new place, a line sweeps the preview while it is drawn again, and a published album lights a lamp. With reduced motion everything is still.
+It has had the look of Material 3 Expressive since 1 January 2027, whichever interface the public site shows. Its rules are in `DESIGN-M3.md`, section “The Studio”.
 
 ## Emails
 

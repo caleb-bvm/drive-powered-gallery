@@ -9,6 +9,7 @@ import { Card, Confirm, Seg } from './form';
 import { ShotGrid } from './photos';
 import { TakeOut } from './TakeOut';
 import { SaveBar } from './SaveBar';
+import { tried } from './tried';
 import { moved } from './useSortable';
 
 export interface OrderItem {
@@ -27,6 +28,8 @@ interface Props {
   custom: boolean;
   favourites: string[];
   toast: (s: string) => void;
+  /** Another part of the album is in sight. What saves the order stays, wherever he goes. */
+  hidden: boolean;
 }
 
 type Groups = Record<string, string[]>;
@@ -39,7 +42,7 @@ function grouped(photos: OrderItem[]): Groups {
 }
 
 /** The order clients see by default. It changes only inside a chapter. */
-export function PhotoOrder({ albumId, photos, chapters, custom, favourites, toast }: Props) {
+export function PhotoOrder({ albumId, photos, chapters, custom, favourites, toast, hidden }: Props) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const byId = useMemo(() => new Map(photos.map((p) => [p.id, p])), [photos]);
@@ -89,14 +92,14 @@ export function PhotoOrder({ albumId, photos, chapters, custom, favourites, toas
   const save = () =>
     start(async () => {
       const all = [...(groups[LOOSE] ?? []), ...chapters.flatMap((c) => groups[c.id] ?? [])];
-      const r = await saveOrder(albumId, all);
+      const r = await tried(saveOrder(albumId, all));
       if (!r.ok) return toast(r.error);
       toast('Order saved. Clients see it next time they open the gallery');
       router.refresh();
     });
   const reset = () =>
     start(async () => {
-      const r = await resetOrder(albumId);
+      const r = await tried(resetOrder(albumId));
       if (!r.ok) return toast(r.error);
       setAskReset(false);
       toast('Back to the Drive order');
@@ -106,45 +109,49 @@ export function PhotoOrder({ albumId, photos, chapters, custom, favourites, toas
   if (!photos.length) return null;
 
   return (
-    <Card
-      title="Photos and their order"
-      hint={`${custom ? 'Your own order' : 'The order of Drive, by file name'}. On a phone, press and hold a photo to drag it.`}
-      aside={
-        !dirty &&
-        !askReset && (
-          <>
-            {custom && (
-              <button type="button" className="m-btn text m-state" onClick={() => setAskReset(true)}>
-                <SymUndo />
-                Back to Drive order
-              </button>
-            )}
-            <button type="button" className="m-btn tonal m-state" onClick={() => setTaking(true)}>
-              <SymHideImage />
-              Take photos out
-            </button>
-          </>
-        )
-      }
-    >
-      {askReset && (
-        <Confirm yes="Use Drive order" pending={pending} onYes={reset} onNo={() => setAskReset(false)}>
-          <p>Puts every chapter back in the order of the file names. Your order is lost.</p>
-        </Confirm>
-      )}
-      {tabs.length > 1 && <Seg label="Chapter" value={tab} onChange={setTab} options={tabs.map((t) => ({ ...t, n: groups[t.id]?.length ?? 0 }))} />}
-      <ShotGrid
-        key={tab}
-        label="Photo order"
-        disabled={pending}
-        shots={(groups[tab] ?? []).flatMap((id) => {
-          const p = byId.get(id);
-          return p ? [{ id, name: p.name, src: p.thumb, ratio: ratioOf(p) }] : [];
-        })}
-        onMove={(from, to) => setGroups((g) => ({ ...g, [tab]: moved(g[tab] ?? [], from, to) }))}
-      />
+    <>
+      <div hidden={hidden}>
+        <Card
+          title="Photos and their order"
+          hint={`${custom ? 'Your own order' : 'The order of Drive, by file name'}. On a phone, press and hold a photo to drag it.`}
+          aside={
+            !dirty &&
+            !askReset && (
+              <>
+                {custom && (
+                  <button type="button" className="m-btn text m-state" onClick={() => setAskReset(true)}>
+                    <SymUndo />
+                    Back to Drive order
+                  </button>
+                )}
+                <button type="button" className="m-btn tonal m-state" onClick={() => setTaking(true)}>
+                  <SymHideImage />
+                  Take photos out
+                </button>
+              </>
+            )
+          }
+        >
+          {askReset && (
+            <Confirm yes="Use Drive order" pending={pending} onYes={reset} onNo={() => setAskReset(false)}>
+              <p>Puts every chapter back in the order of the file names. Your order is lost.</p>
+            </Confirm>
+          )}
+          {tabs.length > 1 && <Seg label="Chapter" value={tab} onChange={setTab} options={tabs.map((t) => ({ ...t, n: groups[t.id]?.length ?? 0 }))} />}
+          <ShotGrid
+            key={tab}
+            label="Photo order"
+            disabled={pending}
+            shots={(groups[tab] ?? []).flatMap((id) => {
+              const p = byId.get(id);
+              return p ? [{ id, name: p.name, src: p.thumb, ratio: ratioOf(p) }] : [];
+            })}
+            onMove={(from, to) => setGroups((g) => ({ ...g, [tab]: moved(g[tab] ?? [], from, to) }))}
+          />
+          {taking && <TakeOut albumId={albumId} photos={photos} tabs={tabs} favourites={favourites} toast={toast} onClose={() => setTaking(false)} />}
+        </Card>
+      </div>
       <SaveBar dirty={dirty} pending={pending} onSave={save} onDiscard={() => setGroups(initial)} label="Save order" note="Photo order changed" />
-      {taking && <TakeOut albumId={albumId} photos={photos} tabs={tabs} favourites={favourites} toast={toast} onClose={() => setTaking(false)} />}
-    </Card>
+    </>
   );
 }

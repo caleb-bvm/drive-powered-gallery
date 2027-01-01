@@ -5,7 +5,7 @@ import { SymAnimation, SymBadge, SymPalette } from '@/components/m3/icons';
 import { HeaderScene } from '@/components/site/stage/HeaderScene';
 import { cleanInitials, HEADERS, iconColors, ICONS, iconMask, iconSvg, initialsOf, type HeaderId } from '@/lib/gallery-look';
 import { relief } from '@/lib/icon-relief';
-import { samePalette, type NamedPalette, type Palette } from '@/lib/palette';
+import type { NamedPalette, Palette } from '@/lib/palette';
 import { Fields, Seg, Text } from './form';
 import { Group, PalettePicker, sceneVars } from './PalettePicker';
 
@@ -15,8 +15,6 @@ export interface Look {
   /** null = the site's own icon */
   icon: string | null;
 }
-
-export const sameLook = (a: Look, b: Look) => samePalette(a.palette, b.palette) && a.header === b.header && a.icon === b.icon;
 
 export const headerName = (id: HeaderId) => HEADERS.find((h) => h.id === id)!.name;
 export const iconName = (icon: string | null) => (!icon ? 'Site logo' : icon.startsWith('=') ? `Initials ${icon.slice(1)}` : (ICONS.find((i) => i.id === icon)?.name ?? ''));
@@ -86,9 +84,9 @@ function HeaderCard({ id, name, hint, on, sample, look, onPick }: { id: HeaderId
 const quiet = (h: (typeof HEADERS)[number]) => 'quiet' in h;
 const xmas = (h: (typeof HEADERS)[number]) => 'xmas' in h;
 const KINDS = [
-  { id: 'clean', name: 'Clean strokes', say: 'Flat colours and fine lines.', all: HEADERS.filter(quiet) },
+  { id: 'clean', name: 'Strokes', say: 'Clean strokes, in flat colours and fine lines.', all: HEADERS.filter(quiet) },
   { id: 'xmas', name: 'Christmas', say: 'Clean strokes too, for December. Red and green, or any colours.', all: HEADERS.filter(xmas) },
-  { id: 'light', name: 'Light and metal', say: 'Fuller, with glow, depth and texture.', all: HEADERS.filter((h) => !quiet(h) && !xmas(h)) },
+  { id: 'light', name: 'Metal', say: 'Fuller, with glow, depth and texture.', all: HEADERS.filter((h) => !quiet(h) && !xmas(h)) },
 ];
 
 function HeaderPicker({ value, onChange, name, palette }: { value: HeaderId; onChange: (h: HeaderId) => void; name: string; palette: Palette }) {

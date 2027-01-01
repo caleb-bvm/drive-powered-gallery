@@ -531,7 +531,7 @@ function Publishing({ id, processed, total, status, err, name, photo, photoAt, c
       </Link>
     );
   return (
-    <dialog ref={box} className="s-dlg ch-pub" aria-label="Publishing album" onCancel={(e) => e.preventDefault()}>
+    <dialog ref={box} className="s-dlg ch-pub" aria-label="Publishing album" onCancel={(e) => e.preventDefault()} onClose={(e) => e.target === box.current && box.current.showModal()}>
       <div className="s-dbody">
         <div className={`orb${going ? '' : failed ? ' bad' : ' won'}`}>
           {photo && <img src={photo} alt="" style={{ objectPosition: photoAt }} />}

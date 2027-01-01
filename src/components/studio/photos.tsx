@@ -210,7 +210,7 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, tool, label, di
             </div>
             {captions && (
               <span className="cname">
-                {s.name}
+                <span>{s.name}</span>
                 {s.note && <small>{s.note}</small>}
               </span>
             )}
@@ -312,19 +312,21 @@ export function CropStage({ img, frames, onFocus, busy, children }: { img: Img; 
         </div>
         <p className="t-body-s">{axis ? `Drag ${axis === 'x' ? 'sideways' : 'up or down'} to choose what shows.` : 'Nothing is cut here: the photo shows whole.'}</p>
       </div>
-      <div className="photowords">
-        {children && <div className="words">{children}</div>}
-        {frames.length > 1 && (
-          <div className="cuts" style={{ '--n': frames.length, '--sum': frames.reduce((n, x) => n + 1 / (x.shape ?? x.ratio), 0) } as CSSProperties} role="group" aria-label="Where it is cut">
-            {frames.map((x) => (
-              <button key={x.id} type="button" className="cutpick m-state" style={{ '--r': x.shape ?? x.ratio } as CSSProperties} aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
-                <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
-                {x.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      {(children || frames.length > 1) && (
+        <div className="photowords">
+          {children && <div className="words">{children}</div>}
+          {frames.length > 1 && (
+            <div className="cuts" style={{ '--n': frames.length, '--sum': frames.reduce((n, x) => n + 1 / (x.shape ?? x.ratio), 0) } as CSSProperties} role="group" aria-label="Where it is cut">
+              {frames.map((x) => (
+                <button key={x.id} type="button" className="cutpick m-state" style={{ '--r': x.shape ?? x.ratio } as CSSProperties} aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
+                  <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
+                  {x.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -428,6 +430,8 @@ export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRe
 /* ---- choosing one of many --------------------------------------------------------- */
 
 const PAGE = 60;
+/** Up to here they are shown larger, so they fill their window. */
+const FEW = 12;
 
 export interface Candidate {
   id: string;
@@ -443,7 +447,7 @@ export function Sheet({ photos, chosen, onPick, onUse, numbered, big, keeping }:
   const place = new Map(chosen.map((id, i) => [id, i]));
   return (
     <>
-      <div className={`shots pickable${big ? ' big' : ''}${keeping ? ' keeping' : ''}`}>
+      <div className={`shots pickable${big ? ' big' : photos.length <= FEW ? ' few' : ''}${keeping ? ' keeping' : ''}`}>
         {photos.slice(0, shown).map((p) => {
           const n = place.get(p.id) ?? -1;
           return (
@@ -532,7 +536,7 @@ export function PhotoChooser({ title, photos, value, onPick, onClose }: { title:
   return (
     <Dialog
       title={title}
-      size="tall"
+      size="tall list"
       onClose={onClose}
       foot={
         <>

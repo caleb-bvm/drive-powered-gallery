@@ -9,6 +9,7 @@ import { galleryRoles } from '@/lib/m3-scheme';
 import { adjusted, cleanHex, PRESETS, samePalette, type NamedPalette, type Palette } from '@/lib/palette';
 import { Confirm, Field, Fields, Wrong } from './form';
 import { Cell } from './photos';
+import { tried } from './tried';
 
 const PARTS: { key: keyof Palette; name: string; hint: string }[] = [
   { key: 'ground', name: 'Background', hint: 'Behind the name, the photos and the bars' },
@@ -97,7 +98,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
   const keep = (id?: string) =>
     start(async () => {
       setError('');
-      const r = await keepPalette(name.trim() || (id && own?.name) || '', value, id);
+      const r = await tried(keepPalette(name.trim() || (id && own?.name) || '', value, id));
       if (!r.ok) return setError(r.error);
       setMine((l) => (id ? l.map((x) => (x.id === id ? r.palette : x)) : [...l, r.palette]));
       setFrom(r.palette.id);
@@ -108,7 +109,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
     own &&
     start(async () => {
       setError('');
-      const r = await removePalette(own.id);
+      const r = await tried(removePalette(own.id));
       if (!r.ok) return setError(r.error);
       setMine((l) => l.filter((x) => x.id !== own.id));
       setFrom(null);
@@ -178,7 +179,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
           )}
         </Fields>
         {own && sure ? (
-          <Confirm yes="Remove it" pending={pending} error={error} onYes={drop} onNo={() => setSure(false)}>
+          <Confirm bad yes="Remove it" pending={pending} error={error} onYes={drop} onNo={() => setSure(false)}>
             <p>Remove “{own.name}” from your palettes? Galleries that use it keep their colours.</p>
           </Confirm>
         ) : (

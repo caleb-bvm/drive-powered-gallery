@@ -8,6 +8,7 @@ import type { Bi } from '@/lib/content-types';
 import { Chips, Find, matches, plain } from './Find';
 import { SymAdd, SymCheck, SymKeyboardArrowDown } from '@/components/m3/icons';
 import { Both, Dialog, Field, Fields, Wrong } from './form';
+import { tried } from './tried';
 
 type Named = Bi & { id?: string };
 const same = (a: Bi, b: Bi) => plain(a.es.trim()) === plain(b.es.trim());
@@ -28,16 +29,12 @@ interface Props {
 /** The category of an album or of a piece. The cell opens the whole list, and one press chooses. */
 export function CategoryPicker({ id, value, onPick, ...list }: Props) {
   const [open, setOpen] = useState(false);
-  const cell = useRef<HTMLButtonElement>(null);
-  const close = () => {
-    setOpen(false);
-    requestAnimationFrame(() => cell.current?.focus());
-  };
+  const close = () => setOpen(false);
   const chosen = same(value, list.none) ? null : value;
   return (
     <>
       <Field id={id} label="Category" tag={chosen && nameOf(chosen) !== chosen.es ? chosen.es : undefined}>
-        <button ref={cell} type="button" id={id} className="s-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <button type="button" id={id} className="s-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
           {chosen ? nameOf(chosen) : <i>{list.none.id ? list.none.label : 'Choose one'}</i>}
           <SymKeyboardArrowDown />
         </button>
@@ -88,7 +85,7 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
     adding?.es.trim() &&
     start(async () => {
       setError('');
-      const r = await createCategory(adding.es, adding.en);
+      const r = await tried(createCategory(adding.es, adding.en));
       if (!r.ok) return setError(r.error);
       onPick(r.category);
     });
@@ -98,6 +95,7 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
       <Dialog
         key="new"
         title="New category"
+        dirty={!!(adding.es || adding.en)}
         onClose={onClose}
         foot={
           <>

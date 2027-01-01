@@ -6,6 +6,7 @@ import { createCategory, removeCategory, updateCategory } from '@/app/studio/act
 import { groupCategories, type Category } from '@/lib/categories';
 import { Find, matches } from './Find';
 import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
+import { tried } from './tried';
 import { SymAdd, SymDelete, SymEdit } from '@/components/m3/icons';
 import { useSnack } from '@/components/m3/Snack';
 import { Tip } from '@/components/m3/Tip';
@@ -35,12 +36,12 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
       setError('');
       const { id, es, en } = editing;
       if (id) {
-        const r = await updateCategory(id, es, en);
+        const r = await tried(updateCategory(id, es, en));
         if (!r.ok) return setError(r.error);
         setList((l) => l.map((x) => (x.id === id ? { ...x, es: es.trim(), en: en.trim() } : x)));
         toast('Saved');
       } else {
-        const r = await createCategory(es, en);
+        const r = await tried(createCategory(es, en));
         if (!r.ok) return setError(r.error);
         setList((l) => [...l, r.category]);
         toast(`Added "${r.category.es}"`);
@@ -52,7 +53,7 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
   const del = (id: string) =>
     start(async () => {
       setError('');
-      const r = await removeCategory(id);
+      const r = await tried(removeCategory(id));
       setConfirmDel(null);
       if (!r.ok) return setError(r.error);
       setList((l) => l.filter((x) => x.id !== id));
@@ -94,7 +95,7 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
                   </button>
                 </div>
                 {confirmDel === c.id && (
-                  <Confirm yes="Remove it" pending={pending} onYes={() => del(c.id)} onNo={() => setConfirmDel(null)}>
+                  <Confirm bad yes="Remove it" pending={pending} onYes={() => del(c.id)} onNo={() => setConfirmDel(null)}>
                     <p>It leaves the list of categories.</p>
                   </Confirm>
                 )}

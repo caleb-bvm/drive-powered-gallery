@@ -8,6 +8,7 @@ import { SymAdd, SymDelete, SymEdit } from '@/components/m3/icons';
 import { useSnack } from '@/components/m3/Snack';
 import { useAsk } from './Ask';
 import { Both, Card, Dialog, Fields, Wrong } from './form';
+import { tried } from './tried';
 
 type Draft = { id?: string; titleEs: string; titleEn: string; textEs: string; textEn: string };
 const EMPTY: Draft = { titleEs: '', titleEn: '', textEs: '', textEn: '' };
@@ -29,7 +30,7 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
     editing?.titleEs.trim() &&
     start(async () => {
       setError('');
-      const r = await storeNote(editing);
+      const r = await tried(storeNote(editing));
       if (!r.ok) return setError(r.error);
       setList((l) => (editing.id ? l.map((n) => (n.id === r.note.id ? r.note : n)) : [...l, r.note]));
       setEditing(null);
@@ -38,9 +39,9 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
     });
 
   const del = async (n: ValueNote) => {
-    if (!(await ask({ title: 'Remove this note?', text: usage[n.id] ? 'It leaves the services that have it, and new quotes.' : 'No service has it.', yes: 'Remove it' }))) return;
+    if (!(await ask({ title: 'Remove this note?', text: usage[n.id] ? 'It leaves the services that have it, and new quotes.' : 'No service has it.', yes: 'Remove it', bad: true }))) return;
     start(async () => {
-      const r = await removeNote(n.id);
+      const r = await tried(removeNote(n.id));
       if (!r.ok) return setError(r.error);
       setList((l) => l.filter((x) => x.id !== n.id));
       toast('Note removed');

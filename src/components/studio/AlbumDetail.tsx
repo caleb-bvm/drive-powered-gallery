@@ -32,6 +32,7 @@ import {
   SymContentCopy,
   SymDelete,
   SymDownload,
+  SymEdit,
   SymError,
   SymEvent,
   SymFavorite,
@@ -133,6 +134,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
+  const [leaving, setLeaving] = useState(false);
   const s = albumState(a);
   const favPhotos = favourites.map((id) => photos.find((p) => p.id === id)).filter((p): p is Props['photos'][number] => !!p);
   const [mailing, setMailing] = useState<false | 'delivery' | 'reminder'>(false);
@@ -157,10 +159,11 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   // While previews are being made, also of photos added to a live album, refresh every few seconds
   const making = a.status === 'processing' || (a.status === 'live' && a.processed < a.photoCount);
   useEffect(() => {
-    if (!making) return;
+    // one being deleted is not asked for again: it would answer that it isn't there
+    if (!making || leaving) return;
     const t = setInterval(() => router.refresh(), 2500);
     return () => clearInterval(t);
-  }, [making, router]);
+  }, [making, leaving, router]);
 
   const run = (fn: () => Promise<{ ok: boolean; error?: string } & Record<string, unknown>>, done: string | ((r: Record<string, unknown>) => string)) =>
     start(async () => {
@@ -182,12 +185,14 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const askFor = (what: typeof ask) => (setError(''), setNewCode(''), setNewOk(false), setAsk(what));
   const no = () => (setError(''), setAsk(null));
   const remove = async () => {
-    if (!(await sure({ title: 'Delete this album?', text: 'It leaves the site with its codes, previews, favourites and activity. This can’t be undone. Your photos in Drive stay.', yes: 'Delete it' }))) return;
+    if (!(await sure({ title: 'Delete this album?', text: 'It leaves the site with its codes, previews, favourites and activity. This can’t be undone. Your photos in Drive stay.', yes: 'Delete it', bad: true }))) return;
     start(async () => {
       setError('');
+      setLeaving(true);
       const r = await removeAlbum(a.id).catch(() => ({ ok: false as const, error: 'It could not be deleted. Reload the page and try again.' }));
-      if (!r.ok) return setError(r.error);
-      router.push('/studio');
+      if (!r.ok) return setLeaving(false), setError(r.error);
+      // Back doesn't return to what is gone
+      router.replace('/studio');
     });
   };
   const shut = s === 'closed';
@@ -215,7 +220,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
         </div>
         <div className="s-acts al-acts">
           {/* until it is sent, what matters most is sending it */}
-          <a className={`m-btn m-state${a.deliveredAt || shut ? '' : ' tonal'}`} href={`/access#${code}`} target="_blank" rel="noopener">
+          <a className={`m-btn m-state${a.deliveredAt && !shut ? '' : ' tonal'}`} href={`/access#${code}`} target="_blank" rel="noopener">
             <SymOpenInNew />
             Open as client
           </a>
@@ -318,24 +323,32 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
                   </button>
                 </span>
               </Field>
-              <div className="s-f full al-row" role="group" aria-labelledby="aguest">
+              <div className={`s-f full${guestCode ? '' : ' al-row'}`} role="group" aria-labelledby="aguest">
                 <span className="s-lbl" id="aguest">
                   Guest code, only to look
                 </span>
-                <span className="s-acts">
+                <span className={`s-acts${guestCode ? ' al-in' : ''}`}>
                   {guestCode && (
                     <button type="button" className="m-btn tonal m-state al-guest" aria-label={`Copy guest code ${guestCode}`} title="Copy guest code" onClick={() => copy(guestCode, 'Guest code')}>
                       {guestCode}
                       <SymContentCopy />
                     </button>
                   )}
-                  <button type="button" className={`m-btn m-state ${guestCode ? 'text' : 'tonal'}`} onClick={() => askFor('guest')}>
-                    {!guestCode && <SymAdd />}
-                    {guestCode ? 'Change' : 'Add'}
-                  </button>
-                  {guestCode && (
-                    <button type="button" className="m-btn text m-state" disabled={pending} onClick={() => run(() => changeCode(a.id, 'guest', null), 'Guest code removed')}>
-                      Remove
+                  {guestCode ? (
+                    <>
+                      <button type="button" className="m-icon m-state" aria-label="Change the guest code" data-tip="" onClick={() => askFor('guest')}>
+                        <SymEdit />
+                        <Tip>Change</Tip>
+                      </button>
+                      <button type="button" className="m-icon m-state" aria-label="Remove the guest code" data-tip="" disabled={pending} onClick={() => run(() => changeCode(a.id, 'guest', null), 'Guest code removed')}>
+                        <SymDelete />
+                        <Tip>Remove</Tip>
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" className="m-btn tonal m-state" onClick={() => askFor('guest')}>
+                      <SymAdd />
+                      Add
                     </button>
                   )}
                 </span>
@@ -368,7 +381,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
             )}
           </Card>
 
-          <Card title="Delivery" aside={<State is={a.deliveredAt ? 'on' : 'off'}>{a.deliveredAt ? 'Sent' : 'Not sent yet'}</State>}>
+          <Card title="Delivery" className="al-send" aside={<State is={a.deliveredAt ? 'on' : 'off'}>{a.deliveredAt ? 'Sent' : 'Not sent yet'}</State>}>
             <p className="t-body-m muted">{a.deliveredAt ? `${when(a.deliveredAt)}, to ${a.clientEmail}.` : 'The code, the link and the cover, in the colours of this gallery.'}</p>
             <div className="s-acts">
               <button type="button" className={`m-btn m-state${a.deliveredAt ? ' tonal' : ''}`} disabled={early} onClick={() => setMailing('delivery')}>
@@ -388,9 +401,26 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
               </button>
             </div>
           </Card>
+
+          <dl className="al-figs">
+            {(
+              [
+                [a.photoCount, 'photos'],
+                [counts.unlocks, 'unlocks'],
+                [favourites.length, 'favourites'],
+                [counts.zips, 'ZIP downloads'],
+                [counts.singles, 'single downloads'],
+              ] as const
+            ).map(([v, l]) => (
+              <div key={l}>
+                <dt className="t-label-l">{l}</dt>
+                <dd className="t-headline-m em">{v}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
 
-        <div className="s-stack">
+        <div className="s-stack al-about">
           {(s === 'processing' || s === 'error') && (
             <Card
               title={s === 'processing' ? 'Making previews' : 'Needs attention'}
@@ -408,24 +438,10 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
               <Wrong>{a.publishError}</Wrong>
             </Card>
           )}
-          <dl className="al-figs">
-            {(
-              [
-                [a.photoCount, 'photos'],
-                [counts.unlocks, 'unlocks'],
-                [counts.zips, 'ZIP downloads'],
-                [counts.singles, 'single downloads'],
-                [favourites.length, 'favourites'],
-              ] as const
-            ).map(([v, l]) => (
-              <div key={l}>
-                <dt className="t-label-l">{l}</dt>
-                <dd className="t-headline-m em">{v}</dd>
-              </div>
-            ))}
-          </dl>
           <AlbumDetails album={a} photos={photos} chapters={chapters} categories={categories} used={used} palettes={palettes} toast={toast} />
+        </div>
 
+        <div className="s-stack al-parts">
           <Tabs label="What is in the album" current={at}>
             {parts.map(([id, name, Icon, n]) => (
               <button key={id} type="button" className="s-tab m-state" aria-pressed={id === at} onClick={() => setPart(id)}>
@@ -436,13 +452,8 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
             ))}
           </Tabs>
           {/* it stays drawn, so an order that isn't saved is still there on coming back */}
-          <div hidden={at !== 'photos'}>
-            {photos.length ? (
-              <PhotoOrder albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} favourites={favourites} toast={toast} />
-            ) : (
-              <None icon={SymPhotoLibrary}>{making ? 'Its photos are still being prepared.' : 'No photos yet.'}</None>
-            )}
-          </div>
+          {photos.length > 0 && <PhotoOrder hidden={at !== 'photos'} albumId={a.id} photos={photos} chapters={chapters} custom={a.customOrder} favourites={favourites} toast={toast} />}
+          {at === 'photos' && !photos.length && <None icon={SymPhotoLibrary}>{making ? 'Its photos are still being prepared.' : 'No photos yet.'}</None>}
           {at === 'hearts' &&
             (favPhotos.length ? (
               <Card

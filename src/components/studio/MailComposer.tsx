@@ -6,6 +6,7 @@ import { previewMail, sendToClient, testMail } from '@/app/studio/mail-actions';
 import { SymComputer, SymSend, SymSmartphone } from '@/components/m3/icons';
 import { Load } from '@/components/m3/Load';
 import { Area, Dialog, Field, Fields, Seg, Text, Wrong } from './form';
+import { tried } from './tried';
 import { isEmail } from '@/lib/email/frame';
 import type { KnownClient, MailRef } from '@/lib/mail-types';
 
@@ -38,6 +39,9 @@ export function MailPreview({ page, subject, busy }: { page: string; subject: st
   );
 }
 
+/** It may have gone out all the same. */
+const LOST = 'No answer came back. Look in your Sent folder before sending it again.';
+
 type Target = { kind: 'delivery'; id: string; note: string } | { kind: 'reminder'; id: string } | { kind: 'quote'; id: string };
 
 /**
@@ -63,7 +67,7 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
     setDrawing(true);
     const t = setTimeout(
       async () => {
-        const r = await previewMail(ref);
+        const r = await tried(previewMail(ref), 'The email could not be drawn. Check the connection, close this and open it again.');
         if (!live) return;
         setDrawing(false);
         if (r.ok) setMail(r);
@@ -84,7 +88,7 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
       setError('');
       setSaid('');
       setDoing(what);
-      const r = what === 'send' ? await sendToClient(ref, to) : await testMail(ref);
+      const r = what === 'send' ? await tried(sendToClient(ref, to), LOST) : await tried(testMail(ref), LOST);
       setDoing(null);
       if (!r.ok) return setError(r.error);
       if (what === 'send') onSent(r.to);
@@ -98,6 +102,7 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
     <Dialog
       title={{ quote: 'Send the quote', delivery: 'Send the gallery', reminder: 'Send the reminder' }[target.kind]}
       size="mail"
+      dirty={to !== initialTo || (target.kind === 'delivery' && note !== target.note)}
       busy={pending}
       onClose={onClose}
       foot={

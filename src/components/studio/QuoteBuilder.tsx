@@ -34,6 +34,7 @@ import { Area, Card, Choice, Count, Fields, LANGS, Num, Pick, Seg, State, Text, 
 import { HoursCard, Sums } from './HoursCard';
 import { isBad, money, QuoteLines, type Row } from './QuoteLines';
 import { SaveBar } from './SaveBar';
+import { tried } from './tried';
 
 /** Keys of the lines added here. Those already in the quote count down from -1, so the server and the browser agree. */
 let seq = 0;
@@ -67,7 +68,7 @@ export function QuoteBuilder({
   const toast = useSnack();
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(initial);
-  const [dirty, setDirty] = useState(!initial.id);
+  const [dirty, setDirty] = useState(false);
   const [error, setError] = useState('');
   const [mailing, setMailing] = useState(false);
 
@@ -136,7 +137,7 @@ export function QuoteBuilder({
   const blank = { serviceId: null, descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: 0, unit: 'flat', parts: [], notes: [] } as const;
   const addRow = (row: Row) => (setRows((rs) => [...rs, row]), touch());
   const addOwn = () => addRow(toRow({ ...blank, parts: [], notes: [], kind: 'item', nameEs: '', nameEn: '' }, { open: true, price: '' }));
-  const addDiscount = () => addRow(toRow({ ...blank, parts: [], notes: [], kind: 'discount', nameEs: 'Descuento', nameEn: 'Discount' }, { price: '' }));
+  const addDiscount = () => addRow(toRow({ ...blank, parts: [], notes: [], kind: 'discount', nameEs: 'Descuento', nameEn: 'Discount' }, { open: true, price: '' }));
   const add = (chosen: Service[]) => {
     const more = chosen.map((s) => toRow(lineFromService(s, notes, costs), s.priceMode === 'from' ? { fromCents: s.priceCents, price: '', open: true } : {}));
     setRows((rs) => [...rs, ...more]);
@@ -172,7 +173,7 @@ export function QuoteBuilder({
         setRow(bad.key, { open: true });
         return setError(bad.fromCents !== null ? `Type the price of “${bad.nameEs}”${bad.fromCents ? ` (from ${formatUsd(bad.fromCents)})` : ''} and describe it.` : `Check the price of “${bad.nameEs || 'a line'}”.`);
       }
-      const res = await storeQuote({
+      const input = {
         id: saved.id || undefined,
         client: { id: client.id || undefined, name: client.name, phone: client.phone, email: client.email, lang: client.lang },
         lang: client.lang,
@@ -183,7 +184,8 @@ export function QuoteBuilder({
         validUntil: ev.validUntil,
         depositPercent: ev.depositPercent,
         lines,
-      });
+      };
+      const res = await tried(storeQuote(input));
       if (!res.ok) return setError(res.error);
       setDirty(false);
       setSnap({ client, ev, rows });
@@ -206,7 +208,7 @@ export function QuoteBuilder({
   });
   const sent = () =>
     start(async () => {
-      const r = await quoteSent(saved.id);
+      const r = await tried(quoteSent(saved.id));
       if (!r.ok) return setError(r.error);
       setSaved((q) => ({ ...q, status: q.status === 'draft' ? 'sent' : q.status, sentAt: new Date().toISOString() }));
       router.refresh();
@@ -234,7 +236,7 @@ export function QuoteBuilder({
   };
   const status = (s: QuoteStatus) =>
     start(async () => {
-      const r = await quoteStatus(saved.id, s);
+      const r = await tried(quoteStatus(saved.id, s));
       if (!r.ok) return setError(r.error);
       setSaved((q) => ({ ...q, status: s }));
       toast(STATUS[s].name);
@@ -242,7 +244,7 @@ export function QuoteBuilder({
     });
   const del = () =>
     start(async () => {
-      const r = await removeQuote(saved.id);
+      const r = await tried(removeQuote(saved.id));
       if (!r.ok) return setError(r.error);
       router.push('/studio/quotes');
     });

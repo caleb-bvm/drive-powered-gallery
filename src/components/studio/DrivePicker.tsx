@@ -15,6 +15,7 @@ export function DrivePicker({ multiple, onPick, onClose }: { multiple: boolean; 
     <Dialog
       title={multiple ? 'Photos from Drive' : 'Photo from Drive'}
       size="tall"
+      dirty={n > 0}
       onClose={onClose}
       foot={
         <>

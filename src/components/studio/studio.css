@@ -63,7 +63,17 @@
   grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: var(--between);
-  padding: 8px var(--edge) 120px;
+  padding: 8px var(--edge) 24px;
+}
+/* room at the foot for the bar that saves */
+:where(html:has(.s-save.on)) .s-page {
+  padding-bottom: 120px;
+}
+@media (max-width: 839.98px) {
+  /* and for the floating button */
+  :where(html:has(.s-make[data-list])) .s-page {
+    padding-bottom: 120px;
+  }
 }
 @media (min-width: 840px) {
   .s-page {
@@ -159,6 +169,14 @@
 .s-card > header > div:first-child {
   flex: 1 1 14rem;
   min-width: 0;
+}
+/* the words of a text button end where its card does */
+.s-card > header > .s-acts > .m-btn.text:last-child,
+.sa-del > .m-btn.text {
+  margin-inline-end: -16px;
+}
+.s-card > .s-acts > .m-btn.text:only-child:enabled {
+  margin-inline-start: -16px;
 }
 .s-card > header p {
   margin-top: 2px;
@@ -318,6 +336,12 @@
 .s-f textarea.one {
   min-height: 1.5rem;
 }
+@supports not (field-sizing: content) {
+  .s-f textarea {
+    min-height: 4.5rem;
+    resize: vertical;
+  }
+}
 .s-f input[type='date'] {
   min-height: 1.5rem;
 }
@@ -350,6 +374,10 @@
 .s-f.wrong > .s-lbl,
 .s-f.wrong.type:focus-within > .s-lbl > span {
   color: inherit;
+}
+/* a cell that is a button: the ones beside it would cover its ring */
+button.s-f:focus-visible {
+  outline-offset: -3px;
 }
 /* one less and one more */
 .s-step {
@@ -610,7 +638,7 @@
   color: var(--md-on-tertiary-container);
   animation: s-in var(--spring-default-spatial) both;
 }
-.s-confirm .m-btn:not(.text) {
+.s-confirm .m-btn:not(.text, .bad) {
   --bg: var(--md-tertiary);
   --ink: var(--md-on-tertiary);
 }
@@ -644,6 +672,10 @@
 .s-ask::backdrop {
   background: rgb(0 0 0 / 0.42);
   animation: m3-fade 200ms linear both;
+}
+:is(.s-ask, .s-confirm) .m-btn.bad {
+  --bg: var(--md-error);
+  --ink: var(--md-on-error);
 }
 .s-ask .s-acts {
   justify-content: flex-end;
@@ -797,6 +829,12 @@
   .s-tab:not([aria-pressed='true'], [aria-current='page']) {
     background: var(--md-surface-container);
   }
+  /* up to three share the row */
+  .s-tabs:not(:has(> :nth-child(4))) > .s-tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    padding-inline: 8px;
+  }
 }
 
 /* ---- saving: a toolbar that comes up over the page ----------------------------------------- */
@@ -845,6 +883,10 @@
 }
 .s-save .m-btn.text {
   --ink: currentColor;
+}
+/* the field in use is never under it */
+html:has(.s-save.on) {
+  scroll-padding-bottom: 104px;
 }
 /* what is said at the foot goes over it */
 html:has(.s-save.on) .m-snack {
@@ -929,6 +971,11 @@ html:has(.s-save.on) .m-snack {
 .s-dlg.list {
   margin-top: 16px;
 }
+@media (min-width: 600px) {
+  .s-dlg.tall.list {
+    height: auto;
+  }
+}
 .s-dlg > header {
   display: flex;
   flex: none;
@@ -978,7 +1025,7 @@ html:has(.s-save.on) .m-snack {
 }
 @media (max-width: 599.98px) {
   /* the whole screen, coming up from below */
-  .s-dlg:is(&, .wide, .tall, .list, .parts) {
+  .s-dlg.s-dlg {
     width: 100vw;
     height: 100dvh;
     max-height: none;

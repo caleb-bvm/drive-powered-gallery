@@ -13,6 +13,7 @@ import { Both, Card, Choice, Fields, Num, Pick, Switch, Text, Wrong } from './fo
 import { HoursCard } from './HoursCard';
 import { money } from './QuoteLines';
 import { SaveBar } from './SaveBar';
+import { tried } from './tried';
 
 const KINDS: { id: ServiceKind; name: string }[] = [
   { id: 'package', name: 'Package' },
@@ -35,7 +36,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
   const [saved, setSaved] = useState(initial);
   const [s, setS] = useState(initial);
   const [price, setPrice] = useState(money(initial.priceCents));
-  const dirty = !s.id || price !== money(saved.priceCents) || JSON.stringify(s) !== JSON.stringify(saved);
+  const dirty = price !== money(saved.priceCents) || JSON.stringify(s) !== JSON.stringify(saved);
   const [error, setError] = useState('');
   const priceCents = parseUsd(price);
   const parts = workParts(s.work, costs);
@@ -51,7 +52,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
     start(async () => {
       setError('');
       if (priceCents === null) return setError('Write the price as a number, like 295 or 0.50.');
-      const r = await storeService({ ...s, id: s.id || undefined, priceCents });
+      const r = await tried(storeService({ ...s, id: s.id || undefined, priceCents }));
       if (!r.ok) return setError(r.error);
       toast('Saved');
       setSaved(r.service);
@@ -63,7 +64,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
 
   const del = () =>
     start(async () => {
-      const r = await removeService(s.id);
+      const r = await tried(removeService(s.id));
       if (!r.ok) return setError(r.error);
       router.push('/studio/services');
     });
@@ -138,8 +139,8 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
                 unit="photos"
                 step={10}
                 value={s.work.editedPhotos}
-                placeholder={`Auto: ${autoPhotos}`}
-                hint={`Empty: ${costs.photosPerHour} an hour.`}
+                placeholder={String(autoPhotos)}
+                hint={`${s.work.editedPhotos === null ? 'Automatic' : 'Empty'}: ${costs.photosPerHour} an hour.`}
                 onChange={(n) => setW('editedPhotos', n === null ? null : Math.round(n))}
               />
               <Num label="Retouched" unit="photos" step={10} value={s.work.retouchedPhotos} onChange={(n) => setW('retouchedPhotos', Math.round(n ?? 0))} />

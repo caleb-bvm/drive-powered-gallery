@@ -22,6 +22,7 @@ import { Tabs } from './Tabs';
 import { SitePreview, SiteReview } from './SitePreview';
 import { useSnack } from '@/components/m3/Snack';
 import { moved } from './useSortable';
+import { tried } from './tried';
 
 const TABS = [
   ['look', 'Look', SymPalette],
@@ -33,11 +34,8 @@ const TABS = [
   ['contact', 'Contact', SymCall],
 ] as const satisfies readonly (readonly [SiteTab, string, unknown])[];
 
-/** How the home of Material 3 Expressive cuts a slide: one photo at a time in a frame almost square, whatever the screen. */
-const STAGE = [
-  { id: 'wide', name: 'Computer', ratio: 1.1 },
-  { id: 'tall', name: 'Phone', ratio: 1.3 },
-];
+/** How the home of Material 3 Expressive shows a slide: alone and at 3:2, whatever the screen. */
+const STAGE = [{ id: 'site', name: 'On the site', ratio: 1.5 }];
 /** From here up the preview is beside the form. The same width as in editor.css. */
 const WIDE = '(min-width: 1200px)';
 /** How many pieces the home page shows. */
@@ -123,7 +121,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const publish = () =>
     start(async () => {
       setError('');
-      const r = await saveSite(c);
+      const r = await tried(saveSite(c));
       if (!r.ok) return setError(r.error);
       // the server fills in the addresses of the series
       const next = r.content ?? c;
@@ -318,7 +316,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
             <>
               <Card title="Your portrait" className={portrait ? `ed-portrait${ratioOf(portrait) < 1.15 ? ' upright' : ''}` : undefined}>
                 {portrait ? (
-                  <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))}>
+                  <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: expressive ? 1 : 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))}>
                     <div className="s-acts">
                       <AddPhotos className="m-btn tonal m-state" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
                       <button type="button" className="m-btn text m-state" onClick={() => set((d) => (d.about.portrait = null))}>

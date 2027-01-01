@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { albumState, fmt, stateLabel, type AlbumState } from '@/lib/studio-format';
 import { SymContentCopy, SymPhotoLibrary } from '@/components/m3/icons';
@@ -73,15 +73,15 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
           <Chips label="Show" options={FILTERS.map(([id, name]) => ({ id, name, n: albums.filter((a) => isIn(a, id)).length }))} value={f} onChange={setF} />
         </div>
       )}
-      <div className="al-grid">
+      <div className="al-grid" style={{ '--n': albums.length } as CSSProperties}>
         {list.map((a) => {
           const s = st(a);
           return (
             <article key={a.id} className={`al-card m-state${s === 'closed' ? ' closed' : ''}`}>
               <div className="al-cover">
                 {a.cover ? <img src={a.cover} alt="" loading="lazy" style={{ objectPosition: a.coverAt }} /> : <SymPhotoLibrary />}
-                <State is={IS[s]}>{s === 'processing' ? `Processing ${a.processed}/${a.photoCount}` : stateLabel(a)}</State>
               </div>
+              <State is={IS[s]}>{s === 'processing' ? `Processing ${a.processed}/${a.photoCount}` : stateLabel(a)}</State>
               <div className="al-words">
                 <h2 className="t-title-m em">
                   <Link href={`/studio/albums/${a.id}`} transitionTypes={FORWARD}>{a.name}</Link>
@@ -99,8 +99,9 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
                     ) : (
                       <>
                         Until {fmt(a.expiresAt)}
-                        <br />
-                        {a.unlocks} unlocks, {a.downloads} downloads
+                        <span>
+                          {a.unlocks} unlocks, {a.downloads} downloads
+                        </span>
                       </>
                     )}
                   </p>

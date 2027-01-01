@@ -6,7 +6,7 @@
  * over what is typed. Cells grow until their row is full, so a form never
  * leaves a hole, on a computer or on a phone (see .s-fields in studio.css).
  */
-import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, type CSSProperties } from 'react';
 import type { Bi } from '@/lib/content-types';
 import { SymAdd, SymCheck, SymClose, SymError, SymKeyboardArrowDown, SymRemove } from '@/components/m3/icons';
 import { LEAVE, useAsk } from './Ask';
@@ -324,13 +324,13 @@ export const Wrong = ({ children }: { children?: ReactNode }) =>
   ) : null;
 
 /** A question asked in place, before something that can't be taken back. */
-export function Confirm({ children, yes, onYes, onNo, pending, ready = true, error }: { children: ReactNode; yes: string; onYes: () => void; onNo: () => void; pending?: boolean; ready?: boolean; error?: string }) {
+export function Confirm({ children, yes, onYes, onNo, pending, ready = true, error, bad }: { /** it can't be undone */ bad?: boolean; children: ReactNode; yes: string; onYes: () => void; onNo: () => void; pending?: boolean; ready?: boolean; error?: string }) {
   return (
     <div className="s-confirm">
       {children}
       <Wrong>{error}</Wrong>
       <div className="s-acts">
-        <button type="button" className="m-btn m-state" disabled={pending || !ready} onClick={onYes}>
+        <button type="button" className={`m-btn m-state${bad ? ' bad' : ''}`} disabled={pending || !ready} onClick={onYes}>
           {yes}
         </button>
         <button type="button" className="m-btn text m-state" disabled={pending} onClick={onNo}>
@@ -346,16 +346,20 @@ const OFF_MS = 190;
 
 /**
  * A window over the page for one thing: a photo, a note, the look of a
- * gallery. Escape and Close leave it; with something unsaved it asks first.
+ * gallery. Escape, Close and a press outside leave it; with something unsaved it asks first.
  */
-export function Dialog({ title, nav, onClose, dirty = false, busy, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; /** something is on its way: it can't be left now */ busy?: boolean; onSave?: () => void; size?: '' | 'wide' | 'mail' | /** several parts, one at a time, beside a preview: keeps its height */ 'parts' | 'tall' | /** a list to choose from: keeps its height while it is filtered */ 'wide list' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
+export function Dialog({ title, nav, onClose, dirty = false, busy, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; /** something is on its way: it can't be left now */ busy?: boolean; onSave?: () => void; size?: '' | 'wide' | 'mail' | /** several parts, one at a time, beside a preview: keeps its height */ 'parts' | 'tall' | /** a list to choose from: it hangs from the top, and ends where the list does */ 'wide list' | 'tall list' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   const [off, setOff] = useState(false);
+  /** The press began outside: a selection of text let go there doesn't close it. */
+  const outside = useRef(false);
   const ask = useAsk();
   useUnsavedGuard(dirty, onSave);
-  useEffect(() => {
-    const el = box.current;
-    if (el && !el.open) el.showModal();
+  // closed before it goes, so the browser takes the keyboard back to the button that opened it
+  useLayoutEffect(() => {
+    const el = box.current!;
+    el.showModal();
+    return () => el.close();
   }, []);
   const leave = async () => {
     if (off || busy || (dirty && !(await ask(LEAVE)))) return;
@@ -374,8 +378,16 @@ export function Dialog({ title, nav, onClose, dirty = false, busy, onSave, size 
         e.preventDefault();
         leave();
       }}
+      onClose={(e) => {
+        // after a few Escapes in a row the browser closes it without asking
+        const el = e.currentTarget;
+        if (e.target !== el || el.open || off) return;
+        if (busy || dirty) el.showModal();
+        else onClose();
+      }}
       onKeyDown={(e) => e.key === 'Escape' && e.stopPropagation()}
-      onClick={(e) => e.target === e.currentTarget && leave()}
+      onPointerDown={(e) => (outside.current = e.target === e.currentTarget)}
+      onClick={(e) => e.target === e.currentTarget && outside.current && leave()}
     >
       <header>
         <button type="button" className="m-icon m-state" aria-label="Close" onClick={leave}>

@@ -14,25 +14,32 @@
   --h: 9.5rem;
   row-gap: 16px;
 }
+.shots.few {
+  --h: 15rem;
+}
 .shots.big {
   --h: 19rem;
 }
 @media (max-width: 599.98px) {
   .shots {
-    --h: 7rem;
+    /* two photos of a camera share a row */
+    --h: 6rem;
     --g: 6px;
   }
   .shots.named {
-    --h: 8rem;
+    --h: 6rem;
   }
   .shots.big {
     --h: 14rem;
   }
+  .shots.few {
+    --h: 8rem;
+  }
 }
-/* the last row keeps the size of the others */
+/* the last row keeps the size of the others; one that is almost full fills the width like them */
 .shots::after {
   content: '';
-  flex: 1000 0 0;
+  flex: 1000 0 12%;
 }
 .shots:has(> .cell:only-child, > .cell > .add)::after {
   content: none;
@@ -194,6 +201,14 @@
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.cname > span {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .cname small {
   display: block;
@@ -434,6 +449,8 @@
 /* ---- the window of a photo: it takes the shape the photo gives it ---------------------- */
 .s-dlg.photo {
   --tall: calc(100dvh - 32px - 64px - 72px);
+  /* beside the photo: its words, only its previews, or nothing */
+  --side: 27rem;
 }
 .s-dlg.photo > .s-dbody {
   display: block;
@@ -470,9 +487,15 @@
 }
 @media (min-width: 900px) {
   .s-dlg.photo.beside {
-    --p: min((var(--tall) - 38px) * var(--r), 100vw - 48px - 27rem);
-    width: calc(var(--p) + 27rem);
+    --p: min((var(--tall) - 38px) * var(--r), 100vw - 48px - var(--side));
+    width: calc(var(--p) + var(--side));
     height: calc(100dvh - 32px);
+  }
+  .s-dlg.photo.beside:not(:has(.words)) {
+    --side: 17rem;
+  }
+  .s-dlg.photo.beside:not(:has(.photowords)) {
+    --side: 0px;
   }
   .s-dlg.photo.beside.more {
     --p: min((var(--tall) - 38px) * var(--r), min(1560px, 100vw - 48px) * 0.62);
@@ -493,13 +516,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-  }
-  /* few words: the results sit at the foot, by the photo they come from */
-  .s-dlg.photo.beside:not(.more) .photowords {
-    grid-template-rows: auto 1fr;
-  }
-  .s-dlg.photo.beside:not(.more) .cuts {
-    align-self: end;
   }
   /* with no words, one over the other down the height of the photo */
   .s-dlg.photo.beside .cuts:first-child {
@@ -529,8 +545,14 @@
   .s-dlg.photo.beside.more .photowords {
     grid-template-rows: 1fr;
   }
+  /* two photos of a camera share the row */
   .s-dlg.photo.more .shots {
-    --h: 11rem;
+    --h: 8rem;
+  }
+  /* under a panorama, its words at one side and its photos at the other */
+  .s-dlg.photo.over.more .words {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
   }
 }
 @media (max-width: 899.98px) {

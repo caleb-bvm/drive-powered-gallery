@@ -20,6 +20,7 @@ export function AddServices({ services, onAdd, onClose }: { services: Service[];
     <Dialog
       title="Add services"
       size="wide list"
+      dirty={chosen.length > 0}
       onClose={onClose}
       foot={
         <>

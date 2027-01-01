@@ -95,7 +95,7 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
         )}
       </Card>
 
-      {choosing && <SitePicker photos={rest} onPick={add} onClose={() => setChoosing(false)} />}
+      {choosing && <SitePicker photos={rest} onPick={add} onDrive={onAdd} onClose={() => setChoosing(false)} />}
 
       {now && (
         <PhotoDialog
@@ -106,7 +106,8 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
           onGo={(i) => setOpen(wall[i].img.src)}
           onClose={() => setOpen(null)}
           busy={replacing}
-          onFocus={now.source === 'own' ? (f) => own((w) => (w.img.focus = f)) : undefined}
+          // the other interface shows it whole, in its own shape
+          onFocus={now.source === 'own' && !c.ui?.expressive ? (f) => own((w) => (w.img.focus = f)) : undefined}
           onReplace={now.source === 'own' ? () => onReplace(now.img.src, (next) => setOpen((o) => (o === now.img.src ? next : o))) : undefined}
           onRemove={() => (setOpen(null), set((d) => d.portfolio.wall.splice(at, 1)))}
           // beside Replace, on a phone there is only room for the word
@@ -140,7 +141,7 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
 }
 
 /** The photos of the other parts of the site that aren't on the portfolio, to choose several. */
-function SitePicker({ photos, onPick, onClose }: { photos: SitePhoto[]; onPick: (photos: SitePhoto[]) => void; onClose: () => void }) {
+function SitePicker({ photos, onPick, onDrive, onClose }: { photos: SitePhoto[]; onPick: (photos: SitePhoto[]) => void; onDrive: () => void; onClose: () => void }) {
   const [chosen, setChosen] = useState<string[]>([]);
   const [place, setPlace] = useState<Place | 'all'>('all');
   const [big, sizeButton] = useBig();
@@ -153,16 +154,19 @@ function SitePicker({ photos, onPick, onClose }: { photos: SitePhoto[]; onPick: 
   return (
     <Dialog
       title="Photos from the site"
-      size="tall"
+      size={photos.length ? 'tall list' : ''}
+      dirty={picked.length > 0}
       onClose={onClose}
       foot={
-        photos.length > 0 && (
+        photos.length > 0 ? (
           <>
             <Tray photos={picked.map(candidate)} onDrop={toggle} />
             <button type="button" className="m-btn m-state" disabled={!picked.length} onClick={() => (onClose(), onPick(picked))}>
               {picked.length > 1 ? `Add ${picked.length} photos` : 'Add photo'}
             </button>
           </>
+        ) : (
+          <AddFromDrive className="m-btn m-state" onClick={() => (onClose(), onDrive())} />
         )
       }
     >

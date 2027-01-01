@@ -2,7 +2,8 @@
 
 .al-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  /* when there are few (--n), as many columns as albums, if they don't get too wide */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, min(420px, (100% - (var(--n) - 1) * var(--between)) / var(--n)))), 1fr));
   gap: var(--between);
 }
 .al-card {
@@ -59,10 +60,10 @@
   filter: grayscale(1);
   opacity: 0.6;
 }
-.al-cover > .s-state {
+.al-card > .s-state {
   position: absolute;
-  left: 8px;
-  top: 8px;
+  left: 16px;
+  top: 16px;
 }
 .al-words {
   display: grid;
@@ -78,6 +79,9 @@
   margin-top: auto;
   padding-top: 8px;
 }
+.al-foot p > span {
+  display: block;
+}
 .al-words {
   grid-template-rows: auto auto;
   grid-auto-rows: 1fr;
@@ -89,14 +93,31 @@
 /* on a phone the cover sits beside the words, so several albums are seen at once */
 @media (max-width: 599.98px) {
   .al-card {
-    grid-template: none / 38% minmax(0, 1fr);
+    grid-template: auto 1fr / 38% minmax(0, 1fr);
+  }
+  .al-card > .s-state {
+    position: static;
+    justify-self: start;
+    min-height: 28px;
+    margin: 4px 0 0 12px;
   }
   .al-cover {
+    grid-row: span 2;
     aspect-ratio: auto;
     min-height: 132px;
   }
   .al-words {
-    padding: 4px 8px 4px 12px;
+    grid-column: 2;
+    padding: 8px 4px 4px 12px;
+  }
+  .al-foot {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  /* the page of the album has them */
+  .al-foot p > span {
+    display: none;
   }
 }
 
@@ -126,26 +147,70 @@
   gap: var(--between);
 }
 @media (min-width: 700px) and (max-width: 1099.98px) {
-  .al-side {
+  /* each card in two halves: the code or the email, and what it lets in or reminds */
+  :is(.al-access, .al-send) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+    column-gap: 24px;
+  }
+  .al-access {
+    grid-template-rows: auto 1fr;
+  }
+  :is(.al-access, .al-send) > :is(header, .s-confirm) {
+    grid-column: 1 / -1;
+  }
+  :is(.al-access, .al-send) > .s-fields {
+    grid-area: 2 / 2 / span 3;
   }
 }
 @media (min-width: 1100px) {
   .al-cols {
-    grid-template-columns: minmax(0, 1fr) clamp(340px, 29vw, 440px);
+    grid-template: auto 1fr / minmax(0, 1fr) clamp(340px, 29vw, 440px);
   }
+  /* taller than the window, it goes down with the page until its foot and stays there: nothing in it is hidden */
   .al-side {
-    order: 1;
+    grid-area: 1 / 2 / span 2;
+    align-self: end;
+    align-content: start;
+    top: auto;
+    bottom: 16px;
+    min-height: calc(100dvh - var(--appbar) - 24px);
+    max-height: none;
+    overflow: visible;
   }
 }
 @media (min-width: 2000px) {
+  /* what it is, the way in, and the email over the numbers, in one row as tall as the tallest; the photos across the page */
   .al-cols {
-    grid-template-columns: minmax(0, 1fr) 896px;
+    grid-template: auto auto / minmax(0, 1fr) 896px;
   }
   .al-side {
+    position: static;
+    grid-area: 1 / 2;
+    align-self: stretch;
+    min-height: 0;
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+  }
+  .al-side > .al-access {
+    grid-row: span 2;
+  }
+  .al-about {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .al-what {
+    flex: 1;
+    grid-template-rows: auto 1fr;
+  }
+  .al-what .al-facts > .s-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: start;
+  }
+  .al-what .al-face {
+    height: auto;
+    max-width: 50%;
+  }
+  .al-parts {
+    grid-column: 1 / -1;
   }
 }
 
@@ -197,13 +262,20 @@
   margin-block: 6px 2px;
 }
 @media (max-width: 1099.98px) {
+  /* two full rows */
+  .al-access > .s-acts > * {
+    flex: 1 1 40%;
+  }
+  .al-access > .s-acts > :first-child {
+    flex-basis: 100%;
+  }
   .al-access .m-btn:not(.al-guest) {
     --pad: 8px;
   }
   .al-in > .m-btn:not(.al-guest) {
     --pad: 11px;
   }
-  .al-in > .m-btn > .sym {
+  .al-in > .m-btn:not(.al-guest) > .sym {
     display: none;
   }
 }
@@ -215,6 +287,7 @@
   gap: 8px;
 }
 .al-guest {
+  margin-inline-end: auto;
   letter-spacing: 0.06em;
 }
 
@@ -269,7 +342,6 @@
   height: 100%;
 }
 .al-fact {
-  align-content: center;
   text-align: start;
 }
 .al-val {
@@ -290,6 +362,9 @@
   width: 48px;
 }
 @media (max-width: 599.98px) {
+  .al-figs > div {
+    padding-inline: 12px;
+  }
   .al-facts {
     flex-direction: column;
   }
@@ -396,7 +471,7 @@
 .al-look {
   position: relative;
   grid-area: 2 / 2;
-  padding-bottom: var(--in);
+  padding-bottom: 8px;
   overflow-y: auto;
   scrollbar-width: none;
 }
@@ -442,6 +517,11 @@
 .al-cuts .cut {
   border-radius: var(--r-m);
 }
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .s-dlg.parts {
+    height: calc(100dvh - 32px);
+  }
+}
 @media (max-width: 899.98px) {
   .s-dlg.parts > .s-dbody {
     grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
@@ -457,7 +537,10 @@
   }
 }
 @media (max-width: 599.98px) {
-  /* the icon and the name with its drawing: the rest of the screen is for choosing */
+  /* the icon and the name with its drawing: the rest of the screen is for choosing. The event needs all of it */
+  .al-look[data-part='event'] {
+    display: none;
+  }
   .al-look .roll {
     display: none;
   }

@@ -7,6 +7,8 @@ interface Question {
   text?: string;
   yes: string;
   no?: string;
+  /** It can't be undone, and the button says so with its colour. */
+  bad?: boolean;
 }
 const Ctx = createContext<(q: Question) => Promise<boolean>>(async () => true);
 
@@ -41,7 +43,7 @@ export function AskHost({ children }: { children: ReactNode }) {
     <Ctx.Provider value={ask}>
       {children}
       {q && (
-        <dialog ref={box} className="s-ask" role="alertdialog" aria-labelledby="ask-t" aria-describedby={q.text ? 'ask-d' : undefined} onCancel={(e) => (e.preventDefault(), end(false))} onKeyDown={(e) => e.stopPropagation()}>
+        <dialog ref={box} className="s-ask" role="alertdialog" aria-labelledby="ask-t" aria-describedby={q.text ? 'ask-d' : undefined} onCancel={(e) => (e.preventDefault(), end(false))} onClose={() => end(false)} onKeyDown={(e) => e.stopPropagation()}>
           <h2 id="ask-t" className="t-headline-s em">
             {q.title}
           </h2>
@@ -54,7 +56,7 @@ export function AskHost({ children }: { children: ReactNode }) {
             <button type="button" className="m-btn text m-state" autoFocus onClick={() => end(false)}>
               {q.no ?? 'Cancel'}
             </button>
-            <button type="button" className="m-btn m-state" onClick={() => end(true)}>
+            <button type="button" className={`m-btn m-state${q.bad ? ' bad' : ''}`} onClick={() => end(true)}>
               {q.yes}
             </button>
           </div>

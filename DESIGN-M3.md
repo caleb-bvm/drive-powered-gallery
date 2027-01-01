@@ -49,10 +49,19 @@ Caleb's own side uses the same interface and the same palette as the site since 
 - **A page** is `<Page className="s-page">`: a `.s-head` (title `.t-headline-l.em`, one line under it, its actions in `.s-acts`; `.s-back`, a round icon button, leads up), then cards. `.s-cols` with `.s-side` puts beside the form what is looked at while filling it in. It fills the screen at 2560 px: by columns, never by stretching a field.
 - **A card** is `Card`. At most one of a page has a colour, the one that matters most. No card inside a card.
 - **Fields** are cells held together by 2px (`Fields`, `Field` and the rest of `form.tsx`), which grow until their row is full, with the help inside the cell. No hole is ever left at the end of a row. `Switch` for on and off, `Seg` for one of up to four, chips for more.
-- **Buttons**: one filled button for the main action of a page or window, tonal for the next, text for leaving. What deletes asks first, in place (`Confirm`) or over the page (`useAsk`). The browser's own confirm and alert are never used.
-- **Saving**: `SaveBar`, which comes up when something changed, and `useSnack` to say that it was done.
-- **Windows** are `Dialog`: the whole screen on phones. They use all the space they take, with even gaps.
+- **Buttons**: one filled button for the main action of a page or window, tonal for the next, text for leaving. Deleting a whole thing (an album, a quote, a service, a note) asks over the page (`useAsk`); the rest asks in place (`Confirm`). When it deletes, the button has the colour of an error (`bad`). The browser's own confirm and alert are never used.
+- **Saving**: `SaveBar`, which comes up when something changed, and `useSnack` to say that it was done. Every action goes through `tried`: when no answer comes, the form says so and keeps what was typed.
+- **Windows** are `Dialog`: the whole screen on phones. They use all the space they take, with even gaps. Escape and a press outside close them, unless something in them is not saved (`dirty`): then they ask.
 - **Lists of things** are cards or `.m-list`, whole rows that can be pressed, with their state as `State`.
+- **What the Studio already knows, it fills in**: the names, date and type of an album from its Drive folder, a client from their name, a code that isn't easy to guess. It never writes over what was typed by hand.
+- **Words for the public** are two cells together, ES and EN. An empty English says that the Spanish is shown.
+- **Photos** lie whole in rows that fill the width (`photos.tsx`): drag to order, press to open. To frame one, the piece the site shows is lit over the whole photo and is dragged. The frames are the ones of the interface that is on; a place that shows the photo whole has none.
+- **Photos of the site** come from Drive through one window (`DrivePicker`). Only the portrait is a file of the device. The portfolio holds only what is added to it by hand (`lib/portfolio.ts`), in its own order, and the first one shown opens the page. The first photo of a piece is its cover (`piecePhotos`, `setPiecePhotos`).
+- **The preview of the site** is its real pages drawn with what is being edited (`SitePreview`, `lib/site-draft.ts`). Only someone signed in to the Studio, inside that frame, sees a draft.
+- **A new album** goes by steps that open in any order. The first one shows every photo of the folder, all in, and a press takes one out. What is left out (`leftOut`) stays out when the album is synced, and waits in its own tab of the album in case it goes in after all.
+- **Details** holds everything of an album that can change after publishing, in four parts with one button that saves them all. What he chooses of its cover (`coverFocus`) goes with that cover: another one starts with the part found by itself.
+- **A category** is chosen from its whole list (`CategoryPicker`), never typed. Category and year are always two fields.
+- **Settings** (`SettingsEditor`): each card saves by itself, after the server has tried the value. What could close the way in asks for the Studio password. Passwords, secrets and keys are never shown, only that there is one.
 - Styles: `studio.css` and `photos.css` are shared; `albums.css`, `choose.css`, `editor.css`, `sales.css` and `office.css` belong to one part each, with the prefixes `al-`, `ch-`, `ed-`, `sa-` and `of-`/`lo-`.
 
 ## What both share

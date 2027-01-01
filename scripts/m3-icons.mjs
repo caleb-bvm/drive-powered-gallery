@@ -10,18 +10,18 @@ import path from 'node:path';
 
 /** With * the filled drawing comes too, for what can be chosen or is on. */
 const LIST = `
-home* photo_library* local_activity* photo_camera* person* key* photo_album* chat* mail* menu menu_open close
+home* photo_library* photo_camera* person* key* photo_album* mail* menu menu_open close
 arrow_back arrow_forward arrow_outward arrow_downward arrow_upward chevron_left chevron_right keyboard_arrow_down
-play_arrow* pause* stop* slideshow* fullscreen fullscreen_exit zoom_in zoom_out favorite* download folder_zip*
-select_all deselect check check_circle* radio_button_unchecked more_vert tune sort grid_view* photo_size_select_large
-call* schedule* location_on* calendar_month* event_available* savings* group* groups* celebration* diamond* cake* restaurant*
-directions_car* movie* landscape* info* error* lock* hourglass_top* logout print receipt_long* request_quote* payments*
-touch_app* swipe image* visibility* collections* language redo undo content_copy share help* auto_awesome* ac_unit
-all_inclusive cloud_download* volunteer_activism* edit_note remove add category* apps view_carousel* keyboard
-search settings* web* request_page* sell* open_in_new more_horiz folder* folder_open* add_photo_alternate* crop delete* link link_off add_link palette*
-sync cloud_sync* send* picture_as_pdf* visibility_off* smartphone* computer* light_mode* dark_mode* translate history refresh edit* animation badge* first_page last_page
-keyboard_arrow_up drag_indicator calculate* sticky_note_2* route* publish* password contact_page* storefront* timer* warning* notifications* playlist_add arrow_right_alt
-photo_size_select_small view_comfy* preview* save* cancel* check_box* work_history* percent event* apartment* forest* mark_email_read* unarchive* lock_open* block account_circle* label* hide_image* upload* contact_mail* database* dns*
+play_arrow* pause* slideshow* fullscreen fullscreen_exit favorite* download folder_zip*
+select_all deselect check check_circle* tune sort grid_view* photo_size_select_large
+call* schedule* location_on* calendar_month* celebration* diamond* cake*
+info* error* lock* hourglass_top* logout print request_quote*
+image* visibility* language undo content_copy
+all_inclusive cloud_download* edit_note remove add category* apps view_carousel*
+search settings* web* sell* open_in_new more_horiz folder* folder_open* add_photo_alternate* crop delete* link link_off palette*
+sync cloud_sync* send* picture_as_pdf* visibility_off* smartphone* computer* light_mode* dark_mode* history refresh edit* animation badge* first_page last_page
+keyboard_arrow_up drag_indicator calculate* sticky_note_2* route* publish* password notifications*
+photo_size_select_small preview* percent event* lock_open* block account_circle* hide_image* dns*
 `
   .trim()
   .split(/\s+/);

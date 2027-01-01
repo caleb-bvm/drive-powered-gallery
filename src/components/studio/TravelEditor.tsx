@@ -10,6 +10,7 @@ import { Find, matches } from './Find';
 import { Card, Fields, Text } from './form';
 import { money } from './QuoteLines';
 import { SaveBar } from './SaveBar';
+import { tried } from './tried';
 
 /** Fares as typed text, so a half-written number is never lost. */
 type Draft = Record<string, string>;
@@ -32,7 +33,7 @@ export function TravelEditor({ initial }: { initial: TravelSettings }) {
       setError('');
       const bad = MUNICIPALITIES.find((x) => parseUsd(d[x.id]) === null);
       if (bad) return setError(`Write the fare of ${bad.name} as a number, like 20.`);
-      const r = await updateTravel(Object.fromEntries(MUNICIPALITIES.map((x) => [x.id, { cents: parseUsd(d[x.id])! }])));
+      const r = await tried(updateTravel(Object.fromEntries(MUNICIPALITIES.map((x) => [x.id, { cents: parseUsd(d[x.id])! }]))));
       if (!r.ok) return setError(r.error);
       setSaved(r.travel);
       setD(toDraft(r.travel));
