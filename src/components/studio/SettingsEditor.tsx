@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { backToFile, driveNow, saveAddress, saveDrive, saveGoogle, savePassword } from '@/app/studio/settings-actions';
 import { PASSWORD_MIN } from '@/lib/settings-format';
 import { Card, Confirm, Fields, Text, Wrong } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 
 type Group = 'address' | 'google' | 'drive';
 
@@ -80,7 +80,7 @@ function Back({ what, now, toast }: { what: Group; now: SettingsNow; toast: (s: 
 }
 
 export function SettingsEditor({ now }: { now: SettingsNow }) {
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const p = { now, toast };
   return (
     <>
@@ -119,7 +119,6 @@ export function SettingsEditor({ now }: { now: SettingsNow }) {
           </Card>
         </div>
       </div>
-      {Toast}
     </>
   );
 }

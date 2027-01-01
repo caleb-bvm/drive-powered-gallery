@@ -27,9 +27,10 @@ import { fmt } from '@/lib/studio-format';
 import { lineFromService, quotePath, type Client, type Quote, type QuoteLine, type QuoteStatus, type Service, type ValueNote } from '@/lib/sales-types';
 import { MailComposer } from './MailComposer';
 import { AddServices } from './AddServices';
-import { Area, Both, Card, Choice, Confirm, Count, Down, Fields, LANGS, Num, Pick, Plus, Text, Up, Wrong } from './form';
+import { SymAdd, SymKeyboardArrowDown, SymKeyboardArrowUp } from '@/components/m3/icons';
+import { Area, Both, Card, Choice, Confirm, Count, Fields, LANGS, Num, Pick, Text, Wrong } from './form';
 import { IconClose } from '@/components/icons';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { SaveBar } from './SaveBar';
 
 /** A line while it is being edited: the price stays as typed text. */
@@ -72,7 +73,7 @@ export function QuoteBuilder({
   siteUrl: string;
 }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(initial);
   const [dirty, setDirty] = useState(!initial.id);
@@ -329,10 +330,10 @@ export function QuoteBuilder({
                       </span>
                       <span className="acts">
                         <button type="button" className="ib" aria-label="Move up" disabled={i === 0} onClick={() => move(r.key, -1)}>
-                          <Up />
+                          <SymKeyboardArrowUp />
                         </button>
                         <button type="button" className="ib" aria-label="Move down" disabled={i === rows.length - 1} onClick={() => move(r.key, 1)}>
-                          <Down />
+                          <SymKeyboardArrowDown />
                         </button>
                         <button type="button" className="ib" aria-label="Remove line" onClick={() => (setRows((rs) => rs.filter((x) => x.key !== r.key)), touch())}>
                           <IconClose />
@@ -373,7 +374,7 @@ export function QuoteBuilder({
           )}
           <div className="acts">
             <button type="button" className={rows.length ? 'pill' : 'pill solid'} onClick={() => setAdding(true)}>
-              <Plus />
+              <SymAdd />
               Add services
             </button>
             <button type="button" className="pill quiet" onClick={addOwn}>
@@ -489,7 +490,7 @@ export function QuoteBuilder({
             </div>
           </Card>
         )}
-        <Card dark title="Only you see this">
+        <Card tone="high" title="Only you see this">
           {allParts.length ? (
             <table className="hours">
               <tbody>
@@ -560,7 +561,6 @@ export function QuoteBuilder({
         label={saved.id ? (saved.sentAt ? 'Save as a new version' : 'Save') : 'Save quote'}
         note={`${saved.id ? 'Unsaved changes' : 'New quote, not saved yet'} · Total ${formatUsd(totals.total)}`}
       />
-      {Toast}
     </div>
   );
 }

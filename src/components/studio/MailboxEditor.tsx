@@ -7,13 +7,13 @@ import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
 import { Card, Confirm, Fields, LANGS, Num, Seg, Text, Wrong } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 
 type Status = { address: string; source: 'studio' | 'settings' | null; server: { host: string; port: number } | null; lost: boolean };
 
 export function MailboxEditor({ status, suggested, sendsLinks }: { status: Status; suggested: string; sendsLinks: boolean }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(!status.source);
   const [address, setAddress] = useState(status.address || suggested);
@@ -157,7 +157,6 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
         )}
       </div>
       <Templates connected={!!status.source} toast={toast} />
-      {Toast}
     </div>
   );
 }

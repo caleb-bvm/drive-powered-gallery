@@ -8,7 +8,7 @@ import { formatHours, formatUsd, parseUsd, partLabel, suggestedCents, sumHours, 
 import type { Bi } from '@/lib/content-types';
 import type { Service, ValueNote } from '@/lib/sales-types';
 import { Both, Card, Choice, Confirm, Fields, Num, Pick, Switch, Text, Wrong } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { SaveBar } from './SaveBar';
 
 const KINDS: { id: ServiceKind; name: string }[] = [
@@ -33,7 +33,7 @@ export function WorkPanel({ work, priceCents, costs }: { work: WorkSpec; priceCe
   const hours = sumHours(parts);
   const sug = suggestedCents(hours, costs);
   return (
-    <Card dark title="Only you see this">
+    <Card tone="high" title="Only you see this">
       {parts.length ? (
         <table className="hours">
           <tbody>
@@ -75,7 +75,7 @@ export function WorkPanel({ work, priceCents, costs }: { work: WorkSpec; priceCe
 
 export function ServiceEditor({ initial, notes, costs }: { initial: Service; notes: ValueNote[]; costs: CostSettings }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(initial);
   const [s, setS] = useState(initial);
@@ -227,7 +227,6 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
         label={s.id ? 'Save' : 'Add service'}
         note={s.id ? 'Unsaved changes' : s.nameEs.trim() ? 'New service, not saved yet' : 'Write its name to save it'}
       />
-      {Toast}
     </div>
   );
 }

@@ -1,0 +1,621 @@
+/* Photos in the Studio's forms. They are seen whole, in rows that fill the width,
+   each as wide as its shape asks for (--r) and all about as tall (--h). */
+
+.shots {
+  --h: 9rem;
+  --g: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--g);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.shots.named {
+  --h: 9.5rem;
+  row-gap: 16px;
+}
+.shots.big {
+  --h: 19rem;
+}
+@media (max-width: 599.98px) {
+  .shots {
+    --h: 7rem;
+    --g: 6px;
+  }
+  .shots.named {
+    --h: 8rem;
+  }
+  .shots.big {
+    --h: 14rem;
+  }
+}
+/* the last row keeps the size of the others */
+.shots::after {
+  content: '';
+  flex: 1000 0 0;
+}
+.shots:has(> .cell:only-child, > .cell > .add)::after {
+  content: none;
+}
+.cell {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  flex: var(--r) 1 calc(var(--r) * var(--h));
+  min-width: 0;
+}
+.named .cell {
+  min-width: 6.6rem;
+}
+.cell:has(> .add) {
+  flex: 1000 1 7rem;
+  align-content: stretch;
+}
+.shot {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--r);
+  padding: 0;
+  overflow: clip;
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface);
+  cursor: pointer;
+  -webkit-touch-callout: none;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    scale var(--spring-fast-spatial),
+    box-shadow var(--spring-default-effects),
+    opacity var(--spring-default-effects);
+}
+.shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.shot[data-oid] {
+  cursor: grab;
+}
+.dragging .shot {
+  cursor: grabbing;
+}
+.shot[data-drag] {
+  opacity: 0.25;
+}
+/* where the one held would go */
+.cell.land::before {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  left: calc(var(--g) / -2);
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  border-radius: 2px;
+  background: var(--md-primary);
+  translate: -50% 0;
+  pointer-events: none;
+}
+.cell.land.after::before {
+  left: calc(100% + var(--g) / 2);
+}
+.shot > :is(i, em) {
+  position: absolute;
+  z-index: 1;
+  min-width: 26px;
+  padding: 4px 8px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--md-inverse-surface) 86%, transparent);
+  color: var(--md-inverse-on-surface);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  font-style: normal;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.shot > i {
+  left: 6px;
+  top: 6px;
+}
+.shot > em {
+  left: 6px;
+  bottom: 6px;
+  max-width: calc(100% - 12px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+.shot:focus-visible {
+  outline-offset: 3px;
+}
+.cell.off .shot img {
+  opacity: 0.35;
+}
+/* picked to be moved, or chosen from many: it draws in and gets the ring */
+.shot:is([aria-pressed='true'], [aria-selected='true']) {
+  border-radius: var(--r-li);
+  box-shadow:
+    0 0 0 3px var(--md-surface-container-low),
+    0 0 0 6px var(--md-primary);
+  scale: 0.94;
+}
+.shot[aria-selected='true'] > i {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+.pickable .shot > i {
+  left: auto;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 0.875rem;
+  animation: s-in var(--spring-fast-spatial) both;
+}
+.shot > i .sym {
+  width: 20px;
+  height: 20px;
+}
+/* all start chosen: what stands out is the ones taken out */
+.keeping .shot[aria-pressed='true'] {
+  border-radius: var(--r-m);
+  box-shadow: none;
+  scale: none;
+}
+.keeping .shot[aria-pressed='false'] {
+  border-radius: var(--r-li);
+  scale: 0.9;
+}
+.keeping .shot[aria-pressed='false'] img {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+.keeping .shot[aria-pressed='false'] > i {
+  background: var(--md-surface);
+  box-shadow: inset 0 0 0 2px var(--md-outline);
+}
+.cname {
+  overflow: hidden;
+  padding-inline: 2px;
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cname small {
+  display: block;
+  overflow: hidden;
+  color: var(--md-on-surface-variant);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-overflow: ellipsis;
+}
+/* the place to add more, which takes what is left of its row */
+.shot.add {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 6px;
+  aspect-ratio: auto;
+  min-height: 5.6rem;
+  height: 100%;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: center;
+}
+.shot.add:active {
+  border-radius: var(--r-xl);
+}
+.shot.add.over {
+  box-shadow: inset 0 0 0 3px var(--md-primary);
+}
+.cell:has(> .add):only-child {
+  flex: 1 1 100%;
+}
+.cell:only-child > .add {
+  min-height: 8rem;
+}
+.shot.add:focus-within:has(:focus-visible) {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: 2px;
+}
+.otools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 40px;
+}
+.otools .m-group {
+  gap: 8px;
+}
+.oghost {
+  position: fixed;
+  z-index: 80;
+  left: 0;
+  top: 0;
+  width: min(140px, 140px * var(--r));
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-highest);
+  box-shadow:
+    var(--e3),
+    0 0 0 3px var(--md-primary);
+  pointer-events: none;
+  transform: translate(-300px, -300px);
+}
+
+/* ---- framing: the piece the site shows is lit, the rest goes dark -------------------- */
+.crop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.plate {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  overflow: clip;
+  border-radius: var(--r-l);
+  background: #101010;
+}
+.plate > p {
+  padding: 8px 16px 10px;
+  color: #d6d6d6;
+  text-align: center;
+}
+.photowords,
+.words {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  min-width: 0;
+}
+.photowords .s-pair > .s-f {
+  flex-basis: 14rem;
+}
+.stage {
+  position: relative;
+  width: min(100%, 54vh * var(--r));
+  aspect-ratio: var(--r);
+  overflow: hidden;
+  outline-offset: -3px;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.stage[data-axis='x'] {
+  touch-action: pan-y;
+  cursor: ew-resize;
+}
+.stage[data-axis='y'] {
+  touch-action: none;
+  cursor: ns-resize;
+}
+.stage img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stage .lit {
+  position: absolute;
+  box-shadow: 0 0 0 200vmax rgb(0 0 0 / 0.66);
+  pointer-events: none;
+  transition:
+    left 200ms cubic-bezier(0.2, 0, 0, 1),
+    top 200ms cubic-bezier(0.2, 0, 0, 1),
+    width 200ms cubic-bezier(0.2, 0, 0, 1),
+    height 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+.stage.held .lit {
+  transition: none;
+}
+/* in thirds while it is held */
+.stage .lit::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background:
+    linear-gradient(90deg, transparent calc(33.33% - 0.5px), #fff9 0 calc(33.33% + 0.5px), transparent 0 calc(66.66% - 0.5px), #fff9 0 calc(66.66% + 0.5px), transparent 0),
+    linear-gradient(transparent calc(33.33% - 0.5px), #fff9 0 calc(33.33% + 0.5px), transparent 0 calc(66.66% - 0.5px), #fff9 0 calc(66.66% + 0.5px), transparent 0);
+  transition: opacity 150ms linear;
+}
+.stage.held .lit::before {
+  opacity: 1;
+}
+.stage .lit::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 3px solid #fff;
+  border-radius: var(--r-s);
+}
+/* the handle: it says which way it goes */
+.stage .lit i {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  width: 56px;
+  height: 40px;
+  margin: -20px 0 0 -28px;
+  border-radius: 20px;
+  background: var(--md-primary-container);
+  box-shadow: var(--e2);
+  transition:
+    scale var(--spring-fast-spatial),
+    opacity var(--spring-default-effects);
+}
+.stage .lit i::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--md-on-primary-container);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 7l-5 5 5 5M16 7l5 5-5 5'/%3E%3C/svg%3E") center / 26px no-repeat;
+}
+.stage[data-axis='y'] .lit i {
+  rotate: 90deg;
+}
+.stage.held .lit i {
+  scale: 0.7;
+  opacity: 0.5;
+}
+/* the places that cut it, each as it comes out there */
+.cuts {
+  display: flex;
+  align-self: start;
+  gap: 8px;
+}
+.cutpick {
+  box-sizing: content-box;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  flex: var(--r) 1 0;
+  min-width: 0;
+  padding: 6px 6px 8px;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-highest);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+.cutpick[aria-pressed='true'] {
+  border-radius: var(--r-li);
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+}
+.cutpick > span:first-child {
+  display: block;
+  width: 100%;
+}
+.cutpick > span:first-child > * {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-m);
+}
+.cut {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+}
+.whole {
+  display: block;
+  width: min(100%, 54vh * var(--r, 1.5));
+}
+
+/* ---- the window of a photo: it takes the shape the photo gives it ---------------------- */
+.s-dlg.photo {
+  --tall: calc(100dvh - 32px - 64px - 72px);
+}
+.s-dlg.photo > .s-dbody {
+  display: block;
+  padding: 0;
+}
+.s-dlg.photo .crop {
+  gap: 0;
+}
+.s-dlg.photo .plate {
+  border-radius: 0;
+}
+.s-dlg.photo .photowords {
+  padding: 16px var(--in) var(--in);
+}
+.s-dlg.photo.over {
+  --low: 17rem;
+  --p: max(41rem, (var(--tall) - var(--low)) * var(--r));
+  width: min(var(--p), 100vw - 48px);
+}
+.s-dlg.photo.over :is(.stage, .whole) {
+  width: min(100%, (var(--tall) - var(--low)) * var(--r));
+}
+.s-dlg.photo.over.more {
+  width: min(1560px, 100vw - 48px);
+}
+.s-dlg.photo.over.more :is(.stage, .whole) {
+  width: min(100%, 52dvh * var(--r));
+}
+.turn {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 900px) {
+  .s-dlg.photo.beside {
+    --p: min((var(--tall) - 38px) * var(--r), 100vw - 48px - 27rem);
+    width: calc(var(--p) + 27rem);
+    height: calc(100dvh - 32px);
+  }
+  .s-dlg.photo.beside.more {
+    --p: min((var(--tall) - 38px) * var(--r), min(1560px, 100vw - 48px) * 0.62);
+    width: min(1560px, 100vw - 48px);
+  }
+  .s-dlg.photo.beside > .s-dbody {
+    overflow: hidden;
+  }
+  .s-dlg.photo.beside .crop {
+    height: 100%;
+    grid-template-columns: var(--p) minmax(0, 1fr);
+  }
+  .s-dlg.photo.beside :is(.stage, .whole) {
+    width: 100%;
+  }
+  .s-dlg.photo.beside .photowords {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+  /* few words: the results sit at the foot, by the photo they come from */
+  .s-dlg.photo.beside:not(.more) .photowords {
+    grid-template-rows: auto 1fr;
+  }
+  .s-dlg.photo.beside:not(.more) .cuts {
+    align-self: end;
+  }
+  /* with no words, one over the other down the height of the photo */
+  .s-dlg.photo.beside .cuts:first-child {
+    flex-direction: column;
+    align-items: center;
+    align-self: start;
+  }
+  .s-dlg.photo.beside .cuts:first-child > .cutpick {
+    flex: none;
+    width: min(100% - 14px, (var(--tall) - 2.5rem - 3.6rem * var(--n)) / var(--sum));
+  }
+  .s-dlg.photo.over:has(.s-toggle) {
+    --low: 23rem;
+  }
+  .s-dlg.photo.over:not(.more) .photowords:has(> .cuts):has(> .words) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+  }
+  .s-dlg.photo.over:not(.more) .cuts:first-child {
+    width: 24rem;
+    justify-self: center;
+  }
+  /* a series with no photos yet: the way to add them takes what is left */
+  .s-dlg.photo.beside.more :is(.photowords, .words) {
+    grid-template-rows: auto 1fr;
+  }
+  .s-dlg.photo.beside.more .photowords {
+    grid-template-rows: 1fr;
+  }
+  .s-dlg.photo.more .shots {
+    --h: 11rem;
+  }
+}
+@media (max-width: 899.98px) {
+  .photowords > .cuts {
+    order: -1;
+  }
+}
+@media (max-width: 599.98px) {
+  .s-dlg:is(.photo, .photo.over, .photo.over.more) {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    --in: 16px;
+  }
+  .s-dlg.photo > footer .s-acts {
+    flex-wrap: nowrap;
+  }
+  .s-dlg.photo > footer .m-btn {
+    --pad: 12px;
+  }
+}
+
+/* what is chosen so far, at the foot of a window */
+.tray {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 48px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tray > * {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: s-in var(--spring-fast-spatial) both;
+}
+.tray img {
+  height: 48px;
+  max-width: 80px;
+  border-radius: var(--r-m);
+  object-fit: cover;
+}
+.tray button {
+  position: relative;
+}
+.tray button .sym {
+  position: absolute;
+  inset: 0;
+  width: 24px;
+  height: 24px;
+  margin: auto;
+  padding: 4px;
+  border-radius: 50%;
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+}
+
+/* the opening of the site, in small */
+.screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-highest);
+}
+.screen.wide {
+  aspect-ratio: 1.6;
+}
+.screen.tall {
+  aspect-ratio: 1.1;
+}
+.panels {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 2px;
+}
+.panels > div {
+  flex: 1 1 0;
+  overflow: hidden;
+}
+.panels .cut {
+  height: 100%;
+}

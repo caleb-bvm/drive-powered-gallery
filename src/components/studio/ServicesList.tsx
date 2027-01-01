@@ -7,7 +7,7 @@ import { reorderService } from '@/app/studio/sales-actions';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { formatHours, formatUsd, suggestedCents, sumHours, workParts, type CostSettings } from '@/lib/pricing';
 import { UNIT_LABEL, type Service } from '@/lib/sales-types';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 
 export function priceText(s: Pick<Service, 'priceCents' | 'priceMode' | 'unit'>) {
   const u = UNIT_LABEL[s.unit].en;
@@ -18,7 +18,7 @@ export function priceText(s: Pick<Service, 'priceCents' | 'priceMode' | 'unit'>)
 export function ServicesList({ services, costs }: { services: Service[]; costs: CostSettings }) {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
 
   const move = (id: string, dir: -1 | 1) =>
     start(async () => {
@@ -107,7 +107,6 @@ export function ServicesList({ services, costs }: { services: Service[]; costs: 
         );
       })}
       <p className="small">Hours are rounded to the half hour. A hidden service stays in old quotes but can't be added to new ones. A dash means no work is entered for that service.</p>
-      {Toast}
     </div>
   );
 }

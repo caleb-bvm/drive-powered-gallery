@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { formatUsd } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
-import { Dialog, Tick } from './form';
+import { SymCheck } from '@/components/m3/icons';
+import { Dialog } from './form';
 
 const plain = (s: string) =>
   s
@@ -60,7 +61,7 @@ export function AddServices({ services, onAdd, onClose }: { services: Service[];
                       {s.nameEs}
                       <small>{priceOf(s)}</small>
                     </span>
-                    <i>{on && <Tick />}</i>
+                    <i>{on && <SymCheck />}</i>
                   </button>
                 );
               })}

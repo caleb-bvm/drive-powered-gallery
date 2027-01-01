@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { inArray } from 'drizzle-orm';
 import { requireAdminPage } from '@/lib/admin';
 import { listAlbums } from '@/lib/albums';
@@ -8,6 +7,7 @@ import { focusPosition } from '@/lib/site-images';
 import { previewUrl } from '@/lib/session';
 import { allCategories } from '@/lib/categories-db';
 import { categoryLabel } from '@/lib/categories';
+import { Page } from '@/components/m3/Page';
 import { AlbumsGrid, type AlbumCard } from '@/components/studio/AlbumsGrid';
 
 export const metadata = { title: 'Albums' };
@@ -46,17 +46,8 @@ export default async function AlbumsPage() {
     };
   });
   return (
-    <main className="gut">
-      <div className="head">
-        <div>
-          <h1>Albums</h1>
-        </div>
-        <Link className="pill solid only-narrow" href="/studio/new">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          New album
-        </Link>
-      </div>
+    <Page className="s-page">
       <AlbumsGrid albums={cards} />
-    </main>
+    </Page>
   );
 }

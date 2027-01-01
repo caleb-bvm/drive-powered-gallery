@@ -6,7 +6,8 @@ import { createCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
 import type { Bi } from '@/lib/content-types';
 import { Chips, Find, matches, plain } from './Find';
-import { Both, Dialog, Field, Fields, Plus, Tick, Wrong } from './form';
+import { SymAdd, SymCheck } from '@/components/m3/icons';
+import { Both, Dialog, Field, Fields, Wrong } from './form';
 
 type Named = Bi & { id?: string };
 const same = (a: Bi, b: Bi) => plain(a.es.trim()) === plain(b.es.trim());
@@ -78,7 +79,7 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
         {nameOf(c)}
         {nameOf(c) !== c.es && <small>{c.es}</small>}
       </span>
-      {same(c, value) && <Tick />}
+      {same(c, value) && <SymCheck />}
     </button>
   );
 
@@ -159,7 +160,7 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
           <div className="cats">{found.map(cell)}</div>
         ) : (
           <button type="button" className="catnew" onClick={() => setAdding({ es: q.slice(0, 40), en: '' })}>
-            <Plus /> Add “{q}” as a category
+            <SymAdd /> Add “{q}” as a category
           </button>
         )
       ) : (

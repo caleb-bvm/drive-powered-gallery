@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
+import { LEAVE, useAsk } from './Ask';
 
-const ASK = 'You have unsaved changes. Leave without saving?';
 const GUARD = 'mgUnsaved';
 
 /**
@@ -11,8 +12,10 @@ const GUARD = 'mgUnsaved';
  * saves with Ctrl+S (Cmd+S on a Mac).
  */
 export function useUnsavedGuard(dirty: boolean, onSave?: () => void) {
-  const live = useRef({ dirty, onSave });
-  live.current = { dirty, onSave };
+  const ask = useAsk();
+  const router = useRouter();
+  const live = useRef({ dirty, onSave, ask, router });
+  live.current = { dirty, onSave, ask, router };
 
   // Ctrl+S / Cmd+S
   useEffect(() => {
@@ -42,10 +45,13 @@ export function useUnsavedGuard(dirty: boolean, onSave?: () => void) {
       const to = new URL(a.href, location.href);
       if (to.origin !== location.origin) return;
       if (to.pathname === location.pathname && to.search === location.search) return;
-      if (!window.confirm(ASK)) {
-        e.preventDefault();
-        e.stopPropagation();
-      }
+      e.preventDefault();
+      e.stopPropagation();
+      live.current.ask(LEAVE).then((yes) => {
+        if (!yes) return;
+        window.removeEventListener('beforeunload', onUnload);
+        live.current.router.push(to.pathname + to.search + to.hash);
+      });
     };
 
     // Back button: an extra history entry catches it while there are changes
@@ -53,12 +59,14 @@ export function useUnsavedGuard(dirty: boolean, onSave?: () => void) {
     let leaving = false;
     const onPop = () => {
       if (leaving || window.history.state?.[GUARD]) return;
-      if (window.confirm(ASK)) {
+      // the page stays where it is until the answer comes
+      window.history.pushState({ ...window.history.state, [GUARD]: true }, '');
+      live.current.ask(LEAVE).then((yes) => {
+        if (!yes) return;
         leaving = true;
-        window.history.back();
-      } else {
-        window.history.pushState({ ...window.history.state, [GUARD]: true }, '');
-      }
+        window.removeEventListener('beforeunload', onUnload);
+        window.history.go(-2);
+      });
     };
 
     window.addEventListener('beforeunload', onUnload);
@@ -73,7 +81,7 @@ export function useUnsavedGuard(dirty: boolean, onSave?: () => void) {
 }
 
 /**
- * The one way every Studio editor saves: a bar along the bottom that shows
+ * The one way every Studio editor saves: a toolbar that comes up over the page
  * while there are unsaved changes, with Discard and Save, plus the guard above.
  */
 export function SaveBar({
@@ -97,28 +105,22 @@ export function SaveBar({
   /** Shown in the bar too, so a failed save is seen where you pressed Save. */
   error?: string;
   /** Another button, before the one that saves. */
-  extra?: React.ReactNode;
+  extra?: ReactNode;
 }) {
   useUnsavedGuard(dirty, canSave && !pending ? onSave : undefined);
   return (
-    <div className={`savebar gut${dirty ? ' on' : ''}`} role="region" aria-label="Unsaved changes">
-      <span>
-        {note}
-        <small>Ctrl+S</small>
-      </span>
-      {error && (
-        <p className="err">
-          {error}
-        </p>
-      )}
-      <div className="acts">
+    <div className={`s-save${dirty ? ' on' : ''}`} role="region" aria-label="Unsaved changes" inert={!dirty}>
+      <p className={error ? 'bad' : undefined} role={error ? 'alert' : undefined}>
+        {error || note}
+      </p>
+      <div className="s-acts">
         {onDiscard && (
-          <button className="pill quiet" disabled={pending} onClick={onDiscard}>
+          <button type="button" className="m-btn text m-state" disabled={pending} onClick={onDiscard}>
             Discard
           </button>
         )}
         {extra}
-        <button className="pill solid" disabled={pending || !canSave} onClick={onSave}>
+        <button type="button" className="m-btn m-state" disabled={pending || !canSave} title="Ctrl+S" onClick={onSave}>
           {pending ? 'Saving…' : label}
         </button>
       </div>

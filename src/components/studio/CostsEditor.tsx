@@ -6,12 +6,12 @@ import { updateCosts } from '@/app/studio/sales-actions';
 import { formatHours, formatUsd, parseUsd, suggestedCents, sumHours, workParts, type CostSettings } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
 import { Card, Fields, Num, Switch, Text } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { SaveBar } from './SaveBar';
 
 export function CostsEditor({ initial, services }: { initial: CostSettings; services: Service[] }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(initial);
   const [c, setC] = useState(initial);
@@ -61,7 +61,7 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
         </Card>
       </div>
       <aside className="side">
-        <Card dark title="What it means" hint="Your packages with these numbers, before you save.">
+        <Card tone="high" title="What it means" hint="Your packages with these numbers, before you save.">
           <table className="hours">
             <thead>
               <tr>
@@ -88,7 +88,6 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
         </Card>
       </aside>
       <SaveBar error={error} dirty={dirty} pending={pending} onSave={save} onDiscard={() => (setC(saved), setHour(String(saved.hourCents / 100)), setError(''))} />
-      {Toast}
     </div>
   );
 }

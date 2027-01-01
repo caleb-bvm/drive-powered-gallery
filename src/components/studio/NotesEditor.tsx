@@ -5,14 +5,14 @@ import { useRouter } from 'next/navigation';
 import { removeNote, storeNote } from '@/app/studio/sales-actions';
 import type { ValueNote } from '@/lib/sales-types';
 import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 
 type Draft = { id?: string; titleEs: string; titleEn: string; textEs: string; textEn: string };
 const EMPTY: Draft = { titleEs: '', titleEn: '', textEs: '', textEn: '' };
 
 export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: Record<string, number> }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [list, setList] = useState(initial);
   /** The note in the window: a new one has no id. */
@@ -108,7 +108,6 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
           <Wrong>{error}</Wrong>
         </Dialog>
       )}
-      {Toast}
     </div>
   );
 }

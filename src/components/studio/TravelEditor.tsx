@@ -6,7 +6,7 @@ import { updateTravel } from '@/app/studio/sales-actions';
 import { parseUsd } from '@/lib/pricing';
 import { BY_DEPARTMENT, MUNICIPALITIES, type TravelSettings } from '@/lib/travel';
 import { Card } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { SaveBar } from './SaveBar';
 
 /** Fares as typed text, so a half-written number is never lost. */
@@ -17,7 +17,7 @@ const toDraft = (t: TravelSettings): Draft => Object.fromEntries(Object.entries(
 
 export function TravelEditor({ initial }: { initial: TravelSettings }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [saved, setSaved] = useState(initial);
   const [d, setD] = useState(() => toDraft(initial));
@@ -69,7 +69,6 @@ export function TravelEditor({ initial }: { initial: TravelSettings }) {
         </div>
       </Card>
       <SaveBar error={error} dirty={dirty} pending={pending} onSave={save} onDiscard={() => (setD(toDraft(saved)), setError(''))} />
-      {Toast}
     </div>
   );
 }

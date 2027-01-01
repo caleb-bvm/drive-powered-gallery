@@ -41,6 +41,20 @@ Every photo is shown in its own shape, and it is the frame that takes it, never 
 
 The same switch as the original (Studio > Site > Home), in its own version: a garland on the bar, snow of soft shapes and a lit scene at the foot, in full Christmas colours. Only on the public pages, never in a gallery or a quote.
 
+## The Studio
+
+Caleb's own side uses the same interface and the same palette as the site since 1 January 2027. It is a tool, used from a computer with a very wide screen and from an Android phone, so usability goes first: fewer large shapes, less motion, the same pieces everywhere.
+
+- **Shell**, `StudioShell.tsx`: the bar, rail and floating button of the site (`m3/Rail.tsx` has what both share). On phones four places and More; the button to make an album or a quote only on the lists.
+- **A page** is `<Page className="s-page">`: a `.s-head` (title `.t-headline-l.em`, one line under it, its actions in `.s-acts`; `.s-back`, a round icon button, leads up), then cards. `.s-cols` with `.s-side` puts beside the form what is looked at while filling it in. It fills the screen at 2560 px: by columns, never by stretching a field.
+- **A card** is `Card`. At most one of a page has a colour, the one that matters most. No card inside a card.
+- **Fields** are cells held together by 2px (`Fields`, `Field` and the rest of `form.tsx`), which grow until their row is full, with the help inside the cell. No hole is ever left at the end of a row. `Switch` for on and off, `Seg` for one of up to four, chips for more.
+- **Buttons**: one filled button for the main action of a page or window, tonal for the next, text for leaving. What deletes asks first, in place (`Confirm`) or over the page (`useAsk`). The browser's own confirm and alert are never used.
+- **Saving**: `SaveBar`, which comes up when something changed, and `useSnack` to say that it was done.
+- **Windows** are `Dialog`: the whole screen on phones. They use all the space they take, with even gaps.
+- **Lists of things** are cards or `.m-list`, whole rows that can be pressed, with their state as `State`.
+- Styles: `studio.css` and `photos.css` are shared; `albums.css`, `choose.css`, `editor.css`, `sales.css` and `office.css` belong to one part each, with the prefixes `al-`, `ch-`, `ed-`, `sa-` and `of-`/`lo-`.
+
 ## What both share
 
 A photo that is cut keeps its subject in sight. No star and no TV frame. The logo only in the footer. No booking online, no travel prices on the public site. Both languages, the same words.

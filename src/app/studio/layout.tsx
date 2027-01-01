@@ -1,11 +1,30 @@
 import type { Metadata, Viewport } from 'next';
-import { siteDisplay, siteText } from '@/app/fonts';
+import { siteFlex } from '@/app/expressive/fonts';
+import { RailFlag } from '@/components/m3/Rail';
+import { Ripple } from '@/components/m3/Ripple';
+import { SnackHost } from '@/components/m3/Snack';
+import { AskHost } from '@/components/studio/Ask';
+import { StudioShell } from '@/components/studio/StudioShell';
 import { getAdmin } from '@/lib/admin';
-import { StudioMenu } from '@/components/studio/StudioMenu';
+import { getContent } from '@/lib/content';
+import { siteSchemeCss, themeColors } from '@/lib/m3-scheme';
 import { logout } from './actions';
-import '../tokens.css';
-import '../name-marks.css';
-import './studio.css';
+import '@/components/m3/shapes.css';
+import '@/components/m3/tokens.css';
+import '@/components/m3/components.css';
+import '@/components/m3/shell.css';
+import '@/components/studio/studio.css';
+import '@/components/studio/photos.css';
+import '@/components/studio/albums.css';
+import '@/components/studio/choose.css';
+import '@/components/studio/editor.css';
+import '@/components/studio/sales.css';
+import '@/components/studio/office.css';
+
+/*
+ * The Studio: Caleb's own side of the site, in the same Material 3 Expressive
+ * interface and the same palette as the public one. Its rules are in DESIGN-M3.md.
+ */
 
 export const dynamic = 'force-dynamic';
 
@@ -15,28 +34,24 @@ export const metadata: Metadata = {
   icons: { icon: '/brand/icon.png', apple: '/brand/apple-icon.png' },
 };
 
-export const viewport: Viewport = { themeColor: '#0c0b0b', viewportFit: 'cover' };
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: themeColors((await getContent()).ui), viewportFit: 'cover' };
+}
 
 export default async function StudioLayout({ children }: { children: React.ReactNode }) {
-  const admin = await getAdmin();
+  const [admin, content] = await Promise.all([getAdmin(), getContent()]);
   return (
-    <html lang="en" className={`${siteDisplay.variable} ${siteText.variable}`}>
-      <body>
-        {admin ? (
-          <>
-            <StudioMenu email={admin.email} logout={logout} />
-            <div className="desk">{children}</div>
-          </>
-        ) : (
-          children
-        )}
-        {/* the curved glass of the public site, flatter, so it takes no room from the work */}
-        <svg className="glass" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            fillRule="evenodd"
-            d="M-1-1H101V101H-1ZM.7 4Q.6 1.9 1.9 1.5Q50-.2 98.1 1.5Q99.4 1.9 99.3 4Q100.1 50 99.3 96Q99.4 98.1 98.1 98.5Q50 100.2 1.9 98.5Q.6 98.1 .7 96Q-.1 50 .7 4Z"
-          />
-        </svg>
+    <html lang="en" className={siteFlex.variable} suppressHydrationWarning>
+      <body className="studio">
+        <RailFlag locale="studio" />
+        <style dangerouslySetInnerHTML={{ __html: siteSchemeCss(content.ui) }} />
+        <SnackHost>
+          <AskHost>
+            {admin && <StudioShell email={admin.email} logout={logout} />}
+            {children}
+          </AskHost>
+        </SnackHost>
+        <Ripple />
       </body>
     </html>
   );

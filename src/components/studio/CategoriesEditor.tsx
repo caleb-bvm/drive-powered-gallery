@@ -5,13 +5,13 @@ import { useRouter } from 'next/navigation';
 import { createCategory, removeCategory, updateCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
 import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 
 const used = (n: number) => (n ? `${n} album${n === 1 ? '' : 's'}` : 'Not used yet');
 
 export function CategoriesEditor({ builtin, initial, usage }: { builtin: Category[]; initial: Category[]; usage: Record<string, number> }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [list, setList] = useState(initial);
   const [error, setError] = useState('');
@@ -129,7 +129,6 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
           <Wrong>{error}</Wrong>
         </Dialog>
       )}
-      {Toast}
     </div>
   );
 }

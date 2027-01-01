@@ -20,7 +20,7 @@ import { PalettePreview } from './PalettePicker';
 import { MailComposer } from './MailComposer';
 import { Card, Choice, Fields, LANGS, Seg, Switch, Text, Wrong } from './form';
 import { PhotoChooser, Sheet, useBig } from './photos';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { useUnsavedGuard } from './SaveBar';
 
 type Scan = Extract<Awaited<ReturnType<typeof scanFolder>>, { ok: true }>;
@@ -41,7 +41,7 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).
 
 export function NewAlbumForm({ driveMode, categories, used, palettes, clients, places }: { driveMode: string; categories: Category[]; /** the ones albums already have */ used: Category[]; palettes: NamedPalette[]; clients: KnownClient[]; /** of earlier albums */ places: string[] }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [name, setName] = useState('');
   const [eventType, setEventType] = useState('wedding');
   const [eventDate, setEventDate] = useState(today());
@@ -527,7 +527,6 @@ export function NewAlbumForm({ driveMode, categories, used, palettes, clients, p
           }}
         />
       )}
-      {Toast}
     </div>
   );
 }

@@ -20,7 +20,7 @@ import { LeftOutCard } from './LeftOutCard';
 import { PhotoOrder } from './PhotoOrder';
 import { MailComposer } from './MailComposer';
 import { Card, Confirm, Switch } from './form';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { IconLeft } from '@/components/icons';
 
 interface Props {
@@ -87,7 +87,7 @@ const when = (iso: string) => {
 
 export function AlbumDetail({ siteUrl, album: a, clients, categories, used, palettes, code, guestCode, link, linkOn, counts, photos, chapters, favourites, events }: Props) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [ask, setAsk] = useState<null | 'rotate' | 'link' | 'revoke' | 'guest' | 'delete'>(null);
   const [newCode, setNewCode] = useState('');
@@ -264,7 +264,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
         </div>
 
         <div className="dside">
-          <Card dark title="Access code">
+          <Card tone="high" title="Access code">
             <div className="codebox">
               <span className="code" style={{ textDecoration: s === 'closed' ? 'line-through' : 'none' }}>
                 {code}
@@ -354,7 +354,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
             </div>
           </Card>
 
-          <Card dark title="Access link">
+          <Card tone="high" title="Access link">
             <Switch
               label="Opens without the code"
               hint={linkOn ? 'Whoever has this link gets in as the client and can download. It ends with the gallery, like the code.' : 'Off. Clients get in with the code.'}
@@ -448,7 +448,6 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
           }}
         />
       )}
-      {Toast}
     </main>
   );
 }

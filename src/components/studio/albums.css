@@ -1,0 +1,101 @@
+/* Albums: the list, making one, and the page of one. */
+
+.al-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: var(--between);
+}
+.al-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 8px;
+  border-radius: var(--r-xl);
+  background: var(--md-surface-container-low);
+  transition: border-radius var(--spring-fast-spatial);
+}
+.al-card:active {
+  border-radius: var(--r-l);
+}
+.al-card h2 {
+  overflow-wrap: anywhere;
+}
+.al-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.al-card:has(h2 a:focus-visible) {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: 2px;
+}
+.al-card h2 a:focus-visible {
+  outline: none;
+}
+.al-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  overflow: clip;
+  border-radius: var(--r-li);
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+}
+.al-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.al-cover > .sym {
+  width: 40px;
+  height: 40px;
+}
+.closed .al-cover > img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.al-cover > .s-state {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+}
+.al-words {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 8px 8px;
+}
+.al-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.al-words {
+  grid-template-rows: auto auto;
+  grid-auto-rows: 1fr;
+}
+.al-foot .s-code {
+  position: relative;
+  z-index: 2;
+}
+/* on a phone the cover sits beside the words, so several albums are seen at once */
+@media (max-width: 599.98px) {
+  .al-card {
+    grid-template: none / 38% minmax(0, 1fr);
+  }
+  .al-cover {
+    aspect-ratio: auto;
+    min-height: 132px;
+  }
+  .al-words {
+    padding: 4px 8px 4px 12px;
+  }
+}

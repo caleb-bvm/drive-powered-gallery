@@ -20,7 +20,7 @@ import { SaveBar } from './SaveBar';
 import { siteChanges, type SiteTab } from '@/lib/site-changes';
 import { Tabs } from './Tabs';
 import { SitePreview, SiteReview } from './SitePreview';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { moved } from './useSortable';
 
 const TABS = [
@@ -52,7 +52,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const [saved, setSaved] = useState(() => clone(initial));
   const [c, setC] = useState(() => clone(initial));
   const [tab, setTab] = useState<SiteTab>(() => (TABS.some(([k]) => k === initialTab) ? (initialTab as SiteTab) : 'hero'));
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   /** What is on its way, and how far it is. */
   const [up, setUp] = useState<{ key: string; text: string } | null>(null);
@@ -434,7 +434,6 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
         }
         note={up?.text ?? `${changes.length || 'Some'} change${changes.length === 1 ? '' : 's'} not on the site yet`}
       />
-      {Toast}
     </>
   );
 }

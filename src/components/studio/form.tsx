@@ -1,34 +1,30 @@
 'use client';
 
 /*
- * The pieces every Studio form is made of. A form is a printed slip: a card
- * whose fields are cells that touch each other, with the label inside the cell,
- * above what is typed. Cells grow until their row is full, so a form never
- * leaves a hole, on a computer or on a phone (see .fields in studio.css).
+ * The pieces every Studio form is made of. The fields of a card are cells held
+ * together by 2px, like the lists of the site, with the label inside the cell
+ * over what is typed. Cells grow until their row is full, so a form never
+ * leaves a hole, on a computer or on a phone (see .s-fields in studio.css).
  */
 import { useEffect, useId, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, type CSSProperties } from 'react';
 import type { Bi } from '@/lib/content-types';
-import { IconClose, IconMinus, IconPlus } from '@/components/icons';
+import { SymAdd, SymCheck, SymClose, SymError, SymKeyboardArrowDown, SymRemove } from '@/components/m3/icons';
+import { LEAVE, useAsk } from './Ask';
 import { useUnsavedGuard } from './SaveBar';
-
-const S = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
-export const Up = () => <svg viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M6 14.5l6-6 6 6" /></svg>;
-export const Down = () => <svg viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M6 9.5l6 6 6-6" /></svg>;
-export const Plus = () => <svg viewBox="0 0 24 24" {...S} aria-hidden="true"><path d="M12 5.5v13M5.5 12h13" /></svg>;
-export const Tick = () => <svg viewBox="0 0 24 24" {...S} strokeWidth={2.4} aria-hidden="true"><path d="M5.5 12.5l4.5 4.5 8.5-10" /></svg>;
 
 /* ---- cards ---------------------------------------------------------------- */
 
-export function Card({ id, title, hint, aside, dark, children }: { id?: string; title?: ReactNode; hint?: ReactNode; aside?: ReactNode; dark?: boolean; children?: ReactNode }) {
+/** A block of a page. `tone` gives it colour: only for the one that matters most on the page. */
+export function Card({ id, title, hint, aside, tone, className, children }: { id?: string; title?: ReactNode; hint?: ReactNode; aside?: ReactNode; tone?: 'primary' | 'secondary' | 'tertiary' | 'high'; className?: string; children?: ReactNode }) {
   return (
-    <section className={`card${dark ? ' dark' : ''}`} id={id}>
+    <section className={['m-card s-card', tone, className].filter(Boolean).join(' ')} id={id}>
       {(title || aside) && (
         <header>
           <div>
-            {title && <h2>{title}</h2>}
-            {hint && <p>{hint}</p>}
+            {title && <h2 className="t-title-l em">{title}</h2>}
+            {hint && <p className="t-body-m muted">{hint}</p>}
           </div>
-          {aside && <div className="acts">{aside}</div>}
+          {aside && <div className="s-acts">{aside}</div>}
         </header>
       )}
       {children}
@@ -36,11 +32,14 @@ export function Card({ id, title, hint, aside, dark, children }: { id?: string; 
   );
 }
 
-/** Cells side by side. They wrap when there is no room, and each row is always full. */
-export const Fields = ({ children, label }: { children: ReactNode; /** a name for the group, over its cells */ label?: ReactNode }) => (
+/** What state something is in, in a word, with its dot. */
+export const State = ({ is, children }: { is: 'on' | 'warn' | 'bad' | 'off'; children: ReactNode }) => <span className={`s-state ${is}`}>{children}</span>;
+
+/** Fields that go together. */
+export const Fields = ({ label, children }: { label?: ReactNode; children: ReactNode }) => (
   <>
-    {label && <h3 className="flabel">{label}</h3>}
-    <div className="fields">{children}</div>
+    {label && <h3 className="t-title-s em s-flabel">{label}</h3>}
+    <div className="s-fields">{children}</div>
   </>
 );
 
@@ -65,14 +64,15 @@ export function Field({ label, tag, hint, bad, size = 'm', id, group, children }
     </>
   );
   const under = (bad || hint) && (
-    <span className={`fhint${bad ? ' bad' : ''}`} id={id && `${id}-h`}>
-      {bad || hint}
+    <span className={`s-hint${bad ? ' bad' : ''}`} id={id && `${id}-h`}>
+      {bad && <SymError fill />}
+      <span>{bad || hint}</span>
     </span>
   );
-  const name = `f ${size}${bad ? ' wrong' : ''}`;
+  const name = `s-f ${size}${bad ? ' wrong' : ''}`;
   return group ? (
     <div className={name} role="group" aria-labelledby={id && `${id}-l`}>
-      <span className="lbl" id={id && `${id}-l`}>
+      <span className="s-lbl" id={id && `${id}-l`}>
         {words}
       </span>
       {children}
@@ -86,7 +86,7 @@ export function Field({ label, tag, hint, bad, size = 'm', id, group, children }
         if (e.target === e.currentTarget && id) document.getElementById(id)?.focus();
       }}
     >
-      <label className="lbl" htmlFor={id}>
+      <label className="s-lbl" htmlFor={id}>
         {words}
       </label>
       {children}
@@ -105,7 +105,7 @@ export function Text({ label, tag, hint, bad, size, id, value, onChange, prefix,
   const at = id ?? auto;
   return (
     <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
-      <div className="line">
+      <div className="s-line">
         {prefix && <span aria-hidden="true">{prefix}</span>}
         <input id={at} value={value} placeholder={example(eg)} onChange={(e) => onChange(e.target.value)} aria-invalid={bad ? true : undefined} aria-describedby={described(at, { label, hint, bad })} {...rest} />
         {after}
@@ -147,12 +147,12 @@ export function Num({ value, onChange, min = 0, max = Infinity, step = 1, unit, 
         onChange(t === '' ? null : fit(Number(t) || 0));
       }}
       after={
-        <span className="step2">
-          <button type="button" tabIndex={-1} aria-label={`Less: ${name}`} disabled={(value ?? 0) <= min} onClick={() => (setText(null), by(-1))}>
-            <IconMinus />
+        <span className="s-step">
+          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label={`Less: ${name}`} disabled={(value ?? 0) <= min} onClick={() => (setText(null), by(-1))}>
+            <SymRemove />
           </button>
-          <button type="button" tabIndex={-1} aria-label={`More: ${name}`} disabled={(value ?? 0) >= max} onClick={() => (setText(null), by(1))}>
-            <IconPlus />
+          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label={`More: ${name}`} disabled={(value ?? 0) >= max} onClick={() => (setText(null), by(1))}>
+            <SymAdd />
           </button>
         </span>
       }
@@ -185,12 +185,12 @@ export function Year({ value, onChange, label = 'Year' }: { value: string; onCha
         if (!t || /^(19|20)\d{2}$/.test(t)) onChange(t);
       }}
       after={
-        <span className="step2">
-          <button type="button" tabIndex={-1} aria-label="The year before" onClick={() => by(-1)}>
-            <IconMinus />
+        <span className="s-step">
+          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label="The year before" onClick={() => by(-1)}>
+            <SymRemove />
           </button>
-          <button type="button" tabIndex={-1} aria-label="The year after" onClick={() => by(1)}>
-            <IconPlus />
+          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label="The year after" onClick={() => by(1)}>
+            <SymAdd />
           </button>
         </span>
       }
@@ -214,9 +214,12 @@ export function Pick({ label, tag, hint, bad, size, id, value, onChange, childre
   const at = id ?? auto;
   return (
     <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
-      <select id={at} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={described(at, { label, hint, bad })} {...rest}>
-        {children}
-      </select>
+      <div className="s-line">
+        <select id={at} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={described(at, { label, hint, bad })} {...rest}>
+          {children}
+        </select>
+        <SymKeyboardArrowDown />
+      </div>
     </Field>
   );
 }
@@ -229,20 +232,23 @@ export interface Option<K> {
   n?: number;
 }
 
-export function Seg<K extends string | number>({ options, value, onChange, label }: { options: readonly Option<K>[]; value: K; onChange: (k: K) => void; label?: string }) {
+/** One of a few. They hold together as long as they fit in one row; with more than four, or `chips`, they are chips that wrap. */
+export function Seg<K extends string | number>({ options, value, onChange, label, chips }: { options: readonly (Option<K> & { icon?: ReactNode })[]; value: K; onChange: (k: K) => void; label?: string; chips?: boolean }) {
+  const loose = chips || options.length > 4;
   return (
-    <div className="seg" role={label ? 'group' : undefined} aria-label={label}>
+    <div className={loose ? 'm-chips' : 'm-seg'} role={label ? 'group' : undefined} aria-label={label}>
       {options.map((o) => (
-        <button key={o.id} type="button" aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
+        <button key={o.id} type="button" className={loose ? 'm-chip m-state' : 'm-state'} aria-pressed={o.id === value} onClick={() => onChange(o.id)}>
+          {o.icon}
           {o.name}
-          {o.n !== undefined && <em>{o.n}</em>}
+          {o.n !== undefined && <small>{o.n}</small>}
         </button>
       ))}
     </div>
   );
 }
 
-export function Choice<K extends string | number>({ label, tag, hint, size, ...seg }: Base & { options: readonly Option<K>[]; value: K; onChange: (k: K) => void }) {
+export function Choice<K extends string | number>({ label, tag, hint, size, ...seg }: Base & { options: readonly Option<K>[]; value: K; onChange: (k: K) => void; chips?: boolean }) {
   const id = useId();
   return (
     <Field id={id} group label={label} tag={tag} hint={hint} size={size}>
@@ -259,12 +265,17 @@ export const LANGS = [
 /** On or off. The whole cell can be pressed. */
 export function Switch({ label, hint, on, set, disabled, size = 'l' }: { label: ReactNode; hint?: ReactNode; on: boolean; set: (v: boolean) => void; disabled?: boolean; size?: Base['size'] }) {
   return (
-    <label className={`toggle ${size}`}>
-      <span>
-        {label}
+    <label className={`s-f s-toggle m-state ${size}`} aria-disabled={disabled || undefined}>
+      <span className="grow">
+        <b>{label}</b>
         {hint && <small>{hint}</small>}
       </span>
-      <input type="checkbox" role="switch" className="sw" checked={on} disabled={disabled} onChange={(e) => set(e.target.checked)} />
+      <span className="m-switch">
+        <input type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => set(e.target.checked)} />
+        <i aria-hidden="true">
+          <SymCheck />
+        </i>
+      </span>
     </label>
   );
 }
@@ -295,7 +306,7 @@ export function Both({ label, hint, bad, v, on, area, maxLength, eg, short }: { 
     );
   };
   return (
-    <div className={`pair${short ? ' short' : ''}`}>
+    <div className={`s-pair${short ? ' short' : ''}`}>
       {half('es')}
       {half('en')}
     </div>
@@ -306,22 +317,23 @@ export function Both({ label, hint, bad, v, on, area, maxLength, eg, short }: { 
 
 export const Wrong = ({ children }: { children?: ReactNode }) =>
   children ? (
-    <p className="err" role="alert">
-      {children}
+    <p className="s-err" role="alert">
+      <SymError fill />
+      <span>{children}</span>
     </p>
   ) : null;
 
 /** A question asked in place, before something that can't be taken back. */
 export function Confirm({ children, yes, onYes, onNo, pending, ready = true, error }: { children: ReactNode; yes: string; onYes: () => void; onNo: () => void; pending?: boolean; ready?: boolean; error?: string }) {
   return (
-    <div className="confirm">
+    <div className="s-confirm">
       {children}
       <Wrong>{error}</Wrong>
-      <div className="acts">
-        <button type="button" className="pill solid" disabled={pending || !ready} onClick={onYes}>
+      <div className="s-acts">
+        <button type="button" className="m-btn m-state" disabled={pending || !ready} onClick={onYes}>
           {yes}
         </button>
-        <button type="button" className="pill quiet" disabled={pending} onClick={onNo}>
+        <button type="button" className="m-btn text m-state" disabled={pending} onClick={onNo}>
           Cancel
         </button>
       </div>
@@ -329,8 +341,8 @@ export function Confirm({ children, yes, onYes, onNo, pending, ready = true, err
   );
 }
 
-/** How long a window takes to go off (.dlg.off in studio.css). */
-const OFF_MS = 150;
+/** How long a window takes to leave (.s-dlg.off in studio.css). */
+const OFF_MS = 190;
 
 /**
  * A window over the page for one thing: a photo, a note, the look of a
@@ -339,20 +351,21 @@ const OFF_MS = 150;
 export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', ratio, foot, children }: { title: ReactNode; /** beside the title: previous and next */ nav?: ReactNode; onClose: () => void; dirty?: boolean; onSave?: () => void; size?: '' | 'wide' | /** several parts, one at a time, beside a preview: keeps its height */ 'parts' | 'tall' | /** a list to choose from: keeps its height while it is filtered */ 'wide list' | 'photo beside' | 'photo beside more' | 'photo over' | 'photo over more'; /** the shape of the photo it is about, which gives the window its own */ ratio?: number; foot?: ReactNode; children: ReactNode }) {
   const box = useRef<HTMLDialogElement>(null);
   const [off, setOff] = useState(false);
+  const ask = useAsk();
   useUnsavedGuard(dirty, onSave);
   useEffect(() => {
     const el = box.current;
     if (el && !el.open) el.showModal();
   }, []);
-  const leave = () => {
-    if (off || (dirty && !window.confirm('Leave without saving these changes?'))) return;
+  const leave = async () => {
+    if (off || (dirty && !(await ask(LEAVE)))) return;
     setOff(true);
     setTimeout(onClose, OFF_MS);
   };
   return (
     <dialog
       ref={box}
-      className={`dlg ${size}${off ? ' off' : ''}`}
+      className={`s-dlg ${size}${off ? ' off' : ''}`}
       style={ratio ? ({ '--r': ratio } as CSSProperties) : undefined}
       aria-label={typeof title === 'string' ? title : undefined}
       onCancel={(e) => {
@@ -362,15 +375,16 @@ export function Dialog({ title, nav, onClose, dirty = false, onSave, size = '', 
         leave();
       }}
       onKeyDown={(e) => e.key === 'Escape' && e.stopPropagation()}
+      onClick={(e) => e.target === e.currentTarget && leave()}
     >
       <header>
-        <h2>{title}</h2>
-        {nav}
-        <button type="button" className="ib" aria-label="Close" onClick={leave}>
-          <IconClose />
+        <button type="button" className="m-icon m-state" aria-label="Close" onClick={leave}>
+          <SymClose />
         </button>
+        <h2 className="t-title-l em">{title}</h2>
+        {nav}
       </header>
-      <div className="dbody">{children}</div>
+      <div className="s-dbody">{children}</div>
       {foot && <footer>{foot}</footer>}
     </dialog>
   );
