@@ -47,11 +47,37 @@
   padding: 24px;
 }
 .sv-card .text {
+  container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   gap: 6px;
 }
+/* the name has the whole card, and the shape stays clear of what is under it */
+@media (max-width: 599.98px) {
+  .sv-card .text {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  .sv-card .text > :not(:first-child) {
+    max-width: calc(100% - clamp(128px, 36vw, 200px) - 16px);
+  }
+}
+@media (min-width: 1700px) {
+  .sv-card .text > .t-body-l {
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+  }
+  .sv-card .price .t-label-l {
+    font-size: 1.25rem;
+  }
+  .sv-card .price .t-headline-m {
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+  }
+}
 .sv-card .text > :first-child {
+  /* the longest name on one line of the narrowest card */
+  font-size: clamp(1.375rem, 13cqi, 3rem);
   overflow-wrap: break-word;
   hyphens: manual;
 }
@@ -105,15 +131,6 @@
   scale: 0.96;
 }
 @media (min-width: 600px) {
-  .sv-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .sv-cards[data-n='3'] > :first-child,
-  .sv-cards[data-n='1'] > * {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 840px) {
   .sv-card {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -129,11 +146,31 @@
     grid-area: 2 / 1;
     z-index: 1;
   }
+  .sv-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sv-cards[data-n='3'] > :first-child,
+  .sv-cards[data-n='1'] > * {
+    grid-column: 1 / -1;
+  }
+}
+/* three abreast only where a long name fits in each */
+@media (min-width: 1100px) {
   .sv-cards[data-n='3'] {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
   .sv-cards[data-n='3'] > :first-child {
     grid-column: auto;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .sv-cards[data-n='3'] > :first-child .sv-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+  }
+  .sv-cards[data-n='3'] > :first-child .m-shape {
+    grid-area: 1 / 2 / span 2;
+    width: 240px;
   }
 }
 @media (min-width: 1200px) {
@@ -168,8 +205,12 @@
 .f-ask .ask {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 16px;
+}
+.f-ask h2 {
+  overflow-wrap: break-word;
 }
 .f-ask .ask .m-btn {
   --bg: var(--md-primary-container);
@@ -265,9 +306,35 @@
   order: 4;
   flex: 1 1 100%;
 }
-@media (min-width: 840px) {
+/* the narrowest phones: the address and the invitation on one line each */
+@media (max-width: 389.98px) {
+  .f-ask .ask .m-btn {
+    --pad: 20px;
+    font-size: 1rem;
+  }
+  .f-ask .m-item {
+    gap: 12px;
+    padding-inline: 12px;
+  }
+  .f-ask .m-item b {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 1100px) {
   .f-ask {
     grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr);
+  }
+  .f-base nav {
+    flex: 1 1 auto;
+    order: 0;
+  }
+  .f-base ul {
+    justify-content: center;
+    margin: 0;
+  }
+}
+@media (min-width: 840px) {
+  .f-ask {
     gap: clamp(40px, 5vw, 120px);
     padding: clamp(40px, 4.4vw, 112px);
   }
@@ -279,14 +346,6 @@
   .f-base {
     padding-block: 32px 24px;
     gap: 16px 32px;
-  }
-  .f-base nav {
-    flex: 1 1 auto;
-    order: 0;
-  }
-  .f-base ul {
-    justify-content: center;
-    margin: 0;
   }
   .f-base p {
     display: flex;

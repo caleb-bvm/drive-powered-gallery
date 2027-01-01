@@ -24,6 +24,20 @@
   background: var(--md-surface-container-lowest);
   animation: m3-fade 260ms linear both;
 }
+.m-lens:not(.pulled) .back {
+  transition: opacity var(--spring-default-effects);
+}
+/* the photo on its way back, when the dialog is already gone */
+.m-lens.ghost {
+  z-index: 100;
+  pointer-events: none;
+}
+.m-lens.ghost .back {
+  animation: none;
+}
+.m-lens.closing .slide[aria-hidden='true'] {
+  visibility: hidden;
+}
 .m-lens .stage {
   position: absolute;
   inset: 0;
@@ -155,15 +169,17 @@
   opacity: 0;
   pointer-events: none;
 }
-.m-lens.bare .over:focus-within,
-.m-lens.bare .side:focus-visible {
-  opacity: 1;
-}
 .m-lens.bare .top {
   translate: 0 -24px;
 }
 .m-lens.bare .bottom {
   translate: 0 24px;
+}
+/* with the keyboard on one of them, they come back */
+.m-lens.bare .over:is(:focus-visible, :has(:focus-visible)) {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
 }
 @media (min-width: 840px) and (hover: hover) {
   .m-lens {
@@ -190,6 +206,25 @@
     position: absolute;
     left: 24px;
     max-width: calc(50% - 220px);
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
+/* a phone on its side: the photo takes the whole height, and what is over it goes to the corners */
+@media (max-height: 500px) {
+  .m-lens {
+    --top: 0;
+    --bottom: 0;
+  }
+  .m-lens .bottom {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 0;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  }
+  .m-lens .words {
+    max-width: 50%;
     justify-content: flex-start;
     text-align: start;
   }

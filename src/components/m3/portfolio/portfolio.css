@@ -1,0 +1,566 @@
+/* The portfolio and the page of each series. */
+
+/* ---- the opening of the portfolio ------------------------------------------------- */
+.p-open {
+  container-type: inline-size;
+  display: grid;
+  gap: 24px;
+  padding: 16px var(--edge) 0;
+}
+.p-open > .words {
+  display: grid;
+  gap: 12px;
+}
+.p-open h1 {
+  /* the whole width of a phone */
+  font-size: clamp(2.5rem, 17.6cqi, 11rem);
+}
+.p-open .first,
+.p-cover .first {
+  position: relative;
+}
+.p-open .first {
+  justify-self: center;
+  width: min(100%, 74svh);
+  animation: p-first var(--spring-slow-spatial) both;
+}
+@keyframes p-first {
+  from {
+    scale: 0.72;
+    rotate: -24deg;
+  }
+}
+.p-open .open,
+.p-cover .open {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.p-open .open {
+  border-radius: 50%;
+  transition: scale var(--spring-default-spatial);
+}
+.p-open .open:active {
+  scale: 0.95;
+}
+.p-open .cut {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  clip-path: var(--shape-cookie6);
+  background: var(--md-surface-container-high);
+  transition: clip-path var(--spring-slow-spatial);
+}
+@media (hover: hover) {
+  .p-open .open:hover .cut {
+    clip-path: var(--shape-clover8);
+  }
+}
+.p-open .open:focus-visible {
+  outline-offset: 6px;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* leaving, it opens into the corners of the photos that follow */
+    .p-open .cut {
+      animation: p-square linear forwards;
+      animation-timeline: view();
+      animation-range: exit 0% exit 70%;
+    }
+    @keyframes p-square {
+      to {
+        clip-path: var(--shape-square);
+      }
+    }
+  }
+}
+.p-open .badge {
+  position: absolute;
+  left: 0;
+  bottom: 2%;
+  isolation: isolate;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: clamp(112px, 24%, 260px);
+  aspect-ratio: 1;
+  color: var(--md-on-tertiary-container);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+.p-open .badge::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--md-tertiary-container);
+  clip-path: var(--shape-cookie12);
+  animation: m-turn 60s linear infinite;
+}
+.p-open .badge b {
+  line-height: 1;
+}
+
+@media (min-width: 840px) {
+  .p-open {
+    grid-template-columns: minmax(0, 1fr) min(54cqi, 100dvh - var(--appbar) - 16px - 2 * var(--gap));
+    gap: clamp(16px, 2cqi, 48px);
+    min-height: calc(100dvh - var(--appbar) - 16px);
+    padding-block: var(--gap);
+  }
+  .p-open > .words {
+    align-self: end;
+    gap: 24px;
+    padding-bottom: clamp(24px, 3.4vw, 72px);
+  }
+  .p-open h1 {
+    font-size: clamp(3rem, 6.5cqi, 11.5rem);
+  }
+  .p-open .t-lede {
+    max-width: 34ch;
+  }
+  .p-open .first {
+    align-self: center;
+    width: 100%;
+  }
+  .p-open .badge {
+    left: 0;
+    bottom: 4%;
+  }
+}
+
+/* beside the shape: the title takes the width its words have */
+@media (min-width: 1100px) and (min-aspect-ratio: 1 / 1) {
+  .p-open > .words {
+    container-type: inline-size;
+  }
+  .p-open:has(.first) h1 {
+    font-size: clamp(3rem, 17.6cqi, 14rem);
+  }
+}
+
+/* narrow or upright screens: the title across the top, the shape beside the words below it */
+@media (min-width: 840px) and (max-width: 1099.98px) and (min-height: 500px), (min-width: 840px) and (max-aspect-ratio: 1 / 1) {
+  .p-open {
+    grid-template-columns: minmax(0, 1fr) 62cqi;
+    min-height: 0;
+    padding-top: 24px;
+  }
+  .p-open > .words {
+    display: contents;
+  }
+  .p-open h1 {
+    grid-column: 1 / -1;
+    font-size: clamp(3rem, 16.4cqi, 15rem);
+  }
+  .p-open .t-lede {
+    align-self: end;
+    padding-bottom: 24px;
+  }
+}
+
+/* ---- the series --------------------------------------------------------------------- */
+.p-series {
+  margin: var(--sec) var(--edge);
+}
+.p-series > h2 {
+  margin-bottom: clamp(16px, 1.6vw, 32px);
+}
+.p-series > ul {
+  display: flex;
+  gap: var(--gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge);
+  scrollbar-width: none;
+  padding: 4px var(--edge);
+  margin: -4px calc(var(--edge) * -1);
+}
+.p-series li {
+  flex: 0 0 min(82%, 340px);
+  scroll-snap-align: start;
+}
+.p-series > ul[data-n='1'] > li {
+  flex-basis: 100%;
+}
+.p-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: end;
+  gap: 16px 12px;
+  height: 100%;
+  padding: 8px;
+}
+.p-card .ph {
+  position: relative;
+  grid-column: 1 / -1;
+  height: clamp(260px, 25vw, 640px);
+  border-radius: var(--r-li);
+  overflow: clip;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  transition: border-radius var(--spring-default-spatial);
+}
+.p-card img,
+.p-next img,
+.p-photos img {
+  transition: scale var(--spring-slow-spatial);
+}
+.p-card .text {
+  align-self: start;
+  display: grid;
+  gap: 4px;
+  padding: 0 0 12px 12px;
+}
+.p-card h3 {
+  font-size: clamp(1.375rem, 1.3vw, 2.125rem);
+  line-height: 1.3;
+}
+/* the button in the ink of its card, whatever its colour */
+.p-card,
+.p-next {
+  --dark: var(--ink);
+  --pale: var(--bg);
+}
+.p-card .go.filled,
+.p-next .go.filled {
+  --bg: var(--dark);
+  --ink: var(--pale);
+}
+.p-card .go {
+  margin: 0 8px 8px 0;
+  transition: width var(--spring-fast-spatial);
+}
+.p-card:active {
+  border-radius: var(--r-l);
+}
+.p-card:active .ph {
+  border-radius: var(--r-s);
+}
+@media (hover: hover) {
+  .p-card:hover {
+    border-radius: var(--r-xxl);
+  }
+  .p-card:hover .ph {
+    border-radius: 40px;
+  }
+  .p-card:hover img,
+  .p-next:hover img {
+    scale: 1.04;
+  }
+  .p-card:hover .go {
+    width: 72px;
+  }
+}
+@media (min-width: 600px) {
+  .p-series > ul {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    overflow: visible;
+    padding: 0;
+    margin: 0;
+  }
+  .p-series li {
+    grid-column: span var(--span);
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .p-series li {
+    grid-column: span 3;
+  }
+  .p-series li:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1200px) {
+  .p-card .text {
+    padding: 4px 0 16px 16px;
+  }
+  .p-card .go {
+    margin: 0 12px 12px 0;
+  }
+}
+
+/* ---- the photos ------------------------------------------------------------------------ */
+.p-photos {
+  --round: var(--r-li);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  margin: var(--sec) var(--gap) 0;
+}
+.p-photos > li {
+  --part: var(--pa);
+  --gaps: var(--ga);
+  /* a hair less than its part, so that rounding never sends the last one to another row */
+  width: calc((100% - var(--gaps) * var(--gap)) * var(--part) - 0.02px);
+  aspect-ratio: var(--r);
+  max-height: 88svh;
+}
+@media (min-width: 600px) {
+  .p-photos {
+    --round: var(--r-xl);
+  }
+  .p-photos > li {
+    --part: var(--pb);
+    --gaps: var(--gb);
+  }
+}
+@media (min-width: 1200px) {
+  .p-photos > li {
+    --part: var(--pc);
+    --gaps: var(--gc);
+  }
+}
+@media (min-width: 1800px) {
+  .p-photos > li {
+    --part: var(--pd);
+    --gaps: var(--gd);
+  }
+}
+.p-photos button {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--round);
+  overflow: clip;
+  background: var(--md-surface-container-high);
+  cursor: zoom-in;
+  touch-action: manipulation;
+  transition: border-radius var(--spring-default-spatial);
+}
+.p-photos button:focus-visible {
+  outline-offset: 3px;
+}
+.p-photos .name {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  padding: 56px 24px 18px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.66));
+  color: #fff;
+  text-align: start;
+  opacity: 0;
+  translate: 0 12px;
+  transition:
+    opacity var(--spring-default-effects),
+    translate var(--spring-default-spatial);
+}
+.p-photos button:focus-visible .name {
+  opacity: 1;
+  translate: 0;
+}
+@media (hover: hover) {
+  .p-photos button:hover {
+    border-radius: var(--r-xxl);
+  }
+  .p-photos button:hover .name {
+    opacity: 1;
+    translate: 0;
+  }
+  .p-photos button:hover img {
+    scale: 1.03;
+  }
+}
+.p-photos button:active {
+  border-radius: var(--r-s);
+}
+
+/* ---- a series: its cover ------------------------------------------------------------------ */
+.p-cover {
+  display: grid;
+  gap: 24px;
+  padding: 8px var(--gap) 0;
+}
+.p-cover > .words {
+  display: grid;
+  align-content: space-between;
+  justify-items: start;
+  gap: 24px;
+  padding-inline: calc(var(--edge) - var(--gap));
+}
+.p-cover .name {
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 1200px) {
+  .p-cover h1,
+  .p-next h2 {
+    font-size: clamp(3.5rem, 4.7vw, 8rem);
+  }
+}
+.p-cover .tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.p-cover .tags > span {
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+.p-cover .tags > span + span {
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+}
+@media (min-width: 1800px) {
+  .p-cover .tags,
+  .p-card .text .muted,
+  .p-next .text .muted,
+  .p-open .badge .t-label-l {
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+  }
+  .p-cover .tags > span {
+    padding: 10px 20px;
+    border-radius: 22px;
+  }
+}
+.p-cover .cut {
+  position: relative;
+  display: block;
+  aspect-ratio: var(--r);
+  max-height: 88svh;
+  width: 100%;
+  border-radius: var(--r-xl);
+  overflow: clip;
+  background: var(--md-surface-container-high);
+  transition: border-radius var(--spring-default-spatial);
+}
+.p-cover .open {
+  border-radius: var(--r-xl);
+}
+.p-cover .open:active .cut {
+  border-radius: var(--r-s);
+}
+.p-cover + .p-photos {
+  margin-top: var(--gap);
+}
+@media (min-width: 840px) {
+  .p-cover {
+    padding-top: var(--gap);
+  }
+  .p-cover > .words {
+    padding: 20px clamp(16px, 1.6vw, 40px) clamp(20px, 2vw, 48px);
+  }
+  .p-cover .name {
+    gap: 24px;
+  }
+  .p-cover .cut,
+  .p-cover .open {
+    border-radius: var(--r-li);
+  }
+  /* upright: beside its words, as tall as the page */
+  .p-cover:not(.wide) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: 0;
+  }
+  .p-cover:not(.wide) .cut {
+    max-height: max(480px, 100dvh - var(--appbar) - 16px - 2 * var(--gap));
+  }
+  /* wide: under them, from edge to edge */
+  .p-cover.wide {
+    gap: 8px;
+  }
+  .p-cover.wide .name {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    width: 100%;
+  }
+  .p-cover.wide .name > h1 {
+    grid-column: 1;
+  }
+  .p-cover.wide .t-lede {
+    grid-column: 1;
+    max-width: 52ch;
+  }
+  .p-cover.wide .tags {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+/* ---- and the way on --------------------------------------------------------------------------- */
+.p-after {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  margin: var(--sec) var(--gap) 0;
+}
+.p-next {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  width: 100%;
+  gap: 24px 12px;
+  padding: 8px;
+  border-radius: var(--r-xxl);
+}
+.p-next .text {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 24px 0 0 16px;
+}
+.p-next h2 {
+  text-wrap: balance;
+}
+.p-next .go {
+  margin: 0 8px 8px 0;
+  align-self: end;
+  transition: width var(--spring-fast-spatial);
+}
+.p-next .ph {
+  position: relative;
+  grid-column: 1 / -1;
+  aspect-ratio: 1.2;
+  border-radius: 40px;
+  overflow: clip;
+  background: color-mix(in srgb, currentColor 14%, transparent);
+  transition: border-radius var(--spring-default-spatial);
+}
+.p-next:active .ph {
+  border-radius: var(--r-l);
+}
+@media (min-width: 840px) and (hover: hover) {
+  .p-next:hover .go {
+    width: 160px;
+  }
+}
+@media (max-width: 839.98px) {
+  .p-next .go {
+    --h: 72px;
+  }
+}
+@media (min-width: 840px) {
+  .p-next {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    gap: 24px clamp(16px, 2vw, 48px);
+  }
+  .p-next .text {
+    gap: 12px;
+    padding: clamp(24px, 2.6vw, 64px) 0 0 clamp(24px, 2.6vw, 64px);
+  }
+  .p-next .go {
+    margin: 0 0 clamp(24px, 2.6vw, 64px) clamp(24px, 2.6vw, 64px);
+  }
+  .p-next .ph {
+    grid-area: 1 / 2 / span 2;
+    aspect-ratio: auto;
+    height: clamp(380px, 34vw, 860px);
+  }
+}
+
+/* no photo chosen yet: only the words, without the room of the first one */
+@media (min-width: 840px) {
+  .p-open:not(:has(.first)) {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+    padding-top: 48px;
+  }
+  .p-open:not(:has(.first)) > .words {
+    padding-bottom: 0;
+  }
+}

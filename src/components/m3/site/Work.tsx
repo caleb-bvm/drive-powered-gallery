@@ -9,7 +9,8 @@ import { ratioOf } from '@/lib/photo-rows';
 import { SiteImage } from '@/components/site/SiteImage';
 import { Carousel } from '../Carousel';
 import { Lens, type LensPhoto } from '../Lens';
-import { FORWARD } from '../Page';
+import { FORWARD, Morph } from '../Page';
+import { coverName } from '../portfolio/series';
 import { useEntry } from '../useEntry';
 
 /** A photo of the site as the viewer wants it. */
@@ -40,9 +41,15 @@ export function Work({ items, label }: { items: WorkItem[]; label: string }) {
     <>
       <Carousel label={label}>
         {items.map((w, i) => {
+          const photo = (
+            <span className="ph">
+              <SiteImage img={w.img} alt={w.title} sizes={`(max-width: 839px) 76vw, max(44vw, ${Math.round(34 * ratioOf(w.img))}vw)`} quality={80} />
+            </span>
+          );
           const inner = (
             <>
-              <SiteImage img={w.img} alt={w.title} sizes={`(max-width: 839px) 76vw, max(44vw, ${Math.round(34 * ratioOf(w.img))}vw)`} quality={80} />
+              {/* it becomes the cover of its series */}
+              {w.slug ? <Morph name={coverName(w.slug)}>{photo}</Morph> : photo}
               <span className="big h-label">
                 <b className="t-title-l em">{w.title}</b>
                 <span className="t-body-m">{w.meta}</span>

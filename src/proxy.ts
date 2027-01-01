@@ -24,5 +24,9 @@ export default async function proxy(request: NextRequest) {
 
 export const config = {
   // Everything except the Studio, API routes, Next internals and static files
-  matcher: ['/((?!api|studio|_next|_vercel|sample|.*\\..*).*)'],
+  matcher: [
+    '/((?!api|studio|_next|_vercel|sample|.*\\..*).*)',
+    // with a dot too (/expressive/es.rsc): the folder is never an address of its own, and passing here is what makes it a 404
+    '/expressive/:path*',
+  ],
 };

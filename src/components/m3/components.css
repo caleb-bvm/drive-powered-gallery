@@ -70,6 +70,9 @@
    <a|button class="m-btn [tonal|outlined|elevated|text] [xs|m|l|xl] [square] m-state">
    Pressed, the corners tighten; chosen (aria-pressed), a round one turns square. */
 .m-btn {
+  /* its own, so that it doesn't take the ones of a card it is in */
+  --bg: var(--md-primary);
+  --ink: var(--md-on-primary);
   --h: 40px;
   --press: var(--r-s);
   --sq: var(--r-m);
@@ -208,6 +211,8 @@
 /* ---- icon buttons ---------------------------------------------------------
    <button class="m-icon [filled|tonal|outlined] [xs|m|l] [narrow|wide] m-state" aria-label data-tip> */
 .m-icon {
+  --bg: transparent;
+  --ink: var(--md-on-surface-variant);
   --h: 40px;
   --w: var(--h);
   --press: var(--r-s);
@@ -388,22 +393,22 @@
   border-start-end-radius: var(--r-m);
   border-end-end-radius: var(--r-m);
 }
-.m-split > .m-more {
+.m-split .m-more {
   --pad: 13px;
   border-start-start-radius: var(--r-xs);
   border-end-start-radius: var(--r-xs);
 }
-.m-split > .m-more:is(:hover, :active) {
+.m-split .m-more:is(:hover, :active) {
   border-start-start-radius: var(--r-m);
   border-end-start-radius: var(--r-m);
 }
-.m-split > .m-more[aria-expanded='true'] {
+.m-split .m-more[aria-expanded='true'] {
   border-radius: calc(var(--h) / 2);
 }
-.m-split > .m-more .sym {
+.m-split .m-more .sym {
   transition: rotate var(--spring-fast-spatial);
 }
-.m-split > .m-more[aria-expanded='true'] .sym {
+.m-split .m-more[aria-expanded='true'] .sym {
   rotate: 180deg;
 }
 
@@ -530,7 +535,7 @@
 /* inside a coloured one, quiet text keeps its ink */
 .m-card:is(.primary, .secondary, .tertiary, .vivid) .muted {
   color: inherit;
-  opacity: 0.82;
+  opacity: 0.92;
 }
 
 /* ---- lists -----------------------------------------------------------------
@@ -693,7 +698,8 @@
   border: 0;
   background: none;
   color: var(--md-on-surface);
-  overflow: hidden;
+  /* not hidden: focus would scroll it while the sheet is still coming up */
+  overflow: clip;
 }
 .m-dialog::backdrop {
   background: rgb(0 0 0 / 0.42);

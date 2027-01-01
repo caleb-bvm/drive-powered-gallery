@@ -5,16 +5,20 @@
  * being edited (lib/site-draft.ts), in a frame as wide as a computer or a
  * phone and made smaller to fit. Nothing here is a copy of the design.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { groupTitle } from '@/lib/portfolio';
 import { COVERAGES, coverageSlug, type CoverageId } from '@/lib/coverage';
+import { lookOf, type SiteUi } from '@/lib/interface';
+import { siteSchemeCss } from '@/lib/m3-scheme';
 import type { Change, SiteTab } from '@/lib/site-changes';
 import { Dialog, LANGS, Seg, Wrong } from './form';
 
 type Lang = 'es' | 'en';
 type Device = 'computer' | 'phone';
+type Light = 'light' | 'dark';
 
 const PAGE: Record<SiteTab, { es: string; en: string; name: string; /** the part of the page to go to */ at?: string }> = {
+  look: { es: '/', en: '/en', name: 'Look' },
   hero: { es: '/', en: '/en', name: 'Home' },
   work: { es: '/', en: '/en', name: 'Selected work', at: '#series' },
   services: { es: '/services', en: '/en/services', name: 'Services' },
@@ -27,8 +31,28 @@ const DEVICES = [
   { id: 'phone', name: 'Phone' },
 ] as const;
 
+const LIGHTS = [
+  { id: 'light', name: 'Light' },
+  { id: 'dark', name: 'Dark' },
+] as const;
+
 /** The site without what would get in the way of looking at it again and again: the power-on, and links that leave the page. */
 const QUIET = '.crt{display:none!important}.crt~.hero{animation:none!important}html{scroll-behavior:auto!important;scrollbar-width:none!important}html::-webkit-scrollbar{display:none}';
+
+/**
+ * The colours being chosen, over the ones the page came with. A sheet adopted by
+ * the document goes after all of its own and adds nothing to its elements.
+ */
+function dress(win: Window | null | undefined, css: string) {
+  // only the pages of Material 3 Expressive wear them
+  if (!css || !win?.document?.querySelector('.m3-bar')) return;
+  const own = win as Window & { mgLook?: CSSStyleSheet; CSSStyleSheet: typeof CSSStyleSheet };
+  if (!own.mgLook) {
+    own.mgLook = new own.CSSStyleSheet();
+    win.document.adoptedStyleSheets = [...win.document.adoptedStyleSheets, own.mgLook];
+  }
+  own.mgLook.replaceSync(css);
+}
 
 interface Sheet {
   n: number;
@@ -38,7 +62,7 @@ interface Sheet {
 type Sync = () => Promise<boolean>;
 
 /** One page in its frame. Each new version loads behind the one in sight and takes its place when it is ready, at the same height. */
-export function SiteFrame({ path, at, device, version, sync, fill }: { path: string; at?: string; device: Device; version: number; /** gives the server what is being edited */ sync: Sync; /** use all the height there is */ fill?: boolean }) {
+export function SiteFrame({ path, at, device, version, sync, fill, css = '' }: { /** colours of the interface, put on the page as they change */ css?: string; path: string; at?: string; device: Device; version: number; /** gives the server what is being edited */ sync: Sync; /** use all the height there is */ fill?: boolean }) {
   const box = useRef<HTMLDivElement>(null);
   const frames = useRef(new Map<number, HTMLIFrameElement>());
   const [room, setRoom] = useState({ w: 0, h: 0 });
@@ -79,7 +103,9 @@ export function SiteFrame({ path, at, device, version, sync, fill }: { path: str
     const win = frames.current.get(n)?.contentWindow;
     if (!win) return;
     const spot = at && win.document.querySelector(at);
-    win.scrollTo(0, y ?? (spot ? spot.getBoundingClientRect().top + win.scrollY : 0));
+    // the bar of Material 3 Expressive stays over the page
+    const bar = win.document.querySelector<HTMLElement>('.m3-bar')?.offsetHeight ?? 0;
+    win.scrollTo(0, y ?? (spot ? spot.getBoundingClientRect().top + win.scrollY - bar : 0));
   };
   // another part of the page already in sight
   useEffect(() => {
@@ -90,6 +116,10 @@ export function SiteFrame({ path, at, device, version, sync, fill }: { path: str
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [at, path]);
 
+  useEffect(() => {
+    for (const f of frames.current.values()) dress(f.contentWindow, css);
+  }, [css]);
+
   const ready = (n: number) => {
     const win = frames.current.get(n)?.contentWindow;
     const mine = sheets.find((s) => s.n === n)?.path;
@@ -97,6 +127,7 @@ export function SiteFrame({ path, at, device, version, sync, fill }: { path: str
     try {
       const doc = win.document;
       doc.head.appendChild(Object.assign(doc.createElement('style'), { textContent: QUIET }));
+      dress(win, css);
       // links would leave the page being edited
       win.addEventListener('click', (e) => (e.target as Element).closest?.('a') && (e.preventDefault(), e.stopPropagation()), true);
       const old = frames.current.get(live)?.contentWindow;
@@ -147,6 +178,7 @@ export function SiteFrame({ path, at, device, version, sync, fill }: { path: str
 }
 
 interface Shown {
+  ui: SiteUi | undefined;
   tab: SiteTab;
   /** the services page shown */
   cov: CoverageId;
@@ -158,11 +190,16 @@ interface Shown {
   changes: Change[];
 }
 
-function useView({ tab, cov }: Pick<Shown, 'tab' | 'cov'>) {
+function useView({ tab, cov, ui }: Pick<Shown, 'tab' | 'cov' | 'ui'>) {
   const [lang, setLang] = useState<Lang>('es');
+  const [light, setLight] = useState<Light>(() => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+  // by device, both can be looked at from here
+  const both = !!ui?.expressive && lookOf(ui).mode === 'auto';
+  const css = useMemo(() => (ui?.expressive ? siteSchemeCss(both ? { ...ui, mode: light } : ui) : ''), [ui, both, light]);
   const page = PAGE[tab];
   const path = tab === 'services' ? `${page[lang]}/${coverageSlug(cov)}` : page[lang];
-  return { lang, setLang, path, at: page.at };
+  const lit = both && <Seg label="Light or dark, in the preview" options={LIGHTS} value={light} onChange={setLight} />;
+  return { lang, setLang, path, at: page.at, css, lit };
 }
 
 const Covers = ({ cov, onCov }: Pick<Shown, 'cov' | 'onCov'>) => <Seg label="Services page" options={COVERAGES.map((x) => ({ id: x.id, name: groupTitle(x.id).es }))} value={cov} onChange={onCov} />;
@@ -183,18 +220,19 @@ const Changes = ({ changes, onTab }: Pick<Shown, 'changes' | 'onTab'>) => (
 );
 
 /** Beside the form: the page being edited, and what is not on the site yet. */
-export function SitePreview({ tab, cov, onCov, onTab, drawn, sync, withPage, changes }: Shown) {
-  const { lang, setLang, path, at } = useView({ tab, cov });
+export function SitePreview({ ui, tab, cov, onCov, onTab, drawn, sync, withPage, changes }: Shown) {
+  const { lang, setLang, path, at, css, lit } = useView({ tab, cov, ui });
   const [device, setDevice] = useState<Device>('computer');
   return (
     <aside className="side">
       <div className="card dark monitor">
         <div className="row">
           <Seg label="Screen" options={DEVICES} value={device} onChange={setDevice} />
+          {lit}
           <Seg label="Language of the preview" options={LANGS} value={lang} onChange={setLang} />
         </div>
         {tab === 'services' && <Covers cov={cov} onCov={onCov} />}
-        {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame path={path} at={at} device={device} version={drawn} sync={sync} />}
+        {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame path={path} at={at} device={device} version={drawn} sync={sync} css={css} />}
         <div className="under">
           {changes.length ? (
             <>
@@ -211,9 +249,10 @@ export function SitePreview({ tab, cov, onCov, onTab, drawn, sync, withPage, cha
 }
 
 /** The whole window for the site as it will be, and the button that publishes it. */
-export function SiteReview({ tab: first, cov, onCov, onTab, drawn, sync, withPage, changes, dirty, pending, ready, error, onPublish, onClose }: Shown & { dirty: boolean; pending: boolean; ready: boolean; error: string; onPublish: () => void; onClose: () => void }) {
-  const [tab, setTab] = useState(first);
-  const { lang, setLang, path, at } = useView({ tab, cov });
+export function SiteReview({ ui, tab: first, cov, onCov, onTab, drawn, sync, withPage, changes, dirty, pending, ready, error, onPublish, onClose }: Shown & { dirty: boolean; pending: boolean; ready: boolean; error: string; onPublish: () => void; onClose: () => void }) {
+  // the look is not a page: it is seen on any of them
+  const [tab, setTab] = useState<SiteTab>(first === 'look' ? 'hero' : first);
+  const { lang, setLang, path, at, css, lit } = useView({ tab, cov, ui });
   // on a phone, the site as a phone shows it, at its real size
   const [device, setDevice] = useState<Device>(() => (window.innerWidth < 700 ? 'phone' : 'computer'));
   return (
@@ -242,7 +281,7 @@ export function SiteReview({ tab: first, cov, onCov, onTab, drawn, sync, withPag
     >
       <div className="reviewbar">
         <select aria-label="Page" value={tab} onChange={(e) => setTab(e.target.value as SiteTab)}>
-          {(Object.keys(PAGE) as SiteTab[]).map((k) => (
+          {(Object.keys(PAGE) as SiteTab[]).filter((k) => k !== 'look').map((k) => (
             <option key={k} value={k}>
               {PAGE[k].name}
             </option>
@@ -258,9 +297,10 @@ export function SiteReview({ tab: first, cov, onCov, onTab, drawn, sync, withPag
           </select>
         )}
         <Seg label="Screen" options={DEVICES} value={device} onChange={setDevice} />
+        {lit}
         <Seg label="Language of the preview" options={[{ id: 'es', name: 'ES' }, { id: 'en', name: 'EN' }] as const} value={lang} onChange={setLang} />
       </div>
-      {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame path={path} at={at} device={device} version={drawn} sync={sync} fill />}
+      {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame path={path} at={at} device={device} version={drawn} sync={sync} css={css} fill />}
     </Dialog>
   );
 }

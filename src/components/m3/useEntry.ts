@@ -12,7 +12,13 @@ export function useEntry<T>(name: string) {
   const show = useCallback(
     (value: T) => {
       try {
-        if (!window.history.state?.[name]) window.history.pushState({ ...window.history.state, [name]: true }, '');
+        // the page may move under what is open (to the photo it closes on): going back must not undo it
+        if (!window.history.state?.[name]) {
+          window.history.scrollRestoration = 'manual';
+          window.history.pushState({ ...window.history.state, [name]: true }, '');
+          // only the entry it goes back to: reloaded with this open, the page stays where it was
+          window.history.scrollRestoration = 'auto';
+        }
       } catch {}
       setOpen(() => value);
     },
@@ -24,7 +30,9 @@ export function useEntry<T>(name: string) {
   }, [name]);
   useEffect(() => {
     const on = () => {
-      if (!window.history.state?.[name]) setOpen(null);
+      if (window.history.state?.[name]) return;
+      window.history.scrollRestoration = 'auto';
+      setOpen(null);
     };
     window.addEventListener('popstate', on);
     return () => window.removeEventListener('popstate', on);

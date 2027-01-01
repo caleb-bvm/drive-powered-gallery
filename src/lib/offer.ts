@@ -10,6 +10,13 @@ export const groupName = (id: string, lang: Lang) => {
   return g ? (lang === 'en' ? g.en : g.es) : id;
 };
 
+/** Letters in the longest line of a name set on one line, or two when it is long. The CSS sizes the title with it. */
+export function lineLength(name: string) {
+  const words = name.split(' ');
+  if (name.length <= 9 || words.length < 2) return name.length;
+  return Math.min(...words.slice(1).map((_, i) => Math.max(words.slice(0, i + 1).join(' ').length, words.slice(i + 1).join(' ').length)));
+}
+
 export const cheapest = (list: Service[]) => list.reduce((a, b) => (b.priceCents < a.priceCents ? b : a));
 
 /** The main coverages that have services, in their fixed order. */

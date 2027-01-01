@@ -1,0 +1,541 @@
+/* Where a client opens their gallery: the code, and the gallery coming up. */
+
+/* the big photo turns: its corners, cut away, must not widen the page */
+.k-page {
+  overflow-x: clip;
+}
+.k-door {
+  display: grid;
+  gap: 32px;
+  padding: 16px var(--edge) 0;
+}
+.k-door > .words {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+}
+.k-door form {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  max-width: 720px;
+}
+
+/* ---- the code ---------------------------------------------------------------- */
+.k-code {
+  position: relative;
+}
+.k-code .cells {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(4px, 1.4vw, 12px);
+}
+.k-code input {
+  /* above the keyboard of a phone, with what it says and its button */
+  scroll-margin: 96px 0 168px;
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: transparent;
+  caret-color: transparent;
+  outline: none;
+  cursor: text;
+}
+.k-code input::selection {
+  background: transparent;
+  color: transparent;
+}
+.k-code .cell {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  color: var(--md-on-primary-container);
+  transition: scale var(--spring-fast-spatial);
+}
+/* the outline and what it holds are the same shape, one inside the other */
+.k-code .cell::before,
+.k-code .cell::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--md-outline);
+  clip-path: var(--shape-square);
+  transition:
+    clip-path var(--spring-default-spatial),
+    rotate var(--spring-default-spatial),
+    inset var(--spring-fast-spatial),
+    background-color var(--spring-default-effects);
+}
+.k-code .cell::after {
+  inset: 2px;
+  background: var(--md-surface-container-lowest);
+}
+.k-code .cell[data-full]::before,
+.k-code .cell[data-full]::after {
+  clip-path: var(--as);
+  rotate: 1turn;
+}
+.k-code .cell[data-full]::before {
+  background: var(--md-primary-container);
+}
+.k-code .cell[data-full]::after {
+  background: var(--md-primary-container);
+}
+.k-code .cell[data-on] {
+  z-index: 1;
+  scale: 1.08;
+}
+.k-code .cell[data-on]::before {
+  background: var(--md-primary);
+}
+.k-code .cell[data-on]::after {
+  inset: 4px;
+}
+.k-code b {
+  font-size: clamp(1.5rem, 1.1rem + 2vw, 2.75rem);
+  line-height: 1;
+  font-weight: 750;
+  font-variation-settings: 'ROND' 100;
+  animation: k-char var(--spring-fast-spatial) both;
+}
+@keyframes k-char {
+  from {
+    scale: 0.2;
+  }
+}
+.k-code i {
+  width: 2px;
+  height: 44%;
+  border-radius: 1px;
+  background: var(--md-primary);
+  animation: k-caret 1060ms steps(1) infinite;
+}
+@keyframes k-caret {
+  50% {
+    opacity: 0;
+  }
+}
+.k-code[data-wrong] .cell[data-full] {
+  color: var(--md-on-error-container);
+}
+.k-code[data-wrong] .cell[data-full]::before,
+.k-code[data-wrong] .cell[data-full]::after {
+  clip-path: var(--shape-slanted);
+  rotate: 0deg;
+  background: var(--md-error-container);
+}
+.k-code[data-wrong] .cell[data-on]::before {
+  background: var(--md-error);
+}
+/* while it is being checked, one after another */
+@media (prefers-reduced-motion: no-preference) {
+  .k-code[data-busy] .cell[data-full] {
+    animation: k-wait 900ms calc(var(--i) * 90ms) cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  @keyframes k-wait {
+    40% {
+      scale: 0.84;
+    }
+    80% {
+      scale: 1;
+    }
+  }
+}
+
+.k-door .say {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--md-on-surface-variant);
+  border-radius: var(--r-l);
+  transition:
+    background-color var(--spring-default-effects),
+    padding var(--spring-fast-spatial);
+}
+.k-door .say[data-err],
+.k-door .say[data-note] {
+  padding: 12px 16px;
+}
+.k-door .say[data-err] {
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+.k-door .say[data-note] {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.k-door .acts {
+  display: grid;
+  gap: 8px;
+}
+.k-door .go {
+  --h: 64px;
+  font-size: 1.125rem;
+}
+.k-door .go[aria-disabled] {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+/* the words stay, unseen, so that the button keeps its width */
+.k-door .go[aria-disabled] > :is(span:first-child, .sym) {
+  visibility: hidden;
+}
+.k-door .go .m-load {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: inherit;
+}
+.k-door .help {
+  --pad: 12px;
+  white-space: normal;
+}
+
+/* ---- the big photo: another shape with each character ------------------------------ */
+.k-art {
+  position: relative;
+  justify-self: center;
+  width: min(100%, 560px);
+  margin-bottom: 32px;
+}
+.k-art .big {
+  position: relative;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  clip-path: var(--as);
+  rotate: var(--turn);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  transition:
+    clip-path var(--spring-slow-spatial),
+    rotate var(--spring-slow-spatial);
+}
+/* the photo stays upright while its outline turns */
+.k-art .still {
+  position: absolute;
+  inset: -9%;
+  display: grid;
+  place-items: center;
+  rotate: calc(var(--turn) * -1);
+  transition: rotate var(--spring-slow-spatial);
+}
+.k-art .still > .sym {
+  width: 36%;
+  height: 36%;
+}
+.k-art .key {
+  position: absolute;
+  left: 2%;
+  bottom: 4%;
+  width: 30%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+  clip-path: var(--shape-cookie4);
+  transition: clip-path var(--spring-slow-spatial);
+}
+[data-busy] .k-art .key {
+  clip-path: var(--shape-circle);
+}
+.k-art .key > .sym {
+  width: 42%;
+  height: 42%;
+}
+.k-art .key > .m-load {
+  --size: 56% !important;
+  color: inherit;
+}
+
+@media (min-width: 600px) and (max-width: 839.98px) {
+  .k-door .acts {
+    justify-items: start;
+  }
+}
+@media (min-width: 840px) {
+  .k-page {
+    display: grid;
+  }
+  .k-door {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 140px);
+    align-items: center;
+    padding: clamp(24px, 3vw, 72px) clamp(32px, 4vw, 112px);
+  }
+  .k-door > .words {
+    gap: clamp(12px, 1.2vw, 28px);
+  }
+  .k-door .t-lede {
+    max-width: 46ch;
+  }
+  .k-door form {
+    max-width: none;
+    gap: clamp(12px, 1vw, 20px);
+    margin-top: clamp(16px, 1.6vw, 40px);
+  }
+  .k-door .acts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .k-door .go {
+    --pad: 40px;
+  }
+  .k-art {
+    width: min(100%, calc(100dvh - var(--appbar) - 112px));
+    margin: 0;
+  }
+}
+
+@media (min-width: 1200px) {
+  .k-door {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+
+/* ---- the gallery opens ------------------------------------------------------------- */
+.k-reveal {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--md-on-surface);
+  overflow: hidden;
+}
+.k-reveal::backdrop {
+  background: none;
+}
+.k-reveal .flood {
+  height: 100%;
+  display: grid;
+  grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+  gap: 24px;
+  /* under the button to skip */
+  padding: calc(64px + env(safe-area-inset-top)) var(--edge) max(24px, env(safe-area-inset-bottom));
+  background: var(--md-surface);
+  animation: k-open var(--spring-slow-spatial) backwards;
+}
+@keyframes k-open {
+  from {
+    clip-path: var(--from);
+  }
+  to {
+    clip-path: var(--to);
+  }
+}
+.k-reveal .skip {
+  position: absolute;
+  z-index: 3;
+  top: max(16px, env(safe-area-inset-top));
+  right: 16px;
+}
+/* as big as what the name leaves them */
+.k-reveal .pics {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.k-reveal .pics > div {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+}
+.k-reveal .pic {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  aspect-ratio: 1;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  clip-path: var(--as);
+  animation: k-pop var(--spring-slow-spatial) calc(var(--i) * 55ms) backwards;
+}
+@keyframes k-pop {
+  from {
+    scale: 0;
+    rotate: -60deg;
+  }
+}
+.k-reveal .pic img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* the small ones keep an edge of the background around them, over the big one */
+.k-reveal .pic:not(.main) {
+  background: var(--md-surface);
+}
+.k-reveal .pic:not(.main) img {
+  inset: 5%;
+  width: 90%;
+  height: 90%;
+  background: var(--md-primary-container);
+  clip-path: var(--as);
+}
+.k-reveal .pic > .sym {
+  width: 36%;
+  height: 36%;
+}
+.k-reveal .pic.main {
+  --as: var(--shape-cookie9);
+  width: 70%;
+  left: 15%;
+  top: 15%;
+}
+.k-reveal .pic:nth-of-type(2) {
+  --as: var(--shape-clover4);
+  width: 32%;
+  left: 0;
+  top: 2%;
+}
+.k-reveal .pic:nth-of-type(3) {
+  --as: var(--shape-pill);
+  width: 29%;
+  right: 0;
+  top: 12%;
+}
+.k-reveal .pic:nth-of-type(4) {
+  --as: var(--shape-cookie4);
+  width: 33%;
+  right: 3%;
+  bottom: 0;
+}
+.k-reveal .pic:nth-of-type(5) {
+  --as: var(--shape-gem);
+  width: 27%;
+  left: 2%;
+  bottom: 5%;
+}
+.k-reveal .text {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  container-type: inline-size;
+  animation: k-rise var(--spring-slow-spatial) 120ms backwards;
+}
+@keyframes k-rise {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+  }
+}
+.k-reveal h2 {
+  font-size: clamp(2.5rem, 15cqi, 11rem);
+  overflow-wrap: anywhere;
+}
+.k-reveal h2[data-long] {
+  font-size: clamp(2rem, 10cqi, 7.5rem);
+}
+.k-reveal .text p {
+  text-wrap: balance;
+}
+.k-reveal .text .m-btn {
+  --h: 72px;
+  --pad: 28px;
+  justify-self: stretch;
+  margin-top: 8px;
+  font-size: 1.25rem;
+}
+/* in: the cover takes the whole screen */
+.k-reveal .through {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  animation: k-open var(--spring-slow-spatial) backwards;
+}
+.k-reveal .through img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: k-near var(--spring-slow-spatial) backwards;
+}
+@keyframes k-near {
+  from {
+    scale: 0.7;
+  }
+}
+/* only if the gallery takes its time */
+.k-reveal .through .m-load {
+  animation: k-late 200ms 1100ms linear backwards;
+}
+@keyframes k-late {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 600px) {
+  .k-reveal .text .m-btn {
+    --pad: 48px;
+    justify-self: start;
+  }
+}
+@media (min-width: 840px) and (min-aspect-ratio: 1) {
+  .k-reveal .flood {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.05fr);
+    gap: clamp(24px, 3vw, 96px);
+    align-items: center;
+    padding: clamp(24px, 3vw, 64px) clamp(32px, 5vw, 140px);
+  }
+  .k-reveal .pics {
+    order: 2;
+  }
+  .k-reveal .text {
+    gap: clamp(16px, 1.6vw, 32px);
+  }
+  .k-reveal .text .m-btn {
+    --h: 96px;
+    font-size: 1.5rem;
+  }
+  .k-reveal .skip {
+    top: 24px;
+    right: 24px;
+  }
+}
+/* a phone on its side */
+@media (min-aspect-ratio: 1) and (max-height: 480px) {
+  .k-reveal .flood {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) calc(100svh - 40px);
+    align-items: center;
+    padding: 20px max(104px, env(safe-area-inset-right)) 20px max(24px, env(safe-area-inset-left));
+  }
+  .k-reveal .pics {
+    order: 2;
+  }
+  .k-reveal .text {
+    gap: 8px;
+  }
+  .k-reveal .text h2 {
+    font-size: 2rem;
+  }
+  .k-reveal .text .m-btn {
+    --h: 56px;
+    --pad: 32px;
+    font-size: 1.125rem;
+  }
+}

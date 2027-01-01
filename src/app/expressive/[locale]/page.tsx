@@ -22,12 +22,18 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const p = (b: Parameters<typeof pick>[0]) => pick(b, locale);
   const prices = !c.servicesOff?.prices;
   const offered = coverages(services).map((x) => x.id);
+  const title = p(c.hero.title);
+  // without opening photos, the first ones of his work
+  const slides = c.hero.slides.length ? c.hero.slides.map((s) => ({ img: s.img, caption: p(s.caption) })) : c.work.pieces.slice(0, 3).map((w) => ({ img: w.img, caption: p(w.title) }));
 
   return (
     <Page>
       <section className="h-hero">
         <div className="words">
-          <h1 className="t-hero">{p(c.hero.title)}</h1>
+          {/* the longest word fits in its column, and a long title takes less of the screen */}
+          <h1 className="t-hero" style={{ '--word': Math.max(...title.split(/\s+/).map((w) => w.length)), '--much': title.length > 60 ? 0.72 : 1 } as React.CSSProperties}>
+            {title}
+          </h1>
           {p(c.hero.line) && <p className="t-lede muted">{p(c.hero.line)}</p>}
           <div className="m-group">
             <Link className="m-btn m m-state" href="/portfolio" transitionTypes={THROUGH}>
@@ -41,7 +47,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
             )}
           </div>
         </div>
-        <Hero slides={c.hero.slides.map((s) => ({ img: s.img, caption: p(s.caption) }))} />
+        <Hero slides={slides} />
       </section>
 
       {c.work.pieces.length > 0 && (

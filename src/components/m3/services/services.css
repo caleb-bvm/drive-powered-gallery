@@ -1,0 +1,619 @@
+/* The services page and the page of each service. */
+
+/* ---- the opening ------------------------------------------------------------- */
+.c-open {
+  padding: 16px var(--edge) 0;
+  /* the corners of the shape that turns reach past the screen of a phone */
+  overflow-x: clip;
+}
+.c-open > .m3-head {
+  gap: 20px 24px;
+}
+.c-open > .m3-head > .m-split {
+  justify-self: start;
+}
+@media (min-width: 840px) {
+  .c-open {
+    padding-top: clamp(20px, 2.2vw, 56px);
+  }
+}
+
+/* the way back and the other services, over the first screen */
+.c-way {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.c-way > .m-btn {
+  flex: none;
+  --ink: var(--md-on-surface-variant);
+  --pad: 16px;
+}
+.c-hop {
+  position: relative;
+  min-width: 0;
+  /* room for the outline of the focus, which a row that scrolls would cut */
+  padding: 5px;
+  margin: -5px -5px -5px 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-radius: 33px;
+}
+.c-hop .m-seg {
+  width: max-content;
+}
+.c-hop .m-seg > * {
+  white-space: nowrap;
+  padding-inline: 20px;
+}
+@media (max-width: 1039.98px) {
+  /* more names in sight */
+  .c-hop .m-seg > :not([aria-current]) .sym {
+    display: none;
+  }
+  .c-way > .m-btn {
+    --bg: var(--md-surface-container-high);
+    width: 56px;
+  }
+  .c-way > .m-btn > span:not(.m-rip) {
+    display: none;
+  }
+}
+@media (max-width: 599.98px) {
+  .c-hop {
+    margin-right: calc(var(--edge) * -1);
+    padding-right: var(--edge);
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+}
+@media (min-width: 600px) {
+  .c-way {
+    justify-content: space-between;
+  }
+}
+
+.c-hero {
+  display: grid;
+  gap: 24px;
+  padding: 28px 24px 24px;
+  border-radius: var(--r-xxl);
+}
+.c-hero > .words {
+  container-type: inline-size;
+  display: grid;
+  align-content: end;
+  gap: 12px;
+}
+.c-hero h1 {
+  font-size: clamp(2.5rem, calc(145cqi / var(--fit)), 17rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  font-stretch: 112%;
+  font-variation-settings: 'ROND' 100;
+}
+.c-hero .from {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+}
+.c-hero .launch {
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.c-hero .m-split {
+  justify-self: start;
+  margin-top: 8px;
+}
+/* the shape it can turn into, faint and slow, and over it its own with the photo or the icon */
+.c-hero > .sign {
+  position: relative;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 40svh, 440px);
+  aspect-ratio: 1;
+}
+.c-hero .halo {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+  clip-path: var(--to);
+  animation: m-turn 90s linear infinite;
+}
+.c-hero .m-shape {
+  width: 78%;
+  animation: c-sign var(--spring-slow-spatial) both;
+}
+@keyframes c-sign {
+  from {
+    clip-path: var(--shape-circle);
+  }
+}
+.c-hero .m-shape.bare {
+  width: 62%;
+  background: var(--ink, var(--md-on-surface));
+  color: var(--bg);
+}
+.c-hero .m-shape.bare .sym {
+  width: 50%;
+  height: 50%;
+}
+.c-hero button.m-shape:active {
+  clip-path: var(--to);
+  scale: 0.96;
+}
+@media (hover: hover) {
+  .c-hero .m-shape:hover {
+    clip-path: var(--to);
+  }
+}
+/* the cut of the shape would hide the outline of the focus: it goes on the halo */
+.c-hero button.m-shape:focus-visible {
+  outline: none;
+}
+.c-hero .sign:has(:focus-visible) {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+  border-radius: var(--r-xl);
+}
+@media (min-width: 840px) {
+  .c-way {
+    margin-bottom: clamp(12px, 1vw, 20px);
+  }
+  .c-hero {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: clamp(24px, 4vw, 96px);
+    /* the packages show their heads under it */
+    min-height: clamp(420px, min(calc(100dvh - 380px), 46vw), 980px);
+    padding: clamp(32px, 3.4vw, 88px);
+  }
+  .c-hero > .words {
+    gap: clamp(14px, 1.2vw, 28px);
+  }
+  .c-hero > .sign {
+    align-self: center;
+    justify-self: end;
+    width: min(100%, calc(100dvh - 380px), 740px);
+    min-width: min(100%, 340px);
+  }
+}
+
+@media (min-width: 1700px) {
+  .c-hero .t-lede {
+    font-size: 2rem;
+  }
+}
+
+/* ---- the packages --------------------------------------------------------------- */
+.c-first {
+  margin-top: clamp(40px, 4.5vw, 96px);
+}
+.c-packs {
+  display: grid;
+  gap: calc(var(--gap) * 2) var(--gap);
+}
+.c-pack {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 2px;
+}
+.c-pack > .top {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 24px;
+  border-radius: var(--r-xxl) var(--r-xxl) var(--r-s) var(--r-s);
+}
+.c-pack .price {
+  margin-top: 8px;
+}
+.c-pack .price > b {
+  font-size: clamp(3.5rem, 2.6rem + 2.3vw, 6.5rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  font-stretch: 112%;
+  font-variation-settings: 'ROND' 100;
+}
+.c-pack .lead {
+  text-wrap: balance;
+}
+/* no prices: what the package is takes their place */
+.c-pack .lead.alone {
+  margin-top: 8px;
+  font-size: clamp(1.875rem, 1.4rem + 1.4vw, 3.25rem);
+  line-height: 1.12;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+}
+.c-pack > .under {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 24px;
+  padding: 20px 24px 24px;
+  border-radius: var(--r-s) var(--r-s) var(--r-xxl) var(--r-xxl);
+}
+.c-pack .has {
+  display: grid;
+  align-content: start;
+  gap: 12px;
+}
+.c-pack .has li {
+  display: flex;
+  gap: 12px;
+}
+.c-pack .has .sym {
+  color: var(--md-primary);
+}
+.c-pack .m-btn {
+  grid-row: 2;
+  justify-self: stretch;
+  white-space: normal;
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .c-pack {
+    grid-template: 1fr / minmax(0, 1fr) minmax(0, 1.1fr);
+  }
+  .c-pack > .top {
+    border-radius: var(--r-xxl) var(--r-s) var(--r-s) var(--r-xxl);
+  }
+  .c-pack > .under {
+    border-radius: var(--r-s) var(--r-xxl) var(--r-xxl) var(--r-s);
+  }
+}
+@media (min-width: 1100px) {
+  .c-packs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .c-packs:is([data-n='2'], [data-n='4']) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .c-packs[data-n='1'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* heads as tall as the tallest of their row */
+  .c-packs:not([data-n='1']) > .c-pack {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+  }
+  .c-packs:not([data-n='1']) {
+    row-gap: 2px;
+  }
+  .c-packs > .c-pack:nth-child(n + 4),
+  .c-packs[data-n='4'] > .c-pack:nth-child(n + 3) {
+    margin-top: calc(var(--gap) * 2);
+  }
+  .c-pack > * {
+    padding-inline: clamp(24px, 1.8vw, 44px);
+  }
+  .c-pack > .top {
+    padding-top: clamp(24px, 1.8vw, 44px);
+  }
+  .c-pack > .under {
+    padding-bottom: clamp(24px, 1.8vw, 44px);
+  }
+  .c-packs[data-n='1'] > .c-pack {
+    grid-template: 1fr / minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1700px) {
+  .c-packs[data-n='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .c-packs[data-n='4'] > .c-pack:nth-child(n + 3) {
+    margin-top: 0;
+  }
+  .c-pack .has {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+  .c-pack h3 {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+  .c-pack .lead:not(.alone) {
+    font-size: 1.625rem;
+    line-height: 2.125rem;
+  }
+  .c-pack .m-btn {
+    --h: 72px;
+    font-size: 1.25rem;
+  }
+}
+
+/* ---- the photos: rows from edge to edge -------------------------------------------- */
+.c-photos {
+  display: grid;
+  gap: var(--gap);
+}
+.c-photos > .line {
+  display: flex;
+  gap: var(--gap);
+}
+.c-photos button {
+  position: relative;
+  flex: var(--r) 1 0;
+  aspect-ratio: var(--r);
+  max-height: 84svh;
+  border-radius: var(--r-xl);
+  overflow: clip;
+  background: var(--md-surface-container-high);
+  cursor: zoom-in;
+  transition:
+    border-radius var(--spring-default-spatial),
+    scale var(--spring-fast-spatial);
+}
+.c-photos button:active {
+  border-radius: var(--r-xxl);
+  scale: 0.98;
+}
+@media (hover: hover) {
+  .c-photos button:hover {
+    border-radius: var(--r-xxl);
+  }
+}
+/* narrow: the rows are made again, of one wide photo or a few tall ones */
+@media (max-width: 599.98px) {
+  .c-photos {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .c-photos > .line {
+    display: contents;
+  }
+  .c-photos button {
+    flex: var(--r) 1 calc(var(--r) * 210px);
+    border-radius: var(--r-li);
+  }
+}
+
+/* ---- what all of them include -------------------------------------------------------- */
+.c-figs {
+  display: grid;
+  gap: var(--gap);
+}
+.c-figs > li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 8px 16px 16px;
+}
+.c-figs .c-note {
+  align-self: start;
+  margin-top: -8px;
+}
+/* over the card that follows, which its note can reach */
+.c-figs > li:has([data-open], .c-note:focus-within) {
+  z-index: 3;
+}
+.c-figs .num {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  width: 116px;
+  aspect-ratio: 1;
+  line-height: 1;
+  color: var(--c-ink);
+}
+.c-figs .num::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--c-bg);
+  clip-path: var(--shape);
+}
+.c-figs .primary {
+  --c-bg: var(--md-primary);
+  --c-ink: var(--md-on-primary);
+}
+.c-figs .secondary {
+  --c-bg: var(--md-secondary-container);
+  --c-ink: var(--md-on-secondary-container);
+}
+.c-figs .tertiary {
+  --c-bg: var(--md-tertiary-container);
+  --c-ink: var(--md-on-tertiary-container);
+}
+.c-figs .num b {
+  /* "≈100", the longest, fits in its shape at any size */
+  font-size: 28cqi;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  font-stretch: 112%;
+  font-variation-settings: 'ROND' 100;
+}
+.c-figs .say b {
+  display: block;
+  font-weight: 700;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .c-figs .num::before {
+      animation: c-roll linear both;
+      animation-timeline: view();
+    }
+    @keyframes c-roll {
+      from {
+        rotate: -60deg;
+      }
+      to {
+        rotate: 60deg;
+      }
+    }
+  }
+}
+@media (min-width: 840px) {
+  .c-figs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .c-figs > li {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: space-between;
+    gap: clamp(20px, 2vw, 48px);
+    padding: clamp(20px, 1.8vw, 44px);
+  }
+  .c-figs .num {
+    width: min(64%, 400px);
+  }
+  .c-figs .num .t-title-m {
+    font-size: max(0.875rem, 8cqi);
+    line-height: 1.2;
+  }
+  .c-figs .c-note {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    margin: 0;
+  }
+}
+
+/* room for the words beside the shape */
+@media (min-width: 1700px) {
+  .c-figs > li {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: center;
+    gap: 36px;
+  }
+  .c-figs .num {
+    width: clamp(240px, 12vw, 340px);
+  }
+  .c-figs .say {
+    font-size: 1.625rem;
+    line-height: 1.35;
+  }
+}
+
+/* a note: it opens over what is above it, never over its own card */
+.c-note {
+  position: relative;
+  display: inline-grid;
+}
+.c-note > .m-icon {
+  --h: 48px;
+}
+.c-note[data-open] > .m-icon {
+  --bg: var(--md-secondary-container);
+  --ink: var(--md-on-secondary-container);
+  border-radius: var(--r-m);
+}
+.c-note > .bubble {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: calc(100% + 4px);
+  width: max-content;
+  max-width: min(280px, calc(100vw - 2 * var(--edge) - 16px));
+  padding: 12px 16px;
+  border-radius: var(--r-m);
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  box-shadow: var(--e2);
+  text-align: start;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.8;
+  transform-origin: calc(100% - 24px) 100%;
+  transition:
+    scale var(--spring-fast-spatial),
+    opacity var(--spring-default-effects),
+    visibility 0s var(--spring-default-effects-time);
+}
+.c-note[data-open] > .bubble,
+html:not(.js) .c-note:focus-within > .bubble {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition-delay: 0s;
+}
+/* a mouse can go from the button to the note without losing it */
+.c-note > .bubble::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+  z-index: -1;
+}
+/* no room over it on the screen */
+.c-note[data-below] > .bubble {
+  bottom: auto;
+  top: calc(100% + 4px);
+  transform-origin: calc(100% - 24px) 0;
+}
+
+/* ---- how I work ------------------------------------------------------------------------- */
+.c-how {
+  display: grid;
+  gap: 24px;
+}
+.c-how .m-item {
+  --item: var(--md-surface-container-low);
+  align-items: flex-start;
+  padding: 20px;
+}
+.c-how .grow {
+  display: grid;
+  gap: 4px;
+}
+.c-how .dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  clip-path: var(--shape-cookie9);
+}
+.c-how li:nth-child(3n + 2) .dot {
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+  clip-path: var(--shape-clover4);
+}
+.c-how li:nth-child(3n) .dot {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  clip-path: var(--shape-pentagon);
+}
+@media (min-width: 840px) {
+  .c-how {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.5fr);
+    gap: clamp(32px, 4vw, 112px);
+  }
+  .c-how > h2 {
+    position: sticky;
+    top: calc(var(--appbar) + 32px);
+    align-self: start;
+  }
+  .c-how .m-item {
+    align-items: center;
+    gap: clamp(16px, 1.6vw, 32px);
+    padding: clamp(20px, 1.6vw, 36px);
+  }
+  .c-how .dot {
+    width: clamp(56px, 4.4vw, 96px);
+    height: clamp(56px, 4.4vw, 96px);
+  }
+  .c-how .dot .sym {
+    width: 44%;
+    height: 44%;
+  }
+}
+@media (min-width: 1700px) {
+  .c-how .t-title-l {
+    font-size: 1.75rem;
+    line-height: 2.25rem;
+  }
+  .c-how .t-body-l {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+  }
+}

@@ -3,7 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { inSentence, type CoverageId } from '@/lib/coverage';
 import { doorPhotos, type Img, type SiteContent } from '@/lib/content-types';
-import { cheapest, coverageHref, coverageLine, coverages, groupName, ownLines } from '@/lib/offer';
+import { cheapest, coverageHref, coverageLine, coverages, groupName, lineLength, ownLines } from '@/lib/offer';
 import { formatUsd, whatsappLink, type Lang } from '@/lib/pricing';
 import { bi, type Service, type ValueNote } from '@/lib/sales-types';
 import { IconArrow, IconLeft, IconWhatsApp } from '@/components/icons';
@@ -23,12 +23,6 @@ type Props = {
   prices: boolean;
 };
 
-/** Letters in the longest line of a name set on one line, or two when it is long. The CSS sizes the title with it. */
-function lineLength(name: string) {
-  const words = name.split(' ');
-  if (name.length <= 9 || words.length < 2) return name.length;
-  return Math.min(...words.slice(1).map((_, i) => Math.max(words.slice(0, i + 1).join(' ').length, words.slice(i + 1).join(' ').length)));
-}
 const fitVar = (...names: string[]) => ({ '--fit': Math.max(...names.map(lineLength)) }) as CSSProperties;
 
 async function Price({ s }: { s: Service }) {

@@ -1,12 +1,8 @@
-import type { Metadata } from 'next';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
+import { termsMeta } from '@/lib/reading-meta';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('termsTitle') };
-}
+export const generateMetadata = termsMeta;
 
 /* The terms as Caleb has set them: prices, deposit (refundable), delivery, travel. */
 export default async function TermsPage({ params }: { params: Promise<{ locale: string }> }) {

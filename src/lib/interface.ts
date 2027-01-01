@@ -18,6 +18,20 @@ export type ModeId = (typeof MODES)[number];
 export const CONTRASTS = ['standard', 'medium', 'high'] as const;
 export type ContrastId = (typeof CONTRASTS)[number];
 
+/** The styles in plain words, and what each one does to the colour. */
+export const STYLE_NAMES: Record<StyleId, { name: string; does: string }> = {
+  tonalSpot: { name: 'Calm', does: 'Soft tones of the colour' },
+  vibrant: { name: 'Vivid', does: 'The colour at full strength' },
+  expressive: { name: 'Playful', does: 'Moves to colours you don’t expect' },
+  fidelity: { name: 'Faithful', does: 'As close as it gets to the colour' },
+  rainbow: { name: 'Clean', does: 'The colour over plain greys' },
+  fruitSalad: { name: 'Two colours', does: 'The one beside it, and the colour' },
+  neutral: { name: 'Quiet', does: 'Almost grey, with a hint of it' },
+  monochrome: { name: 'Black and white', does: 'No colour at all' },
+};
+export const MODE_NAMES: Record<ModeId, string> = { auto: 'By device', light: 'Light', dark: 'Dark' };
+export const CONTRAST_NAMES: Record<ContrastId, string> = { standard: 'Standard', medium: 'Medium', high: 'High' };
+
 export interface SiteUi {
   /** The Material 3 Expressive interface is on. */
   expressive?: boolean;
@@ -71,6 +85,22 @@ export function lookOf(ui: SiteUi | undefined): Look {
     mode: one(MODES, ui?.mode) ?? DEFAULT_LOOK.mode,
     contrast: one(CONTRASTS, ui?.contrast) ?? DEFAULT_LOOK.contrast,
   };
+}
+
+/**
+ * What is worth saving of something that came from outside: known values only,
+ * always in the same order, without what is already the default.
+ */
+export function cleanUi(v: unknown): SiteUi {
+  const ui = (v && typeof v === 'object' ? v : {}) as SiteUi;
+  const look = lookOf(ui);
+  const out: SiteUi = {};
+  if (ui.expressive === true) out.expressive = true;
+  if (look.color !== DEFAULT_LOOK.color) out.color = look.color;
+  if (look.style !== DEFAULT_LOOK.style) out.style = look.style;
+  if (look.mode !== DEFAULT_LOOK.mode) out.mode = look.mode;
+  if (look.contrast !== DEFAULT_LOOK.contrast) out.contrast = look.contrast;
+  return out;
 }
 
 /** The preset a look is, if it is one. */

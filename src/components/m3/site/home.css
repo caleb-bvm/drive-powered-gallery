@@ -3,15 +3,19 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 24px;
+  /* the first screen: the photo has what the title, its line and its buttons leave of it */
+  min-height: calc(100svh - var(--appbar) - var(--navbar) - var(--strip, 0px) - 20px);
 }
 .h-hero > .words {
   container-type: inline-size;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding-inline: var(--edge);
 }
 .h-hero h1 {
-  font-size: clamp(2.5rem, 14.5cqi, 9.5rem);
+  font-size: clamp(1.75rem, min(14.5cqi * var(--much, 1), 156cqi / var(--word, 1)), 9.5rem);
+  overflow-wrap: break-word;
 }
 .h-hero .words > .m-group {
   margin-top: 8px;
@@ -20,8 +24,7 @@
 .h-stage {
   position: relative;
   isolation: isolate;
-  /* what the title, its line and its buttons leave of the first screen */
-  height: clamp(320px, calc(100svh - 64px - 64px - 352px), 680px);
+  flex: 1 0 216px;
   margin-inline: var(--gap);
   border-radius: var(--r-xl);
   overflow: clip;
@@ -75,6 +78,7 @@
 }
 .h-stage .play {
   --h: 48px;
+  margin-inline-end: 4px;
   overflow: visible;
 }
 .h-stage .pick .play {
@@ -98,7 +102,7 @@
 }
 .h-stage [data-playing] .play {
   --h: 40px;
-  margin: 4px;
+  margin: 4px 8px 4px 4px;
 }
 .h-stage [data-playing] .ring {
   inset: -8px;
@@ -137,6 +141,64 @@
   scale: 1.08;
 }
 
+/* without photos */
+.h-stage.bare > i {
+  position: absolute;
+  aspect-ratio: 1;
+  animation: m-turn 90s linear infinite;
+}
+.h-stage.bare > :nth-child(1) {
+  height: 92%;
+  left: 6%;
+  top: 12%;
+  background: var(--md-primary-container);
+  clip-path: var(--shape-cookie9);
+}
+.h-stage.bare > :nth-child(2) {
+  height: 56%;
+  right: 6%;
+  top: 4%;
+  background: var(--md-tertiary-container);
+  clip-path: var(--shape-clover4);
+  animation-direction: reverse;
+}
+.h-stage.bare > :nth-child(3) {
+  height: 34%;
+  right: 14%;
+  bottom: 6%;
+  background: var(--md-primary);
+  clip-path: var(--shape-gem);
+}
+.a-trio:empty {
+  display: none;
+}
+.a-block:has(> .a-trio:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* without scripts there is only the first photo */
+html:not(.js) .h-stage .pick {
+  display: none;
+}
+
+@media (max-width: 599.98px) {
+  /* both buttons on one line */
+  .h-hero .words > .m-group {
+    gap: 8px;
+  }
+  .h-hero .m-btn {
+    --pad: clamp(10px, 9cqi - 20px, 24px);
+    gap: 6px;
+    font-size: clamp(0.875rem, 4cqi, 1rem);
+  }
+}
+
+@media (min-width: 600px) and (max-width: 839.98px) {
+  .h-hero h1 {
+    font-size: min(4.25rem, 156cqi / var(--word, 1));
+  }
+}
+
 @media (min-width: 840px) {
   .h-hero {
     display: grid;
@@ -151,7 +213,6 @@
     padding: 32px clamp(16px, 1.6vw, 40px);
   }
   .h-stage {
-    height: auto;
     min-height: 480px;
     margin: 0;
     border-radius: var(--r-li);
@@ -190,6 +251,12 @@
 .h-piece:focus-visible {
   outline-offset: -6px;
 }
+.h-piece .ph {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  border-radius: var(--r-xl);
+}
 .h-piece img {
   transition: scale var(--spring-slow-spatial);
 }
@@ -216,89 +283,4 @@
 }
 .h-label .m-btn {
   margin-inline-start: auto;
-}
-
-/* ---- who he is ------------------------------------------------------------------ */
-.a-block {
-  display: grid;
-  gap: 32px;
-  align-items: center;
-}
-.a-block > .words {
-  display: grid;
-  justify-items: start;
-  gap: 20px;
-}
-@media (min-width: 840px) {
-  .a-block {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: clamp(40px, 6vw, 160px);
-  }
-  .a-block > .words {
-    gap: 28px;
-  }
-  .a-block .t-lede {
-    max-width: 44ch;
-  }
-}
-.a-me {
-  position: relative;
-  width: min(100%, 78dvh);
-  aspect-ratio: 1;
-  justify-self: center;
-  clip-path: var(--shape-cookie9);
-}
-.a-me > .turn {
-  position: absolute;
-  inset: 0;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* the outline turns with the page, the photo in it stays upright */
-    .a-me {
-      animation: a-turn linear both;
-      animation-timeline: view();
-    }
-    .a-me > .turn {
-      inset: -6%;
-      animation: a-turn linear reverse both;
-      animation-timeline: view();
-    }
-    @keyframes a-turn {
-      from {
-        rotate: -40deg;
-      }
-      to {
-        rotate: 40deg;
-      }
-    }
-  }
-}
-/* without a portrait: three of his photos, one shape each */
-.a-trio {
-  position: relative;
-  aspect-ratio: 1;
-  width: min(100%, 78dvh);
-  justify-self: center;
-}
-.a-trio > .m-shape {
-  position: absolute;
-}
-.a-trio > :nth-child(1) {
-  --shape: var(--shape-cookie9);
-  width: 66%;
-  left: 0;
-  top: 0;
-}
-.a-trio > :nth-child(2) {
-  --shape: var(--shape-clover4);
-  width: 44%;
-  right: 0;
-  top: 40%;
-}
-.a-trio > :nth-child(3) {
-  --shape: var(--shape-pill);
-  width: 38%;
-  left: 14%;
-  bottom: 0;
 }

@@ -1,0 +1,159 @@
+/* ---- who he is ------------------------------------------------------------------ */
+.a-block {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+.a-block > .words {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+@media (min-width: 840px) {
+  .a-block {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(40px, 6vw, 160px);
+  }
+  .a-block > .words {
+    gap: 28px;
+  }
+  .a-block .t-lede {
+    max-width: 44ch;
+  }
+}
+/* turning, its corners go a little past the screen of a phone */
+.a-block,
+.a-page {
+  overflow-x: clip;
+}
+.a-me {
+  position: relative;
+  width: min(100%, 78dvh);
+  aspect-ratio: 1;
+  justify-self: center;
+  clip-path: var(--shape-cookie9);
+}
+.a-me > .turn {
+  position: absolute;
+  inset: 0;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the outline turns with the page, the photo in it stays upright */
+    .a-me {
+      animation: a-turn linear both;
+      animation-timeline: view();
+    }
+    .a-me > .turn {
+      inset: -6%;
+      animation: a-turn linear reverse both;
+      animation-timeline: view();
+    }
+    @keyframes a-turn {
+      from {
+        rotate: -40deg;
+      }
+      to {
+        rotate: 40deg;
+      }
+    }
+  }
+}
+/* without a portrait: three of his photos, one shape each */
+.a-trio {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(100%, 78dvh);
+  justify-self: center;
+}
+.a-trio > .m-shape {
+  position: absolute;
+}
+.a-trio > :nth-child(1) {
+  --shape: var(--shape-cookie9);
+  width: 62%;
+  left: 0;
+  top: 0;
+}
+.a-trio > :nth-child(2) {
+  --shape: var(--shape-clover4);
+  width: 44%;
+  right: 0;
+  top: 44%;
+}
+.a-trio > :nth-child(3) {
+  --shape: var(--shape-pill);
+  width: 36%;
+  left: 14%;
+  bottom: 0;
+}
+
+/* ---- his own page ------------------------------------------------------------------ */
+.a-page {
+  display: grid;
+  gap: 32px;
+  padding: 16px var(--edge) 0;
+}
+.a-page > .words {
+  container-type: inline-size;
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 20px;
+}
+.a-page h1 {
+  font-size: clamp(2.5rem, 12.5cqi, 8rem);
+}
+.a-more {
+  padding-inline: var(--gap);
+  margin-top: var(--sec);
+}
+.a-more > .m-card {
+  overflow: clip;
+  padding: clamp(32px, 6vw, 144px) clamp(24px, 6vw, 144px);
+  border-radius: var(--r-xxl);
+}
+.a-more p {
+  position: relative;
+  max-width: 34em;
+  font-size: clamp(1.375rem, 1.05rem + 1.35vw, 3rem);
+  line-height: 1.32;
+  letter-spacing: -0.005em;
+  font-weight: 550;
+  font-variation-settings: 'ROND' 100;
+}
+.a-more .deco {
+  position: absolute;
+  right: -6%;
+  top: 50%;
+  width: clamp(260px, 44vw, 1100px);
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  background: color-mix(in srgb, currentColor 7%, transparent);
+  clip-path: var(--shape-clover8);
+  animation: m-turn 120s linear infinite;
+}
+.a-more + .f-foot {
+  margin-top: var(--gap);
+}
+@media (min-width: 840px) {
+  .a-page {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    gap: clamp(32px, 4vw, 112px);
+    min-height: min(calc(100dvh - var(--appbar) - 16px), 1100px);
+    padding-block: clamp(24px, 3vw, 72px);
+    padding-left: clamp(24px, 3vw, 80px);
+  }
+  .a-page > .words {
+    gap: clamp(20px, 1.8vw, 40px);
+  }
+  .a-page .t-lede {
+    max-width: 44ch;
+  }
+  .a-page > :is(.a-me, .a-trio) {
+    align-self: center;
+  }
+  .a-more {
+    margin-top: 0;
+  }
+}

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { SymArrowBack, SymArrowForward } from './icons';
 import { springTo, tracker } from './spring';
@@ -89,11 +89,23 @@ export function Carousel({
   const [turns, setTurns] = useState<number | null>(null);
   const [step, setStep] = useState(0);
   const [at, setAt] = useState(0);
+  const stop = useRef<(() => number) | null>(null);
+  /** It is moving by itself, and to where. */
+  const running = useRef(false);
+  const aim = useRef(0);
+  /** Where it was while its size changes. */
+  const keep = useRef<number | null>(null);
+  const latest = useRef<(turn: number) => void>(() => {});
+  const halt = () => {
+    stop.current?.();
+    running.current = false;
+  };
 
   useEffect(() => {
     const el = scroller.current;
     if (!el) return;
     let id = 0;
+    let after = 0;
     const draw = () => {
       id = 0;
       const p = now.current;
@@ -116,47 +128,70 @@ export function Carousel({
     };
     const measure = () => {
       const gap = parseFloat(getComputedStyle(el).getPropertyValue('--gap')) || 8;
-      const before = now.current ? el.scrollLeft / now.current.step : 0;
+      const before = keep.current ?? (now.current?.turns ? el.scrollLeft / now.current.step : 0);
+      keep.current = before;
       now.current = plan(el.clientWidth, el.clientHeight, n, gap, ratio);
       setTurns(now.current.turns);
       setStep(now.current.step);
-      requestAnimationFrame(() => {
-        el.scrollLeft = before * (now.current?.step ?? 0);
+      // once the stops have their new width, or it couldn't scroll that far
+      cancelAnimationFrame(after);
+      after = requestAnimationFrame(() => {
+        after = requestAnimationFrame(() => {
+          el.scrollLeft = before * (now.current?.step ?? 0);
+          keep.current = null;
+          draw();
+        });
         draw();
       });
     };
     const on = () => (id ||= requestAnimationFrame(draw));
+    // a movement that was stopped half way by a finger goes to the nearest one
+    const ended = () => {
+      if (el.style.scrollSnapType && !running.current && !el.classList.contains('drag') && now.current) latest.current(Math.round(el.scrollLeft / now.current.step));
+    };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     el.addEventListener('scroll', on, { passive: true });
+    el.addEventListener('scrollend', ended);
     return () => {
       ro.disconnect();
       el.removeEventListener('scroll', on);
+      el.removeEventListener('scrollend', ended);
       cancelAnimationFrame(id);
+      cancelAnimationFrame(after);
     };
   }, [n, ratio]);
 
-  const stop = useRef<(() => number) | null>(null);
   const go = (turn: number, velocity = 0) => {
     const el = scroller.current;
     const p = now.current;
     if (!el || !p) return;
-    stop.current?.();
+    halt();
     el.style.scrollSnapType = 'none';
+    running.current = true;
+    aim.current = Math.max(0, Math.min(p.turns, turn));
     stop.current = springTo({
       from: el.scrollLeft,
-      to: Math.max(0, Math.min(p.turns, turn)) * p.step,
+      to: aim.current * p.step,
       velocity,
       onMove: (v) => (el.scrollLeft = v),
-      onEnd: () => (el.style.scrollSnapType = ''),
+      onEnd: () => {
+        running.current = false;
+        el.style.scrollSnapType = '';
+      },
     });
   };
+  useLayoutEffect(() => {
+    latest.current = go;
+  });
+  /** The buttons count from where it is going, so pressing fast adds up. */
+  const by = (d: number) => go((running.current ? aim.current : at) + d);
 
   // a mouse drags it; fingers already scroll it
   const drag = (e: React.PointerEvent) => {
     const el = scroller.current;
     const p = now.current;
-    stop.current?.();
+    halt();
     if (!el || !p || e.pointerType !== 'mouse' || e.button !== 0 || !p.turns) return;
     const x0 = e.clientX;
     const from = el.scrollLeft;
@@ -174,7 +209,7 @@ export function Carousel({
     const up = () => {
       window.removeEventListener('pointermove', move);
       window.removeEventListener('pointerup', up);
-      if (!moved) return;
+      if (!moved) return el.style.scrollSnapType ? go(Math.round(el.scrollLeft / p.step)) : undefined;
       el.classList.remove('drag');
       // the click that ends a drag opens nothing
       const eat = (c: Event) => {
@@ -224,10 +259,10 @@ export function Carousel({
       </div>
       {turns !== null && turns > 0 && (
         <div className="ends">
-          <button type="button" className="m-icon tonal m wide m-state" aria-label={t('prev')} disabled={at <= 0} onClick={() => go(at - 1)}>
+          <button type="button" className="m-icon tonal m wide m-state" aria-label={t('prev')} disabled={at <= 0} onClick={() => by(-1)}>
             <SymArrowBack />
           </button>
-          <button type="button" className="m-icon tonal m wide m-state" aria-label={t('next')} disabled={at >= turns} onClick={() => go(at + 1)}>
+          <button type="button" className="m-icon tonal m wide m-state" aria-label={t('next')} disabled={at >= turns} onClick={() => by(1)}>
             <SymArrowForward />
           </button>
         </div>

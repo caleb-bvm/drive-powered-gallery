@@ -79,6 +79,16 @@ export function Hero({ slides }: { slides: Slide[] }) {
     go(n);
   };
 
+  // no photo yet: the shapes they will open with
+  if (!slides.length)
+    return (
+      <div className="h-stage bare" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </div>
+    );
+
   return (
     <div className="h-stage" ref={box} role="group" aria-roledescription="carousel" aria-label={t('heroLabel')}>
       {slides.map(({ img, caption }, n) =>

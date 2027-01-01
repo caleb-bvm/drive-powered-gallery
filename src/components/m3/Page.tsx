@@ -18,7 +18,7 @@ const MOVE = { 'm3-through': 'm3-through', 'm3-forward': 'm3-forward', 'm3-back'
 export function Page({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
     <ViewTransition enter={MOVE} exit={MOVE} default="none">
-      <main className={className ? `m3-main ${className}` : 'm3-main'}>{children}</main>
+      <main id="main" tabIndex={-1} className={className ? `m3-main ${className}` : 'm3-main'}>{children}</main>
     </ViewTransition>
   );
 }

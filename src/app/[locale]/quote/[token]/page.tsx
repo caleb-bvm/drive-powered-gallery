@@ -1,10 +1,10 @@
-import type { Metadata } from 'next';
 import { after } from 'next/server';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getAdmin } from '@/lib/admin';
 import { getContent } from '@/lib/content';
+import { quoteMeta } from '@/lib/private-meta';
 import { markOpened, quoteByToken } from '@/lib/quotes';
 import {
   formatDate,
@@ -26,12 +26,7 @@ import { bi, splitLines } from '@/lib/sales-types';
 import { travelLinePlace } from '@/lib/travel';
 import { AcceptQuote, PrintButton } from '@/components/site/QuoteActions';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string; token: string }> }): Promise<Metadata> {
-  const { locale, token } = await params;
-  const q = await quoteByToken(token);
-  const t = await getTranslations({ locale, namespace: 'quote' });
-  return { title: q ? t('metaTitle', { number: q.number }) : t('fallbackTitle'), robots: { index: false, follow: false } };
-}
+export const generateMetadata = quoteMeta;
 
 /* The colours of the "where your money goes" bar, in order. */
 const SHADES = ['#c9180e', '#141312', '#e4746a', '#8b8884', '#7d0f08', '#c4c1bb', '#f0aca5'];

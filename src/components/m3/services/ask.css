@@ -1,0 +1,21 @@
+/* the split button to ask, larger on the widest screens */
+.m-split .m-btn.m.m-more {
+  --pad: 16px;
+}
+/* without scripts the menu can't open; the close of the page has the other ways */
+html:not(.js) .m-split .m-more {
+  display: none;
+}
+html:not(.js) .m-split > .m-btn:first-child {
+  border-radius: calc(var(--h) / 2);
+}
+@media (min-width: 1700px) {
+  .m-split .m-btn.m {
+    --h: 72px;
+    --pad: 32px;
+    font-size: 1.25rem;
+  }
+  .m-split .m-btn.m.m-more {
+    --pad: 24px;
+  }
+}

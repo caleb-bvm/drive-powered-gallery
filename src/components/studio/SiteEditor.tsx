@@ -13,6 +13,7 @@ import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, PhotoDialog, 
 import { CategoryPicker } from './CategoryPicker';
 import { DrivePicker } from './DrivePicker';
 import type { DrivePhoto } from './FolderBrowser';
+import { LookPanel } from './LookPanel';
 import { PortfolioPanel } from './PortfolioPanel';
 import { ServicesPanel } from './ServicesPanel';
 import { SaveBar } from './SaveBar';
@@ -23,6 +24,7 @@ import { useToast } from './Toast';
 import { moved } from './useSortable';
 
 const TABS = [
+  ['look', 'Look'],
   ['hero', 'Home'],
   ['work', 'Selected work'],
   ['services', 'Services'],
@@ -31,6 +33,11 @@ const TABS = [
   ['contact', 'Contact'],
 ] as const satisfies readonly (readonly [SiteTab, string])[];
 
+/** How the home of Material 3 Expressive cuts a slide: one photo at a time in a frame almost square, whatever the screen. */
+const STAGE = [
+  { id: 'wide', name: 'Computer', ratio: 1.1 },
+  { id: 'tall', name: 'Phone', ratio: 1.3 },
+];
 /** How many pieces the home page shows. */
 const ON_HOME = 5;
 const EMPTY = { es: '', en: '' };
@@ -144,16 +151,22 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   /** Sent before every page the preview draws, so the server always has this window's version. */
   const sync = useCallback(async () => (await draftSite(editing.current).catch(() => ({ ok: false }))).ok, []);
   const mounted = useRef(false);
+  /** What the server draws. The colours of the interface are put on the page in sight, without loading it again. */
+  const drawing = useMemo(() => JSON.stringify({ ...c, ui: !!c.ui?.expressive }), [c]);
+  const expressive = !!c.ui?.expressive;
+  const wasExpressive = useRef(expressive);
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       return;
     }
-    const t = setTimeout(() => setDrawn((n) => n + 1), 700);
+    // the switch is not typed: it is seen at once
+    const t = setTimeout(() => setDrawn((n) => n + 1), wasExpressive.current === expressive ? 700 : 0);
+    wasExpressive.current = expressive;
     return () => clearTimeout(t);
-  }, [c]);
+  }, [drawing, expressive]);
   const changes = useMemo(() => siteChanges(saved, c), [saved, c]);
-  const preview = { tab, cov, onCov: setCov, drawn, sync, withPage, changes, onTab: (t: SiteTab) => go(t) };
+  const preview = { ui: c.ui, tab, cov, onCov: setCov, drawn, sync, withPage, changes, onTab: (t: SiteTab) => go(t) };
 
   const go = (t: SiteTab) => (setTab(t), setOpen(null));
   const slides = c.hero.slides;
@@ -186,6 +199,8 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
             </p>
           )}
 
+          {tab === 'look' && <LookPanel ui={c.ui} photos={slideImgs(c)} onChange={(ui) => set((d) => (d.ui = ui))} />}
+
           {tab === 'hero' && (
             <>
               <Card title="Words over the photos">
@@ -203,7 +218,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   onOpen={setOpen}
                   add={<AddFromDrive busy={busy('hero')} onClick={() => fromDrive('hero', true, slideImgs, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
                 />
-                <p className="small">Photos fill the screen. Upright ones share it on a computer. On a phone they pass one at a time.</p>
+                <p className="small">{expressive ? 'Photos pass one at a time, beside the words on a computer and above them on a phone.' : 'Photos fill the screen. Upright ones share it on a computer. On a phone they pass one at a time.'}</p>
               </Card>
               <Card title="Christmas">
                 <Fields>
@@ -350,7 +365,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           onFocus={(f) => set((d) => (d.hero.slides[open].img.focus = f))}
           onReplace={() => fromDrive('replace', false, slideImgs, (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; replaceOnWall(d, s.img.src, img); }))}
           onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null)) : undefined}
-          frames={[
+          frames={expressive ? STAGE : [
             { id: 'wide', name: 'Computer', ratio: heroHole(slides.map((x) => x.img), open, 'wide'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" />, shape: 1.6 },
             { id: 'tall', name: 'Phone', ratio: heroHole(slides.map((x) => x.img), open, 'tall'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" />, shape: 1.1 },
           ]}

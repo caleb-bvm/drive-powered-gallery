@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
 import { NAV_HREF, navKeyFor } from '@/components/site/nav';
+import { BarGarland } from './christmas/Garland';
 import {
   SymAdd,
   SymHome,
@@ -26,6 +27,8 @@ import { Tip } from './Tip';
 export interface ShellProps {
   gallery: { id: string; name: string; count: number } | null;
   contact: { whatsapp: string; email: string; instagram: string };
+  /** The garland of the bar. */
+  xmas?: boolean;
 }
 
 /** Kept in the browser: whether the rail is open. The script in RailFlag reads it before the first paint. */
@@ -34,8 +37,14 @@ const FLAG = `(function(d){d.classList.add('js');var o;try{o=localStorage.getIte
 
 export function RailFlag({ locale }: { locale: string }) {
   // changing the language draws <html> again, without what the script had put on it
-  useEffect(() => {
-    document.documentElement.classList.add('js');
+  useLayoutEffect(() => {
+    const d = document.documentElement;
+    d.classList.add('js');
+    let kept: string | null = null;
+    try {
+      kept = localStorage.getItem(RAIL);
+    } catch {}
+    if (kept ? kept === 'open' : window.matchMedia('(min-width:1600px)').matches) d.dataset.rail = 'open';
   }, [locale]);
   return <script type={typeof window === 'undefined' ? 'text/javascript' : 'text/plain'} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: FLAG }} />;
 }
@@ -46,13 +55,17 @@ export function RailFlag({ locale }: { locale: string }) {
  * opens on wider screens) and the button to write to Caleb, which unfolds into the ways
  * to do it. A client's gallery has its own controls, so there only the bar stays.
  */
-export function Shell({ gallery, contact }: ShellProps) {
+export function Shell({ gallery, contact, xmas }: ShellProps) {
   const pathname = usePathname();
   const inGallery = pathname === '/gallery/[id]';
+  const tm = useTranslations('m3');
   useScrollMarks();
   return (
     <>
-      <Bar inGallery={inGallery} />
+      <a className="m3-skip m-btn m" href="#main">
+        {tm('skip')}
+      </a>
+      <Bar inGallery={inGallery} xmas={xmas} />
       {!inGallery && (
         <>
           <Places gallery={gallery} pathname={pathname} />
@@ -82,7 +95,7 @@ function useScrollMarks() {
   }, []);
 }
 
-function Bar({ inGallery }: { inGallery: boolean }) {
+function Bar({ inGallery, xmas }: { inGallery: boolean; xmas?: boolean }) {
   const t = useTranslations('nav');
   const tm = useTranslations('m3');
   const locale = useLocale();
@@ -115,6 +128,7 @@ function Bar({ inGallery }: { inGallery: boolean }) {
       <Link className="m3-brand t-title-l em" href="/" transitionTypes={THROUGH}>
         Caleb&apos;s Gallery
       </Link>
+      {xmas && <BarGarland />}
       <div className="m-seg m3-lang" role="group" aria-label={t('language')}>
         {(['es', 'en'] as const).map((l) => (
           <Link key={l} href={here} locale={l} lang={l} scroll={false} aria-current={locale === l}>
@@ -171,6 +185,8 @@ function Place({ icon: Icon, on, label, short, dot }: { icon: (p: SymProps) => R
         <Icon fill={on} />
         {dot && <i className="dot" />}
         <span className="beside">{label}</span>
+        {/* tablets have room for one line */}
+        <span className="brief">{short ?? label}</span>
       </span>
       <span className="below" aria-hidden="true">
         {short ?? label}
@@ -209,7 +225,11 @@ function Write({ contact }: { contact: ShellProps['contact'] }) {
       className="m3-write"
       data-open={open || undefined}
       onKeyDown={(e) => {
-        if (!open) return;
+        if (!open) {
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          return setOpen(true);
+        }
         const all = [...(box.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
         const at = all.indexOf(document.activeElement as HTMLElement);
         const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];

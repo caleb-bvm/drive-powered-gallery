@@ -4,6 +4,7 @@ import { getContent } from '@/lib/content';
 import { pick } from '@/lib/content-types';
 import { whatsappLink } from '@/lib/pricing';
 import { SymArrowOutward, SymInstagram, SymKey, SymMail, SymWhatsapp } from '../icons';
+import { Winter } from '../christmas/Winter';
 import { THROUGH } from '../Page';
 
 /** The close of every public page: the invitation in full colour, every way to answer it, and the rest of the site. */
@@ -45,6 +46,7 @@ export async function Footer() {
           ))}
         </ul>
       </div>
+      {!c.xmasOff && <Winter />}
       <div className="f-base">
         <Link className="sig" href="/" aria-label={tn('home')} transitionTypes={THROUGH} />
         <nav aria-label={t('nav')}>

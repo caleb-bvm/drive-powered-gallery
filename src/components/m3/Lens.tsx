@@ -44,8 +44,65 @@ interface Box {
 }
 type Mode = 'idle' | 'wait' | 'pan' | 'turn' | 'pull' | 'pinch';
 
+/** How long it takes to go back to its place, and how. */
+const HOME: KeyframeAnimationOptions = { duration: 380, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' };
+
 const mod = (n: number, m: number) => ((n % m) + m) % m;
 const between = (a: number, x: number, b: number) => Math.min(b, Math.max(a, x));
+
+/** The photo as it looks inside its tile, as a transform and a cut of the large one, and that cut once it is whole. */
+function asTile(tile: HTMLElement, b: Box) {
+  const r = tile.getBoundingClientRect();
+  const img = tile.matches('img') ? tile : tile.querySelector('img');
+  const cs = getComputedStyle(img ?? tile);
+  const [fx, fy] = cs.objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5));
+  const k = Math.max(r.width / b.iw, r.height / b.ih);
+  const left = (r.width - b.iw * k) * (fx ?? 0.5);
+  const top = (r.height - b.ih * k) * (fy ?? 0.5);
+  const transform = `translate3d(${r.left + left - b.ox}px, ${r.top + top - b.oy}px, 0) scale(${k})`;
+  // a tile cut in one of the shapes: the same outline, which opens until the photo is whole
+  const shape = getComputedStyle(tile).clipPath.match(/^polygon\((.+)\)$/)?.[1].split(',');
+  if (shape) {
+    const at = shape.map((p) => p.trim().split(/\s+/).map((v, i) => (v.endsWith('%') ? (parseFloat(v) / 100) * (i ? r.height : r.width) : parseFloat(v))));
+    const points = (list: number[][]) => `polygon(${list.map(([x, y]) => `${x.toFixed(1)}px ${y.toFixed(1)}px`).join(',')})`;
+    return {
+      tile: { transform, clipPath: points(at.map(([x, y]) => [(x - left) / k, (y - top) / k])) },
+      // each point goes on in its direction, past the edge so that no corner is cut
+      whole: points(
+        at.map(([x, y]) => {
+          const dx = x - r.width / 2 || 0.01;
+          const dy = y - r.height / 2 || 0.01;
+          const out = Math.min(b.iw / Math.abs(dx), b.ih / Math.abs(dy)) * 0.54;
+          return [b.iw / 2 + dx * out, b.ih / 2 + dy * out];
+        }),
+      ),
+    };
+  }
+  // in a carousel the item may be cut narrower than it is
+  const cut = tile.closest<HTMLElement>('.m-caro li')?.style.clipPath.match(/inset\((?:0(?:px)? )?([\d.]+)(?:px)? round ([\d.]+)px/);
+  const side = cut ? Number(cut[1]) : 0;
+  const radius = cut ? Number(cut[2]) : parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
+  return {
+    tile: { transform, clipPath: `inset(${-top / k}px ${(b.iw * k + left - r.width + side) / k}px ${(b.ih * k + top - r.height) / k}px ${(side - left) / k}px round ${radius / k}px)` },
+    whole: 'inset(0px 0px 0px 0px round 0px)',
+  };
+}
+
+/** Moves the page until the middle of the photo is in it, and then goes on. */
+const bring = (tile: HTMLElement, then: () => void) => {
+  const r = tile.getBoundingClientRect();
+  const middle = r.top + r.height / 2;
+  if (middle > 80 && middle < window.innerHeight - 64) return then();
+  tile.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  // what moves with the scroll is in its new place one frame later
+  requestAnimationFrame(() => requestAnimationFrame(then));
+};
+
+/** Whether the photo of the page is there to go back to. */
+const inSight = (tile: HTMLElement) => {
+  const r = tile.getBoundingClientRect();
+  return r.width >= 8 && r.right > 0 && r.left < window.innerWidth && r.bottom > 0 && r.top < window.innerHeight;
+};
 
 export function Lens({
   photos,
@@ -57,6 +114,8 @@ export function Lens({
   actions,
   tileOf,
   onKey,
+  help,
+  leaving,
 }: {
   photos: LensPhoto[];
   index: number;
@@ -71,6 +130,10 @@ export function Lens({
   tileOf?: (n: number) => HTMLElement | null;
   /** More keys. Returns true for the ones it used. */
   onKey?: (key: string) => boolean;
+  /** How it is used, for screen readers, when it has keys of its own. */
+  help?: string;
+  /** Asks it to go back to its place and close, as when the phone's Back button is pressed. */
+  leaving?: boolean;
 }) {
   const t = useTranslations('gallery');
   const total = photos.length;
@@ -160,7 +223,20 @@ export function Lens({
         },
       });
     moving.current = [run('s', 0, 0.002), run('x', speed.x, 0.3), run('y', speed.y, 0.3)];
+    // whatever was left of a change of photo ends too
+    if (shift.current) moving.current.push(line());
   };
+  /** The row back to its place. */
+  const line = (velocity = 0) =>
+    springTo({
+      from: shift.current,
+      to: 0,
+      velocity,
+      onMove: (v) => {
+        shift.current = v;
+        slide();
+      },
+    });
   const zoom = (s: number, px?: number, py?: number) => {
     const b = box.current;
     if (!b) return;
@@ -174,12 +250,17 @@ export function Lens({
       if (total < 2 || !d) return;
       halt();
       const old = panes.current.get(posNow.current);
-      if (old) old.style.transform = '';
+      if (old) {
+        // one that was near goes back to its size as it leaves
+        if (view.current.s > 1.01 && !calm()) old.animate([{ transform: old.style.transform }, { transform: 'none' }], { duration: 260, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+        old.style.transform = '';
+      }
       view.current = { s: 1, x: 0, y: 0 };
       setScale(1);
       const W = size?.W ?? window.innerWidth;
       const near = Math.abs(d) === 1;
-      shift.current = near ? shift.current + d * (W + GAP) : 0;
+      // pressed faster than it moves, it never gets further behind than the photos drawn beside it
+      shift.current = near ? between(-2 * (W + GAP), shift.current + d * (W + GAP), 2 * (W + GAP)) : 0;
       launch.current = near ? speed : null;
       const next = posNow.current + d;
       setPos(next);
@@ -197,38 +278,10 @@ export function Lens({
       shift.current = 0;
       return slide();
     }
-    moving.current = [
-      springTo({
-        from: shift.current,
-        to: 0,
-        velocity,
-        onMove: (v) => {
-          shift.current = v;
-          slide();
-        },
-      }),
-    ];
+    moving.current = [line(velocity)];
   }, [pos]);
 
   /* ---- out of the page and back into it ---- */
-  /** The photo as it looks inside its tile, as a transform and a cut of the large one. */
-  const asTile = (tile: HTMLElement, b: Box) => {
-    const r = tile.getBoundingClientRect();
-    const img = tile.matches('img') ? tile : tile.querySelector('img');
-    const cs = getComputedStyle(img ?? tile);
-    const [fx, fy] = cs.objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5));
-    const k = Math.max(r.width / b.iw, r.height / b.ih);
-    const left = (r.width - b.iw * k) * (fx ?? 0.5);
-    const top = (r.height - b.ih * k) * (fy ?? 0.5);
-    // in a carousel the item may be cut narrower than it is
-    const cut = tile.closest<HTMLElement>('.m-caro li')?.style.clipPath.match(/inset\(0(?:px)? ([\d.]+)px round ([\d.]+)px/);
-    const side = cut ? Number(cut[1]) : 0;
-    const radius = cut ? Number(cut[2]) : parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
-    return {
-      transform: `translate3d(${r.left + left - b.ox}px, ${r.top + top - b.oy}px, 0) scale(${k})`,
-      clipPath: `inset(${-top / k}px ${(b.iw * k + left - r.width + side) / k}px ${(b.ih * k + top - r.height) / k}px ${(side - left) / k}px round ${radius / k}px)`,
-    };
-  };
   const hidden = useRef<HTMLElement | null>(null);
   const hide = (el: HTMLElement | null) => {
     if (hidden.current) hidden.current.style.visibility = '';
@@ -248,27 +301,73 @@ export function Lens({
       onClose();
     };
     d?.classList.add('closing');
-    let tile = tileOf?.(mod(posNow.current, total)) ?? null;
-    if (tile) {
-      const r = tile.getBoundingClientRect();
-      if (r.bottom < 80 || r.top > window.innerHeight - 80) tile.scrollIntoView({ block: 'center' });
-      const s = tile.getBoundingClientRect();
-      if (s.width < 8 || s.right < 0 || s.left > window.innerWidth) tile = null;
-    }
-    back.current?.animate([{ opacity: getComputedStyle(back.current).opacity }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
-    if (calm() || !pane || !b) return end();
-    const now = { transform: getComputedStyle(pane).transform, clipPath: 'inset(0px 0px 0px 0px round 0px)' };
-    if (!tile) {
-      pane.animate([{ opacity: 1 }, { opacity: 0, scale: '0.9' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished.then(end, end);
-      return;
-    }
-    hide(tile);
-    pane.animate([now, asTile(tile, b)], { duration: 380, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'forwards' }).finished.then(end, end);
+    // caught between two photos: only this one goes back, from where it is
+    view.current = { ...view.current, x: view.current.x + shift.current };
+    shift.current = 0;
+    if (pane) pane.style.transform = `translate3d(${view.current.x}px, ${view.current.y}px, 0) scale(${view.current.s})`;
+    slide();
+    const tile = tileOf?.(mod(posNow.current, total)) ?? null;
+    const go = () => {
+      back.current?.animate([{ opacity: getComputedStyle(back.current).opacity }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+      if (calm() || !pane || !b) return end();
+      if (!tile || !inSight(tile)) {
+        pane.animate([{ opacity: 1 }, { opacity: 0, scale: '0.9' }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished.then(end, end);
+        return;
+      }
+      hide(tile);
+      const to = asTile(tile, b);
+      pane.animate([{ transform: getComputedStyle(pane).transform, clipPath: to.whole }, to.tile], HOME).finished.then(end, end);
+    };
+    if (!tile) return go();
+    bring(tile, go);
   }, [onClose, tileOf, total]);
+  useEffect(() => {
+    if (leaving) close();
+  }, [leaving, close]);
+
+  /** Closed from outside (the Back button): there is no dialog any more, so a copy of the photo goes back to its place. */
+  const flyHome = (tile: HTMLElement) => {
+    const pane = panes.current.get(posNow.current);
+    const b = box.current;
+    if (!pane || !b) return;
+    if (calm()) return bring(tile, () => {});
+    const veil = document.createElement('div');
+    veil.className = 'm-lens m-dark ghost';
+    veil.setAttribute('aria-hidden', 'true');
+    const ground = back.current!.cloneNode() as HTMLElement;
+    const copy = pane.cloneNode(true) as HTMLElement;
+    const { s, x, y } = view.current;
+    const at = `translate3d(${x + shift.current}px, ${y}px, 0) scale(${s})`;
+    copy.style.transform = at;
+    veil.append(ground, copy);
+    document.body.append(veil);
+    const end = () => {
+      tile.style.visibility = '';
+      veil.remove();
+      focusOn(tile);
+    };
+    tile.style.visibility = 'hidden';
+    bring(tile, () => {
+      if (!inSight(tile)) return end();
+      const to = asTile(tile, b);
+      ground.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 220, fill: 'forwards' });
+      copy.animate([{ transform: at, clipPath: to.whole }, to.tile], HOME).finished.then(end, end);
+    });
+  };
+  const before = useRef<HTMLElement | null>(null);
+  /** The focus goes to the photo it was on, or where it was before. */
+  const focusOn = (tile: HTMLElement | null) => {
+    const on = document.activeElement;
+    // the browser may have given it back to what opened the viewer, which was another photo
+    if (on && on !== document.body && on !== before.current && !dialog.current?.contains(on)) return;
+    const of = tile?.closest<HTMLElement>('a, button') ?? tile?.querySelector<HTMLElement>('a, button') ?? before.current;
+    of?.focus({ preventScroll: true });
+  };
 
   useLayoutEffect(() => {
     const d = dialog.current;
     if (!d) return;
+    before.current = document.activeElement as HTMLElement | null;
     if (!d.open) d.showModal();
     // the page behind stays still, and as wide as it was without its scrollbar
     const html = document.documentElement;
@@ -282,6 +381,8 @@ export function Lens({
     };
     measure();
     const ro = new ResizeObserver(() => {
+      if (closing.current) return;
+      halt();
       view.current = { s: 1, x: 0, y: 0 };
       shift.current = 0;
       measure();
@@ -293,10 +394,17 @@ export function Lens({
       hide(null);
       html.style.overflow = was.overflow;
       html.style.paddingRight = was.pad;
+      if (!opened.current) return;
+      const tile = live.current.tileOf?.(mod(posNow.current, live.current.total)) ?? null;
+      if (!closing.current && tile) live.current.flyHome(tile);
+      // once the dialog is out of the page, which comes right after this
+      queueMicrotask(() => focusOn(tile));
     };
   }, []);
 
   const opened = useRef(false);
+  const live = useRef({ tileOf, total, flyHome });
+  live.current = { tileOf, total, flyHome };
   useLayoutEffect(() => {
     const b = box.current;
     const pane = panes.current.get(posNow.current);
@@ -309,7 +417,10 @@ export function Lens({
     if (calm()) return;
     const easing = getComputedStyle(document.documentElement).getPropertyValue('--spring-default-spatial').replace(/^\s*[\d.]+m?s\s*/, '') || 'ease-out';
     const duration = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--spring-default-spatial-time')) || 500;
-    if (tile) pane.animate([asTile(tile, b), { transform: 'none', clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration, easing });
+    if (tile && inSight(tile)) {
+      const from = asTile(tile, b);
+      pane.animate([from.tile, { transform: 'none', clipPath: from.whole }], { duration, easing });
+    }
     else pane.animate([{ opacity: 0, scale: '0.86' }, { opacity: 1, scale: '1' }], { duration, easing });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [size]);
@@ -355,7 +466,8 @@ export function Lens({
     if (!el) return;
     const on = (e: WheelEvent) => {
       e.preventDefault();
-      if (!box.current) return;
+      // while a photo comes in, or a finger holds it, the wheel waits
+      if (!box.current || closing.current || shift.current || pts.current.size) return;
       halt();
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
       const s = between(1, view.current.s * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.002)), MAX);
@@ -376,8 +488,18 @@ export function Lens({
     speed.current = { x: tracker(), y: tracker() };
     g.current = { ...g.current, mode, x, y, from: { ...view.current }, shift: shift.current };
   };
+  const unpull = () => {
+    dialog.current!.classList.remove('pulled');
+    back.current!.style.opacity = '';
+  };
   const pinch = () => {
     const [a, b] = [...pts.current.values()];
+    // a swipe or a pull that became a pinch
+    if (shift.current) {
+      shift.current = 0;
+      slide();
+    }
+    unpull();
     hold(0, 0, 'pinch');
     g.current.d = Math.hypot(a.x - b.x, a.y - b.y) || 1;
     g.current.mx = (a.x + b.x) / 2;
@@ -397,7 +519,7 @@ export function Lens({
   };
 
   const move = (e: React.PointerEvent) => {
-    if (!pts.current.has(e.pointerId)) return;
+    if (!pts.current.has(e.pointerId) || closing.current) return;
     pts.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
     const st = g.current;
     if (st.mode === 'pinch') {
@@ -440,15 +562,17 @@ export function Lens({
     if (!pts.current.delete(e.pointerId)) return;
     const st = g.current;
     const v = { x: speed.current.x.speed(), y: speed.current.y.speed() };
+    if (closing.current) return;
     if (st.mode === 'pinch') {
-      if (pts.current.size === 1) {
-        const [p] = [...pts.current.values()];
-        return hold(p.x, p.y, 'pan');
-      }
-      if (pts.current.size) return;
+      if (pts.current.size > 1) return pinch();
+      // fingers never leave at once: what the first one leaves decides, and the other goes on only with a photo brought near
+      const [p] = [...pts.current.values()];
       st.mode = 'idle';
-      if (view.current.s < 0.72 && tileOf) return close();
-      return settle(view.current.s <= 1.05 ? { s: 1, x: 0, y: 0 } : { ...around(view.current, Math.min(MAX, view.current.s), st.mx, st.my) });
+      const s = view.current.s;
+      if (s < 0.78 && e.type === 'pointerup') return close();
+      if (p && s > 1.05 && s <= MAX) return hold(p.x, p.y, 'pan');
+      const { x, y } = p ?? { x: e.clientX, y: e.clientY };
+      return settle(s <= 1.05 ? { s: 1, x: 0, y: 0 } : around(view.current, Math.min(MAX, s), x, y));
     }
     if (pts.current.size) return;
     st.mode = 'idle';
@@ -465,17 +589,19 @@ export function Lens({
     if (mode === 'turn') {
       const W = box.current?.W ?? window.innerWidth;
       const far = shift.current + v.x * 0.12;
-      if (total > 1 && Math.abs(far) > W * 0.3 && Math.sign(far) === Math.sign(shift.current)) return turn(far < 0 ? 1 : -1, v.x);
-      launch.current = null;
-      moving.current = [springTo({ from: shift.current, to: 0, velocity: v.x, onMove: (x) => ((shift.current = x), slide()) })];
+      // one that was caught on its way and not moved just arrives
+      if (total > 1 && e.type === 'pointerup' && Math.abs(dx) > 8 && Math.abs(far) > W * 0.3 && Math.sign(far) === Math.sign(shift.current)) return turn(far < 0 ? 1 : -1, v.x);
+      moving.current = [line(v.x)];
     } else if (mode === 'pull') {
-      if (dy > 110 || v.y > 700) return close();
-      dialog.current!.classList.remove('pulled');
-      back.current!.style.opacity = '';
+      if (e.type === 'pointerup' && v.y > -200 && (dy > 110 || v.y > 700)) return close();
+      unpull();
       settle({ s: 1, x: 0, y: 0 });
     } else if (mode === 'pan') {
       // it goes on a little with the speed it had
       const c = view.current;
+      // a near photo pulled well past its edge gives way to the next one
+      const past = c.x - rest(c).x;
+      if (st.touch && total > 1 && e.type === 'pointerup' && Math.abs(past) > 80 * RUBBER && Math.abs(dx) > Math.abs(dy) * 1.5 && v.x * past > -200) return turn(past < 0 ? 1 : -1, v.x);
       settle({ s: c.s, x: c.x + v.x * 0.16, y: c.y + v.y * 0.16 }, SPRINGS.flat, v);
     } else if (mode === 'wait' && e.type === 'pointerup' && performance.now() - st.t < 400 && Math.hypot(dx, dy) < 8) {
       const onPhoto = !!(document.elementFromPoint(e.clientX, e.clientY) as Element | null)?.closest('.pane');
@@ -497,6 +623,19 @@ export function Lens({
     up(e);
   };
 
+  /** What shows until the large one is in: the file the page already has on the screen, or else the small one. */
+  const files = useRef(new Map<string, string>());
+  const quick = (n: number) => {
+    const p = photos[n];
+    const had = files.current.get(p.id);
+    if (had) return had;
+    const tile = tileOf?.(n);
+    const img = tile?.matches('img') ? (tile as HTMLImageElement) : tile?.querySelector('img');
+    const src = img?.complete && img.naturalWidth ? img.currentSrc || p.sm : p.sm;
+    files.current.set(p.id, src);
+    return src;
+  };
+
   if (!total) return null;
   const at = mod(pos, total);
   const words = caption?.(at);
@@ -511,6 +650,13 @@ export function Lens({
         e.preventDefault();
         close();
       }}
+      // the browser may close it without asking
+      onClose={() => {
+        if (closing.current) return;
+        closing.current = true;
+        hide(null);
+        onClose();
+      }}
     >
       <div ref={back} className="back" />
       <div
@@ -523,7 +669,7 @@ export function Lens({
         onDragStart={(e) => e.preventDefault()}
       >
         <div ref={track} className="track">
-          {(total > 1 ? [-1, 0, 1] : [0]).map((d) => {
+          {(total > 1 ? [-2, -1, 0, 1, 2] : [0]).map((d) => {
             const p = photos[mod(pos + d, total)];
             const b = boxOf(pos + d);
             return (
@@ -536,8 +682,8 @@ export function Lens({
                   }}
                   style={b ? { left: b.ox, top: b.oy, width: b.iw, height: b.ih } : { visibility: 'hidden' }}
                 >
-                  <img src={p.sm} alt="" draggable={false} />
-                  <Large src={p.lg} alt={d === 0 ? p.alt : ''} />
+                  <img src={quick(mod(pos + d, total))} alt="" draggable={false} decoding="sync" />
+                  {Math.abs(d) < 2 && <Large src={p.lg} alt={d === 0 ? p.alt : ''} />}
                 </div>
               </div>
             );
@@ -592,7 +738,7 @@ export function Lens({
           </div>
         )}
       </div>
-      <p className="vh">{t('keysPlain')}</p>
+      <p className="vh">{help ?? t('keysPlain')}</p>
     </dialog>
   );
 }

@@ -4,6 +4,7 @@ import { pick, type SiteContent } from '@/lib/content-types';
 import { SiteImage } from '@/components/site/SiteImage';
 import { SymArrowForward } from '../icons';
 import { Morph, THROUGH } from '../Page';
+import './about.css';
 
 /** Who takes the photos: the portrait in a shape that turns as the page goes by, or, without one, three of the opening photos. */
 export async function Portrait({ c, eager }: { c: SiteContent; eager?: boolean }) {
@@ -23,7 +24,7 @@ export async function Portrait({ c, eager }: { c: SiteContent; eager?: boolean }
     <div className="a-trio" aria-hidden="true">
       {c.hero.slides.slice(0, 3).map((s, i) => (
         <span key={i} className="m-shape">
-          <SiteImage img={s.img} alt="" sizes="(max-width: 839px) 50vw, 26vw" quality={80} />
+          <SiteImage img={s.img} alt="" sizes="(max-width: 839px) 50vw, 26vw" quality={80} loading={eager ? 'eager' : 'lazy'} />
         </span>
       ))}
     </div>

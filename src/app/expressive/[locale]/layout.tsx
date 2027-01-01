@@ -4,6 +4,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { siteFlex } from '../fonts';
+import { Christmas } from '@/components/m3/christmas/Christmas';
 import { RailFlag, Shell } from '@/components/m3/Shell';
 import { Ripple } from '@/components/m3/Ripple';
 import { SnackHost } from '@/components/m3/Snack';
@@ -58,6 +59,7 @@ export default async function ExpressiveLayout({ children, params }: { children:
         <NextIntlClientProvider>
           <SnackHost>
             <Shell
+              xmas={!content.xmasOff}
               gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount } : null}
               contact={{
                 whatsapp: whatsappLink(content.contact.phone, t('contactText')),
@@ -65,6 +67,7 @@ export default async function ExpressiveLayout({ children, params }: { children:
                 instagram: content.contact.instagram.replace(/^@/, ''),
               }}
             />
+            {!content.xmasOff && <Christmas />}
             {children}
           </SnackHost>
           <Ripple />

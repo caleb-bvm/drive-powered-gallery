@@ -1,0 +1,365 @@
+/* The gallery as a show. Sizes come from the shorter side of the screen, so it reads the same from a sofa. */
+.g-show {
+  --m: 4.5vmin;
+  --space: 2.2vmin;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  outline: none;
+  overflow: hidden;
+  background: var(--md-surface-container-lowest);
+  color: var(--md-on-surface);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.g-show::backdrop {
+  background: none;
+}
+.g-show.idle {
+  cursor: none;
+}
+.g-show .slides,
+.g-show .sl {
+  position: absolute;
+  inset: 0;
+}
+.g-show .sl {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  text-align: center;
+  background: var(--md-surface-container-lowest);
+}
+/* the one that leaves sinks a little under the one that opens */
+.g-show .sl.off {
+  pointer-events: none;
+}
+.g-show .sl-photos.off .set,
+.g-show .sl.off > :is(.card, .big) {
+  scale: 0.9;
+  transition: scale 1250ms cubic-bezier(0.45, 0, 0.1, 1);
+}
+
+/* ---- photos ---- */
+.g-show .set {
+  --aw: calc(100vw - 2 * var(--m));
+  --ah: calc(100dvh - 2 * var(--m));
+  display: flex;
+  gap: var(--space);
+}
+.g-show figure {
+  width: min(var(--aw), var(--ah) * var(--ar));
+  aspect-ratio: var(--ar);
+  overflow: hidden;
+  border-radius: clamp(16px, 2.6vmin, 48px);
+  background: var(--md-surface-container);
+}
+.g-show.wide .pair figure {
+  width: calc(min(var(--ah), (var(--aw) - var(--space)) / var(--sum)) * var(--ar));
+}
+.g-show:not(.wide) .pair {
+  flex-direction: column;
+}
+.g-show:not(.wide) .pair figure {
+  width: min(var(--aw), (var(--ah) - var(--space)) / var(--sum));
+}
+.g-show .sl:not(.off) figure {
+  animation: g-arrive var(--spring-slow-spatial) calc(300ms + var(--i) * 140ms) backwards;
+}
+@keyframes g-arrive {
+  from {
+    scale: 1.16;
+    border-radius: 24vmin;
+  }
+}
+/* slowly towards what matters in the photo, or away from it */
+.g-show figure img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: g-nearer var(--stay) linear both;
+}
+.g-show .farther img {
+  animation-name: g-farther;
+}
+@keyframes g-nearer {
+  to {
+    scale: 1.06;
+  }
+}
+@keyframes g-farther {
+  from {
+    scale: 1.06;
+  }
+}
+.g-show.paused :is(figure img, .far *, .deco) {
+  animation-play-state: paused;
+}
+
+/* ---- the name, the chapters and the end ---- */
+.g-show .card {
+  position: relative;
+  display: grid;
+  justify-items: center;
+}
+.g-show .big {
+  position: relative;
+  max-width: 88vw;
+  font-size: clamp(32px, min(26vmin * 24 / var(--all), 120vw / var(--len)), 420px);
+  line-height: 0.96;
+  letter-spacing: -0.03em;
+  font-weight: 780;
+  font-stretch: 112%;
+  font-variation-settings: 'ROND' 100;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.g-show .line {
+  max-width: 84vw;
+  margin-top: 1.4vmin;
+  font-size: clamp(17px, 2.9vmin, 46px);
+  line-height: 1.35;
+  font-weight: 500;
+  text-wrap: balance;
+}
+.g-show .big + .line {
+  margin-top: 6vmin;
+}
+.g-show .sl-title {
+  --black: var(--md-surface-container-lowest);
+  --mark: var(--md-primary);
+  --star: var(--md-tertiary);
+  --ink: var(--md-on-surface);
+  isolation: isolate;
+  padding-block: 24px 112px;
+}
+.g-show .sl-title .big {
+  font-size: clamp(32px, min(21vmin * 24 / var(--all), 120vw / var(--len)), 380px);
+}
+.g-show .sl-title .scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+}
+.g-show .sl:not(.off) :is(.big, .line, .m-group) {
+  animation: g-say var(--spring-slow-spatial) 420ms backwards;
+}
+.g-show .sl:not(.off) .line {
+  animation-delay: 560ms;
+}
+.g-show .sl:not(.off) .m-group {
+  animation-delay: 680ms;
+}
+@keyframes g-say {
+  from {
+    opacity: 0;
+    translate: 0 7vmin;
+    scale: 0.9;
+  }
+}
+.g-show .sl-chapter {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+.g-show .sl-end {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+/* its buttons stay clear of the ones of the show */
+.g-show .sl-end {
+  padding-block: 72px 144px;
+}
+.g-show .sl-end .big {
+  font-size: clamp(32px, min(17vmin * 24 / var(--all), 120vw / var(--len)), 280px);
+}
+.g-show .sl-end .big + .line {
+  margin-top: 4vmin;
+}
+.g-show .sl-end .m-group {
+  justify-content: center;
+  margin-top: 5vmin;
+}
+.g-show .deco {
+  position: absolute;
+  aspect-ratio: 1;
+  background: color-mix(in srgb, currentColor 9%, transparent);
+}
+.g-show .deco.a {
+  width: 92vmin;
+  right: -18vmin;
+  top: -30vmin;
+  clip-path: var(--shape-cookie12);
+  animation: m-turn 90s linear infinite;
+}
+.g-show .deco.b {
+  width: 64vmin;
+  left: -12vmin;
+  bottom: -22vmin;
+  clip-path: var(--shape-clover4);
+  animation: m-turn 70s linear infinite reverse;
+}
+
+/* ---- the buttons: they come with the hand and leave with it ---- */
+.g-show .over {
+  position: absolute;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  transition:
+    opacity var(--spring-slow-effects),
+    translate var(--spring-slow-spatial);
+}
+.g-show .top {
+  inset: 0 0 auto;
+  gap: 8px;
+  padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+}
+.g-show .top > .m-icon {
+  --h: 48px;
+}
+.g-show .pill {
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-show .pace {
+  --h: 48px;
+  margin-inline-start: auto;
+}
+.g-show .dots {
+  display: flex;
+  gap: 4px;
+}
+.g-show .dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: currentColor;
+  opacity: 0.3;
+  transition:
+    height var(--spring-fast-spatial),
+    opacity var(--spring-default-effects);
+}
+.g-show .dots .on {
+  height: 16px;
+  opacity: 1;
+}
+.g-show .dots {
+  align-items: center;
+  height: 16px;
+}
+.g-show .bottom {
+  inset: auto 0 0;
+  flex-direction: column;
+  gap: 16px;
+  padding: 0 24px max(20px, env(safe-area-inset-bottom));
+}
+.g-show .m-toolbar {
+  gap: 8px;
+}
+.g-show .m-toolbar .m-icon {
+  --h: 56px;
+}
+.g-show .m-toolbar .main {
+  --w: 88px;
+  --ink: var(--md-on-primary);
+}
+.g-show .m-toolbar {
+  border-radius: 36px;
+}
+.g-show .far {
+  position: relative;
+  width: 100%;
+  height: 12px;
+}
+.g-show .far > * {
+  position: absolute;
+  inset: 0;
+}
+.g-show .far .done {
+  background: var(--md-primary);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 12'%3E%3Cpath d='M-20 6C-15-1 -5-1 0 6S15 13 20 6S35-1 40 6S55 13 60 6' fill='none' stroke='black' stroke-width='4'/%3E%3C/svg%3E") repeat-x 0 0 / 40px 12px;
+  /* never less than a whole crest */
+  clip-path: inset(0 min((1 - var(--to)) * 100%, 100% - 20px) 0 0);
+  animation:
+    g-far var(--stay) linear,
+    g-wave 2400ms linear infinite;
+}
+/* the wave runs while the show does */
+@keyframes g-wave {
+  to {
+    mask-position: 80px 0;
+  }
+}
+@keyframes g-far {
+  from {
+    clip-path: inset(0 min((1 - var(--from)) * 100%, 100% - 20px) 0 0);
+  }
+}
+.g-show .far .left {
+  inset: 4px 0;
+  border-radius: 2px;
+  background: var(--md-secondary-container);
+  left: max(var(--to) * 100% + 8px, 28px);
+  animation: g-left var(--stay) linear;
+}
+@keyframes g-left {
+  from {
+    left: max(var(--from) * 100% + 8px, 28px);
+  }
+}
+.g-show.idle .over {
+  opacity: 0;
+  pointer-events: none;
+}
+.g-show.idle .top {
+  translate: 0 -32px;
+}
+.g-show.idle .bottom {
+  translate: 0 32px;
+}
+/* a phone on its side: the last card has its own buttons, and there is no room for the others */
+@media (max-height: 560px) {
+  .g-show .sl-end {
+    padding-block: 64px 40px;
+  }
+  .g-show .sl-title {
+    padding-block: 56px 104px;
+  }
+  .g-show .sl-title .big {
+    font-size: clamp(28px, 14vmin, 64px);
+  }
+  .g-show:has(.sl-end:not(.off)) .bottom .m-toolbar {
+    display: none;
+  }
+}
+@media (max-width: 599.98px) {
+  /* the chapter goes under the buttons */
+  .g-show .pill + .pill {
+    position: absolute;
+    top: 100%;
+    left: 16px;
+    max-width: calc(100% - 32px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-show figure img {
+    animation: none;
+  }
+  .g-show .far :is(.done, .left) {
+    animation: none;
+  }
+}
