@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { updateCosts } from '@/app/studio/sales-actions';
 import { formatHours, formatUsd, parseUsd, suggestedCents, sumHours, workParts, type CostSettings } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
-import { Card, Fields, Num, Switch, Text } from './form';
 import { useSnack } from '@/components/m3/Snack';
+import { Card, Fields, Num, Switch, Text } from './form';
 import { SaveBar } from './SaveBar';
 
 export function CostsEditor({ initial, services }: { initial: CostSettings; services: Service[] }) {
@@ -37,9 +37,9 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
     });
 
   return (
-    <div className="cols">
-      <div className="cards">
-        <Card title="Your time" hint="Every price is hours of work × the value of your hour, rounded.">
+    <div className="s-cols">
+      <div className="sa-duo">
+        <Card title="Your time" hint="Every price is hours of work × the value of your hour, rounded." className="sa-thirds">
           <Fields>
             <Text size="s" label="Your hour" tag="dollars" prefix="$" inputMode="decimal" hint="Never shown to clients." value={hour} onChange={setHour} bad={hourCents === null && 'Write a number, like 20.'} />
             <Num label="Photos" unit="an hour" step={10} hint="An average." {...num('photosPerHour')} />
@@ -48,27 +48,29 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
             <Num label="Choosing" unit="hours" step={0.1} hint="For each hour on camera." {...num('selectRatio')} />
           </Fields>
         </Card>
-        <Card title="New quotes" hint="What they start with. You can change both on a single quote.">
-          <Fields>
-            <Num label="Deposit" unit="%" hint="Holds the date." max={100} step={5} {...num('depositPercent')} />
-            <Num label="Valid for" unit="days" min={1} max={365} {...num('validityDays')} />
-          </Fields>
-        </Card>
-        <Card title="Public site">
-          <Fields>
-            <Switch label="Show “Precio de lanzamiento”" hint="A small label next to the prices on the site." on={c.launchLabel} set={(v) => setC((x) => ({ ...x, launchLabel: v }))} />
-          </Fields>
-        </Card>
+        <div className="s-stack">
+          <Card title="New quotes" hint="What they start with. You can change both on a single quote.">
+            <Fields>
+              <Num label="Deposit" unit="%" hint="Holds the date." max={100} step={5} {...num('depositPercent')} />
+              <Num label="Valid for" unit="days" min={1} max={365} {...num('validityDays')} />
+            </Fields>
+          </Card>
+          <Card title="Public site">
+            <Fields>
+              <Switch label="Show “Precio de lanzamiento”" hint="A small label next to the prices on the site." on={c.launchLabel} set={(v) => setC((x) => ({ ...x, launchLabel: v }))} />
+            </Fields>
+          </Card>
+        </div>
       </div>
-      <aside className="side">
+      <aside className="s-side">
         <Card tone="high" title="What it means" hint="Your packages with these numbers, before you save.">
-          <table className="hours">
+          <table className="s-table sa-means">
             <thead>
               <tr>
                 <th>Package</th>
-                <th>Hours</th>
-                <th>Suggested</th>
-                <th>Yours</th>
+                <th className="s-num">Hours</th>
+                <th className="s-num">Suggested</th>
+                <th className="s-num">Yours</th>
               </tr>
             </thead>
             <tbody>
@@ -77,9 +79,9 @@ export function CostsEditor({ initial, services }: { initial: CostSettings; serv
                 return (
                   <tr key={s.id}>
                     <td>{s.nameEs}</td>
-                    <td className="t">{formatHours(h, 'en')}</td>
-                    <td className="t">{formatUsd(suggestedCents(h, live))}</td>
-                    <td className="t">{s.priceMode === 'from' && !s.priceCents ? 'Per quote' : formatUsd(s.priceCents)}</td>
+                    <td className="s-num">{formatHours(h, 'en')}</td>
+                    <td className="s-num">{formatUsd(suggestedCents(h, live))}</td>
+                    <td className="s-num">{s.priceMode === 'from' && !s.priceCents ? 'Per quote' : formatUsd(s.priceCents)}</td>
                   </tr>
                 );
               })}

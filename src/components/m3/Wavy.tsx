@@ -29,11 +29,12 @@ export function WavyRing({ value, size = 56, width = 4, waves = 12, label, class
 export function WavyLine({ value, label, className }: { value: number; label?: string; className?: string }) {
   const v = Math.max(0, Math.min(1, value));
   const W = 400;
-  const pts = Array.from({ length: 201 }, (_, i) => `${i ? 'L' : 'M'}${f((i / 200) * W)} ${f(6 + 3 * Math.sin((i / 200) * W * ((2 * Math.PI) / 40)))}`).join('');
+  // drawn only as far as it goes: dashes are measured on the screen, and a line wider than W would stop short
+  const pts = Array.from({ length: 201 }, (_, i) => `${i ? 'L' : 'M'}${f((i / 200) * v * W)} ${f(6 + 3 * Math.sin((i / 200) * v * W * ((2 * Math.PI) / 40)))}`).join('');
   return (
     <svg className={`m-wave${className ? ` ${className}` : ''}`} width="100%" height={12} viewBox={`0 0 ${W} 12`} preserveAspectRatio="none" strokeWidth={4} {...bar(v, label)}>
       <path className="track" d={`M${f(Math.min(W - 2, v * W + 8))} 6H${W - 2}`} vectorEffect="non-scaling-stroke" opacity={v >= 0.98 ? 0 : 1} />
-      <path className="done" d={pts} pathLength={100} strokeDasharray={`${v * 100} 200`} vectorEffect="non-scaling-stroke" opacity={v > 0 ? 1 : 0} />
+      <path className="done" d={pts} vectorEffect="non-scaling-stroke" opacity={v > 0 ? 1 : 0} />
     </svg>
   );
 }

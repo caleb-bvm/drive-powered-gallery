@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { resetOrder, saveOrder } from '@/app/studio/actions';
 import { ratioOf } from '@/lib/photo-rows';
+import { SymHideImage, SymUndo } from '@/components/m3/icons';
 import { Card, Confirm, Seg } from './form';
 import { ShotGrid } from './photos';
 import { TakeOut } from './TakeOut';
@@ -107,17 +108,19 @@ export function PhotoOrder({ albumId, photos, chapters, custom, favourites, toas
   return (
     <Card
       title="Photos and their order"
-      hint={`${custom ? 'Your own order' : 'The order of Drive, by file name'}. Drag a photo to its place; on a phone, press and hold it first.`}
+      hint={`${custom ? 'Your own order' : 'The order of Drive, by file name'}. On a phone, press and hold a photo to drag it.`}
       aside={
         !dirty &&
         !askReset && (
           <>
             {custom && (
-              <button type="button" className="pill quiet" onClick={() => setAskReset(true)}>
+              <button type="button" className="m-btn text m-state" onClick={() => setAskReset(true)}>
+                <SymUndo />
                 Back to Drive order
               </button>
             )}
-            <button type="button" className="pill" onClick={() => setTaking(true)}>
+            <button type="button" className="m-btn tonal m-state" onClick={() => setTaking(true)}>
+              <SymHideImage />
               Take photos out
             </button>
           </>

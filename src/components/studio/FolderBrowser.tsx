@@ -2,23 +2,16 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { browseFolder, searchFolders } from '@/app/studio/actions';
+import { SymCheck, SymChevronRight, SymFolder, SymFolderOpen, SymSelectAll } from '@/components/m3/icons';
 import { gb } from '@/lib/studio-format';
+import { Find } from './Find';
+import { Wrong } from './form';
 import { Sheet, useBig } from './photos';
 
 type Listing = Extract<Awaited<ReturnType<typeof browseFolder>>, { ok: true }>['listing'];
 type Hit = Extract<Awaited<ReturnType<typeof searchFolders>>, { ok: true }>['hits'][number];
 
 const LAST = 'studio.driveFolder';
-const folderSvg = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true">
-    <path d="M3.5 7.5A1.5 1.5 0 0 1 5 6h4l2 2h8a1.5 1.5 0 0 1 1.5 1.5v8A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5z" />
-  </svg>
-);
-const chevron = (
-  <svg className="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-    <path d="m9 6 6 6-6 6" />
-  </svg>
-);
 
 function remember(id: string) {
   try {
@@ -46,8 +39,8 @@ export const driveThumb = (id: string) => `/api/studio/thumb?id=${encodeURICompo
 const WHOLE = 40;
 
 /**
- * Walks the photo library on Drive: breadcrumbs, subfolders and search. To
- * choose a folder it has a "Use this folder" button; to choose photos
+ * Walks the photo library on Drive: the path, its subfolders and search. To
+ * choose a folder it has a "Use" button beside the path; to choose photos
  * (`photos`) it shows the ones of the folder that is open.
  */
 export function FolderBrowser({ selected = null, onPick, photos }: { selected?: string | null; onPick?: (id: string, path: string[]) => void; photos?: { chosen: DrivePhoto[]; onToggle: (p: DrivePhoto) => void; onAll?: (all: DrivePhoto[]) => void; onUse?: (p: DrivePhoto) => void } }) {
@@ -112,95 +105,84 @@ export function FolderBrowser({ selected = null, onPick, photos }: { selected?: 
   const here = listing?.folder;
   const empty = listing && !listing.imageCount && !listing.folders.length;
   const pathNames = (listing?.path ?? []).map((f) => f.name);
+  const counts =
+    listing &&
+    [
+      listing.imageCount ? plural(listing.imageCount, 'photo', 'photos') : '',
+      listing.folders.length ? plural(listing.folders.length, 'folder', 'folders') : '',
+      listing.imageBytes ? gb(listing.imageBytes) : '',
+      listing.otherFiles ? `${plural(listing.otherFiles, 'file', 'files')} skipped (RAW, HEIC, video)` : '',
+    ]
+      .filter(Boolean)
+      .join(', ');
 
   return (
-    <div className="browser">
-      <div className="ptools">
-        <div className="find">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6" />
-            <path d="M15 15l5 5" />
-          </svg>
-          <input type="search" placeholder="Search folders" aria-label="Search folders" value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()} />
-        </div>
-        {!hits && !searching && (
-          <nav className="crumbs" aria-label="Folder path">
-            {listing?.path.map((p, i) =>
-              i === listing.path.length - 1 ? (
-                <span key={p.id} aria-current="location">
-                  {p.name}
-                </span>
-              ) : (
-                <span key={p.id}>
-                  <button type="button" onClick={() => open(p.id)}>
-                    {p.name}
-                  </button>
-                  <i aria-hidden="true">/</i>
-                </span>
-              ),
-            )}
-          </nav>
-        )}
+    // Enter in the search must not send the form it may be in
+    <div className="ch-browser" onKeyDown={(e) => e.key === 'Enter' && e.target instanceof HTMLInputElement && e.preventDefault()}>
+      <div className="s-tools">
+        <Find label="Search folders" value={query} onChange={setQuery} />
         {photos && sizeButton}
       </div>
 
-      {error && <p className="err">{error}</p>}
+      <Wrong>{error}</Wrong>
 
       {hits || searching ? (
-        <div className="folders" aria-live="polite">
+        <div className="ch-folders" aria-live="polite">
           {searching && !hits && <Waiting />}
           {hits?.map((h) => (
-            <button key={h.id} type="button" className="folder" aria-current={selected === h.id || undefined} onClick={() => goTo(h.id)}>
-              {folderSvg}
-              <span>
-                <b>{h.name}</b>
-                <small>{h.path.slice(1, -1).map((p) => p.name).join(' / ')}</small>
-              </span>
-              {chevron}
-            </button>
+            <Folder key={h.id} name={h.name} under={h.path.slice(1, -1).map((p) => p.name).join(' / ')} on={selected === h.id} onClick={() => goTo(h.id)} />
           ))}
-          {hits && !hits.length && !searching && <p className="small">No folder has that name.</p>}
+          {hits && !hits.length && !searching && <p className="t-body-m muted">No folder has that name.</p>}
         </div>
       ) : (
         <>
-          <div className="folders" aria-busy={loading}>
-            {!listing && loading && <Waiting />}
-            {listing?.folders.map((f) => (
-              <button key={f.id} type="button" className="folder" aria-current={selected === f.id || undefined} onClick={() => open(f.id)}>
-                {folderSvg}
-                <span>
-                  <b>{f.name}</b>
-                </span>
-                {chevron}
-              </button>
-            ))}
-          </div>
-          {listing && empty && !loading && <p className="small">{listing.otherFiles ? 'Only files the site can’t show (RAW, HEIC or video). Export JPEGs into this folder to use it.' : 'This folder is empty.'}</p>}
-
-          {listing && here && !empty && (
-            <div className="here">
-              <span className="small">
-                {loading
-                  ? 'Reading…'
-                  : [
-                      listing.imageCount ? plural(listing.imageCount, 'photo', 'photos') : '',
-                      listing.folders.length ? plural(listing.folders.length, 'folder', 'folders') : '',
-                      listing.imageBytes ? gb(listing.imageBytes) : '',
-                      listing.otherFiles ? `${plural(listing.otherFiles, 'file', 'files')} skipped (RAW, HEIC, video)` : '',
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-              </span>
+          {listing && here && (
+            <div className="ch-where">
+              <div className="grow">
+                <nav className="ch-crumbs" aria-label="Folder path">
+                  {listing.path.map((p, i) =>
+                    i === listing.path.length - 1 ? (
+                      <b key={p.id} className="t-title-m em" aria-current="location">
+                        {p.name}
+                      </b>
+                    ) : (
+                      <span key={p.id}>
+                        <button type="button" className="m-btn text xs m-state" onClick={() => open(p.id)}>
+                          {p.name}
+                        </button>
+                        <SymChevronRight />
+                      </span>
+                    ),
+                  )}
+                </nav>
+                <p className="t-body-m muted" aria-live="polite">
+                  {loading ? 'Reading…' : counts || (listing.otherFiles ? '' : 'Empty')}
+                </p>
+              </div>
               {photos?.onAll && listing.images.length > 1 && listing.images.length <= WHOLE && (
-                <button type="button" className="copy" disabled={loading || listing.images.every((p) => photos.chosen.some((c) => c.id === p.id))} onClick={() => photos.onAll!(listing.images)}>
+                <button type="button" className="m-btn tonal m-state" disabled={loading || listing.images.every((p) => photos.chosen.some((c) => c.id === p.id))} onClick={() => photos.onAll!(listing.images)}>
+                  <SymSelectAll />
                   Choose all {listing.images.length}
                 </button>
               )}
-              {onPick && listing.path.length > 1 && (
-                <button type="button" className={selected === here.id ? 'pill' : 'pill solid'} disabled={loading || selected === here.id} onClick={() => onPick(here.id, pathNames)}>
-                  {selected === here.id ? 'In use' : `Use “${here.name}”`}
+              {onPick && !empty && listing.path.length > 1 && (
+                <button type="button" className={`m-btn m m-state ch-use${selected === here.id ? ' tonal' : ''}`} disabled={loading || selected === here.id} onClick={() => onPick(here.id, pathNames)}>
+                  <SymCheck />
+                  <span>{selected === here.id ? 'In use' : `Use “${here.name}”`}</span>
                 </button>
               )}
+            </div>
+          )}
+          <div className="ch-folders" aria-busy={loading}>
+            {!listing && loading && <Waiting />}
+            {listing?.folders.map((f) => (
+              <Folder key={f.id} name={f.name} on={selected === f.id} onClick={() => open(f.id)} />
+            ))}
+          </div>
+          {empty && !loading && (
+            <div className="ch-none">
+              <SymFolderOpen />
+              <p className="t-body-l">{listing.otherFiles ? 'Only files the site can’t show (RAW, HEIC or video). Export JPEGs into this folder to use it.' : 'This folder is empty.'}</p>
             </div>
           )}
           {photos && here && listing.images.length > 0 && !loading && (
@@ -220,14 +202,25 @@ export function FolderBrowser({ selected = null, onPick, photos }: { selected?: 
   );
 }
 
+const Folder = ({ name, under, on, onClick }: { name: string; /** where it is */ under?: string; on: boolean; onClick: () => void }) => (
+  <button type="button" className="m-item m-state ch-folder" aria-current={on || undefined} onClick={onClick}>
+    <SymFolder fill />
+    <span className="grow">
+      <b>{name}</b>
+      {under && <small>{under}</small>}
+    </span>
+    {on ? <SymCheck /> : <SymChevronRight />}
+  </button>
+);
+
 /** The shape of the folders while Drive answers. */
 const Waiting = () => (
   <>
-    <span className="sr" role="status">
+    <span className="vh" role="status">
       Reading Drive…
     </span>
-    {[0, 1, 2, 3].map((i) => (
-      <span key={i} className="folder ghost" aria-hidden="true" />
+    {[0, 1, 2, 3, 4, 5].map((i) => (
+      <span key={i} className="ch-folder ghost" aria-hidden="true" />
     ))}
   </>
 );

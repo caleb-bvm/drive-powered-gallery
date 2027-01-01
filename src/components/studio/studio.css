@@ -615,7 +615,7 @@
   --ink: var(--md-on-tertiary);
 }
 .s-confirm .m-btn.text {
-  --ink: inherit;
+  --ink: currentColor;
 }
 .s-confirm .s-fields {
   --cell: color-mix(in srgb, var(--md-surface) 60%, transparent);
@@ -737,8 +737,9 @@
 .s-dbody > * > .s-tools:first-child {
   position: sticky;
   z-index: 3;
-  top: calc(var(--in) * -1);
-  margin: calc(var(--in) * -1) calc(var(--in) * -1) 0;
+  /* the padding over it (.s-dbody) */
+  top: -4px;
+  margin: -4px calc(var(--in) * -1) 0;
   padding: 8px var(--in) 12px;
   background: var(--md-surface-container-low);
 }
@@ -843,7 +844,7 @@
   --h: 48px;
 }
 .s-save .m-btn.text {
-  --ink: inherit;
+  --ink: currentColor;
 }
 /* what is said at the foot goes over it */
 html:has(.s-save.on) .m-snack {
@@ -870,6 +871,9 @@ html:has(.s-save.on) .m-snack {
     flex-wrap: wrap;
     padding-block: 12px;
     border-radius: var(--r-xl);
+  }
+  html:has(.s-save.on .s-acts > :nth-child(3)) .m-snack {
+    bottom: calc(132px + env(safe-area-inset-bottom));
   }
   .s-save:is(:has(.bad), :has(.s-acts > :nth-child(3))) > * {
     flex: 1 1 100%;

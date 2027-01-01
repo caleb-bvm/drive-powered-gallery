@@ -11,7 +11,11 @@ import { COVERAGES, coverageSlug, type CoverageId } from '@/lib/coverage';
 import { lookOf, type SiteUi } from '@/lib/interface';
 import { siteSchemeCss } from '@/lib/m3-scheme';
 import type { Change, SiteTab } from '@/lib/site-changes';
-import { Dialog, LANGS, Seg, Wrong } from './form';
+import { SymComputer, SymDarkMode, SymFullscreen, SymKeyboardArrowDown, SymKeyboardArrowUp, SymLightMode, SymRefresh, SymSmartphone } from '@/components/m3/icons';
+import { Load } from '@/components/m3/Load';
+import { Menu } from '@/components/m3/Menu';
+import { Tip } from '@/components/m3/Tip';
+import { Dialog, Seg, State, Wrong } from './form';
 
 type Lang = 'es' | 'en';
 type Device = 'computer' | 'phone';
@@ -26,14 +30,19 @@ const PAGE: Record<SiteTab, { es: string; en: string; name: string; /** the part
   about: { es: '/about', en: '/en/about', name: 'About' },
   contact: { es: '/', en: '/en', name: 'Contact', at: '#contact' },
 };
+/** Said beside its icon while there is room for it, and always to a screen reader. */
+const word = (name: string) => <span className="ed-word">{name}</span>;
 const DEVICES = [
-  { id: 'computer', name: 'Computer' },
-  { id: 'phone', name: 'Phone' },
+  { id: 'computer', name: word('Computer'), icon: <SymComputer /> },
+  { id: 'phone', name: word('Phone'), icon: <SymSmartphone /> },
 ] as const;
-
 const LIGHTS = [
-  { id: 'light', name: 'Light' },
-  { id: 'dark', name: 'Dark' },
+  { id: 'light', name: word('Light'), icon: <SymLightMode /> },
+  { id: 'dark', name: word('Dark'), icon: <SymDarkMode /> },
+] as const;
+const LANGUAGES = [
+  { id: 'es', name: <abbr title="Español">ES</abbr> },
+  { id: 'en', name: <abbr title="English">EN</abbr> },
 ] as const;
 
 /** The site without what would get in the way of looking at it again and again: the power-on, and links that leave the page. */
@@ -62,7 +71,7 @@ interface Sheet {
 type Sync = () => Promise<boolean>;
 
 /** One page in its frame. Each new version loads behind the one in sight and takes its place when it is ready, at the same height. */
-export function SiteFrame({ path, at, device, version, sync, fill, css = '' }: { /** colours of the interface, put on the page as they change */ css?: string; path: string; at?: string; device: Device; version: number; /** gives the server what is being edited */ sync: Sync; /** use all the height there is */ fill?: boolean }) {
+export function SiteFrame({ path, at, device, version, sync, css = '' }: { /** colours of the interface, put on the page as they change */ css?: string; path: string; at?: string; device: Device; version: number; /** gives the server what is being edited */ sync: Sync }) {
   const box = useRef<HTMLDivElement>(null);
   const frames = useRef(new Map<number, HTMLIFrameElement>());
   const [room, setRoom] = useState({ w: 0, h: 0 });
@@ -142,15 +151,17 @@ export function SiteFrame({ path, at, device, version, sync, fill, css = '' }: {
     setSheets((l) => l.filter((s) => s.n >= n));
   };
 
+  // a computer as wide as there is room for, and as tall as it can be before the site takes it for
+  // an upright tablet; a phone in the shape of one, or the whole screen when this is a phone
   const wide = device === 'computer';
   const w = wide ? 1440 : 390;
-  // a phone fills the height there is; a computer keeps the shape of a screen
-  const scale = !room.w ? 0 : wide ? room.w / w : Math.min(1, room.w / w, room.h / 700);
-  const h = !scale ? 0 : wide && !fill ? 1080 : Math.max(500, room.h / scale);
+  const own = !wide && room.w < 500;
+  const scale = !room.w || !room.h ? 0 : own ? Math.min(1, room.w / w) : Math.min(room.w / w, room.h / (wide ? 640 : 844), wide ? Infinity : 1.25);
+  const h = !scale ? 0 : Math.min(room.h / scale, own ? Infinity : wide ? 1400 : 900);
   const waiting = !lost && (live < 0 || sheets.some((s) => s.n > live));
   return (
-    <div ref={box} className={`siteframe ${device}`} aria-busy={waiting}>
-      <div className="sitescreen" style={{ width: w * scale, height: h * scale }}>
+    <div ref={box} className={`ed-frame ${device}`} aria-busy={waiting}>
+      <div className="ed-screen" style={{ width: w * scale, height: h * scale }}>
         {sheets.map((s) => (
           <iframe
             key={s.n}
@@ -163,11 +174,16 @@ export function SiteFrame({ path, at, device, version, sync, fill, css = '' }: {
             onLoad={() => ready(s.n)}
           />
         ))}
-        {waiting && <span className="scan" aria-hidden="true" />}
+        {waiting && (
+          <span className={live < 0 ? 'ed-load' : 'ed-load again'}>
+            <Load on size={live < 0 ? 64 : 40} />
+          </span>
+        )}
         {lost && (
-          <div className="sitesay" role="alert">
-            <p>The preview couldn’t be drawn. Your changes are still in this window.</p>
-            <button type="button" className="pill" onClick={() => setTries((n) => n + 1)}>
+          <div className="ed-lost" role="alert">
+            <p className="t-body-l">The preview couldn’t be drawn. Your changes are still in this window.</p>
+            <button type="button" className="m-btn tonal m-state" onClick={() => setTries((n) => n + 1)}>
+              <SymRefresh />
               Try again
             </button>
           </div>
@@ -198,53 +214,82 @@ function useView({ tab, cov, ui }: Pick<Shown, 'tab' | 'cov' | 'ui'>) {
   const css = useMemo(() => (ui?.expressive ? siteSchemeCss(both ? { ...ui, mode: light } : ui) : ''), [ui, both, light]);
   const page = PAGE[tab];
   const path = tab === 'services' ? `${page[lang]}/${coverageSlug(cov)}` : page[lang];
-  const lit = both && <Seg label="Light or dark, in the preview" options={LIGHTS} value={light} onChange={setLight} />;
-  return { lang, setLang, path, at: page.at, css, lit };
+  const [device, setDevice] = useState<Device>(() => (window.innerWidth < 700 ? 'phone' : 'computer'));
+  const controls = (
+    <>
+      <Seg label="Screen" options={DEVICES} value={device} onChange={setDevice} />
+      {both && <Seg label="Light or dark, in the preview" options={LIGHTS} value={light} onChange={setLight} />}
+      <Seg label="Language of the preview" options={LANGUAGES} value={lang} onChange={setLang} />
+    </>
+  );
+  return { frame: { path, at: page.at, css, device }, controls };
 }
 
-const Covers = ({ cov, onCov }: Pick<Shown, 'cov' | 'onCov'>) => <Seg label="Services page" options={COVERAGES.map((x) => ({ id: x.id, name: groupTitle(x.id).es }))} value={cov} onChange={onCov} />;
-
-const NoPage = () => <p className="small">This service has no page yet. It appears when one of its packages is available, in Services.</p>;
-
-const Changes = ({ changes, onTab }: Pick<Shown, 'changes' | 'onTab'>) => (
-  <ul className="changes">
-    {changes.map((x) => (
-      <li key={x.tab + x.text}>
-        <button type="button" onClick={() => onTab(x.tab)}>
-          <b>{PAGE[x.tab].name}</b>
-          {x.text}
-        </button>
-      </li>
-    ))}
-  </ul>
+const NoPage = () => (
+  <div className="ed-none">
+    <SymComputer />
+    <p className="t-body-l">This service has no page yet. It appears when one of its packages is available, in Services.</p>
+  </div>
 );
 
+const changed = (n: number) => `${n} change${n === 1 ? '' : 's'}`;
+const Published = () => <State is="on">Everything is published</State>;
+
 /** Beside the form: the page being edited, and what is not on the site yet. */
-export function SitePreview({ ui, tab, cov, onCov, onTab, drawn, sync, withPage, changes }: Shown) {
-  const { lang, setLang, path, at, css, lit } = useView({ tab, cov, ui });
-  const [device, setDevice] = useState<Device>('computer');
+export function SitePreview({ ui, tab, cov, onTab, onFull, drawn, sync, withPage, changes }: Omit<Shown, 'onCov'> & { /** the whole window for it */ onFull: () => void }) {
+  const { frame, controls } = useView({ tab, cov, ui });
   return (
-    <aside className="side">
-      <div className="card dark monitor">
-        <div className="row">
-          <Seg label="Screen" options={DEVICES} value={device} onChange={setDevice} />
-          {lit}
-          <Seg label="Language of the preview" options={LANGS} value={lang} onChange={setLang} />
-        </div>
-        {tab === 'services' && <Covers cov={cov} onCov={onCov} />}
-        {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame path={path} at={at} device={device} version={drawn} sync={sync} css={css} />}
-        <div className="under">
-          {changes.length ? (
-            <>
-              <p>Not on the site yet</p>
-              <Changes changes={changes} onTab={onTab} />
-            </>
-          ) : (
-            <p className="lamp on">Everything is published</p>
-          )}
-        </div>
+    <aside className="m-card ed-side" aria-label="Preview">
+      <div className="ed-views">
+        {controls}
+        <button type="button" className="m-icon tonal m-state" aria-label="Preview on the whole window" data-tip="" onClick={onFull}>
+          <SymFullscreen />
+          <Tip at="below">Whole window</Tip>
+        </button>
       </div>
+      {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame {...frame} version={drawn} sync={sync} />}
+      {changes.length ? (
+        <div className="ed-todo">
+          <h2 className="t-title-s em">{changed(changes.length)} not on the site yet</h2>
+          <ul>
+            {changes.map((x) => (
+              <li key={x.tab + x.text}>
+                <button type="button" className="m-state" onClick={() => onTab(x.tab)}>
+                  <b>{PAGE[x.tab].name}</b>
+                  {x.text}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : (
+        <Published />
+      )}
     </aside>
+  );
+}
+
+/** One of several pages, in a menu. */
+function PageMenu<K extends string>({ label, options, value, onPick }: { label: string; options: { id: K; name: string }[]; value: K; onPick: (k: K) => void }) {
+  const now = options.find((x) => x.id === value)!.name;
+  return (
+    <Menu
+      start
+      label={`${label}: ${now}`}
+      className="m-btn tonal m-state"
+      button={
+        <>
+          {now}
+          <SymKeyboardArrowDown />
+        </>
+      }
+    >
+      {options.map((x) => (
+        <button key={x.id} type="button" role="menuitemradio" aria-checked={x.id === value} className="m-state" onClick={() => onPick(x.id)}>
+          {x.name}
+        </button>
+      ))}
+    </Menu>
   );
 }
 
@@ -252,9 +297,7 @@ export function SitePreview({ ui, tab, cov, onCov, onTab, drawn, sync, withPage,
 export function SiteReview({ ui, tab: first, cov, onCov, onTab, drawn, sync, withPage, changes, dirty, pending, ready, error, onPublish, onClose }: Shown & { dirty: boolean; pending: boolean; ready: boolean; error: string; onPublish: () => void; onClose: () => void }) {
   // the look is not a page: it is seen on any of them
   const [tab, setTab] = useState<SiteTab>(first === 'look' ? 'hero' : first);
-  const { lang, setLang, path, at, css, lit } = useView({ tab, cov, ui });
-  // on a phone, the site as a phone shows it, at its real size
-  const [device, setDevice] = useState<Device>(() => (window.innerWidth < 700 ? 'phone' : 'computer'));
+  const { frame, controls } = useView({ tab, cov, ui });
   return (
     <Dialog
       title="Preview"
@@ -264,43 +307,42 @@ export function SiteReview({ ui, tab: first, cov, onCov, onTab, drawn, sync, wit
         <>
           <Wrong>{error}</Wrong>
           {changes.length ? (
-            <details className="todo">
-              <summary>
-                {changes.length} change{changes.length === 1 ? '' : 's'}
-              </summary>
-              <Changes changes={changes} onTab={(t) => (onTab(t), onClose())} />
-            </details>
+            <Menu
+              up
+              start
+              label={`${changed(changes.length)} not on the site yet`}
+              className="m-btn tonal m-state"
+              button={
+                <>
+                  {changed(changes.length)}
+                  <SymKeyboardArrowUp />
+                </>
+              }
+            >
+              {changes.map((x) => (
+                <button key={x.tab + x.text} type="button" role="menuitem" className="ed-change m-state" onClick={() => (onTab(x.tab), onClose())}>
+                  <small>{PAGE[x.tab].name}</small>
+                  {x.text}
+                </button>
+              ))}
+            </Menu>
           ) : (
-            <span className="lamp on">Everything is published</span>
+            <Published />
           )}
-          <button type="button" className="pill solid" disabled={!dirty || pending || !ready} onClick={onPublish}>
+          <button type="button" className="m-btn m-state" disabled={!dirty || pending || !ready} onClick={onPublish}>
             {pending ? 'Publishing…' : 'Publish'}
           </button>
         </>
       }
     >
-      <div className="reviewbar">
-        <select aria-label="Page" value={tab} onChange={(e) => setTab(e.target.value as SiteTab)}>
-          {(Object.keys(PAGE) as SiteTab[]).filter((k) => k !== 'look').map((k) => (
-            <option key={k} value={k}>
-              {PAGE[k].name}
-            </option>
-          ))}
-        </select>
-        {tab === 'services' && (
-          <select aria-label="Services page" value={cov} onChange={(e) => onCov(e.target.value as CoverageId)}>
-            {COVERAGES.map((x) => (
-              <option key={x.id} value={x.id}>
-                {groupTitle(x.id).es}
-              </option>
-            ))}
-          </select>
-        )}
-        <Seg label="Screen" options={DEVICES} value={device} onChange={setDevice} />
-        {lit}
-        <Seg label="Language of the preview" options={[{ id: 'es', name: 'ES' }, { id: 'en', name: 'EN' }] as const} value={lang} onChange={setLang} />
+      <div className="ed-views">
+        <div>
+          <PageMenu label="Page" options={(Object.keys(PAGE) as SiteTab[]).filter((k) => k !== 'look').map((id) => ({ id, name: PAGE[id].name }))} value={tab} onPick={setTab} />
+          {tab === 'services' && <PageMenu label="Services page" options={COVERAGES.map((x) => ({ id: x.id, name: groupTitle(x.id).es }))} value={cov} onPick={onCov} />}
+        </div>
+        {controls}
       </div>
-      {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame path={path} at={at} device={device} version={drawn} sync={sync} css={css} fill />}
+      {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame {...frame} version={drawn} sync={sync} />}
     </Dialog>
   );
 }

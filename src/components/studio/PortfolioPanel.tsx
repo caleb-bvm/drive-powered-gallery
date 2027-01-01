@@ -5,6 +5,7 @@ import type { SiteContent, WallPhoto } from '@/lib/content-types';
 import { linkedPhoto, sitePhotos, wallItems, type SitePhoto, type WallSource } from '@/lib/portfolio';
 import { ratioOf } from '@/lib/photo-rows';
 import { FRAME } from '@/lib/hero-frames';
+import { SymArrowForward, SymCheckCircle, SymPhotoLibrary, SymSelectAll, SymVisibility, SymVisibilityOff } from '@/components/m3/icons';
 import { Both, Card, Dialog, Fields, Seg, Switch } from './form';
 import { PhotoDialog, AddFromDrive, Sheet, ShotGrid, small, Tray, useBig } from './photos';
 import { moved } from './useSortable';
@@ -22,14 +23,6 @@ const TAB_NAME = { work: 'Selected work', services: 'Services', hero: 'Home' } a
 type Place = keyof typeof TAB_NAME;
 
 const nameOf = (w: { title: { es: string; en: string } }, none = 'No caption') => w.title.es || w.title.en || none;
-
-const Eye = ({ off }: { off: boolean }) => (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" />
-    <circle cx="12" cy="12" r="2.8" />
-    {off && <path d="M4 20 20 4" />}
-  </svg>
-);
 
 /** The portfolio: the photos chosen for it, from the rest of the site or from Drive, in the order visitors see them. */
 export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTab, toast }: { c: SiteContent; set: (fn: (d: SiteContent) => void) => void; busy?: string; /** choose on Drive */ onAdd: () => void; replacing?: string; /** `then` gets the address of the new photo */ onReplace: (src: string, then: (next: string) => void) => void; onTab: (tab: Place) => void; toast: (s: string) => void }) {
@@ -71,12 +64,13 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
       </Card>
 
       <Card
+        className="ed-wall"
         title="Photos"
         hint={`${wall.length} photo${wall.length === 1 ? '' : 's'}${hidden ? `, ${hidden} hidden` : ''}. Only the ones you add here. Drag to order; on a phone, press and hold first. The first one opens the page.`}
         aside={
           <>
-            <AddFromDrive className="pill" label="From the site" onClick={() => setChoosing(true)} />
-            <AddFromDrive className="pill" label="From Drive" busy={busy} onClick={onAdd} />
+            <AddFromDrive className="m-btn tonal m-state" label="From the site" onClick={() => setChoosing(true)} />
+            <AddFromDrive className="m-btn tonal m-state" label="From Drive" busy={busy} onClick={onAdd} />
           </>
         }
       >
@@ -88,13 +82,16 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
             onMove={(from, to) => set((d) => (d.portfolio.wall = moved(d.portfolio.wall, from, to)))}
             onOpen={(i) => setOpen(wall[i].img.src)}
             tool={(s) => (
-              <button type="button" className="eye" aria-pressed={!s.off} aria-label={`On the portfolio: ${s.name}`} title={s.off ? 'Hidden. Press to show it' : 'Shown. Press to hide it'} onClick={() => show(s.id, !!s.off)}>
-                <Eye off={!!s.off} />
+              <button type="button" className="ed-eye m-icon m-state" aria-pressed={!s.off} aria-label={`On the portfolio: ${s.name}`} title={s.off ? 'Hidden. Press to show it' : 'Shown. Press to hide it'} onClick={() => show(s.id, !!s.off)}>
+                {s.off ? <SymVisibilityOff /> : <SymVisibility />}
               </button>
             )}
           />
         ) : (
-          <p className="small">No photos yet. Add some from the rest of the site or from Drive.</p>
+          <div className="ed-none">
+            <SymPhotoLibrary />
+            <p className="t-body-l">No photos yet. Add some from the rest of the site or from Drive.</p>
+          </div>
         )}
       </Card>
 
@@ -112,7 +109,8 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
           onFocus={now.source === 'own' ? (f) => own((w) => (w.img.focus = f)) : undefined}
           onReplace={now.source === 'own' ? () => onReplace(now.img.src, (next) => setOpen((o) => (o === now.img.src ? next : o))) : undefined}
           onRemove={() => (setOpen(null), set((d) => d.portfolio.wall.splice(at, 1)))}
-          removeLabel="Remove from portfolio"
+          // beside Replace, on a phone there is only room for the word
+          removeLabel={now.source === 'own' ? 'Remove' : 'Remove from portfolio'}
           frames={[
             { id: 'wide', name: 'Opening, computer', ratio: FRAME.wide },
             { id: 'tall', name: 'Opening, phone', ratio: FRAME.tall },
@@ -123,13 +121,13 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
               <Both label="Caption" eg="Fiesta en Suchitoto, 2026" v={now.title} on={(v) => own((w) => (w.caption = v))} />
             </Fields>
           ) : (
-            <p className="small">
-              Its words and framing are in{' '}
-              <button type="button" className="linkish" onClick={() => now.source !== 'own' && onTab(TAB[now.source])}>
-                {TAB_NAME[TAB[now.source]]}
-              </button>
-              . Removing it here leaves it there.
-            </p>
+            <button type="button" className="ed-from m-state" onClick={() => now.source !== 'own' && onTab(TAB[now.source])}>
+              <span className="grow">
+                <b>Its words and framing are in {TAB_NAME[TAB[now.source]]}</b>
+                <small>Removing it here leaves it there.</small>
+              </span>
+              <SymArrowForward />
+            </button>
           )}
           <Fields>
             <Switch label="On the portfolio" on={!now.off} set={(on) => show(now.img.src, on)} />
@@ -161,7 +159,7 @@ function SitePicker({ photos, onPick, onClose }: { photos: SitePhoto[]; onPick: 
         photos.length > 0 && (
           <>
             <Tray photos={picked.map(candidate)} onDrop={toggle} />
-            <button type="button" className="pill solid" disabled={!picked.length} onClick={() => (onClose(), onPick(picked))}>
+            <button type="button" className="m-btn m-state" disabled={!picked.length} onClick={() => (onClose(), onPick(picked))}>
               {picked.length > 1 ? `Add ${picked.length} photos` : 'Add photo'}
             </button>
           </>
@@ -170,10 +168,11 @@ function SitePicker({ photos, onPick, onClose }: { photos: SitePhoto[]; onPick: 
     >
       {photos.length ? (
         <>
-          <div className="ptools">
-            {places.length > 1 ? <Seg label="Where they are" value={place} onChange={setPlace} options={[{ id: 'all', name: 'All', n: photos.length }, ...places.map((k) => ({ id: k, name: k === 'hero' ? 'Slideshow' : TAB_NAME[k], n: photos.filter((p) => TAB[p.source] === k).length }))]} /> : <span className="small">{TAB_NAME[places[0]]}</span>}
+          <div className="s-tools">
+            {places.length > 1 ? <Seg label="Where they are" value={place} onChange={setPlace} options={[{ id: 'all', name: 'All', n: photos.length }, ...places.map((k) => ({ id: k, name: k === 'hero' ? 'Slideshow' : TAB_NAME[k], n: photos.filter((p) => TAB[p.source] === k).length }))]} /> : <span className="t-body-m muted">{TAB_NAME[places[0]]}</span>}
             {list.length > 1 && (
-              <button type="button" className="copy" disabled={!left.length} onClick={() => setChosen((l) => [...l, ...left.map((p) => p.img.src)])}>
+              <button type="button" className="m-btn text m-state" disabled={!left.length} onClick={() => setChosen((l) => [...l, ...left.map((p) => p.img.src)])}>
+                <SymSelectAll />
                 Choose all {list.length}
               </button>
             )}
@@ -182,7 +181,10 @@ function SitePicker({ photos, onPick, onClose }: { photos: SitePhoto[]; onPick: 
           <Sheet key={place} photos={list.map(candidate)} chosen={chosen} numbered onPick={toggle} big={big} />
         </>
       ) : (
-        <p className="small">Every photo of the selected work, the services and the slideshow is already on the portfolio. Look for hidden ones there, or add new ones from Drive.</p>
+        <div className="ed-none">
+          <SymCheckCircle />
+          <p className="t-body-l">Every photo of the selected work, the services and the slideshow is already on the portfolio. Look for hidden ones there, or add new ones from Drive.</p>
+        </div>
       )}
     </Dialog>
   );

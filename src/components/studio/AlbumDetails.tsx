@@ -1,20 +1,23 @@
 'use client';
 
-/* What an album is and how its gallery is dressed: a slip on the page of the album, and the one window where all of it is changed. */
-import { useState, useTransition } from 'react';
+/* What an album is and how its gallery is dressed: a card on the page of the album, and the one window where all of it is changed. */
+import { useState, useTransition, type ReactElement } from 'react';
 import { useRouter } from 'next/navigation';
 import { saveDetails } from '@/app/studio/actions';
 import { categoryOf, NO_CATEGORY, OTHER, type Category } from '@/lib/categories';
 import type { Focus } from '@/lib/content-types';
 import type { HeaderId } from '@/lib/gallery-look';
 import { ORIGINAL, paletteName, samePalette, type NamedPalette, type Palette } from '@/lib/palette';
+import { ratioOf } from '@/lib/photo-rows';
 import { focusPosition } from '@/lib/site-images';
+import { SymAnimation, SymApps, SymCrop, SymEdit, SymEvent, SymImage, SymPalette, type SymProps } from '@/components/m3/icons';
 import { CategoryPicker } from './CategoryPicker';
 import { CoverCuts, CoverDialog } from './CoverFrame';
 import { Card, Choice, Dialog, Fields, LANGS, Switch, Text, Wrong } from './form';
 import { GalleryIcon, headerName, iconName, LookPicker, type Look } from './LookPicker';
 import { PalettePreview, Swatch } from './PalettePicker';
 import { Cut, PhotoChooser } from './photos';
+import { Tabs } from './Tabs';
 
 export interface AlbumPhoto {
   id: string;
@@ -47,13 +50,13 @@ export interface AlbumFacts {
   icon: string | null;
 }
 
-const PARTS = [
-  { id: 'event', name: 'Event and cover' },
-  { id: 'colours', name: 'Colours' },
-  { id: 'name', name: 'Animation' },
-  { id: 'icon', name: 'Icon' },
-] as const;
-type Part = (typeof PARTS)[number]['id'];
+const PARTS: { id: Part; name: string; icon: (p: SymProps) => ReactElement }[] = [
+  { id: 'event', name: 'Event and cover', icon: SymEvent },
+  { id: 'colours', name: 'Colours', icon: SymPalette },
+  { id: 'name', name: 'Animation', icon: SymAnimation },
+  { id: 'icon', name: 'Icon', icon: SymApps },
+];
+type Part = 'event' | 'colours' | 'name' | 'icon';
 
 export function AlbumDetails({ album: a, photos, chapters, categories, used, palettes, toast }: { album: AlbumFacts; photos: AlbumPhoto[]; chapters: { id: string; name: string }[]; categories: Category[]; /** the ones albums already have */ used: Category[]; palettes: NamedPalette[]; toast: (s: string) => void }) {
   const router = useRouter();
@@ -112,28 +115,28 @@ export function AlbumDetails({ album: a, photos, chapters, categories, used, pal
       <Card
         title="Details"
         aside={
-          <button type="button" className="pill" onClick={() => open('event')}>
+          <button type="button" className="m-btn tonal m-state" onClick={() => open('event')}>
+            <SymEdit />
             Edit
           </button>
         }
       >
-        <div className={`facts${cover ? ' lit' : ''}`}>
+        <div className="al-facts">
           {cover && (
-            <button type="button" className="fcover" aria-label="Cover. Change it" onClick={() => open('event')}>
+            <button type="button" className="al-face m-state" style={{ '--r': ratioOf(cover.img) } as React.CSSProperties} aria-label="Cover. Change it" onClick={() => open('event')}>
               <Cut img={cover.img} />
-              <span className="lbl">Cover</span>
             </button>
           )}
-          <div className="fcells">
+          <div className="s-fields">
             {facts.map((f) => (
-              <button key={f.label} type="button" onClick={() => open(f.at)}>
-                <span className="lbl">{f.label}</span>
-                <span className="fval">{f.value}</span>
+              <button key={f.label} type="button" className="s-f al-fact m-state" onClick={() => open(f.at)}>
+                <span className="s-lbl">{f.label}</span>
+                <span className="al-val">{f.value}</span>
               </button>
             ))}
-            <div>
-              <span className="lbl">Drive folder</span>
-              <span className="fval">{a.driveFolderName}</span>
+            <div className="s-f al-fact">
+              <span className="s-lbl">Drive folder</span>
+              <span className="al-val">{a.driveFolderName}</span>
             </div>
           </div>
         </div>
@@ -149,31 +152,32 @@ export function AlbumDetails({ album: a, photos, chapters, categories, used, pal
           foot={
             <>
               <Wrong>{error}</Wrong>
-              <span className="small">{nameless ? 'Write the names to save' : dirty ? 'Not saved yet' : 'As the client sees it now'}</span>
-              <div className="acts">
+              <span className="t-body-m muted">{nameless ? 'Write the names to save' : dirty ? 'Not saved yet' : 'As the client sees it now'}</span>
+              <div className="s-acts">
                 {dirty && (
-                  <button type="button" className="pill quiet" disabled={pending} onClick={back}>
+                  <button type="button" className="m-btn text m-state" disabled={pending} onClick={back}>
                     Undo
                   </button>
                 )}
-                <button type="button" className="pill solid" disabled={pending || !dirty || nameless} onClick={save}>
+                <button type="button" className="m-btn m-state" disabled={pending || !dirty || nameless} onClick={save}>
                   {pending ? 'Saving…' : 'Save details'}
                 </button>
               </div>
             </>
           }
         >
-          <nav className="wsteps" aria-label="Parts of the details">
-            {PARTS.map((p) => (
-              <button key={p.id} type="button" aria-current={p.id === part ? 'step' : undefined} onClick={() => setPart(p.id)}>
-                <span>{p.name}</span>
-                {changed[p.id] && <em title="Changed" aria-label="changed" />}
+          <Tabs label="Parts of the details" current={part}>
+            {PARTS.map(({ id, name, icon: Icon }) => (
+              <button key={id} type="button" className="s-tab m-state" aria-pressed={id === part} onClick={() => setPart(id)}>
+                <Icon fill={id === part} />
+                {name}
+                {changed[id] && <em className="al-dot" title="Changed" role="img" aria-label="changed" />}
               </button>
             ))}
-          </nav>
+          </Tabs>
 
           {/* the four stay drawn, so a palette kept in one is still there on coming back */}
-          <div className="part" key={`event${turn}`} hidden={part !== 'event'}>
+          <div className="al-part" key={`event${turn}`} hidden={part !== 'event'}>
             <Fields>
               <Text size="full" id="enm" label="Names" value={edit.name} maxLength={60} bad={nameless && 'The client reads them when the gallery opens.'} onChange={(name) => setEdit({ ...edit, name })} />
               <CategoryPicker id="eev" value={categoryOf(edit.eventType, categories)} categories={categories} used={used} none={NO_CATEGORY} onPick={(c) => setEdit({ ...edit, eventType: c.id ?? OTHER.id })} />
@@ -182,31 +186,33 @@ export function AlbumDetails({ album: a, photos, chapters, categories, used, pal
               <Choice label="Language of the emails" options={LANGS} value={edit.emailLang === 'en' ? 'en' : 'es'} onChange={(emailLang) => setEdit({ ...edit, emailLang })} />
               <Switch label="Download all" hint="The whole gallery as ZIP files of about 2 GB." on={edit.allowZip} set={(allowZip) => setEdit({ ...edit, allowZip })} />
             </Fields>
-            <div className="palgroup" role="group" aria-label="Cover">
-              <div className="phead">
-                <span className="lbl">Cover</span>
-                <span className="small">{now?.name ?? (photos.length ? 'None' : 'Its photos are still being prepared')}</span>
-                <div className="acts">
+            <section className="al-dress" aria-label="Cover">
+              <div>
+                <h3 className="t-title-m em">Cover</h3>
+                <p className="t-body-m muted">{now?.name ?? (photos.length ? 'None' : 'Its photos are still being prepared')}</p>
+                <div className="s-acts">
                   {now && (
-                    <button type="button" className="pill" onClick={() => setFraming(true)}>
+                    <button type="button" className="m-btn tonal m-state" onClick={() => setFraming(true)}>
+                      <SymCrop />
                       Choose what shows
                     </button>
                   )}
-                  <button type="button" className="pill" disabled={!photos.length} onClick={() => setChoosing(true)}>
+                  <button type="button" className={`m-btn m-state ${now ? 'text' : 'tonal'}`} disabled={!photos.length} onClick={() => setChoosing(true)}>
+                    <SymImage />
                     {now ? 'Change photo' : 'Choose a photo'}
                   </button>
                 </div>
               </div>
               {now && <CoverCuts img={now.img} onPress={() => setFraming(true)} />}
-            </div>
+            </section>
           </div>
           {(['colours', 'name', 'icon'] as const).map((p) => (
-            <div className="part" key={p + turn} hidden={part !== p}>
+            <div className="al-part" key={p + turn} hidden={part !== p}>
               <LookPicker part={p} value={look} onChange={setLook} name={edit.name} saved={palettes} toast={toast} />
             </div>
           ))}
 
-          <aside className="pside" data-part={part} aria-label="Preview">
+          <aside className="al-look" data-part={part} aria-label="Preview">
             <PalettePreview
               colors={look.palette}
               name={edit.name}

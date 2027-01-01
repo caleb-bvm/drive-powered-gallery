@@ -515,7 +515,8 @@
     --low: 23rem;
   }
   .s-dlg.photo.over:not(.more) .photowords:has(> .cuts):has(> .words) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    /* no wider, or on a big screen they would be taller than what is left under the photo */
+    grid-template-columns: minmax(0, 1fr) min(24rem, 45%);
   }
   .s-dlg.photo.over:not(.more) .cuts:first-child {
     width: 24rem;

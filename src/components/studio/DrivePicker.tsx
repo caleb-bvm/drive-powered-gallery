@@ -19,7 +19,7 @@ export function DrivePicker({ multiple, onPick, onClose }: { multiple: boolean; 
       foot={
         <>
           <Tray photos={chosen.map((p) => ({ ...p, thumb: driveThumb(p.id) }))} onDrop={(id) => setChosen((l) => l.filter((x) => x.id !== id))} />
-          <button type="button" className="pill solid" disabled={!n} onClick={() => use(chosen)}>
+          <button type="button" className="m-btn m-state" disabled={!n} onClick={() => use(chosen)}>
             {!multiple ? 'Use this photo' : n > 1 ? `Add ${n} photos` : 'Add photo'}
           </button>
         </>

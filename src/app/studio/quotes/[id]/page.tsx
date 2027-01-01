@@ -6,8 +6,9 @@ import { getQuote, listClients } from '@/lib/quotes';
 import { siteUrl } from '@/lib/settings';
 import { addDays, todaySV } from '@/lib/pricing';
 import type { Quote } from '@/lib/sales-types';
+import { SymArrowBack } from '@/components/m3/icons';
+import { BACK, Page } from '@/components/m3/Page';
 import { QuoteBuilder } from '@/components/studio/QuoteBuilder';
-import { IconLeft } from '@/components/icons';
 
 export const metadata = { title: 'Quote' };
 
@@ -46,18 +47,17 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
     if (!quote) notFound();
   }
   return (
-    <main className="gut">
-      <Link className="back" href="/studio/quotes">
-        <IconLeft />
-        Quotes
-      </Link>
-      <div className="head">
-        <div>
-          <h1>{quote.id ? `${quote.number}${quote.version > 1 ? ` · v${quote.version}` : ''}` : 'New quote'}</h1>
-          {quote.id && <p>{[quote.client?.name, quote.title].filter(Boolean).join('. ')}</p>}
+    <Page className="s-page">
+      <header className="s-head">
+        <Link className="m-icon tonal m-state s-back" href="/studio/quotes" transitionTypes={BACK} aria-label="Quotes">
+          <SymArrowBack />
+        </Link>
+        <div className="grow">
+          <h1 className="t-headline-l em">{quote.id ? `${quote.number}${quote.version > 1 ? ` · v${quote.version}` : ''}` : 'New quote'}</h1>
+          {quote.id && <p className="t-body-l">{[quote.client?.name, quote.title].filter(Boolean).join('. ')}</p>}
         </div>
-      </div>
+      </header>
       <QuoteBuilder initial={quote} services={services.filter((s) => s.active)} notes={notes} costs={costs} travel={travel} clients={clients} siteUrl={await siteUrl()} />
-    </main>
+    </Page>
   );
 }

@@ -6,7 +6,7 @@ import { createCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
 import type { Bi } from '@/lib/content-types';
 import { Chips, Find, matches, plain } from './Find';
-import { SymAdd, SymCheck } from '@/components/m3/icons';
+import { SymAdd, SymCheck, SymKeyboardArrowDown } from '@/components/m3/icons';
 import { Both, Dialog, Field, Fields, Wrong } from './form';
 
 type Named = Bi & { id?: string };
@@ -37,8 +37,9 @@ export function CategoryPicker({ id, value, onPick, ...list }: Props) {
   return (
     <>
       <Field id={id} label="Category" tag={chosen && nameOf(chosen) !== chosen.es ? chosen.es : undefined}>
-        <button ref={cell} type="button" id={id} className="opener" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+        <button ref={cell} type="button" id={id} className="s-open" aria-haspopup="dialog" onClick={() => setOpen(true)}>
           {chosen ? nameOf(chosen) : <i>{list.none.id ? list.none.label : 'Choose one'}</i>}
+          <SymKeyboardArrowDown />
         </button>
       </Field>
       {/* outside the window it is opened from, whose rules would reach it */}
@@ -74,8 +75,8 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
   const known = every.some((c) => [c.es, c.en].some((n) => plain(n) === plain(q)));
 
   const cell = (c: Named) => (
-    <button key={c.id ?? c.es} type="button" aria-pressed={same(c, value)} onClick={() => onPick(c)}>
-      <span>
+    <button key={c.id ?? c.es} type="button" className="ch-cat m-state" aria-pressed={same(c, value)} onClick={() => onPick(c)}>
+      <span className="grow">
         {nameOf(c)}
         {nameOf(c) !== c.es && <small>{c.es}</small>}
       </span>
@@ -100,10 +101,10 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
         onClose={onClose}
         foot={
           <>
-            <button type="button" className="pill quiet" onClick={() => (setAdding(null), setError(''))}>
+            <button type="button" className="m-btn text m-state" onClick={() => (setAdding(null), setError(''))}>
               Back to the list
             </button>
-            <button type="button" className="pill solid" disabled={pending || !adding.es.trim()} onClick={add}>
+            <button type="button" className="m-btn m-state" disabled={pending || !adding.es.trim()} onClick={add}>
               {pending ? 'Adding…' : 'Add and use it'}
             </button>
           </>
@@ -124,17 +125,18 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
       onClose={onClose}
       foot={
         <>
-          <button type="button" className="pill quiet" onClick={() => onPick(none)}>
+          <button type="button" className="m-btn text m-state" onClick={() => onPick(none)}>
             {none.label}
           </button>
-          <button type="button" className="pill" onClick={() => setAdding({ es: known ? '' : q.slice(0, 40), en: '' })}>
+          <button type="button" className="m-btn tonal m-state" onClick={() => setAdding({ es: known ? '' : q.slice(0, 40), en: '' })}>
+            <SymAdd />
             New category
           </button>
         </>
       }
     >
       <div
-        className="ptools"
+        className="s-tools"
         ref={box}
         onKeyDown={(e) => {
           if (e.key !== 'Enter' || !(e.target instanceof HTMLInputElement)) return;
@@ -157,19 +159,20 @@ function CategoryWindow({ value, categories, used = [], none, onPick, onClose }:
       </div>
       {q ? (
         found.length ? (
-          <div className="cats">{found.map(cell)}</div>
+          <div className="ch-cats">{found.map(cell)}</div>
         ) : (
-          <button type="button" className="catnew" onClick={() => setAdding({ es: q.slice(0, 40), en: '' })}>
-            <SymAdd /> Add “{q}” as a category
+          <button type="button" className="m-btn tonal m m-state ch-new" onClick={() => setAdding({ es: q.slice(0, 40), en: '' })}>
+            <SymAdd />
+            <span>Add “{q}” as a category</span>
           </button>
         )
       ) : (
         groups
           .filter((g) => only === 'all' || only === g.id)
           .map((g) => (
-            <section key={g.id} className="catgroup" aria-label={g.en}>
-              <h3>{g.en}</h3>
-              <div className="cats">{g.items.map(cell)}</div>
+            <section key={g.id} className="ch-group" aria-label={g.en}>
+              <h3 className="t-title-s em">{g.en}</h3>
+              <div className="ch-cats">{g.items.map(cell)}</div>
             </section>
           ))
       )}

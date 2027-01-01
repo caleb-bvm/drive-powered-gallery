@@ -31,3 +31,369 @@
 .lo-box .m-btn {
   width: 100%;
 }
+
+/* ---- what the pages of the office share ------------------------------------ */
+/* what he writes at one side, and the big thing at the other */
+.of-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--between);
+}
+@media (min-width: 1100px) {
+  .of-two {
+    grid-template-columns: clamp(360px, 29vw, 560px) minmax(0, 1fr);
+  }
+}
+.of-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.of-say {
+  overflow-wrap: anywhere;
+}
+:is(.of-say, .of-how) a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- categories --------------------------------------------------------------- */
+.of-cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: 8px;
+}
+.of-cats .m-item {
+  --item: var(--md-surface-container-highest);
+  border-radius: var(--r-l);
+  gap: 8px;
+  padding-inline-end: 12px;
+}
+.of-cats .s-confirm {
+  margin-top: 8px;
+}
+.of-kinds {
+  columns: 24rem;
+  column-gap: 32px;
+}
+.of-kinds > section {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 24px;
+  break-inside: avoid;
+}
+.of-kinds ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.of-kinds li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-highest);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+}
+.of-kinds small {
+  color: var(--md-on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.of-kinds em {
+  min-width: 22px;
+  margin-inline-end: -6px;
+  padding: 1px 6px;
+  border-radius: 11px;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  font-size: 0.75rem;
+  font-style: normal;
+  font-weight: 650;
+  text-align: center;
+}
+.of-long {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ---- an email as it arrives ------------------------------------------------------ */
+.of-view {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.of-view > .bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  min-height: 40px;
+}
+.of-view > .screens {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  height: clamp(440px, 76dvh, 1040px);
+}
+.of-view > .screens > div {
+  display: none;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  overflow: clip;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-highest);
+}
+.of-view > .screens > .phone {
+  flex: 0 1 390px;
+  border-radius: var(--r-xl);
+}
+.of-view > [data-on='computer'] > .computer,
+.of-view > [data-on='phone'] > .phone {
+  display: grid;
+}
+.of-view iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+/* there is room for both */
+@container (min-width: 1100px) {
+  .of-view > .bar > .m-seg {
+    display: none;
+  }
+  .of-view > .screens > div {
+    display: grid;
+  }
+}
+/* this screen is already the one of a phone */
+@container (max-width: 539.98px) {
+  .of-view > .bar > .m-seg {
+    display: none;
+  }
+  .of-view > .screens > .computer {
+    display: grid;
+  }
+  .of-view > .screens > .phone {
+    display: none;
+  }
+}
+.of-which {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+@media (max-width: 599.98px) {
+  .of-which > .m-seg {
+    flex: 1 1 100%;
+  }
+}
+
+/* sending one: what is written beside the message, and seeing it is what confirms it */
+@media (min-width: 600px) {
+  .s-dlg.mail {
+    width: min(1360px, calc(100vw - 48px));
+    height: min(60rem, calc(100dvh - 32px));
+  }
+}
+.of-write {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+}
+.of-write :is(b, span, a) {
+  overflow-wrap: anywhere;
+}
+.of-write a {
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+@media (min-width: 900px) {
+  .s-dlg.mail > .s-dbody {
+    grid-template: minmax(0, 1fr) / minmax(320px, 400px) minmax(0, 1fr);
+    align-content: stretch;
+    gap: 24px;
+    overflow: hidden;
+  }
+  .of-write {
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .s-dlg.mail .screens {
+    flex: 1;
+    height: auto;
+    min-height: 0;
+  }
+}
+
+/* ---- the mailbox -------------------------------------------------------------------- */
+.of-how {
+  display: grid;
+  gap: 12px;
+  counter-reset: of;
+}
+.of-how > li {
+  display: flex;
+  gap: 12px;
+  counter-increment: of;
+}
+.of-how > li::before {
+  content: counter(of);
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  font-weight: 700;
+}
+
+/* ---- settings ------------------------------------------------------------------------- */
+.of-set {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--between);
+}
+.of-sec > .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.of-sec .muted {
+  overflow-wrap: anywhere;
+}
+.of-sec code {
+  font: inherit;
+  font-weight: 600;
+  color: var(--md-on-surface);
+}
+.of-sec > .fold > button {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 72px;
+  padding: 12px var(--in);
+  border-radius: var(--r-xl);
+  text-align: start;
+}
+.of-sec > .fold small {
+  display: block;
+  color: var(--md-on-surface-variant);
+}
+.of-sec > .fold > button > .sym:last-of-type {
+  transition: rotate var(--spring-fast-spatial);
+}
+.of-sec.open > .fold > button > .sym:last-of-type {
+  rotate: 180deg;
+}
+.of-sec > .fold i {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--md-tertiary);
+}
+.of-sec > .fold i.bad {
+  background: var(--md-error);
+}
+.of-fixed {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: 16px 32px;
+}
+.of-fixed dt {
+  font-weight: 600;
+}
+.of-fixed dd {
+  margin-top: 2px;
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.of-file {
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.of-file:focus-within:has(:focus-visible) {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: 2px;
+}
+@media (max-width: 1099.98px) {
+  .of-sec {
+    padding: 0;
+    gap: 0;
+  }
+  .of-sec > header,
+  .of-sec:not(.open) > .in {
+    display: none;
+  }
+  .of-sec > .in {
+    padding: 4px var(--in) var(--in);
+  }
+  .of-set,
+  .of-set > .s-stack {
+    gap: 8px;
+  }
+}
+@media (min-width: 1100px) {
+  .of-sec > .fold {
+    display: none;
+  }
+  /* two columns as long as each other: the first three cards at one side, the next two at the other */
+  .of-set {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto 1fr auto auto;
+  }
+  .of-set > :nth-child(1) {
+    grid-area: 1 / 1 / 3;
+  }
+  .of-set > :nth-child(2) {
+    grid-area: 3 / 1;
+  }
+  .of-set > :nth-child(3) {
+    grid-area: 1 / 2;
+  }
+  .of-set > :nth-child(4) {
+    grid-area: 2 / 2 / 4;
+  }
+  .of-set > :last-child {
+    grid-area: 4 / 1 / auto / -1;
+  }
+}
+@media (min-width: 1900px) {
+  .of-set {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+  }
+  .of-set > :nth-child(2) {
+    grid-area: 2 / 2;
+  }
+  .of-set > :nth-child(4) {
+    grid-area: 1 / 3;
+  }
+  .of-set > :last-child {
+    grid-area: 2 / 3;
+  }
+  .of-fixed {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

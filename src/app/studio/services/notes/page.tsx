@@ -1,5 +1,6 @@
 import { requireAdminPage } from '@/lib/admin';
 import { listNotes, listServices } from '@/lib/catalog';
+import { Page } from '@/components/m3/Page';
 import { SalesTabs } from '@/components/studio/SalesTabs';
 import { NotesEditor } from '@/components/studio/NotesEditor';
 
@@ -11,15 +12,15 @@ export default async function NotesPage() {
   const usage: Record<string, number> = {};
   for (const s of services) for (const id of s.noteIds) usage[id] = (usage[id] ?? 0) + 1;
   return (
-    <main className="gut">
-      <div className="head">
-        <div>
-          <h1>“Why” notes</h1>
-          <p>Short answers to “why this price?”, written once in both languages. Attach them to services and every quote with those services shows them.</p>
+    <Page className="s-page">
+      <header className="s-head">
+        <div className="grow">
+          <h1 className="t-headline-l em">“Why” notes</h1>
+          <p className="t-body-l">Short answers to “why this price?”, written once in both languages. Attach them to services and every quote with those services shows them.</p>
         </div>
-      </div>
+      </header>
       <SalesTabs current="/studio/services/notes" />
       <NotesEditor initial={notes} usage={usage} />
-    </main>
+    </Page>
   );
 }

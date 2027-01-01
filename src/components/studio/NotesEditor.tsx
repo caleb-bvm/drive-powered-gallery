@@ -4,8 +4,10 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { removeNote, storeNote } from '@/app/studio/sales-actions';
 import type { ValueNote } from '@/lib/sales-types';
-import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
+import { SymAdd, SymDelete, SymEdit } from '@/components/m3/icons';
 import { useSnack } from '@/components/m3/Snack';
+import { useAsk } from './Ask';
+import { Both, Card, Dialog, Fields, Wrong } from './form';
 
 type Draft = { id?: string; titleEs: string; titleEn: string; textEs: string; textEn: string };
 const EMPTY: Draft = { titleEs: '', titleEn: '', textEs: '', textEn: '' };
@@ -13,15 +15,15 @@ const EMPTY: Draft = { titleEs: '', titleEn: '', textEs: '', textEn: '' };
 export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: Record<string, number> }) {
   const router = useRouter();
   const toast = useSnack();
+  const ask = useAsk();
   const [pending, start] = useTransition();
   const [list, setList] = useState(initial);
   /** The note in the window: a new one has no id. */
   const [editing, setEditing] = useState<Draft | null>(null);
-  const [confirmDel, setConfirmDel] = useState<string | null>(null);
   const [error, setError] = useState('');
   const was = editing && (list.find((n) => n.id === editing.id) ?? EMPTY);
   const changed = !!editing && !!was && (['titleEs', 'titleEn', 'textEs', 'textEn'] as const).some((k) => editing[k] !== was[k]);
-  const edit = (d: Draft) => (setConfirmDel(null), setError(''), setEditing({ ...d }));
+  const edit = (d: Draft) => (setError(''), setEditing({ ...d }));
 
   const save = () =>
     editing?.titleEs.trim() &&
@@ -35,55 +37,50 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
       router.refresh();
     });
 
-  const del = (id: string) =>
+  const del = async (n: ValueNote) => {
+    if (!(await ask({ title: 'Remove this note?', text: usage[n.id] ? 'It leaves the services that have it, and new quotes.' : 'No service has it.', yes: 'Remove it' }))) return;
     start(async () => {
-      const r = await removeNote(id);
-      setConfirmDel(null);
+      const r = await removeNote(n.id);
       if (!r.ok) return setError(r.error);
-      setList((l) => l.filter((n) => n.id !== id));
+      setList((l) => l.filter((x) => x.id !== n.id));
       toast('Note removed');
       router.refresh();
     });
+  };
 
   return (
-    <div className="cards">
+    <>
       <Card
         title="Your notes"
         hint="Short and plain. The title is bold on the quote and the text follows it. Quotes already sent keep the notes they had."
         aside={
-          <button type="button" className="pill solid" onClick={() => edit(EMPTY)}>
+          <button type="button" className="m-btn m-state" onClick={() => edit(EMPTY)}>
+            <SymAdd />
             New note
           </button>
         }
       >
         {!editing && <Wrong>{error}</Wrong>}
         {list.length ? (
-          <ul className="catlist">
+          <ul className="sa-notes">
             {list.map((n) => (
               <li key={n.id}>
-                <div>
-                  <b>{n.titleEs}</b>
-                  <span>{n.textEs}</span>
+                <div className="grow">
+                  <h3 className="t-title-m em">{n.titleEs}</h3>
+                  <p className="t-body-m">{n.textEs}</p>
+                  <p className="t-body-s muted">{usage[n.id] ? `On ${usage[n.id]} service${usage[n.id] === 1 ? '' : 's'}` : 'Not attached yet'}</p>
                 </div>
-                <small>{usage[n.id] ? `${usage[n.id]} service${usage[n.id] === 1 ? '' : 's'}` : 'Not attached yet'}</small>
-                <div className="acts">
-                  <button type="button" className="copy" onClick={() => edit(n)}>
-                    Edit
-                  </button>
-                  <button type="button" className="copy quiet" onClick={() => setConfirmDel(n.id)}>
-                    Remove
-                  </button>
-                </div>
-                {confirmDel === n.id && (
-                  <Confirm yes="Remove it" pending={pending} onYes={() => del(n.id)} onNo={() => setConfirmDel(null)}>
-                    <p>{usage[n.id] ? 'It leaves the services that have it, and new quotes.' : 'No service has it.'}</p>
-                  </Confirm>
-                )}
+                <button type="button" className="m-icon m-state" aria-label={`Edit “${n.titleEs}”`} onClick={() => edit(n)}>
+                  <SymEdit />
+                </button>
+                <button type="button" className="m-icon m-state" aria-label={`Remove “${n.titleEs}”`} disabled={pending} onClick={() => del(n)}>
+                  <SymDelete />
+                </button>
               </li>
             ))}
           </ul>
         ) : (
-          <p className="small">None yet.</p>
+          <p className="t-body-m muted">None yet.</p>
         )}
       </Card>
       {editing && (
@@ -94,8 +91,8 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
           onClose={() => setEditing(null)}
           foot={
             <>
-              <span className="small">{changed ? 'Unsaved' : ''}</span>
-              <button type="button" className="pill solid" onClick={save} disabled={pending || !changed || !editing.titleEs.trim()}>
+              <span className="t-body-m muted">{changed ? 'Unsaved' : ''}</span>
+              <button type="button" className="m-btn m-state" onClick={save} disabled={pending || !changed || !editing.titleEs.trim()}>
                 {pending ? 'Saving…' : editing.id ? 'Save' : 'Add note'}
               </button>
             </>
@@ -108,6 +105,6 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
           <Wrong>{error}</Wrong>
         </Dialog>
       )}
-    </div>
+    </>
   );
 }
