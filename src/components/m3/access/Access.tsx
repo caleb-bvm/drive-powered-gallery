@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { freshPage } from '@/lib/stale-page';
 import { openLinkDressed, unlockDressed, type OpenResult } from '@/app/expressive/[locale]/access/actions';
 import { SiteImage } from '@/components/site/SiteImage';
 import { useRouter } from '@/i18n/navigation';
@@ -76,7 +77,7 @@ export function Access({ phone, ended, photo }: { phone: string; ended: boolean;
   const openByLink = (token: string) => {
     // it stays in the address, so reloading opens the gallery again
     attempt(
-      () => openLinkDressed(token),
+      () => freshPage(() => openLinkDressed(token)),
       'opening',
       (r) => {
         if (r.status === 'preparing' || r.status === 'error') setRetry(token);
@@ -120,7 +121,7 @@ export function Access({ phone, ended, photo }: { phone: string; ended: boolean;
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (code.length < CODE_LENGTH || busy) return;
-    attempt(() => unlockDressed(code), 'checking');
+    attempt(() => freshPage(() => unlockDressed(code), code), 'checking');
   };
 
   const byLink = waiting === 'opening';

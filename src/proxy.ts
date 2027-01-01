@@ -26,6 +26,8 @@ export const config = {
   // Everything except the Studio, API routes, Next internals and static files
   matcher: [
     '/((?!api|studio|_next|_vercel|sample|.*\\..*).*)',
+    // in English, whatever it has: a wrong address with a dot gets the 404 of the interface that is on
+    '/en/:path*',
     // with a dot too (/expressive/es.rsc): the folder is never an address of its own, and passing here is what makes it a 404
     '/expressive/:path*',
   ],

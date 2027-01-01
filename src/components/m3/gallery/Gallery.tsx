@@ -246,12 +246,13 @@ export function Gallery({ data }: { data: GalleryData }) {
     say(t('saveFailed'));
   };
   const send = async (body: object, on: boolean) => {
+    const text = JSON.stringify({ ...body, on });
     const r = await fetch(`/api/gallery/favourites?g=${data.id}`, {
       method: 'POST',
-      // it arrives even if they leave right after
-      keepalive: true,
+      // it arrives even if they leave right after; browsers refuse that for more than 64 KB
+      keepalive: text.length < 60_000,
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ ...body, on }),
+      body: text,
     }).catch(() => null);
     return !!r?.ok;
   };
