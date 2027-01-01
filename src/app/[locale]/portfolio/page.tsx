@@ -3,16 +3,13 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getContent } from '@/lib/content';
 import { hasSeries, pick } from '@/lib/content-types';
 import { visibleWall } from '@/lib/portfolio';
+import { portfolioMetadata } from '@/lib/portfolio-page';
 import { PortfolioWall, type WallPhoto } from '@/components/site/PortfolioWall';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'home' });
-  return {
-    title: t('workTitle'),
-    alternates: { languages: { es: '/portfolio', en: '/en/portfolio' } },
-  };
+  return portfolioMetadata(locale);
 }
 
 /** The portfolio as one gallery: the photos chosen in the Studio, in their order. */

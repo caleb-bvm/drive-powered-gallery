@@ -1,0 +1,609 @@
+/* The quote of a client: on a wide screen its total stays beside everything else. */
+
+.q-body {
+  display: grid;
+  gap: clamp(32px, 3vw, 64px);
+  padding: 24px var(--edge) 40px;
+}
+.q-body > * {
+  min-width: 0;
+}
+
+/* ---- whose it is and how it stands ------------------------------------------------ */
+.q-hero {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.q-hero .num {
+  color: var(--md-primary);
+}
+.q-hero h1 {
+  overflow-wrap: anywhere;
+}
+.q-hero .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.q-hero .facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 16px 8px 12px;
+  border-radius: 20px;
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+  font-weight: 550;
+}
+.q-hero .facts .sym {
+  width: 20px;
+  height: 20px;
+}
+.q-hero .msg {
+  max-width: 62ch;
+  margin-top: 8px;
+  white-space: pre-line;
+}
+.q-state {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 16px 24px 16px 16px;
+  border-radius: var(--r-xl);
+  background: var(--md-surface-container-high);
+  outline: none;
+}
+.q-state[data-k='accepted'] {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.q-state[data-k='expired'] {
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+.q-state .mark,
+.q-ask .mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 72px;
+  aspect-ratio: 1;
+  background: var(--md-on-surface-variant);
+  color: var(--md-surface);
+  clip-path: var(--shape-cookie9);
+}
+.q-state[data-k='accepted'] .mark {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  animation: q-yes var(--spring-slow-spatial) 120ms backwards;
+}
+@keyframes q-yes {
+  from {
+    scale: 0.2;
+    rotate: -180deg;
+    clip-path: var(--shape-clover4);
+  }
+}
+.q-state[data-k='expired'] .mark {
+  background: var(--md-error);
+  color: var(--md-on-error);
+  clip-path: var(--shape-slanted);
+}
+.q-state .mark .sym,
+.q-ask .mark > .sym {
+  width: 50%;
+  height: 50%;
+}
+
+.q-hero .write {
+  margin-bottom: 8px;
+}
+
+/* ---- the hours ------------------------------------------------------------------- */
+.q-work {
+  display: grid;
+  gap: var(--gap);
+}
+.q-work .m-card {
+  padding: clamp(24px, 2.4vw, 48px);
+}
+.q-work .seen {
+  display: grid;
+  align-content: center;
+  gap: 16px;
+}
+.q-work .seen > * {
+  max-width: 48ch;
+}
+.q-work .bar {
+  display: flex;
+  gap: 3px;
+  height: 48px;
+  margin-block: 20px 16px;
+}
+.q-work .bar span {
+  flex-basis: 0;
+  min-width: 8px;
+  border-radius: var(--r-xs);
+}
+.q-work .bar span:first-child {
+  border-start-start-radius: var(--r-l);
+  border-end-start-radius: var(--r-l);
+}
+.q-work .bar span:last-child {
+  border-start-end-radius: var(--r-l);
+  border-end-end-radius: var(--r-l);
+}
+/* one colour, from full to faint over the card: the accents can't be told apart in every palette. Neighbours are far from each other */
+.q-work [data-c] {
+  background: color-mix(in oklab, var(--md-primary) var(--p, 100%), var(--md-surface-container-low));
+}
+.q-work [data-c='1'] {
+  --p: 48%;
+}
+.q-work [data-c='2'] {
+  --p: 74%;
+}
+.q-work [data-c='3'] {
+  --p: 35%;
+}
+.q-work [data-c='4'] {
+  --p: 87%;
+}
+.q-work [data-c='5'] {
+  --p: 61%;
+}
+.q-work [data-c='6'] {
+  --p: 22%;
+}
+.q-work ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 4px 32px;
+}
+.q-work li {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  min-height: 56px;
+}
+.q-work li i {
+  width: 24px;
+  height: 24px;
+  clip-path: var(--shape-cookie6);
+}
+.q-work li b {
+  font-variant-numeric: tabular-nums;
+}
+.q-body small {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.q-work small,
+.q-item small {
+  color: var(--md-on-surface-variant);
+}
+
+/* ---- what they get ------------------------------------------------------------------ */
+.q-items {
+  display: grid;
+  gap: var(--gap);
+}
+.q-items > h2 {
+  margin-bottom: 8px;
+}
+.q-item {
+  container-type: inline-size;
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  padding: clamp(20px, 2vw, 40px);
+}
+.q-item header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: start;
+  gap: 8px 24px;
+}
+.q-item header > div {
+  flex: 1 1 240px;
+}
+.q-item .desc {
+  max-width: 62ch;
+  margin-top: 4px;
+  white-space: pre-line;
+}
+.q-item .price b {
+  color: var(--md-primary);
+}
+.q-item .cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 24px clamp(24px, 3vw, 64px);
+}
+.q-item .whys {
+  grid-column: 1 / -1;
+}
+@container (min-width: 480px) {
+  .q-item .price {
+    text-align: end;
+  }
+}
+@container (min-width: 620px) {
+  .q-item .why {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    column-gap: 32px;
+  }
+}
+@container (min-width: 1000px) {
+  .q-item .cols:has(> :nth-child(3)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .q-item .cols > .whys:nth-child(3) {
+    grid-column: auto;
+  }
+  .q-item .whys:nth-child(3) .why {
+    grid-template-columns: none;
+  }
+}
+.q-item h4 {
+  margin-bottom: 8px;
+}
+.q-item .inc {
+  display: grid;
+  gap: 8px;
+}
+.q-item .inc li {
+  display: flex;
+  gap: 12px;
+}
+.q-item .inc .sym {
+  color: var(--md-primary);
+}
+.q-item table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.q-item td {
+  padding: 8px 0;
+  border-bottom: 1px solid var(--md-outline-variant);
+  vertical-align: top;
+}
+.q-item td + td {
+  padding-left: 16px;
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.q-item .sum td {
+  border: 0;
+  font-weight: 700;
+}
+.q-item .why {
+  display: grid;
+  gap: 12px;
+  color: var(--md-on-surface-variant);
+}
+.q-item .why b {
+  display: block;
+  color: var(--md-on-surface);
+  font-weight: 600;
+}
+
+/* ---- the total ------------------------------------------------------------------------ */
+.q-sum {
+  display: grid;
+  gap: 16px;
+}
+.q-sum .box {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  border-radius: var(--r-xxl);
+}
+.q-sum dl {
+  display: grid;
+  gap: 12px;
+}
+.q-sum dl > div:not(.total, .split) {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.q-sum dd {
+  white-space: nowrap;
+}
+.q-sum * + .total {
+  margin-top: 16px;
+}
+.q-sum .total dd {
+  font-size: clamp(3.5rem, 2.6rem + 1.9vw, 5.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  font-variation-settings: 'ROND' 100;
+}
+.q-sum .split {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 2px;
+  margin-top: 8px;
+  border-radius: var(--r-li);
+  overflow: hidden;
+}
+.q-sum .split > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--r-xs);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-size: 0.9375rem;
+  line-height: 1.25rem;
+}
+.q-sum .split dd {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+  font-variation-settings: 'ROND' 100;
+}
+.q-sum .own {
+  display: grid;
+  gap: 12px;
+}
+.q-sum .own .m-btn {
+  --bg: var(--md-surface);
+  --ink: var(--md-primary);
+  --h: 72px;
+  font-size: 1.25rem;
+}
+.q-sum .more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.q-sum .more .m-btn {
+  flex: 1 1 auto;
+}
+.q-sum .fine {
+  padding-inline: 8px;
+}
+.q-body .fine a,
+.q-ask p a {
+  color: var(--md-primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* on phones, the total and the button stay at the bottom, where the places of the site were */
+.q-dock {
+  display: none;
+}
+@media (max-width: 839.98px) {
+  :root:root:has(.q-dock) {
+    --navbar: 80px;
+  }
+  :root:has(.q-dock) .m3-nav {
+    display: none;
+  }
+  .q-dock {
+    position: fixed;
+    z-index: 20;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 80px;
+    padding: 12px var(--edge) calc(12px + env(safe-area-inset-bottom));
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    background: var(--md-surface-container);
+    color: var(--md-on-surface);
+    box-shadow: var(--e2);
+    transition: translate var(--spring-default-spatial);
+  }
+  .q-dock[data-away] {
+    translate: 0 120%;
+  }
+}
+
+/* ---- asked before accepting --------------------------------------------------------------- */
+.q-ask .in {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.q-ask .mark {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.q-ask .mark .m-load {
+  color: inherit;
+}
+.q-ask .sum {
+  color: var(--md-primary);
+}
+.q-ask .bad {
+  padding: 12px 16px;
+  border-radius: var(--r-l);
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+.q-ask .acts {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+/* a phone on its side: its buttons in sight too */
+@media (max-height: 480px) {
+  .q-ask .mark {
+    display: none;
+  }
+  .q-ask .acts {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+}
+
+/* ---- wide: the total beside it --------------------------------------------------------------- */
+@media (min-width: 840px) {
+  .q-body {
+    grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 620px);
+    grid-template-rows: auto auto 1fr;
+    column-gap: clamp(24px, 3vw, 72px);
+    padding: clamp(24px, 3vw, 72px) var(--gap) clamp(24px, 3vw, 72px) clamp(24px, 3vw, 72px);
+  }
+  .q-body > :not(.q-sum) {
+    grid-column: 1;
+  }
+  /* it is beside the total, in sight */
+  .q-hero .write {
+    display: none;
+  }
+  .q-sum {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--appbar) + var(--gap));
+    margin-top: calc(var(--gap) - clamp(24px, 3vw, 72px));
+  }
+  .q-sum .box {
+    padding: clamp(24px, 2vw, 48px);
+    border-radius: var(--r-li);
+  }
+}
+@media (min-width: 1600px) {
+  .q-work {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+  }
+  .q-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .q-items > :not([data-half]) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* ---- printed: black on white, in any scheme --------------------------------------------------- */
+@media print {
+  :root:root {
+    color-scheme: light;
+    --md-surface: white;
+    --md-surface-container: white;
+    --md-surface-container-low: white;
+    --md-surface-container-high: white;
+    --md-on-surface: black;
+    --md-on-surface-variant: #444;
+    --md-outline-variant: #ccc;
+    --sec: 32px;
+  }
+  html,
+  body,
+  .m3-main {
+    background: white !important;
+  }
+  .m3-main {
+    overflow: visible;
+  }
+  .q-body {
+    display: block;
+    padding: 0;
+  }
+  .q-body > * + * {
+    margin-top: 28px;
+  }
+  .q-page .m-card,
+  .q-state,
+  .q-sum .split > div {
+    padding: 0;
+    border-radius: 0;
+    background: none !important;
+    color: black !important;
+  }
+  .q-work,
+  .q-items,
+  .q-sum dl {
+    gap: 16px;
+  }
+  .q-item {
+    padding-top: 16px !important;
+    border-top: 1px solid #ccc;
+  }
+  .q-item,
+  .q-work .money,
+  .q-sum .box {
+    break-inside: avoid;
+  }
+  .q-items {
+    display: block;
+  }
+  .q-items > h2 {
+    break-after: avoid;
+  }
+  .q-items > * + * {
+    margin-top: 16px;
+  }
+  .q-body .fine {
+    padding: 0;
+  }
+  .q-body .fine a {
+    color: black;
+  }
+  .q-hero h1 {
+    font-size: 2.25rem;
+  }
+  .q-hero .facts li {
+    padding: 0;
+    min-height: 0;
+    margin-right: 16px;
+  }
+  .q-work {
+    display: block;
+  }
+  .q-work .money {
+    margin-top: 20px;
+  }
+  .q-page [data-c] {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .q-sum {
+    position: static;
+    margin-top: 28px !important;
+  }
+  .q-sum .box {
+    border-top: 2px solid black !important;
+    padding-top: 16px !important;
+  }
+  .q-sum .total dd {
+    font-size: 2.75rem;
+  }
+  .q-item .price b,
+  .q-item .inc .sym,
+  .q-hero .num {
+    color: black;
+  }
+  .q-hero .write,
+  .q-sum .own,
+  .q-sum .more,
+  .q-dock,
+  .q-state .mark,
+  .m-dialog {
+    display: none !important;
+  }
+}

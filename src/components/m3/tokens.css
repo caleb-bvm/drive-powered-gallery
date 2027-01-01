@@ -1,0 +1,398 @@
+/*
+ * The Material 3 Expressive interface. Its tokens, as the design kit of Google
+ * gives them: colours come from src/lib/m3-scheme.ts as --md-*, the shapes and
+ * springs from shapes.css, and here is everything else.
+ */
+
+:root {
+  --font: var(--font-flex), 'Google Sans', Roboto, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* corners */
+  --r-xs: 4px;
+  --r-s: 8px;
+  --r-m: 12px;
+  --r-l: 16px;
+  --r-li: 20px;
+  --r-xl: 28px;
+  --r-xli: 32px;
+  --r-xxl: 48px;
+
+  /* elevation: mostly told by the tone of the surface; these are for what floats */
+  --e1: 0 1px 2px rgb(0 0 0 / 0.3), 0 1px 3px 1px rgb(0 0 0 / 0.15);
+  --e2: 0 1px 2px rgb(0 0 0 / 0.3), 0 2px 6px 2px rgb(0 0 0 / 0.15);
+  --e3: 0 4px 8px 3px rgb(0 0 0 / 0.15), 0 1px 3px rgb(0 0 0 / 0.3);
+
+  /* the frame around the page */
+  --appbar: 64px;
+  --navbar: 0px;
+  --rail: 0px;
+  --edge: 16px;
+  /* between blocks of a page, and between the things of one block */
+  --sec: clamp(56px, 7vw, 120px);
+  --gap: 8px;
+}
+
+@media (min-width: 600px) {
+  :root {
+    --edge: 24px;
+    --gap: 12px;
+  }
+}
+@media (min-width: 1600px) {
+  :root {
+    --edge: 32px;
+    --gap: 16px;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+* {
+  margin: 0;
+}
+
+html {
+  font-family: var(--font);
+  font-optical-sizing: auto;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  scrollbar-color: var(--md-outline) transparent;
+  scroll-padding-top: calc(var(--appbar) + 16px);
+}
+body {
+  min-height: 100dvh;
+  font-size: 1rem;
+  line-height: 1.5rem;
+  font-variation-settings: 'ROND' 60;
+}
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  font-variation-settings: inherit;
+  color: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+ul,
+ol {
+  list-style: none;
+  padding: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  font-weight: inherit;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+::selection {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+:focus-visible {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: 2px;
+}
+.sym {
+  width: 24px;
+  height: 24px;
+  flex: none;
+}
+.vh {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---- the type scale ------------------------------------------------------
+   Fifteen styles, each with its emphasized pair (.em): heavier, rounder and a
+   little wider, for headlines, actions and what is chosen. .t-hero goes beyond
+   the scale, for the one line that opens a page. */
+
+.t-hero,
+.t-display-l,
+.t-display-m,
+.t-display-s,
+.t-headline-l,
+.t-headline-m,
+.t-headline-s,
+.t-title-l,
+.t-title-m,
+.t-title-s,
+.t-body-l,
+.t-body-m,
+.t-body-s,
+.t-label-l,
+.t-label-m,
+.t-label-s {
+  font-family: var(--font);
+  font-weight: 400;
+}
+.t-hero {
+  font-size: clamp(2.875rem, 1.45rem + 5.4vw, 9.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  font-weight: 750;
+  font-stretch: 112%;
+  font-variation-settings: 'ROND' 100;
+}
+.t-display-l {
+  font-size: clamp(2.5rem, 1.9rem + 2.4vw, 5.5rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+}
+.t-display-m {
+  font-size: clamp(2.125rem, 1.7rem + 1.6vw, 4rem);
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+.t-display-s {
+  font-size: clamp(1.875rem, 1.6rem + 1vw, 3rem);
+  line-height: 1.16;
+  letter-spacing: -0.01em;
+}
+.t-headline-l {
+  font-size: clamp(1.75rem, 1.6rem + 0.5vw, 2.25rem);
+  line-height: 1.22;
+}
+.t-headline-m {
+  font-size: 1.75rem;
+  line-height: 2.25rem;
+}
+.t-headline-s {
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.t-title-l {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+}
+.t-title-m {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  letter-spacing: 0.009em;
+  font-weight: 500;
+}
+.t-title-s {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.007em;
+  font-weight: 500;
+}
+.t-body-l {
+  font-size: 1rem;
+  line-height: 1.5rem;
+  letter-spacing: 0.01em;
+}
+.t-body-m {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.016em;
+}
+.t-body-s {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.033em;
+}
+.t-label-l {
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.007em;
+  font-weight: 500;
+}
+.t-label-m {
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.04em;
+  font-weight: 500;
+}
+.t-label-s {
+  font-size: 0.6875rem;
+  line-height: 1rem;
+  letter-spacing: 0.045em;
+  font-weight: 500;
+}
+.em {
+  font-variation-settings: 'ROND' 100;
+}
+:is(.t-display-l, .t-display-m, .t-display-s, .t-headline-l, .t-headline-m, .t-headline-s).em {
+  font-weight: 700;
+  font-stretch: 108%;
+}
+:is(.t-title-l, .t-title-m, .t-title-s, .t-label-l, .t-label-m, .t-label-s).em {
+  font-weight: 700;
+}
+:is(.t-body-l, .t-body-m, .t-body-s).em {
+  font-weight: 550;
+}
+/* reading text on wide screens */
+.t-lede {
+  font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.5rem);
+  line-height: 1.5;
+}
+.muted {
+  color: var(--md-on-surface-variant);
+}
+
+/* ---- motion --------------------------------------------------------------
+   Two kinds of spring. Spatial ones move and reshape things and may overshoot;
+   effects ones change colour and opacity and never do. Write
+     transition: border-radius var(--spring-fast-spatial), background-color var(--spring-default-effects);
+   Fast: small parts (a button). Default: part of the screen. Slow: the whole screen. */
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --spring-fast-spatial: 1ms;
+    --spring-default-spatial: 1ms;
+    --spring-slow-spatial: 1ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* What rises into view as the page is scrolled. Only where the browser ties it to the
+   scroll by itself, so without that, or without scripts, everything is simply there. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .rise {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+    @keyframes rise {
+      from {
+        opacity: 0;
+        translate: 0 64px;
+        scale: 0.96;
+      }
+    }
+  }
+}
+
+/* ---- between pages -------------------------------------------------------
+   The name of the transition comes from <Page> and <Link transitionTypes>. */
+
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(m3-nav),
+::view-transition-group(m3-bar),
+::view-transition-group(m3-fab) {
+  animation: none;
+  z-index: 10;
+}
+::view-transition-old(m3-nav),
+::view-transition-old(m3-bar),
+::view-transition-old(m3-fab) {
+  display: none;
+}
+::view-transition-new(m3-nav),
+::view-transition-new(m3-bar),
+::view-transition-new(m3-fab) {
+  animation: none;
+}
+/* from one section to another: the new page grows a little as it comes */
+::view-transition-old(.m3-through) {
+  animation: 90ms linear both m3-fade reverse;
+}
+::view-transition-new(.m3-through) {
+  animation:
+    210ms linear 90ms both m3-fade,
+    var(--spring-slow-spatial) 90ms both m3-grow;
+}
+/* deeper into a section, and back */
+::view-transition-old(.m3-forward) {
+  --far: -64px;
+  animation:
+    90ms linear both m3-fade reverse,
+    var(--spring-slow-spatial) both m3-slide reverse;
+}
+::view-transition-new(.m3-forward) {
+  --far: 64px;
+  animation:
+    210ms linear 90ms both m3-fade,
+    var(--spring-slow-spatial) both m3-slide;
+}
+::view-transition-old(.m3-back) {
+  --far: 64px;
+  animation:
+    90ms linear both m3-fade reverse,
+    var(--spring-slow-spatial) both m3-slide reverse;
+}
+::view-transition-new(.m3-back) {
+  --far: -64px;
+  animation:
+    210ms linear 90ms both m3-fade,
+    var(--spring-slow-spatial) both m3-slide;
+}
+/* a photo or a card that becomes the next page */
+::view-transition-group(.m3-morph) {
+  animation-duration: var(--spring-slow-spatial-time);
+  animation-timing-function: cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  z-index: 5;
+}
+::view-transition-old(.m3-morph),
+::view-transition-new(.m3-morph) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+  border-radius: var(--r-xl);
+}
+@keyframes m3-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes m3-grow {
+  from {
+    scale: 0.94;
+  }
+}
+@keyframes m3-slide {
+  from {
+    translate: var(--far);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 1ms !important;
+    animation-delay: 0s !important;
+  }
+}

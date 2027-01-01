@@ -287,5 +287,49 @@
   },
   "aboutPage": {
     "title": "Sobre mí"
+  },
+  "m3": {
+    "skip": "Ir al contenido",
+    "write": "Escríbeme",
+    "writeClose": "Cerrar",
+    "railOpen": "Abrir menú",
+    "railClose": "Cerrar menú",
+    "services": {
+      "otherWays": "Otras formas de escribirme",
+      "coverages": "Servicios",
+      "mailSubject": "Cotización: {name}"
+    },
+    "terms": {
+      "index": "Secciones",
+      "names": [
+        "Precios",
+        "Validez",
+        "Reserva",
+        "Reembolso",
+        "Fotos",
+        "Entrega",
+        "Traslado",
+        "Exprés y reels"
+      ]
+    },
+    "gallery": {
+      "options": "Orden y tamaño",
+      "downloads": "Descargas",
+      "downloadsClose": "Cerrar descargas",
+      "choose": "Elegir cuáles",
+      "facts": "Datos de la galería"
+    },
+    "access": {
+      "retry": "Intentar de nuevo"
+    },
+    "quote": {
+      "confirmTitle": "¿Aceptas esta cotización?",
+      "later": "Todavía no",
+      "summary": "Tu cotización en resumen"
+    },
+    "portfolio": {
+      "next": "Siguiente serie",
+      "more": "Más series"
+    }
   }
 }

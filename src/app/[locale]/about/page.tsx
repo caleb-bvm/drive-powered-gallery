@@ -1,17 +1,10 @@
-import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import { getContent } from '@/lib/content';
+import { aboutMeta } from '@/lib/reading-meta';
 import { About } from '@/components/site/About';
 import { SiteFooter } from '@/components/site/SiteFooter';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'aboutPage' });
-  return {
-    title: t('title'),
-    alternates: { languages: { es: '/about', en: '/en/about' } },
-  };
-}
+export const generateMetadata = aboutMeta;
 
 /** Caleb's story, whole. */
 export default async function AboutPage({ params }: { params: Promise<{ locale: string }> }) {

@@ -1,0 +1,40 @@
+# The second interface: Material 3 Expressive
+
+The site has two complete interfaces over the same content, addresses and features. The original, described in `DESIGN.md`, is the one it starts with. This one follows Material 3 Expressive, the design language of Google, and is not a skin of the other: its pages, navigation, components and motion are its own. Caleb changes from one to the other for everybody in Studio > Site > Look (31 December 2026). None of the rules of one apply to the other, except the ones under "What both share".
+
+## How it is put together
+
+- `src/proxy.ts` sends each visit to one tree of pages: `src/app/[locale]` or `src/app/expressive/[locale]`. Each has its own root layout, so neither loads the styles, fonts or scripts of the other. The address in the browser never changes, and `/expressive` can't be visited.
+- `src/lib/site-interface.ts` says which one is on (`content.ui.expressive`). If the database can't answer, the original shows. The preview of the Studio goes by what is being edited.
+- What both trees need (who may see a gallery, metadata, the lines of the services) lives once in `src/lib`. A change to what a page does goes there, or in both trees.
+- The pieces are in `src/components/m3`. Each area has its own folder and a prefix for its classes.
+
+## Colour
+
+`src/lib/m3-scheme.ts` works out the roles with Google's own library (`@material/material-color-utilities`, 2025 spec) from one colour and a style, and the page gets them as `--md-*`. Styles never name a colour: they use a role with the one that writes on it (`--md-primary` with `--md-on-primary`). There are 12 palettes in `src/lib/interface.ts`, and he can also choose any colour or take one from his slideshow photos (`photo-colours.ts`). Light and dark follow the device of each visitor unless he fixes one. `tests/m3-scheme.test.ts` checks that words can be read in all of them.
+
+A client's gallery keeps the four colours of its album: `galleryRoles` turns them into the same roles. The full-screen viewer is always dark (`.m-dark`).
+
+## Type
+
+Google Sans Flex, one family whose weight, width and roundness change. The fifteen sizes of Material are `.t-display-l` to `.t-label-s`; `.em` is the emphasized pair of each (heavier, rounder, a little wider). `.t-hero` is for the one line that opens a page.
+
+## Shape
+
+Corners are `--r-xs` to `--r-xxl` (4 to 48). The 19 shapes of Material in use come from `scripts/m3-shapes.mjs`, which writes `shapes.css` and `shape-data.ts`. They all have the same number of points, so any of them turns into any other. Star-like shapes were left out on purpose. Each service has a shape and a tone of its own in `signature.ts`, the same wherever it appears. Icons are Material Symbols Rounded, written by `scripts/m3-icons.mjs`.
+
+## Motion
+
+Springs, in two kinds: `--spring-*-spatial` moves and reshapes things and may go a little past; `--spring-*-effects` changes colour and opacity and never does. What follows a finger uses `spring.ts`, which starts from the speed the finger had. Pages follow each other with view transitions: links say which way they go (`THROUGH`, `FORWARD`, `BACK` in `Page.tsx`), and `<Morph>` carries a photo or a card from one page into the next. With less motion asked for, things change without moving. Without scripts everything is there.
+
+## Layout
+
+Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. In tall windows (an upright tablet) the pages that open in two columns use one. The button to write leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
+
+## Christmas
+
+The same switch as the original (Studio > Site > Home), in its own version: a garland on the bar, snow of soft shapes and a lit scene at the foot, in full Christmas colours. Only on the public pages, never in a gallery or a quote.
+
+## What both share
+
+Photos fill their frames around their subject, and only the viewer shows them whole. No star and no TV frame. The logo only in the footer. No booking online, no travel prices on the public site. Both languages, the same words.

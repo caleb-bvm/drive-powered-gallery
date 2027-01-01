@@ -1,0 +1,488 @@
+/* What surrounds every page: the bar, the places and the button to write. */
+
+:root:has(.m3-nav) {
+  --navbar: 64px;
+}
+html {
+  background: var(--md-surface);
+}
+body {
+  padding-bottom: calc(var(--navbar) + env(safe-area-inset-bottom));
+}
+
+/* the first thing the keyboard meets */
+.m3-skip {
+  position: fixed;
+  z-index: 60;
+  top: 8px;
+  left: 50%;
+  translate: -50% 0;
+  box-shadow: var(--e3);
+  transition: translate var(--spring-fast-spatial);
+}
+.m3-skip:not(:focus-visible) {
+  translate: -50% -160%;
+}
+.m3-main:focus {
+  outline: none;
+}
+/* without scripts they would do nothing; the close of the page has every way to write */
+html:not(.js) :is(.m3-burger, .m3-write) {
+  display: none;
+}
+
+/* ---- the bar ------------------------------------------------------------- */
+.m3-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--appbar);
+  padding-inline: var(--edge);
+  background: var(--md-surface);
+  transition: background-color var(--spring-slow-effects);
+  view-transition-name: m3-bar;
+}
+[data-scrolled] .m3-bar {
+  background: var(--md-surface-container);
+}
+.m3-burger {
+  display: none;
+}
+.m3-brand {
+  margin-inline-end: auto;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  border-radius: var(--r-s);
+}
+.m3-lang {
+  --h: 32px;
+}
+.m3-lang > * {
+  position: relative;
+  min-width: 44px;
+  padding: 2px 10px;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+.m3-lang > *::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0;
+}
+
+/* ---- the places: a bar at the bottom --------------------------------------- */
+.m3-nav {
+  position: fixed;
+  z-index: 20;
+  inset: auto 0 0;
+  background: var(--md-surface-container);
+  padding-bottom: env(safe-area-inset-bottom);
+  transition: translate var(--spring-default-spatial);
+  view-transition-name: m3-nav;
+}
+.m3-nav ul {
+  display: flex;
+  justify-content: center;
+  height: var(--navbar);
+  padding-inline: 4px;
+}
+.m3-nav li {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 168px;
+}
+.m3-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--md-on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  font-variation-settings: 'ROND' 100;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.m3-place:focus-visible {
+  outline: none;
+}
+.m3-place:focus-visible .pill {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: 2px;
+}
+.m3-place .pill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 32px;
+  border-radius: 16px;
+  color: inherit;
+}
+/* the indicator: it opens from the middle */
+.m3-place .pill::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--md-secondary-container);
+  opacity: 0;
+  scale: 0.4 1;
+  transition:
+    scale var(--spring-fast-spatial),
+    opacity var(--spring-default-effects);
+}
+.m3-place[aria-current='page'] {
+  color: var(--md-secondary);
+  font-weight: 700;
+}
+.m3-place[aria-current='page'] .pill {
+  color: var(--md-on-secondary-container);
+}
+.m3-place[aria-current='page'] .pill::before {
+  opacity: 1;
+  scale: 1;
+}
+.m3-place .below {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.m3-place :is(.beside, .brief) {
+  display: none;
+}
+.m3-place .dot {
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 7px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--md-error);
+  box-shadow: 0 0 0 2px var(--md-surface-container);
+}
+
+@media (max-width: 839.98px) {
+  /* reading down hides them, and so does the keyboard */
+  [data-away] .m3-nav,
+  html:has(:is(input:not([type='range'], [type='checkbox'], [type='radio']), textarea):focus) .m3-nav {
+    translate: 0 110%;
+  }
+}
+/* tablets: icon and name on one line */
+@media (min-width: 600px) and (max-width: 839.98px) {
+  .m3-place .pill {
+    width: auto;
+    height: 40px;
+    padding-inline: 16px;
+    border-radius: 20px;
+    gap: 4px;
+  }
+  .m3-place .brief {
+    display: inline;
+    white-space: nowrap;
+  }
+  .m3-place .below {
+    display: none;
+  }
+  .m3-place .dot {
+    left: 29px;
+  }
+}
+
+/* ---- the button to write ------------------------------------------------------ */
+.m3-write {
+  position: fixed;
+  z-index: 21;
+  right: 16px;
+  bottom: calc(var(--navbar) + 16px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-end;
+  gap: 8px;
+  transition: translate var(--spring-default-spatial);
+  view-transition-name: m3-fab;
+}
+.m3-write .words {
+  display: none;
+}
+.m3-write .swap {
+  position: relative;
+  display: grid;
+  flex: none;
+}
+.m3-write .swap > * {
+  grid-area: 1 / 1;
+  transition:
+    rotate var(--spring-fast-spatial),
+    scale var(--spring-fast-spatial),
+    opacity var(--spring-fast-effects);
+}
+.m3-write .swap > :last-child {
+  opacity: 0;
+  rotate: -90deg;
+  scale: 0.5;
+}
+.m3-write[data-open] .swap > :first-child {
+  opacity: 0;
+  rotate: 90deg;
+  scale: 0.5;
+}
+.m3-write[data-open] .swap > :last-child {
+  opacity: 1;
+  rotate: 45deg;
+  scale: 1;
+}
+.m3-write .ways {
+  order: 1;
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.m3-write .way {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding-inline: 24px;
+  border-radius: 28px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: var(--e2);
+  font-weight: 600;
+  font-variation-settings: 'ROND' 100;
+  white-space: nowrap;
+  transform-origin: 100% 50%;
+  animation: m3-way var(--spring-default-spatial) calc(var(--i) * 40ms) both;
+}
+@keyframes m3-way {
+  from {
+    opacity: 0;
+    scale: 0.3 0.8;
+    translate: 0 24px;
+  }
+}
+@media (max-width: 839.98px) {
+  /* the cover of the site has its own buttons: this one comes in as it scrolls */
+  html:not([data-scrolled]):has(.h-hero) .m3-write:not([data-open], :focus-within) {
+    translate: 0 160px;
+  }
+  [data-away] .m3-write {
+    translate: 0 calc(var(--navbar) + 0px);
+  }
+  /* at the foot it would cover what it offers */
+  [data-close] .m3-write:not([data-open], :focus-within) {
+    translate: 0 160px;
+  }
+  html:has(:is(input:not([type='range'], [type='checkbox'], [type='radio']), textarea):focus) .m3-write {
+    translate: 0 240px;
+  }
+}
+
+/* ---- wide screens: a rail, and the page as a sheet beside it ------------------------ */
+@media (min-width: 840px) {
+  :root {
+    --rail: 96px;
+  }
+  :root:has(.m3-nav) {
+    --navbar: 0px;
+  }
+  html,
+  .m3-bar,
+  [data-scrolled] .m3-bar {
+    background: var(--md-surface-container);
+  }
+  body {
+    padding: 0 16px 16px var(--rail);
+  }
+  [data-rail-moving] body {
+    transition: padding-left var(--spring-default-spatial);
+  }
+  .m3-bar {
+    /* its tips fall over the button to write */
+    z-index: 22;
+    margin-left: calc(var(--rail) * -1);
+    margin-right: -16px;
+    padding-inline: 28px 16px;
+    transition: none;
+  }
+  .m3-main {
+    min-height: calc(100dvh - var(--appbar) - 16px);
+    border-radius: var(--r-xl);
+    background: var(--md-surface);
+    overflow: clip;
+  }
+
+  .m3-nav {
+    inset: var(--appbar) auto 0 0;
+    width: var(--rail);
+    padding: 80px 0 16px;
+    overflow: hidden auto;
+    scrollbar-width: none;
+    background: none;
+    transition:
+      width var(--spring-default-spatial),
+      opacity var(--spring-default-effects);
+  }
+  html:not(.js) .m3-nav {
+    padding-top: 12px;
+  }
+  /* the ways to write open over the places */
+  :root:has(.m3-write[data-open]) .m3-nav {
+    opacity: 0.2;
+  }
+  .m3-nav ul {
+    flex-direction: column;
+    justify-content: flex-start;
+    height: 100%;
+    min-height: max-content;
+    gap: 4px;
+    padding: 0;
+  }
+  .m3-nav li {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+  .m3-nav li.last {
+    margin-top: auto;
+  }
+  .m3-place {
+    position: relative;
+    height: 64px;
+    padding-inline: 20px;
+    align-items: flex-start;
+  }
+  .m3-place .pill {
+    width: 56px;
+    justify-content: flex-start;
+    padding-inline: 16px;
+    gap: 8px;
+    transition:
+      width var(--spring-default-spatial),
+      height var(--spring-default-spatial),
+      border-radius var(--spring-default-spatial);
+  }
+  .m3-place .beside {
+    display: inline;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--spring-fast-effects);
+  }
+  .m3-place .below {
+    position: absolute;
+    left: 0;
+    width: 96px;
+    bottom: 6px;
+    text-align: center;
+    transition: opacity var(--spring-default-effects);
+  }
+  .m3-place .pill {
+    margin-bottom: 20px;
+  }
+  .m3-place .dot {
+    left: 32px;
+  }
+
+  .m3-write {
+    right: auto;
+    bottom: auto;
+    top: calc(var(--appbar) + 4px);
+    left: 20px;
+    flex-direction: column;
+    align-items: flex-start;
+    transition: none;
+  }
+  .m3-write .m-fab {
+    justify-content: flex-start;
+    width: 56px;
+    overflow: hidden;
+    gap: 12px;
+    box-shadow: none;
+    transition:
+      width var(--spring-default-spatial),
+      border-radius var(--spring-fast-spatial),
+      background-color var(--spring-default-effects),
+      color var(--spring-default-effects);
+  }
+  .m3-write .words {
+    display: inline;
+    opacity: 0;
+    transition: opacity var(--spring-fast-effects);
+  }
+  .m3-write .ways {
+    justify-items: start;
+  }
+  .m3-write .way {
+    transform-origin: 0 50%;
+    animation-delay: calc(var(--j) * 40ms);
+  }
+}
+
+/* with room to spare the rail opens: narrower, it would take it from the page */
+@media (min-width: 1280px) {
+  :root[data-rail='open'] {
+    --rail: 240px;
+  }
+  .m3-burger {
+    display: inline-grid;
+    margin-inline-end: 12px;
+  }
+  [data-rail='open'] .m3-place .pill {
+    width: 200px;
+    height: 56px;
+    border-radius: 28px;
+    margin-bottom: 0;
+  }
+  [data-rail='open'] .m3-place .beside {
+    opacity: 1;
+    transition-delay: 80ms;
+  }
+  [data-rail='open'] .m3-place .below {
+    opacity: 0;
+  }
+  [data-rail='open'] .m3-write .m-fab {
+    width: 200px;
+  }
+  [data-rail='open'] .m3-write .words {
+    opacity: 1;
+    transition-delay: 80ms;
+  }
+}
+/* a client's gallery has no places of the site */
+@media (min-width: 840px) {
+  :root:has(.m3-bar[data-bare]) {
+    --rail: 16px;
+  }
+}
+
+/* what has a name of its own and no pair on the next page goes and comes with its page */
+::view-transition-old(*):only-child {
+  animation-duration: 90ms;
+}
+::view-transition-new(*):only-child {
+  animation-delay: 90ms;
+}
+
+/* printed, only the page */
+@media print {
+  .m3-bar,
+  .m3-nav,
+  .m3-write,
+  .m3-skip {
+    display: none;
+  }
+  body {
+    padding: 0;
+  }
+}

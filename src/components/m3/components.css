@@ -1,0 +1,1006 @@
+/*
+ * The components of the Material 3 Expressive interface, all with the prefix m-.
+ * Sizes, corners and colour roles are the ones of the design kit; what moves
+ * uses the springs of shapes.css.
+ */
+
+/* ---- state layer and ripple ----------------------------------------------
+   Anything that can be pressed: a veil of its own ink on hover, focus and press,
+   and the ripple that Ripple.tsx starts where the finger lands. */
+.m-state {
+  position: relative;
+  isolation: isolate;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+.m-state::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--spring-default-effects);
+}
+@media (hover: hover) {
+  .m-state:hover::after {
+    opacity: 0.08;
+  }
+}
+.m-state:focus-visible::after {
+  opacity: 0.1;
+}
+.m-state:active::after {
+  opacity: 0.1;
+}
+.m-rip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  clip-path: inset(0 round 0);
+}
+.m-rip::before {
+  content: '';
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--d);
+  height: var(--d);
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, currentColor 65%, transparent);
+  opacity: 0.12;
+  animation: m-rip 480ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+.m-rip.out::before {
+  opacity: 0;
+  transition: opacity 320ms linear;
+}
+@keyframes m-rip {
+  from {
+    scale: 0.12;
+  }
+}
+
+/* ---- buttons --------------------------------------------------------------
+   <a|button class="m-btn [tonal|outlined|elevated|text] [xs|m|l|xl] [square] m-state">
+   Pressed, the corners tighten; chosen (aria-pressed), a round one turns square. */
+.m-btn {
+  /* its own, so that it doesn't take the ones of a card it is in */
+  --bg: var(--md-primary);
+  --ink: var(--md-on-primary);
+  --h: 40px;
+  --press: var(--r-s);
+  --sq: var(--r-m);
+  --pad: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--h);
+  padding: 6px var(--pad);
+  border-radius: calc(var(--h) / 2);
+  background: var(--bg, var(--md-primary));
+  color: var(--ink, var(--md-on-primary));
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  letter-spacing: 0.007em;
+  font-weight: 600;
+  font-variation-settings: 'ROND' 100;
+  text-align: center;
+  white-space: nowrap;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    padding var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects),
+    box-shadow var(--spring-default-effects);
+}
+.m-btn .sym {
+  width: 20px;
+  height: 20px;
+}
+/* something to aim at of at least 48px, whatever the button looks like */
+.m-btn::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--h) - 48px) / 2)) 0;
+}
+.m-btn.square {
+  border-radius: var(--sq);
+}
+.m-btn:active {
+  border-radius: var(--press);
+}
+.m-btn.xs {
+  --h: 32px;
+  --pad: 12px;
+  gap: 4px;
+}
+.m-btn.m {
+  --h: 56px;
+  --press: var(--r-m);
+  --sq: var(--r-l);
+  --pad: 24px;
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+.m-btn.m .sym {
+  width: 24px;
+  height: 24px;
+}
+.m-btn.l {
+  --h: 96px;
+  --press: var(--r-l);
+  --sq: var(--r-xl);
+  --pad: 48px;
+  gap: 12px;
+  font-size: 1.5rem;
+  line-height: 2rem;
+}
+.m-btn.l .sym {
+  width: 32px;
+  height: 32px;
+}
+.m-btn.xl {
+  --h: 136px;
+  --press: var(--r-l);
+  --sq: var(--r-xl);
+  --pad: 64px;
+  gap: 16px;
+  font-size: 2rem;
+  line-height: 2.5rem;
+}
+.m-btn.xl .sym {
+  width: 40px;
+  height: 40px;
+}
+.m-btn.tonal {
+  --bg: var(--md-secondary-container);
+  --ink: var(--md-on-secondary-container);
+}
+.m-btn.outlined {
+  --bg: transparent;
+  --ink: var(--md-on-surface-variant);
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+}
+.m-btn.elevated {
+  --bg: var(--md-surface-container-low);
+  --ink: var(--md-primary);
+  box-shadow: var(--e1);
+}
+.m-btn.text {
+  --bg: transparent;
+  --ink: var(--md-primary);
+}
+/* toggles: off is quiet, on is the full colour and the other corner */
+.m-btn[aria-pressed='false']:not(.tonal, .outlined, .elevated, .text) {
+  --bg: var(--md-surface-container);
+  --ink: var(--md-on-surface-variant);
+}
+.m-btn[aria-pressed='true'] {
+  border-radius: var(--sq);
+}
+.m-btn[aria-pressed='true'].tonal {
+  --bg: var(--md-secondary);
+  --ink: var(--md-on-secondary);
+}
+.m-btn[aria-pressed='true'].outlined {
+  --bg: var(--md-inverse-surface);
+  --ink: var(--md-inverse-on-surface);
+  box-shadow: none;
+}
+.m-btn[aria-pressed='true']:active {
+  border-radius: var(--press);
+}
+:is(.m-btn, .m-icon):disabled,
+:is(.m-btn, .m-icon)[aria-disabled='true'] {
+  background: color-mix(in srgb, var(--md-on-surface) 10%, transparent);
+  color: color-mix(in srgb, var(--md-on-surface) 38%, transparent);
+  box-shadow: none;
+  cursor: default;
+}
+:is(.m-btn, .m-icon):disabled::after {
+  display: none;
+}
+
+/* ---- icon buttons ---------------------------------------------------------
+   <button class="m-icon [filled|tonal|outlined] [xs|m|l] [narrow|wide] m-state" aria-label data-tip> */
+.m-icon {
+  --bg: transparent;
+  --ink: var(--md-on-surface-variant);
+  --h: 40px;
+  --w: var(--h);
+  --press: var(--r-s);
+  --sq: var(--r-m);
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--w);
+  height: var(--h);
+  border-radius: calc(var(--h) / 2);
+  background: var(--bg, transparent);
+  color: var(--ink, var(--md-on-surface-variant));
+  transition:
+    border-radius var(--spring-fast-spatial),
+    width var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+.m-icon::before {
+  content: '';
+  position: absolute;
+  inset: min(0px, calc((var(--h) - 48px) / 2)) min(0px, calc((var(--w) - 48px) / 2));
+}
+.m-icon:active {
+  border-radius: var(--press);
+}
+.m-icon.narrow {
+  --w: calc(var(--h) * 0.8);
+}
+.m-icon.wide {
+  --w: calc(var(--h) * 1.3);
+}
+.m-icon.xs {
+  --h: 32px;
+}
+.m-icon.xs .sym {
+  width: 20px;
+  height: 20px;
+}
+.m-icon.m {
+  --h: 56px;
+  --press: var(--r-m);
+  --sq: var(--r-l);
+}
+.m-icon.l {
+  --h: 96px;
+  --press: var(--r-l);
+  --sq: var(--r-xl);
+}
+.m-icon.l .sym {
+  width: 32px;
+  height: 32px;
+}
+.m-icon.filled {
+  --bg: var(--md-primary);
+  --ink: var(--md-on-primary);
+}
+.m-icon.tonal {
+  --bg: var(--md-secondary-container);
+  --ink: var(--md-on-secondary-container);
+}
+.m-icon.outlined {
+  box-shadow: inset 0 0 0 1px var(--md-outline-variant);
+}
+.m-icon[aria-pressed='true'] {
+  --ink: var(--md-primary);
+  border-radius: var(--sq);
+}
+.m-icon.filled[aria-pressed='false'] {
+  --bg: var(--md-surface-container-highest);
+  --ink: var(--md-on-surface-variant);
+}
+.m-icon.filled[aria-pressed='true'] {
+  --ink: var(--md-on-primary);
+}
+.m-icon.tonal[aria-pressed='true'] {
+  --bg: var(--md-secondary);
+  --ink: var(--md-on-secondary);
+}
+.m-icon[aria-pressed='true']:active {
+  border-radius: var(--press);
+}
+
+/* ---- button groups --------------------------------------------------------
+   Standard: the one pressed grows and its neighbours make room for it. */
+.m-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.m-group > .m-btn:active {
+  padding-inline: calc(var(--pad) * 1.5);
+}
+.m-group > .m-btn:active + .m-btn,
+.m-group > .m-btn:has(+ .m-btn:active) {
+  padding-inline: calc(var(--pad) * 0.5);
+}
+.m-group > .m-icon:active {
+  width: calc(var(--w) * 1.25);
+}
+.m-group > .m-icon:active + .m-icon,
+.m-group > .m-icon:has(+ .m-icon:active) {
+  width: calc(var(--w) * 0.8);
+}
+
+/* Connected: one choice among a few. The chosen one is round, the rest hold together.
+   <div class="m-seg [m]"> with buttons, links or labels; aria-pressed, aria-current or aria-checked marks it. */
+.m-seg {
+  --h: 40px;
+  display: flex;
+  gap: 2px;
+  isolation: isolate;
+}
+.m-seg.m {
+  --h: 56px;
+}
+.m-seg > * {
+  --in: var(--r-s);
+  display: inline-flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--h);
+  min-width: 48px;
+  padding: 4px 16px;
+  border-radius: var(--in);
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  font-variation-settings: 'ROND' 100;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+.m-seg.m > * {
+  padding-inline: 24px;
+  font-size: 1rem;
+}
+.m-seg > *:first-child {
+  border-start-start-radius: calc(var(--h) / 2);
+  border-end-start-radius: calc(var(--h) / 2);
+}
+.m-seg > *:last-child {
+  border-start-end-radius: calc(var(--h) / 2);
+  border-end-end-radius: calc(var(--h) / 2);
+}
+.m-seg > *:active {
+  --in: var(--r-xs);
+}
+.m-seg > :is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'])) {
+  border-radius: calc(var(--h) / 2);
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+}
+.m-seg .sym {
+  width: 20px;
+  height: 20px;
+}
+
+/* ---- split button: an action, and the other ways to do it ----------------- */
+.m-split {
+  position: relative;
+  display: inline-flex;
+  gap: 2px;
+}
+.m-split > .m-btn:first-child {
+  border-start-end-radius: var(--r-xs);
+  border-end-end-radius: var(--r-xs);
+}
+.m-split > .m-btn:first-child:is(:hover, :active) {
+  border-start-end-radius: var(--r-m);
+  border-end-end-radius: var(--r-m);
+}
+.m-split .m-more {
+  --pad: 13px;
+  border-start-start-radius: var(--r-xs);
+  border-end-start-radius: var(--r-xs);
+}
+.m-split .m-more:is(:hover, :active) {
+  border-start-start-radius: var(--r-m);
+  border-end-start-radius: var(--r-m);
+}
+.m-split .m-more[aria-expanded='true'] {
+  border-radius: calc(var(--h) / 2);
+}
+.m-split .m-more .sym {
+  transition: rotate var(--spring-fast-spatial);
+}
+.m-split .m-more[aria-expanded='true'] .sym {
+  rotate: 180deg;
+}
+
+/* ---- chips ---------------------------------------------------------------- */
+.m-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+/* one row that scrolls to its side, up to the edges of the page */
+.m-chips.row {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 4px var(--edge);
+  margin-inline: calc(var(--edge) * -1);
+}
+.m-chip {
+  --h: 40px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: var(--h);
+  padding-inline: 16px;
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.25rem;
+  font-variation-settings: 'ROND' 100;
+  white-space: nowrap;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+.m-chip .sym {
+  width: 18px;
+  height: 18px;
+  margin-inline-start: -4px;
+}
+.m-chip small {
+  font-size: 0.75rem;
+  font-weight: 500;
+  opacity: 0.75;
+}
+.m-chip:active {
+  border-radius: var(--r-s);
+}
+.m-chip:is([aria-pressed='true'], [aria-checked='true'], [aria-current]:not([aria-current='false'])) {
+  border-radius: calc(var(--h) / 2);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+/* ---- floating action button and its menu ---------------------------------- */
+.m-fab {
+  --h: 56px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--h);
+  height: var(--h);
+  padding-inline: 16px;
+  border-radius: var(--r-l);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: var(--e3);
+  font-size: 1rem;
+  font-weight: 650;
+  font-variation-settings: 'ROND' 100;
+  white-space: nowrap;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects),
+    scale var(--spring-fast-spatial);
+}
+.m-fab:active {
+  border-radius: var(--r-m);
+}
+.m-fab.m {
+  --h: 80px;
+  border-radius: var(--r-li);
+}
+.m-fab[aria-expanded='true'] {
+  border-radius: calc(var(--h) / 2);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+/* ---- cards and containers -------------------------------------------------- */
+.m-card {
+  --bg: var(--md-surface-container-low);
+  position: relative;
+  border-radius: var(--r-xl);
+  background: var(--bg);
+  color: var(--ink, var(--md-on-surface));
+  transition:
+    border-radius var(--spring-default-spatial),
+    background-color var(--spring-default-effects);
+}
+.m-card.high {
+  --bg: var(--md-surface-container-high);
+}
+.m-card.primary {
+  --bg: var(--md-primary-container);
+  --ink: var(--md-on-primary-container);
+}
+.m-card.secondary {
+  --bg: var(--md-secondary-container);
+  --ink: var(--md-on-secondary-container);
+}
+.m-card.tertiary {
+  --bg: var(--md-tertiary-container);
+  --ink: var(--md-on-tertiary-container);
+}
+.m-card.vivid {
+  --bg: var(--md-primary);
+  --ink: var(--md-on-primary);
+}
+/* inside a coloured one, quiet text keeps its ink */
+.m-card:is(.primary, .secondary, .tertiary, .vivid) .muted {
+  color: inherit;
+  opacity: 0.92;
+}
+
+/* ---- lists -----------------------------------------------------------------
+   Items held together by 2px, with round corners only at the ends; the one under
+   the pointer rounds all of its own. */
+.m-list {
+  display: grid;
+  gap: 2px;
+}
+.m-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 64px;
+  padding: 12px 16px;
+  border-radius: var(--r-xs);
+  background: var(--item, var(--md-surface-container));
+  color: inherit;
+  text-align: start;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects);
+}
+.m-list > :first-child:is(.m-item),
+.m-list > :first-child > .m-item {
+  border-start-start-radius: var(--r-li);
+  border-start-end-radius: var(--r-li);
+}
+.m-list > :last-child:is(.m-item),
+.m-list > :last-child > .m-item {
+  border-end-start-radius: var(--r-li);
+  border-end-end-radius: var(--r-li);
+}
+@media (hover: hover) {
+  .m-item:is(a, button):hover {
+    border-radius: var(--r-l);
+  }
+}
+.m-item:is(a, button):active,
+.m-item[aria-current]:not([aria-current='false']) {
+  border-radius: var(--r-li);
+}
+.m-item > .grow {
+  flex: 1;
+  min-width: 0;
+}
+.m-item b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.m-item small {
+  display: block;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--md-on-surface-variant);
+}
+
+/* ---- a picture inside a shape ----------------------------------------------- */
+.m-shape {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  clip-path: var(--shape, var(--shape-cookie9));
+  transition:
+    clip-path var(--spring-default-spatial),
+    scale var(--spring-default-spatial),
+    rotate var(--spring-default-spatial);
+}
+
+/* ---- loading ----------------------------------------------------------------
+   Seven shapes, one into the next, as they turn. */
+.m-load {
+  --size: 48px;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size);
+  height: var(--size);
+  color: var(--md-primary);
+}
+.m-load.on {
+  border-radius: 50%;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.m-load::before {
+  content: '';
+  width: 79%;
+  height: 79%;
+  background: currentColor;
+  clip-path: var(--shape-cookie9);
+  animation:
+    m-load 4550ms infinite,
+    m-turn 4666ms linear infinite;
+}
+@keyframes m-load {
+  0% {
+    clip-path: var(--shape-cookie9);
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  14.28% {
+    clip-path: var(--shape-clover8);
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  28.57% {
+    clip-path: var(--shape-pentagon);
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  42.85% {
+    clip-path: var(--shape-pill);
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  57.14% {
+    clip-path: var(--shape-cookie12);
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  71.42% {
+    clip-path: var(--shape-cookie4);
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  85.71% {
+    clip-path: var(--shape-oval);
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  100% {
+    clip-path: var(--shape-cookie9);
+  }
+}
+@keyframes m-turn {
+  to {
+    rotate: 360deg;
+  }
+}
+/* the wavy progress, a line or a ring (Wavy.tsx) */
+.m-wave {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+.m-wave .track {
+  stroke: var(--track, var(--md-secondary-container));
+}
+.m-wave .done {
+  stroke: var(--done, var(--md-primary));
+}
+
+/* ---- what floats over the page ---------------------------------------------- */
+.m-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--md-on-surface);
+  /* not hidden: focus would scroll it while the sheet is still coming up */
+  overflow: clip;
+}
+.m-dialog::backdrop {
+  background: rgb(0 0 0 / 0.42);
+  animation: m3-fade 200ms linear both;
+}
+.m-dialog.closing::backdrop {
+  animation: m3-fade 180ms linear reverse both;
+}
+/* a sheet from the bottom on phones, a dialog in the middle from there up */
+.m-sheet {
+  position: absolute;
+  inset: auto 0 0;
+  max-height: calc(100dvh - 56px);
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--edge) max(24px, env(safe-area-inset-bottom));
+  border-radius: var(--r-xl) var(--r-xl) 0 0;
+  background: var(--md-surface-container-low);
+  box-shadow: var(--e1);
+  animation: m-sheet var(--spring-default-spatial) both;
+}
+/* the spring goes a little past its place: more sheet under it, not a gap */
+.m-sheet::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 120px;
+  background: inherit;
+}
+.m-sheet > .grab {
+  flex: none;
+  width: 100%;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  touch-action: none;
+  cursor: grab;
+}
+.m-sheet > .grab::before {
+  content: '';
+  width: 32px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--md-on-surface-variant);
+  opacity: 0.5;
+}
+.m-sheet > .in {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.m-dialog.closing .m-sheet {
+  animation: m-sheet-out 200ms cubic-bezier(0.3, 0, 0.8, 0.15) both;
+}
+@keyframes m-sheet {
+  from {
+    translate: 0 100%;
+  }
+}
+@keyframes m-sheet-out {
+  to {
+    translate: 0 100%;
+  }
+}
+@media (min-width: 600px) {
+  .m-sheet {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: min(560px, calc(100% - 48px));
+    padding: 24px;
+    border-radius: var(--r-xl);
+    background: var(--md-surface-container-high);
+    box-shadow: var(--e3);
+    animation-name: m-dialog;
+  }
+  .m-sheet::after,
+  .m-sheet > .grab {
+    display: none;
+  }
+  .m-dialog.closing .m-sheet {
+    animation-name: m-dialog-out;
+  }
+  @keyframes m-dialog {
+    from {
+      opacity: 0;
+      scale: 0.86;
+    }
+  }
+  @keyframes m-dialog-out {
+    to {
+      opacity: 0;
+      scale: 0.94;
+    }
+  }
+}
+
+.m-menu {
+  position: absolute;
+  z-index: 30;
+  display: grid;
+  gap: 2px;
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 32px));
+  max-height: min(480px, 70dvh);
+  overflow-y: auto;
+  padding: 4px;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  box-shadow: var(--e2);
+  transform-origin: var(--from, top right);
+  animation: m-menu var(--spring-fast-spatial) both;
+}
+@keyframes m-menu {
+  from {
+    opacity: 0;
+    scale: 0.8;
+  }
+}
+.m-menu > * {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px 8px 12px;
+  border-radius: var(--r-xs);
+  font-size: 1rem;
+  text-align: start;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects);
+}
+.m-menu > :first-child {
+  border-start-start-radius: var(--r-m);
+  border-start-end-radius: var(--r-m);
+}
+.m-menu > :last-child {
+  border-end-start-radius: var(--r-m);
+  border-end-end-radius: var(--r-m);
+}
+.m-menu > :is([aria-checked='true'], [aria-current='true']) {
+  border-radius: var(--r-m);
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+  font-weight: 600;
+}
+
+/* ---- toolbar that floats over the photos ------------------------------------- */
+.m-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  max-width: 100%;
+  padding: 8px;
+  border-radius: 32px;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface-variant);
+  box-shadow: var(--e3);
+}
+.m-toolbar.vivid {
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.m-toolbar .m-icon {
+  --h: 48px;
+  --ink: currentColor;
+}
+.m-toolbar .m-icon[aria-pressed='true'] {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.m-toolbar.vivid .m-icon[aria-pressed='true'] {
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+}
+
+/* ---- snackbar ------------------------------------------------------------------ */
+.m-snack {
+  border: 0;
+  position: fixed;
+  z-index: 60;
+  inset: auto 0 calc(var(--navbar) + 16px + env(safe-area-inset-bottom));
+  width: fit-content;
+  max-width: min(560px, calc(100% - 32px));
+  min-height: 48px;
+  margin-inline: auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border-radius: 24px;
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  box-shadow: var(--e3);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  animation: m-snack var(--spring-default-spatial) both;
+}
+.m-snack.out {
+  animation: m-snack-out 160ms linear both;
+}
+@keyframes m-snack {
+  from {
+    opacity: 0;
+    translate: 0 48px;
+    scale: 0.9;
+  }
+}
+@keyframes m-snack-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* ---- tooltips: the name of an icon button, for a pointer ------------------------- */
+@media (hover: hover) {
+  [data-tip]:hover > .m-tip,
+  [data-tip]:focus-visible > .m-tip {
+    opacity: 1;
+    scale: 1;
+    transition-delay: 350ms;
+  }
+}
+.m-tip {
+  position: absolute;
+  z-index: 40;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  translate: -50% 0;
+  padding: 4px 8px;
+  border-radius: var(--r-xs);
+  background: var(--md-inverse-surface);
+  color: var(--md-inverse-on-surface);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  scale: 0.8;
+  transform-origin: 50% 100%;
+  pointer-events: none;
+  transition:
+    opacity var(--spring-default-effects),
+    scale var(--spring-fast-spatial);
+}
+.m-tip.below {
+  bottom: auto;
+  top: calc(100% + 8px);
+  transform-origin: 50% 0;
+}
+.m-tip.beside {
+  bottom: auto;
+  left: calc(100% + 12px);
+  top: 50%;
+  translate: 0 -50%;
+  transform-origin: 0 50%;
+}
+
+/* ---- slider ------------------------------------------------------------------------ */
+.m-slider {
+  --at: 50%;
+  appearance: none;
+  width: 100%;
+  height: 44px;
+  background: none;
+  cursor: pointer;
+}
+.m-slider::-webkit-slider-runnable-track {
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(to right, var(--md-primary) calc(var(--at) - 8px), transparent 0 calc(var(--at) + 8px), var(--md-secondary-container) 0);
+}
+.m-slider::-moz-range-track {
+  height: 16px;
+  border-radius: 8px;
+  background: linear-gradient(to right, var(--md-primary) calc(var(--at) - 8px), transparent 0 calc(var(--at) + 8px), var(--md-secondary-container) 0);
+}
+.m-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 4px;
+  height: 44px;
+  margin-top: -14px;
+  border-radius: 2px;
+  background: var(--md-primary);
+  transition: scale var(--spring-fast-spatial);
+}
+.m-slider::-moz-range-thumb {
+  width: 4px;
+  height: 44px;
+  border: 0;
+  border-radius: 2px;
+  background: var(--md-primary);
+}
+.m-slider:active::-webkit-slider-thumb {
+  scale: 0.5 1;
+}
+
+/* ---- divider ------------------------------------------------------------------------ */
+.m-rule {
+  height: 1px;
+  border: 0;
+  background: var(--md-outline-variant);
+}

@@ -105,6 +105,7 @@ order (`01 Preparativos`, `02 Ceremonia`); the number is hidden on the site.
 ```
 src/
   app/[locale]/        public site, /access (/en/access), /gallery/<album id> (/en/gallery/...)
+  app/expressive/       the same pages in the second interface, Material 3 Expressive (src/proxy.ts picks one)
   app/studio/          Studio pages and server actions
   app/api/             previews (signed URLs), originals, ZIP streaming, favourites, auth
   lib/albums.ts        create, publish job (previews), sync from Drive, codes, lifecycle
@@ -114,6 +115,10 @@ src/
   lib/session.ts       one signed session cookie per open gallery + signed preview URLs
   messages/            Spanish and English text
 ```
+
+**Two interfaces.** The site has two complete interfaces over the same content and addresses: the original
+(`DESIGN.md`) and Material 3 Expressive (`DESIGN-M3.md`). Studio → Site → Look changes the whole site from one to
+the other, for everyone, and holds the palettes of the second. The original is the one it starts with.
 
 **Access codes.** Exactly 6 letters/numbers typed by Michael, case-insensitive. Stored as
 an HMAC (lookup and global uniqueness) plus an encrypted copy so the Studio can show

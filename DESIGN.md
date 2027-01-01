@@ -1,5 +1,7 @@
 # Design
 
+This file describes the original interface, the emails and the Studio. The second one, Material 3 Expressive, which Caleb can turn on for the whole site in Studio > Site > Look, has its own rules in `DESIGN-M3.md`.
+
 The public site is a retro-futurist broadcast: pages on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout). The Studio shares the look with rules of its own (see The Studio).
 
 ## Colour

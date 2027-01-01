@@ -1,0 +1,77 @@
+/* The page that doesn't exist. */
+.c-lost {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+  align-content: center;
+  justify-items: center;
+  gap: 16px;
+  /* less the strip of the garland, when it is up */
+  min-height: calc(100dvh - var(--appbar) - var(--navbar) - var(--strip, 0px));
+  padding: 24px var(--edge) 48px;
+  text-align: center;
+}
+.c-lost .num {
+  --s: min(31vw, 40dvh);
+  display: flex;
+  margin-bottom: clamp(16px, 2.6vw, 64px);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.c-lost .num > span {
+  display: grid;
+  place-items: center;
+  width: var(--s);
+  height: var(--s);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  transition:
+    clip-path var(--spring-slow-spatial),
+    rotate var(--spring-slow-spatial);
+}
+.c-lost .num > :nth-child(2) {
+  z-index: 1;
+  margin-inline: calc(var(--s) * -0.09);
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+.c-lost .num > :nth-child(3) {
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.c-lost .num b {
+  font-size: calc(var(--s) * 0.5);
+  line-height: 1;
+  font-weight: 800;
+  font-stretch: 112%;
+  font-variation-settings: 'ROND' 100;
+  transition: rotate var(--spring-slow-spatial);
+}
+.c-lost .t-lede {
+  max-width: 44ch;
+}
+.c-lost .m-group {
+  justify-content: center;
+  margin-top: 8px;
+}
+@media (min-width: 1700px) {
+  .c-lost h1 {
+    font-size: 6rem;
+  }
+  .c-lost .t-lede {
+    font-size: 1.75rem;
+  }
+  .c-lost .m-btn {
+    --h: 72px;
+    --pad: 32px;
+    font-size: 1.25rem;
+  }
+}
+@media (min-width: 840px) {
+  .c-lost {
+    min-height: calc(100dvh - var(--appbar) - 16px);
+  }
+  .c-lost .num {
+    --s: min(25vw, 44dvh);
+  }
+}

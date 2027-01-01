@@ -1,0 +1,842 @@
+/* A client's gallery: its name, its chapters, its photos and what is done with them. */
+
+/* where the words of the page start */
+.g-page {
+  --in: var(--edge);
+  /* a tint of his second colour over the ground: on its own at this tone it turns neon beside a quiet palette */
+  --md-tertiary-container: color-mix(in oklab, var(--md-tertiary) 24%, var(--md-surface));
+  --md-on-tertiary-container: var(--md-on-surface);
+}
+@media (min-width: 840px) {
+  .g-page {
+    --in: clamp(32px, 3vw, 72px);
+  }
+}
+
+/* his main colour is made to be seen on the ground, which is not enough for small words: those go in ink */
+.g-page .m-btn.text {
+  --ink: var(--md-on-surface);
+}
+
+/* ---- the name ------------------------------------------------------------------ */
+.g-head {
+  /* what the drawing behind the name takes its colours from */
+  --black: var(--md-surface);
+  --mark: var(--md-primary);
+  --star: var(--md-tertiary);
+  --ink: var(--md-on-surface);
+  container-type: inline-size;
+  position: relative;
+  z-index: 0;
+  display: grid;
+  padding: 28px var(--in) 20px;
+}
+.g-head .acts {
+  margin-top: 20px;
+}
+.g-head .scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  opacity: 0.62;
+  /* it ends in the page, not in a line */
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+/* where the drawing can't be made, the name alone */
+[data-name] > * {
+  display: none;
+}
+.g-head h1 {
+  width: fit-content;
+  max-width: 100%;
+  /* the longest word fits, whatever the name */
+  font-size: clamp(2.25rem, min(15cqi, 138cqi / var(--len)), 4.5rem);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.g-head:is(.wears-crown, .wears-tiara) {
+  padding-top: 64px;
+}
+.g-head .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 24px;
+}
+.g-head .facts li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 14px 6px 10px;
+  border-radius: var(--r-s);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+}
+.g-head .facts li:first-child {
+  border-start-start-radius: 18px;
+  border-end-start-radius: 18px;
+}
+.g-head .facts li:last-child {
+  border-radius: 18px;
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+.g-head .facts .sym {
+  width: 20px;
+  height: 20px;
+}
+.g-head .note {
+  width: fit-content;
+  margin-top: 12px;
+}
+.g-head .acts .m-icon {
+  background: var(--md-surface);
+}
+/* on a phone the downloads have their own button, at the thumb */
+@media (max-width: 839.98px) {
+  .g-head .acts .zip {
+    display: none;
+  }
+}
+/* the chip of the whole gallery says how many there are */
+@media (max-width: 599.98px) {
+  .g-head .facts .count {
+    display: none;
+  }
+}
+@media (min-width: 840px) {
+  .g-head {
+    padding-block: clamp(48px, 4.4vw, 104px) clamp(24px, 2vw, 48px);
+  }
+  .g-head h1 {
+    font-size: clamp(3rem, min(8.2cqi, 110cqi / var(--len)), 10rem);
+  }
+  .g-head:is(.wears-crown, .wears-tiara) {
+    padding-top: clamp(104px, 8vw, 200px);
+  }
+  .g-head .facts {
+    margin-top: clamp(28px, 2.6vw, 60px);
+  }
+}
+/* the name over everything, and under it the facts at one end and what to do at the other */
+@media (min-width: 1100px) {
+  .g-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 32px;
+  }
+  .g-head h1 {
+    grid-column: 1 / -1;
+  }
+  .g-head .acts {
+    align-self: end;
+    flex-wrap: nowrap;
+  }
+}
+@media (min-width: 1600px) {
+  .g-head .facts li {
+    min-height: 44px;
+    padding: 8px 20px 8px 14px;
+    font-size: 1rem;
+  }
+  .g-head .facts li:first-child {
+    border-start-start-radius: 22px;
+    border-end-start-radius: 22px;
+  }
+  .g-head .facts li:last-child {
+    border-radius: 22px;
+  }
+  .g-head .note {
+    font-size: 1rem;
+  }
+}
+
+/* ---- the chapters, always at hand ------------------------------------------------- */
+.g-sentry {
+  height: 1px;
+  margin-bottom: -1px;
+}
+.g-bar {
+  position: sticky;
+  z-index: 15;
+  top: var(--appbar);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px var(--edge);
+  background: var(--md-surface);
+  transition:
+    background-color var(--spring-slow-effects),
+    translate var(--spring-default-spatial);
+}
+.g-chips {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.g-chips .m-chips {
+  position: relative;
+}
+.g-chips > .m-icon {
+  display: none;
+}
+.g-bar .tools {
+  display: none;
+}
+.g-bar .tally {
+  animation: g-beat var(--spring-fast-spatial);
+}
+@keyframes g-beat {
+  from {
+    scale: 1.7;
+  }
+}
+@media (max-width: 839.98px) {
+  .g-bar[data-stuck] {
+    background: var(--md-surface-container);
+  }
+  /* reading down, the name of the site leaves its room to the photos */
+  :root:has(.g-page) .m3-bar {
+    transition:
+      background-color var(--spring-slow-effects),
+      translate var(--spring-default-spatial);
+  }
+  [data-away]:has(.g-page) .m3-bar {
+    translate: 0 -100%;
+  }
+  [data-away] .g-bar[data-deep] {
+    translate: 0 calc(var(--appbar) * -1);
+  }
+}
+@media (min-width: 840px) {
+  .g-bar {
+    padding: 12px var(--in);
+  }
+  .g-chips .m-chips.row {
+    --l: 0px;
+    --r: 0px;
+    padding-inline: 0;
+    margin-inline: 0;
+    mask-image: linear-gradient(to right, transparent var(--l), #000 calc(var(--l) * 1.6) calc(100% - var(--r) * 1.6), transparent calc(100% - var(--r)));
+  }
+  .g-chips[data-l] .m-chips {
+    --l: 44px;
+  }
+  .g-chips[data-r] .m-chips {
+    --r: 44px;
+  }
+  .g-chips > .m-icon {
+    display: inline-grid;
+    position: absolute;
+    top: 4px;
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--spring-default-effects),
+      visibility 200ms;
+  }
+  .g-chips > .prev {
+    left: 0;
+  }
+  .g-chips > .next {
+    right: 0;
+  }
+  .g-chips[data-l] > .prev,
+  .g-chips[data-r] > .next {
+    opacity: 1;
+    visibility: visible;
+  }
+  .g-bar .tools {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+  }
+  .g-bar .tools .sizer {
+    width: clamp(148px, 11vw, 280px);
+    margin-inline-end: 4px;
+  }
+  /* at the top, the page goes on looking like a sheet with round corners */
+  .g-bar[data-stuck]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 100% 100%, transparent 27.5px, var(--md-surface-container) 28px) left top / 28px 28px no-repeat,
+      radial-gradient(circle at 0 100%, transparent 27.5px, var(--md-surface-container) 28px) right top / 28px 28px no-repeat;
+  }
+}
+.g-bar .late {
+  --h: 40px;
+  animation: g-in var(--spring-fast-spatial) backwards;
+}
+@keyframes g-in {
+  from {
+    opacity: 0;
+    scale: 0.5;
+  }
+}
+.g-bar .m-menu .off {
+  visibility: hidden;
+}
+/* where there is little room, it goes to the chapters */
+@media (min-width: 840px) and (max-width: 1199.98px) {
+  .g-bar .tools .m-btn > span:not(.m-rip, .m-tip),
+  .g-bar .tools .m-btn[aria-haspopup] > .sym:last-of-type {
+    display: none;
+  }
+}
+@media (min-width: 1200px) {
+  .g-bar .tools .m-btn > .m-tip {
+    display: none;
+  }
+}
+.sizer {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--md-on-surface-variant);
+}
+.sizer .m-slider {
+  min-width: 0;
+  border-radius: var(--r-m);
+}
+.sizer > .sym:first-child {
+  width: 18px;
+  height: 18px;
+}
+.sizer > .sym:last-child {
+  width: 26px;
+  height: 26px;
+}
+
+/* ---- the photos ---------------------------------------------------------------------- */
+.g-roll {
+  padding: 8px var(--gap) 96px;
+}
+/* few photos or none: the buttons at the thumb still have their place, away from what follows */
+@media (max-width: 839.98px) {
+  .g-roll {
+    min-height: calc(100dvh - var(--appbar) - 56px);
+  }
+}
+@keyframes g-name {
+  from {
+    opacity: 0;
+    translate: -24px 0;
+  }
+}
+.g-grid {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--gap);
+  /* the page is taken by hand to where it was */
+  overflow-anchor: none;
+}
+.g-tile {
+  --m: calc(var(--b, 40px) * 0.22);
+  position: relative;
+  height: 260px;
+  flex: var(--ar) 1 calc(var(--ar) * 260px);
+  border-radius: var(--corner);
+  background: var(--md-surface-container-high);
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 260px;
+  transition:
+    border-radius var(--spring-default-spatial),
+    background-color var(--spring-default-effects);
+}
+.g-grid[data-laid] {
+  display: block;
+}
+.g-grid[data-laid] .g-tile {
+  position: absolute;
+}
+@media (max-width: 600px) {
+  .g-tile {
+    height: 170px;
+    flex-basis: calc(var(--ar) * 170px);
+  }
+}
+.g-tile .open {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: zoom-in;
+  overflow: hidden;
+  touch-action: manipulation;
+  transition:
+    inset var(--spring-default-spatial),
+    border-radius var(--spring-default-spatial);
+}
+.g-tile .open:focus-visible {
+  outline-offset: -5px;
+  outline-width: 5px;
+}
+.g-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: scale var(--spring-slow-spatial);
+}
+[data-selecting] .g-tile .open {
+  cursor: pointer;
+}
+/* picked: it steps back into its frame, even on its four sides, on the colour of the album */
+.g-tile[data-sel] {
+  background: var(--md-primary-container);
+}
+.g-tile[data-sel] .open {
+  inset: calc(var(--b, 40px) * 0.28);
+  border-radius: max(8px, calc(var(--corner) * 0.6));
+}
+/* what is over a photo takes the whole corner, so a near miss does not open it */
+.g-tile .on {
+  position: absolute;
+  display: grid;
+  padding: var(--m);
+  touch-action: manipulation;
+}
+.g-tile .on:focus-visible {
+  outline: none;
+}
+.g-tile .on:focus-visible i {
+  box-shadow: inset 0 0 0 3px currentColor;
+}
+.g-tile .on i {
+  display: grid;
+  place-items: center;
+  width: var(--b, 40px);
+  height: var(--b, 40px);
+  clip-path: var(--shape-circle);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  transition:
+    clip-path var(--spring-default-spatial),
+    scale var(--spring-fast-spatial),
+    opacity var(--spring-default-effects),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+.g-tile .on .sym {
+  width: 56%;
+  height: 56%;
+}
+.g-tile .on:active i {
+  scale: 0.84;
+}
+.g-tile .pick {
+  top: 0;
+  left: 0;
+}
+.g-tile .fav {
+  bottom: 0;
+  left: 0;
+}
+.g-tile .dl {
+  right: 0;
+  bottom: 0;
+}
+/* hidden until the pointer or the keyboard comes, except what says something */
+.g-tile .on:not([aria-pressed='true']) i {
+  opacity: 0;
+  scale: 0.5;
+}
+@media (hover: hover) {
+  .g-tile:hover .on i {
+    opacity: 1;
+    scale: 1;
+  }
+  .g-tile .on:hover i {
+    clip-path: var(--shape-cookie9);
+    background: var(--md-primary-container);
+    color: var(--md-on-primary-container);
+  }
+  .g-tile:not([data-sel]):hover {
+    border-radius: calc(var(--corner) + 12px);
+  }
+  .g-tile:not([data-sel]):hover img {
+    scale: 1.035;
+  }
+}
+@media (hover: none) {
+  /* the heart of a favourite is a mark here, not a button: the photo behind it opens */
+  .g-tile .on {
+    pointer-events: none;
+  }
+}
+.g-tile .on:focus-visible i {
+  opacity: 1;
+  scale: 1;
+}
+/* a favourite: the circle opens into a flower, and the heart beats */
+.g-tile .fav[aria-pressed='true'] i {
+  clip-path: var(--shape-cookie9);
+  background: var(--md-surface);
+  color: var(--md-tertiary);
+  animation: g-pop 700ms both;
+}
+.g-tile .fav[aria-pressed='true'] .sym {
+  width: 64%;
+  height: 64%;
+}
+.g-tile .fav[aria-pressed='true'] .sym,
+.g-heart[aria-pressed='true'] .sym {
+  animation: g-beat var(--spring-fast-spatial) 120ms backwards;
+}
+@keyframes g-pop {
+  0% {
+    clip-path: var(--shape-circle);
+    scale: 0.6;
+    animation-timing-function: cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  }
+  45% {
+    clip-path: var(--shape-clover8);
+    scale: 1.3;
+    rotate: -18deg;
+    animation-timing-function: cubic-bezier(0.38, 1.21, 0.22, 1);
+  }
+  100% {
+    clip-path: var(--shape-cookie9);
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+[data-selecting] .g-tile .pick {
+  pointer-events: auto;
+}
+[data-selecting] .g-tile .pick i {
+  opacity: 1;
+  scale: 1;
+}
+[data-selecting] .g-tile :is(.fav:not([aria-pressed='true']), .dl) {
+  display: none;
+}
+[data-selecting] .g-tile .fav {
+  pointer-events: none;
+}
+/* an empty ring over the photo, waiting for its check */
+[data-selecting] .g-tile .pick:not([aria-pressed='true']) i {
+  clip-path: none;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.28);
+}
+[data-selecting] .g-tile .pick:not([aria-pressed='true']) .sym {
+  opacity: 0;
+}
+.g-tile[data-sel] .pick i {
+  clip-path: var(--shape-cookie9);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+}
+
+.g-empty {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  max-width: 420px;
+  margin-inline: auto;
+  padding: clamp(16px, 3vw, 48px) 16px 64px;
+  text-align: center;
+}
+.g-empty .m-shape {
+  width: clamp(112px, 11vw, 200px);
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+  animation: g-in var(--spring-slow-spatial) backwards;
+}
+.g-empty .m-shape .sym {
+  width: 45%;
+  height: 45%;
+}
+
+/* ---- at the thumb ------------------------------------------------------------------------- */
+.g-dock {
+  position: fixed;
+  z-index: 25;
+  inset: auto 0 calc(16px + env(safe-area-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-inline: 12px;
+  pointer-events: none;
+  transition:
+    translate var(--spring-default-spatial),
+    opacity var(--spring-default-effects);
+}
+.g-dock > * {
+  pointer-events: auto;
+}
+.g-dock .m-toolbar {
+  animation: g-dock var(--spring-default-spatial) backwards;
+}
+@keyframes g-dock {
+  from {
+    opacity: 0;
+    translate: 0 40px;
+    scale: 0.8;
+  }
+}
+@media (max-width: 839.98px) {
+  [data-away] .g-dock.view[data-moving]:not(:focus-within, :has([aria-expanded='true'])),
+  .g-dock.view[data-past]:not(:has([aria-expanded='true'])) {
+    translate: 0 calc(100% + 32px + env(safe-area-inset-bottom));
+  }
+  .g-dock.view .m-icon {
+    --w: 56px;
+  }
+}
+.g-dock .m-icon:disabled {
+  background: none;
+}
+.g-dock .badge {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 4px);
+  min-width: 18px;
+  height: 18px;
+  padding-inline: 5px;
+  border-radius: 9px;
+  background: var(--md-tertiary);
+  color: var(--md-on-tertiary);
+  font-size: 0.6875rem;
+  line-height: 18px;
+  font-weight: 700;
+  font-style: normal;
+  text-align: center;
+  animation: g-beat var(--spring-fast-spatial);
+}
+.g-fab {
+  position: relative;
+}
+.g-fab .m-fab {
+  --h: 64px;
+  border-radius: var(--r-li);
+}
+.g-fab .m-fab[aria-expanded='true'] {
+  border-radius: 32px;
+}
+.g-fab .swap {
+  display: grid;
+}
+.g-fab .swap > * {
+  grid-area: 1 / 1;
+  transition:
+    rotate var(--spring-fast-spatial),
+    scale var(--spring-fast-spatial),
+    opacity var(--spring-fast-effects);
+}
+.g-fab .swap > :last-child,
+.g-fab [aria-expanded='true'] .swap > :first-child {
+  opacity: 0;
+  scale: 0.5;
+}
+.g-fab [aria-expanded='true'] .swap > :last-child {
+  opacity: 1;
+  rotate: 45deg;
+  scale: 1;
+}
+.g-fab .ways {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 8px);
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+.g-fab .way {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 56px;
+  padding-inline: 20px 24px;
+  border-radius: 28px;
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  box-shadow: var(--e2);
+  font-weight: 600;
+  font-variation-settings: 'ROND' 100;
+  white-space: nowrap;
+  transform-origin: 100% 50%;
+  animation: m3-way var(--spring-default-spatial) calc(var(--i) * 40ms) both;
+}
+/* picking: the other toolbar, in full colour */
+.g-dock.pick .m-toolbar {
+  width: min(100%, 480px);
+}
+.g-dock .sum {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: grid;
+  padding-inline: 4px 8px;
+}
+.g-dock .sum > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-dock .sum small {
+  white-space: normal;
+}
+.g-dock .sum strong {
+  animation: g-name var(--spring-fast-spatial);
+}
+.g-dock.pick .m-btn {
+  --h: 48px;
+}
+.g-dock.pick .m-btn .sym {
+  width: 24px;
+  height: 24px;
+}
+.g-dock.pick .m-btn.text {
+  --ink: currentColor;
+}
+.g-dock.pick .heart[aria-pressed='true']:not(:disabled) {
+  --bg: var(--md-surface-container);
+  --ink: var(--md-on-surface);
+}
+@media (max-width: 839.98px) {
+  .g-dock.pick .m-btn {
+    --pad: 12px;
+    min-width: 48px;
+  }
+  .g-dock.pick .m-btn > span:not(.m-rip) {
+    display: none;
+  }
+}
+/* on the narrowest phones the count has its own line */
+@media (max-width: 359.98px) {
+  .g-dock.pick .m-toolbar {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .g-dock.pick .sum {
+    order: -1;
+    flex-basis: 100%;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 8px 12px 0;
+  }
+}
+@media (min-width: 840px) {
+  .g-dock {
+    bottom: 32px;
+  }
+  .g-dock.view {
+    display: none;
+  }
+  .g-dock.pick .m-toolbar {
+    width: auto;
+    padding: 12px;
+    border-radius: 36px;
+  }
+  .g-dock .sum {
+    min-width: 200px;
+    padding-inline: 8px 24px;
+  }
+}
+
+/* room under the toolbar for what is said */
+:root:has(.g-page) .m-snack {
+  bottom: calc(100px + env(safe-area-inset-bottom));
+}
+:root:has(.m-lens[open]) .m-snack {
+  bottom: calc(104px + env(safe-area-inset-bottom));
+}
+/* over the name of the chapter */
+@media (max-width: 839.98px) {
+  :root:has(.m-lens[open]) .m-snack {
+    bottom: calc(132px + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---- in the viewer --------------------------------------------------------------------------- */
+.g-heart i {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  clip-path: var(--shape-circle);
+  transition: clip-path var(--spring-default-spatial);
+}
+.m-toolbar .g-heart[aria-pressed='true'] {
+  background: none;
+}
+.g-heart[aria-pressed='true'] i {
+  background: var(--md-tertiary);
+  color: var(--md-on-tertiary);
+  clip-path: var(--shape-cookie9);
+  animation: g-pop 700ms both;
+}
+.m-toolbar .g-dl {
+  --h: 48px;
+  --pad: 20px;
+}
+
+/* ---- the sheets ------------------------------------------------------------------------------- */
+.g-zip .in,
+.g-options .in {
+  display: grid;
+  gap: 16px;
+}
+.g-zip .head {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.g-zip .head .m-shape {
+  flex: none;
+  width: 56px;
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+.g-zip .m-list {
+  --item: var(--md-surface-container-highest);
+}
+.g-zip .m-item b {
+  font-variation-settings: 'ROND' 100;
+}
+.g-zip .end {
+  display: flex;
+  justify-content: flex-end;
+}
+.g-options .sizer {
+  padding-inline: 4px;
+}
+.g-options .m-item[aria-checked='true'] {
+  border-radius: var(--r-li);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+/* the photos change behind it while it is open */
+.m-dialog:has(.g-options)::backdrop {
+  background: none;
+}
+.g-options {
+  box-shadow: var(--e3);
+}
+
+/* ---- coming in ---------------------------------------------------------------------------------- */
+.g-veil {
+  position: fixed;
+  z-index: 70;
+  inset: 0;
+  background: var(--md-primary-container);
+  pointer-events: none;
+}
+
+/* on the colours of an album, words at half strength would fall short */
+.g-page :is(.m-chip small, .f-ask .muted) {
+  opacity: 1;
+}

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, useTransition } from 'react';
 import { createPortal } from 'react-dom';
 import { useFormatter, useTranslations } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
+import { freshPage } from '@/lib/stale-page';
 import { openLink, unlock, type UnlockResult } from '@/app/[locale]/access/actions';
 import { CODE_LENGTH, normalizeCode } from '@/lib/codes';
 import { readLinkToken } from '@/lib/gallery-link';
@@ -57,7 +58,7 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
         if (opened.current === h) return true;
         opened.current = h;
         // it stays in the address, so reloading opens the gallery again
-        attempt(() => openLink(h), 'opening', (r) => r.status !== 'preparing' && r.status !== 'error' && clear());
+        attempt(() => freshPage(() => openLink(h)), 'opening', (r) => r.status !== 'preparing' && r.status !== 'error' && clear());
         return true;
       }
       clear();
@@ -101,7 +102,7 @@ export function AccessView({ phone, ended = false }: { phone: string; ended?: bo
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (code.length < CODE_LENGTH || pending) return;
-    attempt(() => unlock(code), 'checking');
+    attempt(() => freshPage(() => unlock(code), code), 'checking');
   };
 
   const goIn = (withFlash: boolean) => {

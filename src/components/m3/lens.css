@@ -1,0 +1,231 @@
+.m-lens {
+  /* the room the bars take from a photo that is whole on the screen */
+  --top: 64;
+  --bottom: 88;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--md-on-surface);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+.m-lens::backdrop {
+  background: none;
+}
+.m-lens .back {
+  position: absolute;
+  inset: 0;
+  background: var(--md-surface-container-lowest);
+  animation: m3-fade 260ms linear both;
+}
+.m-lens:not(.pulled) .back {
+  transition: opacity var(--spring-default-effects);
+}
+/* the photo on its way back, when the dialog is already gone */
+.m-lens.ghost {
+  z-index: 100;
+  pointer-events: none;
+}
+.m-lens.ghost .back {
+  animation: none;
+}
+.m-lens.closing .slide[aria-hidden='true'] {
+  visibility: hidden;
+}
+.m-lens .stage {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: zoom-out;
+}
+.m-lens .track,
+.m-lens .slide {
+  position: absolute;
+  inset: 0;
+}
+.m-lens .track {
+  will-change: transform;
+}
+.m-lens .pane {
+  position: absolute;
+  transform-origin: 0 0;
+  will-change: transform;
+  cursor: zoom-in;
+  overflow: hidden;
+}
+.m-lens .zoomed .pane {
+  cursor: grab;
+}
+.m-lens .zoomed:active .pane {
+  cursor: grabbing;
+}
+.m-lens .pane img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.m-lens .pane .lg {
+  opacity: 0;
+  transition: opacity 180ms linear;
+}
+.m-lens .pane .lg.on {
+  opacity: 1;
+}
+
+/* ---- what is over the photo ---- */
+.m-lens .over {
+  position: absolute;
+  z-index: 2;
+  transition:
+    opacity var(--spring-default-effects),
+    translate var(--spring-default-spatial);
+  animation: m3-fade 300ms 80ms linear both;
+}
+.m-lens .top {
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: max(8px, env(safe-area-inset-top)) 12px 8px;
+  pointer-events: none;
+}
+.m-lens .top > * {
+  pointer-events: auto;
+}
+.m-lens .top > .m-icon {
+  --h: 48px;
+}
+.m-lens .count {
+  padding: 6px 12px;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--md-surface-container) 82%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+.m-lens .zoom {
+  display: none;
+  margin-inline-start: auto;
+}
+.m-lens .zoom > * {
+  padding-inline: 12px;
+}
+.m-lens .zoom .pct {
+  min-width: 72px;
+  font-variant-numeric: tabular-nums;
+}
+.m-lens .zoom > :disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.m-lens .side {
+  display: none;
+  top: calc(50% - 28px);
+}
+.m-lens .prev {
+  left: 16px;
+}
+.m-lens .next {
+  right: 16px;
+}
+.m-lens .bottom {
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px max(12px, env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.m-lens .bottom > * {
+  pointer-events: auto;
+}
+.m-lens .words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 8px;
+  max-width: 100%;
+  padding: 6px 16px;
+  border-radius: var(--r-l);
+  background: color-mix(in srgb, var(--md-surface-container) 82%, transparent);
+  text-align: center;
+  animation: m3-fade 200ms linear both;
+}
+.m-lens .words > * {
+  overflow-wrap: anywhere;
+}
+.m-lens.bare .over,
+.m-lens.pulled .over,
+.m-lens.closing .over {
+  opacity: 0;
+  pointer-events: none;
+}
+.m-lens.bare .top {
+  translate: 0 -24px;
+}
+.m-lens.bare .bottom {
+  translate: 0 24px;
+}
+/* with the keyboard on one of them, they come back */
+.m-lens.bare .over:is(:focus-visible, :has(:focus-visible)) {
+  opacity: 1;
+  translate: none;
+  pointer-events: auto;
+}
+@media (min-width: 840px) and (hover: hover) {
+  .m-lens {
+    --bottom: 96;
+  }
+  .m-lens .top {
+    padding: 8px 16px;
+  }
+  .m-lens .zoom,
+  .m-lens .side {
+    display: inline-flex;
+  }
+  .m-lens .side {
+    display: inline-grid;
+  }
+  .m-lens .bottom {
+    flex-direction: row;
+    justify-content: center;
+    min-height: 96px;
+    padding: 12px 24px 16px;
+  }
+  /* words at the start, the toolbar in the middle */
+  .m-lens .bottom:has(.m-toolbar) .words {
+    position: absolute;
+    left: 24px;
+    max-width: calc(50% - 220px);
+    justify-content: flex-start;
+    text-align: start;
+  }
+}
+/* a phone on its side: the photo takes the whole height, and what is over it goes to the corners */
+@media (max-height: 500px) {
+  .m-lens {
+    --top: 0;
+    --bottom: 0;
+  }
+  .m-lens .bottom {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    min-height: 0;
+    padding: 8px 12px max(8px, env(safe-area-inset-bottom));
+  }
+  .m-lens .words {
+    max-width: 50%;
+    justify-content: flex-start;
+    text-align: start;
+  }
+}

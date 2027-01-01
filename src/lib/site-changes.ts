@@ -3,9 +3,10 @@
  * edited, in the words of the Studio. It is what the photographer reads before publishing.
  */
 import { piecePhotos, type Bi, type Img, type Piece, type SiteContent } from './content-types.ts';
+import { CONTRAST_NAMES, lookOf, MODE_NAMES, presetOf, STYLE_NAMES, type SiteUi } from './interface.ts';
 import type { CoverageId } from '@/lib/coverage';
 
-export type SiteTab = 'hero' | 'work' | 'services' | 'portfolio' | 'about' | 'contact';
+export type SiteTab = 'look' | 'hero' | 'work' | 'services' | 'portfolio' | 'about' | 'contact';
 const PAGES: Record<CoverageId, string> = { bodas: 'Weddings', xv: 'XV años', eventos: 'Events', retratos: 'Portraits' };
 
 export interface Change {
@@ -55,9 +56,23 @@ function turnedOnWall(was: SiteContent, now: SiteContent): string[] {
   return [off && `${many(off, 'photo', 'photos')} hidden`, on && `${many(on, 'photo', 'photos')} shown`].filter((x): x is string => !!x);
 }
 
+function look(was: SiteUi | undefined, now: SiteUi | undefined): string[] {
+  const [a, b] = [lookOf(was), lookOf(now)];
+  const recoloured = a.color !== b.color || a.style !== b.style;
+  const preset = presetOf(b);
+  return [
+    !was?.expressive !== !now?.expressive && `Material 3 Expressive ${now?.expressive ? 'on' : 'off'}`,
+    recoloured && (preset ? `colours: ${preset.name}` : a.color !== b.color && `colour: ${b.color}`),
+    recoloured && !preset && a.style !== b.style && `style: ${STYLE_NAMES[b.style].name}`,
+    a.mode !== b.mode && `light or dark: ${MODE_NAMES[b.mode]}`,
+    a.contrast !== b.contrast && `contrast: ${CONTRAST_NAMES[b.contrast]}`,
+  ].filter((x): x is string => !!x);
+}
+
 export function siteChanges(was: SiteContent, now: SiteContent): Change[] {
   const out: Change[] = [];
   const add = (tab: SiteTab, list: string[]) => list.forEach((t) => out.push({ tab, text: t[0].toUpperCase() + t.slice(1) }));
+  add('look', look(was.ui, now.ui));
   add('hero', [
     ...words({ ...was.hero }, { ...now.hero }, { title: 'title', line: 'subtitle' }),
     ...photos(was.hero.slides.map((s) => ({ img: s.img, words: s.caption })), now.hero.slides.map((s) => ({ img: s.img, words: s.caption })), 'slide', 'slides'),

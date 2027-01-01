@@ -1,0 +1,360 @@
+/* What the public pages share: their blocks, the cards of the services and the close. */
+
+.m3-sec {
+  padding-inline: var(--edge);
+  margin-block: var(--sec);
+}
+/* the opening of a block: its title and words, and what to do about it at the far end */
+.m3-head {
+  display: grid;
+  gap: 12px 24px;
+  margin-bottom: clamp(20px, 2.4vw, 48px);
+}
+.m3-head > .m-btn {
+  justify-self: start;
+  margin-top: 4px;
+}
+@media (min-width: 840px) {
+  .m3-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .m3-head > * {
+    grid-column: 1;
+    max-width: 40ch;
+  }
+  .m3-head > :is(h1, h2) {
+    max-width: none;
+  }
+  .m3-head > :is(.m-btn, .m-group, .m-split):last-child {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    max-width: none;
+  }
+}
+
+/* ---- services --------------------------------------------------------------- */
+.sv-cards {
+  display: grid;
+  gap: var(--gap);
+}
+.sv-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: 1fr auto;
+  gap: 16px;
+  height: 100%;
+  padding: 24px;
+}
+.sv-card .text {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 6px;
+}
+/* the name has the whole card, and the shape stays clear of what is under it */
+@media (max-width: 599.98px) {
+  .sv-card .text {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  .sv-card .text > :not(:first-child) {
+    max-width: calc(100% - clamp(128px, 36vw, 200px) - 16px);
+  }
+}
+@media (min-width: 1700px) {
+  .sv-card .text > .t-body-l {
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+  }
+  .sv-card .price .t-label-l {
+    font-size: 1.25rem;
+  }
+  .sv-card .price .t-headline-m {
+    font-size: 2.25rem;
+    line-height: 2.75rem;
+  }
+}
+.sv-card .text > :first-child {
+  /* the longest name on one line of the narrowest card */
+  font-size: clamp(1.375rem, 13cqi, 3rem);
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.sv-card .price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  margin-top: 8px;
+}
+.sv-card .launch {
+  padding: 4px 10px;
+  border-radius: 12px;
+  background: color-mix(in srgb, currentColor 12%, transparent);
+}
+.sv-card .go {
+  grid-area: 2 / 1;
+  --w: 72px;
+  align-self: end;
+  transition: width var(--spring-fast-spatial);
+}
+.sv-card .m-shape {
+  grid-area: 1 / 2 / span 2;
+  align-self: end;
+  width: clamp(128px, 36vw, 200px);
+  background: color-mix(in srgb, currentColor 14%, transparent);
+}
+.sv-card .m-shape.bare .sym {
+  width: 46%;
+  height: 46%;
+}
+.sv-card .m-shape img {
+  transition: scale var(--spring-slow-spatial);
+}
+/* on the pink card the button is of its own colour: in the dark scheme the other is as light as the card */
+.sv-card.tertiary .go.filled {
+  --bg: var(--md-on-tertiary-container);
+  --ink: var(--md-tertiary-container);
+}
+@media (hover: hover) {
+  .sv-card:hover {
+    border-radius: var(--r-xxl);
+  }
+  .sv-card:hover .m-shape {
+    clip-path: var(--to);
+  }
+  .sv-card:hover .m-shape img {
+    scale: 1.06;
+  }
+  .sv-card:hover .go {
+    width: 96px;
+  }
+}
+.sv-card:active .m-shape {
+  clip-path: var(--to);
+  scale: 0.96;
+}
+@media (min-width: 600px) {
+  .sv-card {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    gap: 24px;
+    padding: clamp(24px, 1.8vw, 44px);
+  }
+  .sv-card .m-shape {
+    grid-area: 2 / 1;
+    justify-self: end;
+    width: min(76%, 560px);
+  }
+  .sv-card .go {
+    grid-area: 2 / 1;
+    z-index: 1;
+  }
+  .sv-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sv-cards[data-n='3'] > :first-child,
+  .sv-cards[data-n='1'] > * {
+    grid-column: 1 / -1;
+  }
+}
+/* three abreast only where a long name fits in each */
+@media (min-width: 1100px) {
+  .sv-cards[data-n='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .sv-cards[data-n='3'] > :first-child {
+    grid-column: auto;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .sv-cards[data-n='3'] > :first-child .sv-card {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: 1fr auto;
+  }
+  .sv-cards[data-n='3'] > :first-child .m-shape {
+    grid-area: 1 / 2 / span 2;
+    width: 240px;
+  }
+}
+@media (min-width: 1200px) {
+  .sv-cards[data-n='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+/* few of them on a wide page: words at one side, the shape at the other */
+@media (min-width: 840px) {
+  .sv-cards:is([data-n='1'], [data-n='2']) .sv-card {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+    grid-template-rows: 1fr auto;
+  }
+  .sv-cards:is([data-n='1'], [data-n='2']) .m-shape {
+    grid-area: 1 / 2 / span 2;
+    width: min(100%, 480px);
+  }
+}
+
+/* ---- the close ---------------------------------------------------------------- */
+.f-foot {
+  padding: 0 var(--gap) var(--gap);
+  margin-top: var(--sec);
+}
+.f-ask {
+  display: grid;
+  gap: 40px;
+  padding: clamp(28px, 7vw, 40px) clamp(20px, 5vw, 32px) 20px;
+  border-radius: var(--r-xxl);
+  overflow: clip;
+}
+.f-ask .ask {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 16px;
+}
+.f-ask h2 {
+  overflow-wrap: break-word;
+}
+.f-ask .ask .m-btn {
+  --bg: var(--md-primary-container);
+  --ink: var(--md-on-primary-container);
+  --h: 72px;
+  --pad: 28px;
+  margin-top: 12px;
+  max-width: 100%;
+  font-size: 1.125rem;
+  white-space: normal;
+}
+/* two shapes that turn slowly behind the words */
+.f-ask .deco {
+  position: absolute;
+  aspect-ratio: 1;
+  background: color-mix(in srgb, var(--md-on-primary) 9%, transparent);
+  pointer-events: none;
+}
+.f-ask .deco.a {
+  width: clamp(280px, 42vw, 900px);
+  right: -9%;
+  top: -24%;
+  clip-path: var(--shape-cookie12);
+  animation: m-turn 120s linear infinite;
+}
+.f-ask .deco.b {
+  width: clamp(160px, 18vw, 420px);
+  left: 30%;
+  bottom: -16%;
+  clip-path: var(--shape-clover4);
+  animation: m-turn 90s linear infinite reverse;
+}
+.f-ask .m-list {
+  position: relative;
+  align-self: end;
+  --item: var(--md-surface);
+  color: var(--md-on-surface);
+}
+.f-ask .m-item {
+  min-height: 72px;
+}
+.f-ask .m-item b {
+  font-size: clamp(0.875rem, 3.7vw, 1rem);
+}
+.f-ask .m-item > .sym {
+  color: var(--md-on-surface-variant);
+  transition: translate var(--spring-fast-spatial);
+}
+.f-ask .m-item:hover > .sym {
+  translate: 3px -3px;
+}
+.f-ask .dot {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  height: 44px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  clip-path: var(--shape-cookie9);
+  transition: clip-path var(--spring-default-spatial);
+}
+.f-ask .m-item:hover .dot {
+  clip-path: var(--shape-cookie4);
+}
+.f-base {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  padding: 32px calc(var(--edge) - var(--gap)) calc(var(--edge) - var(--gap) + 72px);
+}
+.f-base .sig {
+  width: 120px;
+  aspect-ratio: 480 / 322;
+  background: var(--md-on-surface);
+  -webkit-mask: url(/brand/bvm.png) center / contain no-repeat;
+  mask: url(/brand/bvm.png) center / contain no-repeat;
+}
+.f-base nav {
+  flex: 1 1 100%;
+  order: 3;
+}
+.f-base ul {
+  display: flex;
+  flex-wrap: wrap;
+  margin-inline: -16px;
+}
+.f-base > .m-btn {
+  margin-inline-start: auto;
+}
+.f-base p {
+  order: 4;
+  flex: 1 1 100%;
+}
+/* the narrowest phones: the address and the invitation on one line each */
+@media (max-width: 389.98px) {
+  .f-ask .ask .m-btn {
+    --pad: 20px;
+    font-size: 1rem;
+  }
+  .f-ask .m-item {
+    gap: 12px;
+    padding-inline: 12px;
+  }
+  .f-ask .m-item b {
+    font-size: 0.8125rem;
+  }
+}
+@media (min-width: 1100px) {
+  .f-ask {
+    grid-template-columns: minmax(0, 1.25fr) minmax(360px, 0.75fr);
+  }
+  .f-base nav {
+    flex: 1 1 auto;
+    order: 0;
+  }
+  .f-base ul {
+    justify-content: center;
+    margin: 0;
+  }
+}
+@media (min-width: 840px) {
+  .f-ask {
+    gap: clamp(40px, 5vw, 120px);
+    padding: clamp(40px, 4.4vw, 112px);
+  }
+  .f-ask .ask .m-btn {
+    --h: 96px;
+    --pad: 48px;
+    font-size: 1.5rem;
+  }
+  .f-base {
+    padding-block: 32px 24px;
+    gap: 16px 32px;
+  }
+  .f-base p {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+  }
+}

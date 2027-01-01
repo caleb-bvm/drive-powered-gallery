@@ -287,5 +287,49 @@
   },
   "aboutPage": {
     "title": "About me"
+  },
+  "m3": {
+    "skip": "Skip to content",
+    "write": "Message me",
+    "writeClose": "Close",
+    "railOpen": "Open menu",
+    "railClose": "Close menu",
+    "services": {
+      "otherWays": "Other ways to write to me",
+      "coverages": "Services",
+      "mailSubject": "Quote: {name}"
+    },
+    "terms": {
+      "index": "Sections",
+      "names": [
+        "Prices",
+        "Validity",
+        "Booking",
+        "Refunds",
+        "Photos",
+        "Delivery",
+        "Travel",
+        "Express and reels"
+      ]
+    },
+    "gallery": {
+      "options": "Order and size",
+      "downloads": "Downloads",
+      "downloadsClose": "Close downloads",
+      "choose": "Choose which",
+      "facts": "About this gallery"
+    },
+    "access": {
+      "retry": "Try again"
+    },
+    "quote": {
+      "confirmTitle": "Accept this quote?",
+      "later": "Not yet",
+      "summary": "Your quote at a glance"
+    },
+    "portfolio": {
+      "next": "Next series",
+      "more": "More series"
+    }
   }
 }

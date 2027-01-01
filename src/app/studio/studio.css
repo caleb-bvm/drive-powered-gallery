@@ -650,6 +650,7 @@ td.t{white-space:nowrap}
 
 /* ---- the preview: the real pages, in a frame ------------------------------- */
 .sitecols{grid-template-columns:minmax(0,1fr) minmax(0,51%)}
+@media(min-width:1181px){.sitecols>.side{top:84px;max-height:calc(100vh - 102px)}}
 .monitor{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s3)}
 .monitor>*{margin:0!important}
 .monitor .seg{padding:2px}
@@ -800,6 +801,16 @@ td.t{white-space:nowrap}
 .swatch{display:flex;height:38px;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
 .swatch i{flex:1}
 .swatch i:first-child{flex:2}
+/* Site > Look: a look in small, painted with its own tones */
+.tones{display:grid;min-height:56px;border-radius:7px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+.tones>span{display:flex;gap:3px;padding:5px;min-height:28px}
+.tones i{flex:1;border-radius:5px}
+.tones i:first-child{flex:1.9;border-radius:99px}
+.tones>span:only-child i:first-child{border-radius:14px}
+.pals.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pals.dye{grid-template-columns:repeat(6,minmax(0,1fr))}
+.dye img{display:block;width:100%;aspect-ratio:1.5;border-radius:6px;object-fit:cover}
+.styles small{display:block;font-size:.84rem;color:var(--mute)}
 .colour{display:flex;gap:var(--s2)}
 .f .colour input[type=color]{flex:none;width:48px;height:34px;padding:3px;border:1px solid var(--edge);border-radius:7px;background:none;cursor:pointer}
 .palsave{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
@@ -913,9 +924,14 @@ td.t{white-space:nowrap}
  .dlg>footer .pill{padding-inline:14px}
  .reviewbar select{flex:1 1 5.5rem;padding-inline:10px}
  .reviewbar .seg:last-child{margin-left:0}
+ /* with light and dark too: the page and the language, and below them the screen and its light */
+ .reviewbar:has(.seg~.seg~.seg)>.seg:not(:last-child){order:1;flex:1 1 44%}
+ .reviewbar>.seg{flex-wrap:nowrap}
+ .reviewbar>.seg button{flex:1 1 auto}
  .reviewbar .seg button{padding-inline:8px;font-size:.86rem}
  .dbody>.ptools,.dbody>.browser>.ptools{margin-inline:calc(var(--s4)*-1);padding-inline:var(--s4)}
- .pals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pals,.pals.four,.pals.dye{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pals.styles{grid-template-columns:repeat(2,minmax(0,1fr))}
  .hcards{grid-template-columns:repeat(3,minmax(0,1fr))}
  .hstage{height:84px}
  .hstage .mname{font-size:32px}
@@ -973,6 +989,7 @@ td.t{white-space:nowrap}
  .ib{width:44px;height:44px}
  .step2 button{width:38px;height:38px}
  .f>.seg button{min-height:40px}
+ .f .colour input,.f .colour input[type=color]{height:44px}
  .find kbd{display:none}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01s!important;animation:none!important}}

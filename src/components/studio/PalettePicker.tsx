@@ -25,13 +25,13 @@ export function Swatch({ colors }: { colors: Palette }) {
 }
 
 /** One colour: the system's own picker beside the code, which can be typed or pasted. */
-function ColourField({ name, hint, value, onChange }: { name: string; hint: string; value: string; onChange: (hex: string) => void }) {
+export function ColourField({ name, hint, value, onChange, size = 's' }: { name: string; hint: string; size?: 's' | 'full'; value: string; onChange: (hex: string) => void }) {
   const id = useId();
   const [text, setText] = useState(value);
   useEffect(() => setText((t) => (cleanHex(t) === value ? t : value)), [value]);
   const bad = !cleanHex(text);
   return (
-    <Field id={id} size="s" label={name} hint={hint} bad={bad && 'Write it like #a84a62'}>
+    <Field id={id} size={size} label={name} hint={hint} bad={bad && 'Write it like #a84a62'}>
       <div className="colour">
         <input type="color" value={value} aria-label={`Choose: ${name}`} onChange={(e) => onChange(e.target.value)} />
         <input

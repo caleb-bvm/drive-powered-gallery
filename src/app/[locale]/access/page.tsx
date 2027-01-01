@@ -1,13 +1,9 @@
-import type { Metadata } from 'next';
-import { getTranslations, setRequestLocale } from 'next-intl/server';
+import { setRequestLocale } from 'next-intl/server';
 import { AccessView } from '@/components/site/AccessView';
 import { getContent } from '@/lib/content';
+import { accessMeta } from '@/lib/private-meta';
 
-export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
-  const { locale } = await params;
-  const t = await getTranslations({ locale, namespace: 'meta' });
-  return { title: t('accessTitle'), robots: { index: false, follow: false } };
-}
+export const generateMetadata = accessMeta;
 
 export default async function AccessPage({
   params,

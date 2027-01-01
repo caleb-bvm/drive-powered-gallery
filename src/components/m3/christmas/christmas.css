@@ -1,0 +1,87 @@
+/* Christmas: where its drawings go. Their colours are in art.ts. */
+
+.x-garland {
+  position: relative;
+  pointer-events: none;
+}
+/* the light of the bulbs falls a little out of it */
+.x-garland > canvas {
+  position: absolute;
+  inset: 0 0 auto;
+  width: 100%;
+  height: calc(100% + 16px);
+  /* until it is painted at a new size (useScene) */
+  object-fit: cover;
+  object-position: 0 0;
+}
+:root.js:has(.x-garland.strip) {
+  --strip: 48px;
+}
+.x-garland.strip {
+  height: var(--strip);
+}
+.x-garland.bar {
+  display: none;
+}
+@media (min-width: 600px) {
+  :root.js:has(.x-garland.strip) {
+    --strip: 0px;
+  }
+  .x-garland.strip {
+    display: none;
+  }
+  .x-garland.bar {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: stretch;
+    margin-inline: clamp(8px, 2vw, 32px);
+  }
+}
+
+/* over the page and under the bar, the places and the button to write */
+.x-snow {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  view-transition-name: x-snow;
+}
+/* between pages the snow of the last one is not left over the next */
+::view-transition-group(x-snow) {
+  z-index: 6;
+}
+::view-transition-old(x-snow) {
+  display: none;
+}
+
+.x-winter {
+  position: relative;
+  height: clamp(230px, 21vw, 480px);
+  margin-top: var(--gap);
+  border-radius: var(--r-xxl);
+  overflow: clip;
+  background: var(--md-surface-container-high);
+}
+.x-winter > canvas {
+  object-fit: cover;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* printed, only the page */
+@media print {
+  .x-garland,
+  .x-snow,
+  .x-winter {
+    display: none;
+  }
+}
+/* without scripts there is nothing to draw in them */
+html:not(.js) :is(.x-garland, .x-snow, .x-winter) {
+  display: none;
+}
