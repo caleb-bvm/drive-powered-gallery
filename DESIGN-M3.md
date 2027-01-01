@@ -13,7 +13,7 @@ The site has two complete interfaces over the same content, addresses and featur
 
 `src/lib/m3-scheme.ts` works out the roles with Google's own library (`@material/material-color-utilities`, 2025 spec) from one colour and a style, and the page gets them as `--md-*`. Styles never name a colour: they use a role with the one that writes on it (`--md-primary` with `--md-on-primary`). There are 12 palettes in `src/lib/interface.ts`, and he can also choose any colour or take one from his slideshow photos (`photo-colours.ts`). Light and dark follow the device of each visitor unless he fixes one. `tests/m3-scheme.test.ts` checks that words can be read in all of them.
 
-Things of the same weight shown together, like the services, take `.tone-1` to `.tone-4` (`tonesOf`) and not the primary, secondary and tertiary: four neighbours on the colour wheel around the palette's own, as light and as strong as each other, so none stands out. In a palette of greys they are four greys. Inside one of them the buttons use its own strong colour. Caleb asked for this on 31 December 2026, when XV años was the only pink card among blue ones.
+Things of the same weight shown together, like the services and the series, take `.tone-1` to `.tone-4` (`tonesOf`) and not the primary, secondary and tertiary: four neighbours on the colour wheel around the palette's own, as light and as strong as each other, so none stands out. In a palette of greys they are four greys. Inside one of them the buttons use its own strong colour. Caleb asked for this on 31 December 2026, when XV años was the only pink card among blue ones.
 
 A client's gallery keeps the four colours of its album: `galleryRoles` turns them into the same roles. The full-screen viewer is always dark (`.m-dark`).
 
@@ -27,11 +27,15 @@ Corners are `--r-xs` to `--r-xxl` (4 to 48). The 19 shapes of Material in use co
 
 ## Motion
 
-Springs, in two kinds: `--spring-*-spatial` moves and reshapes things and may go a little past; `--spring-*-effects` changes colour and opacity and never does. What follows a finger uses `spring.ts`, which starts from the speed the finger had. Pages follow each other with view transitions: links say which way they go (`THROUGH`, `FORWARD`, `BACK` in `Page.tsx`), and `<Morph>` carries a photo or a card from one page into the next. With less motion asked for, things change without moving. Without scripts everything is there.
+Springs, in two kinds: `--spring-*-spatial` moves and reshapes things and may go a little past; `--spring-*-effects` changes colour and opacity and never does. What follows a finger uses `spring.ts`, which starts from the speed the finger had. Pages follow each other with view transitions: links say which way they go (`THROUGH`, `FORWARD`, `BACK` in `Page.tsx`), and `<Morph>` carries a photo or a card from one page into the next. What moves as a page opens moves only with `scale`, `translate` and `opacity` (`m3-open`, `m3-settle`): the browser goes on with those while the scripts start, and anything else, such as `clip-path`, stops half way just then. With less motion asked for, things change without moving. Without scripts everything is there.
 
 ## Layout
 
-Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. The opening photos of the home are always 3:2, like the ones he takes, with nothing over them: what each one is and the thumbnails go under. From 840 px the title is beside the photo and ends where it does, and its buttons share the row of the thumbnails; under that it goes below. In tall windows (an upright tablet) the pages that open in two columns use one. The button to write leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
+Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. The opening photos of the home are always 3:2, like the ones he takes, with nothing over them: what each one is and the thumbnails go under. From 840 px the title is beside the photo and ends where it does, and its buttons share the row of the thumbnails; under that it goes below. In tall windows (an upright tablet) the pages that open in two columns use one. In the rail the button to write is the last thing, under every place. On phones and tablets it floats over the bar and leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
+
+## Photos
+
+Every photo is shown in its own shape, and it is the frame that takes it, never the photo that is cut to fit: the cards of the series are as wide as their cover asks for, the ones of a row with their covers as tall as each other (`cardRows`), and so are the home carousel, the opening of the portfolio and of a series, and the card of the next one. An upright first photo and one like those of a camera go beside their words, a panorama under them (`data-lay`). Caleb asked for this on 31 December 2026. Three things are cut on purpose: the small shapes that stand for a service or for him, the thumbnails, and a slide of the home that is not 3:2.
 
 ## Christmas
 
@@ -39,4 +43,4 @@ The same switch as the original (Studio > Site > Home), in its own version: a ga
 
 ## What both share
 
-Photos fill their frames around their subject, and only the viewer shows them whole. No star and no TV frame. The logo only in the footer. No booking online, no travel prices on the public site. Both languages, the same words.
+A photo that is cut keeps its subject in sight. No star and no TV frame. The logo only in the footer. No booking online, no travel prices on the public site. Both languages, the same words.

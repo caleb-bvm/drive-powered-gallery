@@ -253,7 +253,7 @@ function Write({ contact }: { contact: ShellProps['contact'] }) {
       {open && (
         <div className="ways" role="menu" aria-label={tn('contact')}>
           {ways.map((w, i) => (
-            <a key={w.label} role="menuitem" tabIndex={-1} className="way m-state" style={{ '--i': ways.length - 1 - i, '--j': i } as React.CSSProperties} href={w.href} {...(w.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})} onClick={() => setOpen(false)}>
+            <a key={w.label} role="menuitem" tabIndex={-1} className="way m-state" style={{ '--i': ways.length - 1 - i } as React.CSSProperties} href={w.href} {...(w.out ? { target: '_blank', rel: 'noopener noreferrer' } : {})} onClick={() => setOpen(false)}>
               {w.icon}
               {w.label}
             </a>

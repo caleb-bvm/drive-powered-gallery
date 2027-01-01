@@ -9,7 +9,7 @@ import { Lens } from '../Lens';
 import { Morph } from '../Page';
 import { lensPhoto } from '../site/Work';
 import { useEntry } from '../useEntry';
-import { rhythm, TURNS, type Spot } from './rhythm';
+import { place, rhythm, TURNS } from './rhythm';
 
 export interface Shot {
   img: Img;
@@ -18,16 +18,19 @@ export interface Shot {
   meta?: string;
 }
 
+/** How the first photo goes with its words: an upright one and one like those of a camera go beside them, a panorama under them. */
+const layOf = (r: number) => (r < 1 ? 'tall' : r < 1.9 ? 'wide' : 'long');
+const SIZES = { tall: '(max-width: 839px) 94vw, 46vw', wide: '(max-width: 1099px) 94vw, 62vw', long: '94vw' };
+
 /**
- * Photos that open on the whole screen: the first one in the opening of the page,
- * beside its words, and the rest in rows. What goes between the two comes as `middle`.
+ * Photos that open on the whole screen: the first one in the opening of the page
+ * with its words, and the rest in rows, all of them whole. What goes between the two comes as `middle`.
  */
 export function Photos({
   shots,
   label,
   className,
   words,
-  badge,
   middle,
   morph,
   named,
@@ -38,10 +41,8 @@ export function Photos({
   className: string;
   /** The words of the opening. */
   words: React.ReactNode;
-  /** Over a corner of the first photo. */
-  badge?: React.ReactNode;
   middle?: React.ReactNode;
-  /** The first photo flies here from another page under this name. Otherwise it is cut in a shape. */
+  /** The first photo flies here from another page under this name. */
   morph?: string;
   /** Each photo has its own name, so it shows over it when it is pointed at. */
   named?: boolean;
@@ -60,21 +61,20 @@ export function Photos({
   const tileOf = useCallback((n: number) => document.querySelector<HTMLElement>(`[data-shot="${n}"]`), []);
 
   const first = lead && (
-    <span className="cut" data-shot={0} style={{ '--r': ratioOf(lead.img) } as React.CSSProperties}>
-      <SiteImage img={lead.img} alt="" sizes={`(max-width: 839px) ${Math.round(100 * Math.max(1, ratioOf(lead.img)))}vw, ${morph && ratioOf(lead.img) >= 1 ? 94 : Math.round(62 * Math.max(1, ratioOf(lead.img)))}vw`} quality={82} priority />
+    <span className="cut" data-shot={0}>
+      <SiteImage img={lead.img} alt="" sizes={SIZES[layOf(ratioOf(lead.img))]} quality={82} priority />
     </span>
   );
 
   return (
     <>
-      <header className={className}>
+      <header className={className} data-lay={lead && layOf(ratioOf(lead.img))} style={lead && ({ '--r': ratioOf(lead.img) } as React.CSSProperties)}>
         <div className="words">{words}</div>
         {lead && (
           <div className="first">
             <button type="button" className="open" aria-label={`${alts[0]}. ${th('openPhoto')}`} onClick={() => show(0)}>
               {morph ? <Morph name={morph}>{first}</Morph> : first}
             </button>
-            {badge}
           </div>
         )}
       </header>
@@ -104,5 +104,3 @@ export function Photos({
     </>
   );
 }
-
-const place = (k: string, { part, gaps }: Spot) => ({ [`--p${k}`]: part.toFixed(6), [`--g${k}`]: gaps });

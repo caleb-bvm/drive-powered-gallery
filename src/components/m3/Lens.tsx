@@ -57,7 +57,10 @@ function asTile(tile: HTMLElement, b: Box) {
   const cs = getComputedStyle(img ?? tile);
   const [fx, fy] = cs.objectPosition.split(' ').map((v) => (v.endsWith('%') ? parseFloat(v) / 100 : 0.5));
   const k = Math.max(r.width / b.iw, r.height / b.ih);
-  const left = (r.width - b.iw * k) * (fx ?? 0.5);
+  // in a carousel the item may be folded at an edge, with its photo a little to one side
+  const fold = tile.closest<HTMLElement>('.m-caro li')?.style;
+  const of = (name: string) => parseFloat(fold?.getPropertyValue(name) ?? '') || 0;
+  const left = (r.width - b.iw * k) * (fx ?? 0.5) + of('--shift');
   const top = (r.height - b.ih * k) * (fy ?? 0.5);
   const transform = `translate3d(${r.left + left - b.ox}px, ${r.top + top - b.oy}px, 0) scale(${k})`;
   // a tile cut in one of the shapes: the same outline, which opens until the photo is whole
@@ -78,12 +81,9 @@ function asTile(tile: HTMLElement, b: Box) {
       ),
     };
   }
-  // in a carousel the item may be cut narrower than it is
-  const cut = tile.closest<HTMLElement>('.m-caro li')?.style.clipPath.match(/inset\((?:0(?:px)? )?([\d.]+)(?:px)? round ([\d.]+)px/);
-  const side = cut ? Number(cut[1]) : 0;
-  const radius = cut ? Number(cut[2]) : parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
+  const radius = fold ? of('--round') : parseFloat(getComputedStyle(tile).borderTopLeftRadius) || 0;
   return {
-    tile: { transform, clipPath: `inset(${-top / k}px ${(b.iw * k + left - r.width + side) / k}px ${(b.ih * k + top - r.height) / k}px ${(side - left) / k}px round ${radius / k}px)` },
+    tile: { transform, clipPath: `inset(${-top / k}px ${(b.iw * k + left - r.width + of('--right')) / k}px ${(b.ih * k + top - r.height) / k}px ${(of('--left') - left) / k}px round ${radius / k}px)` },
     whole: 'inset(0px 0px 0px 0px round 0px)',
   };
 }

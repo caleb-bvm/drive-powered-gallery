@@ -37,15 +37,10 @@
   border-radius: var(--r-xl);
   overflow: clip;
   background: var(--md-surface-container-high);
-  animation: h-open var(--spring-slow-spatial) both;
+  animation: m3-open var(--spring-default-spatial) backwards;
 }
-@keyframes h-open {
-  from {
-    clip-path: inset(14% 16% round 240px);
-  }
-  to {
-    clip-path: inset(0 round 28px);
-  }
+.h-stage .slide:first-child img {
+  animation: m3-settle var(--spring-default-spatial) backwards;
 }
 .h-stage .slide {
   position: absolute;
@@ -272,14 +267,6 @@ html:not(.js) .h-bar .pick {
   .h-stage {
     border-radius: var(--r-li);
   }
-  @keyframes h-open {
-    from {
-      clip-path: inset(16% 22% round 400px);
-    }
-    to {
-      clip-path: inset(0 round 20px);
-    }
-  }
   .h-bar {
     align-self: start;
     min-height: var(--bar);
@@ -307,6 +294,8 @@ html:not(.js) .h-bar .pick {
 .h-piece .ph {
   position: absolute;
   inset: 0;
+  /* in the middle of what is seen of it */
+  translate: var(--shift, 0px);
   overflow: clip;
   border-radius: var(--r-xl);
 }
@@ -336,6 +325,19 @@ html:not(.js) .h-bar .pick {
 }
 .h-label .m-btn {
   margin-inline-start: auto;
+}
+/* a narrow photo keeps its lower part for the words, and the whole of it is the button */
+@container (max-width: 240px) {
+  .h-label {
+    padding: 56px 16px 14px;
+  }
+  .h-label b {
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+  .h-label .m-btn {
+    display: none;
+  }
 }
 /* a tall window (an upright tablet): the photo across, the words under it */
 @media (min-width: 840px) and (max-aspect-ratio: 1) {

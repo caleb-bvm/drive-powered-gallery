@@ -5,14 +5,21 @@
  * width over the sum of its ratios, so each turn is a sum to come near to.
  */
 
-/** Where a photo goes in its row: its part of the width, and how many gaps the row has. */
+/** Where a photo goes in its row: its part of the width, how many gaps the row has, and the part that goes before it of the room it may leave, so that the row stays together in the middle. */
 export interface Spot {
   part: number;
   gaps: number;
+  before: number;
 }
+
+/** The photo number `k` of a row of `n`, whose ratios add up to `sum`. */
+export const spot = (ratio: number, sum: number, k: number, n: number): Spot => ({ part: ratio / sum, gaps: n - 1, before: n > 1 ? 1 - k / (n - 1) : 0.5 });
 
 /** The turns on phones, on tablets, on wide pages and on very wide ones. */
 export const TURNS = { phone: [1.5, 1.35, 2.5], medium: [3.4, 2.1, 2.9], wide: [3.3, 4.4, 2.1], ultra: [4.6, 3, 3.9] };
+
+/** A spot as the styles read it, under a letter for each width of page. */
+export const place = (k: string, { part, gaps, before }: Spot) => ({ [`--p${k}`]: part.toFixed(6), [`--g${k}`]: gaps, [`--b${k}`]: +before.toFixed(3) });
 
 export function rhythm(ratios: number[], turns: number[]): Spot[] {
   const n = ratios.length;
@@ -37,7 +44,7 @@ export function rhythm(ratios: number[], turns: number[]): Spot[] {
   for (let end = n; end > 0; ) {
     const { from } = best[end][t];
     const sum = ratios.slice(from, end).reduce((a, r) => a + r, 0);
-    for (let i = from; i < end; i++) out[i] = { part: ratios[i] / sum, gaps: end - from - 1 };
+    for (let i = from; i < end; i++) out[i] = spot(ratios[i], sum, i - from, end - from);
     end = from;
     t = (t - 1 + k) % k;
   }

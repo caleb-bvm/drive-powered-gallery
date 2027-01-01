@@ -36,12 +36,12 @@ export default async function PortfolioPage({ params }: { params: Promise<{ loca
           <>
             <h1 className="t-hero">{t('workTitle')}</h1>
             {intro && <p className="t-lede muted">{intro}</p>}
+            {shots.length > 0 && (
+              <p className="badge">
+                <b className="t-display-m em">{n}</b> <span className="t-label-l em">{word.join(' ')}</span>
+              </p>
+            )}
           </>
-        }
-        badge={
-          <p className="badge">
-            <b className="t-display-m em">{n}</b> <span className="t-label-l em">{word.join(' ')}</span>
-          </p>
         }
         middle={<SeriesCards pieces={c.work.pieces} locale={locale} />}
       />

@@ -51,13 +51,15 @@ export default async function SeriesPage({ params }: Params) {
       <Photos
         shots={photos.map((img) => ({ img, title }))}
         label={title}
-        className={ratioOf(piece.img) >= 1 ? 'p-cover wide' : 'p-cover'}
+        className={`p-cover ${toneOf(Math.max(0, at))}`}
         morph={coverName(slug)}
         words={
           <>
             {back}
             <div className="name">
-              <h1 className="t-display-l em">{title}</h1>
+              <h1 className="t-display-l em" style={{ '--word': Math.max(...title.split(/\s+/).map((w) => w.length)) } as React.CSSProperties}>
+                {title}
+              </h1>
               {intro && <p className="t-lede muted">{intro}</p>}
               <p className="tags t-label-l em">
                 {meta && <span>{meta}</span>}
@@ -69,7 +71,7 @@ export default async function SeriesPage({ params }: Params) {
       />
       <nav className="p-after" aria-label={tm('more')}>
         {next && (
-          <Link className={`m-card ${toneOf(to)} p-next m-state`} href={{ pathname: '/portfolio/[slug]', params: { slug: next.slug } }} transitionTypes={FORWARD}>
+          <Link className={`m-card tone ${toneOf(to)} p-next m-state`} href={{ pathname: '/portfolio/[slug]', params: { slug: next.slug } }} transitionTypes={FORWARD} style={{ '--r': ratioOf(next.img) } as React.CSSProperties}>
             <div className="text">
               <p className="t-title-l em">{tm('next')}</p>
               <h2 className="t-display-l em">{pick(next.title, locale)}</h2>
@@ -80,7 +82,7 @@ export default async function SeriesPage({ params }: Params) {
             </span>
             <Morph name={coverName(next.slug)}>
               <span className="ph">
-                <SiteImage img={next.img} alt="" sizes={`(max-width: 839px) ${Math.round(92 * Math.max(1, ratioOf(next.img)))}vw, 48vw`} quality={80} />
+                <SiteImage img={next.img} alt="" sizes={`(max-width: 839px) 92vw, ${Math.round(Math.min(52, 36 * ratioOf(next.img)))}vw`} quality={80} />
               </span>
             </Morph>
           </Link>

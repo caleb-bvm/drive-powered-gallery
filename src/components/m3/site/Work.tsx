@@ -31,19 +31,22 @@ export interface WorkItem {
   slug?: string;
 }
 
-/** Selected work: a carousel where every piece has its turn at being large. A series opens its page; a single photo, the whole screen. */
+/** Selected work: a carousel with every photo in its own shape. A series opens its page; a single photo, the whole screen. */
 export function Work({ items, label }: { items: WorkItem[]; label: string }) {
   const t = useTranslations('home');
   const { open, show, close, set } = useEntry<number>('m3Lens');
   const single = useMemo(() => items.map((w, i) => ({ ...w, i })).filter((w) => !w.slug), [items]);
+  const ratios = useMemo(() => items.map((w) => ratioOf(w.img)), [items]);
+  // of the width of the page: what one of ratio 1 takes, at least
+  const part = Math.max(34, 92 / ratios.reduce((a, r) => a + r, 0));
   const photos = useMemo(() => single.map((w) => lensPhoto(w.img, w.title)), [single]);
   return (
     <>
-      <Carousel label={label}>
+      <Carousel label={label} ratios={ratios}>
         {items.map((w, i) => {
           const photo = (
             <span className="ph">
-              <SiteImage img={w.img} alt={w.title} sizes={`(max-width: 839px) 76vw, max(44vw, ${Math.round(34 * ratioOf(w.img))}vw)`} quality={80} />
+              <SiteImage img={w.img} alt={w.title} sizes={`(max-width: 599px) ${Math.round(Math.min(92, 100 * ratios[i]))}vw, (max-width: 1239px) ${Math.round(Math.min(92, 50 * ratios[i]))}vw, ${Math.round(Math.min(92, part * ratios[i]))}vw`} quality={80} />
             </span>
           );
           const inner = (

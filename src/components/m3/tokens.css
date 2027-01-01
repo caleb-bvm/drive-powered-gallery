@@ -284,6 +284,20 @@ p {
   }
 }
 
+/* The first photo of a page as it opens: there from the first moment, it grows into its place
+   while what it shows settles. Only `scale`, which the browser goes on moving while the scripts
+   of the page start: anything else would stop half way just then. */
+@keyframes m3-open {
+  from {
+    scale: 0.88;
+  }
+}
+@keyframes m3-settle {
+  from {
+    scale: 1.14;
+  }
+}
+
 /* What rises into view as the page is scrolled. Only where the browser ties it to the
    scroll by itself, so without that, or without scripts, everything is simply there. */
 @supports (animation-timeline: view()) {

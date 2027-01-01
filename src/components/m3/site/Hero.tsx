@@ -109,6 +109,8 @@ export function Hero({ slides }: { slides: Slide[] }) {
                 sizes={`(max-width: 839px) ${Math.round(100 * over)}vw, ${Math.round(62 * over)}vw`}
                 loading="eager"
                 fetchPriority={n === 0 ? 'high' : 'low'}
+                // the first one is there from the first frame, not its blur
+                decoding={n === 0 ? 'sync' : 'async'}
                 quality={82}
                 onLoad={() => n === at && setReady((r) => Math.max(r, Math.min(slides.length, n + 2)))}
               />

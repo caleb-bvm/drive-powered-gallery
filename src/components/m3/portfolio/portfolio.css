@@ -1,162 +1,169 @@
 /* The portfolio and the page of each series. */
 
-/* ---- the opening of the portfolio ------------------------------------------------- */
-.p-open {
-  container-type: inline-size;
+/* ---- the first photo -----------------------------------------------------------------
+   Whole and as large as the screen lets it be: under its words, and on a wide page beside
+   them, which end where it does. A panorama stays under them, from edge to edge. */
+.p-open,
+.p-cover {
   display: grid;
   gap: 24px;
-  padding: 16px var(--edge) 0;
-}
-.p-open > .words {
-  display: grid;
-  gap: 12px;
-}
-.p-open h1 {
-  /* the whole width of a phone */
-  font-size: clamp(2.5rem, 17.6cqi, 11rem);
 }
 .p-open .first,
 .p-cover .first {
-  position: relative;
-}
-.p-open .first {
   justify-self: center;
-  width: min(100%, 74svh);
-  animation: p-first var(--spring-slow-spatial) both;
-}
-@keyframes p-first {
-  from {
-    scale: 0.72;
-    rotate: -24deg;
-  }
+  width: min(100%, max(320px, 80svh) * var(--r));
 }
 .p-open .open,
 .p-cover .open {
   display: block;
   width: 100%;
+  border-radius: var(--r-xl);
   cursor: zoom-in;
 }
-.p-open .open {
-  border-radius: 50%;
-  transition: scale var(--spring-default-spatial);
-}
-.p-open .open:active {
-  scale: 0.95;
-}
-.p-open .cut {
+.p-open .cut,
+.p-cover .cut {
   position: relative;
   display: block;
-  aspect-ratio: 1;
-  clip-path: var(--shape-cookie6);
+  aspect-ratio: var(--r);
+  border-radius: var(--r-xl);
+  overflow: clip;
   background: var(--md-surface-container-high);
-  transition: clip-path var(--spring-slow-spatial);
+  transition: border-radius var(--spring-default-spatial);
+}
+:is(.p-open, .p-cover) .open:active .cut {
+  border-radius: var(--r-s);
 }
 @media (hover: hover) {
-  .p-open .open:hover .cut {
-    clip-path: var(--shape-clover8);
+  :is(.p-open, .p-cover) .open:not(:active):hover .cut {
+    border-radius: var(--r-xxl);
   }
 }
-.p-open .open:focus-visible {
-  outline-offset: 6px;
-}
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* leaving, it opens into the corners of the photos that follow */
-    .p-open .cut {
-      animation: p-square linear forwards;
-      animation-timeline: view();
-      animation-range: exit 0% exit 70%;
-    }
-    @keyframes p-square {
-      to {
-        clip-path: var(--shape-square);
-      }
-    }
+@media (min-width: 840px) {
+  :is(.p-open, .p-cover) :is(.cut, .open) {
+    border-radius: var(--r-li);
   }
+  :is(.p-open, .p-cover)[data-lay='tall'] {
+    --side: 54%;
+  }
+}
+@media (min-width: 1100px) {
+  :is(.p-open, .p-cover)[data-lay='wide'] {
+    --side: 66%;
+  }
+}
+@media (min-width: 840px) {
+  :is(.p-open, .p-cover)[data-lay='tall'] {
+    grid-template-columns: minmax(0, 1fr) min(var(--side), max(380px, 100dvh - var(--appbar) - 16px - 2 * var(--gap)) * var(--r));
+    gap: 0;
+  }
+  :is(.p-open, .p-cover)[data-lay='tall'] .first {
+    width: 100%;
+  }
+}
+@media (min-width: 1100px) {
+  :is(.p-open, .p-cover)[data-lay='wide'] {
+    grid-template-columns: minmax(0, 1fr) min(var(--side), max(380px, 100dvh - var(--appbar) - 16px - 2 * var(--gap)) * var(--r));
+    gap: 0;
+  }
+  :is(.p-open, .p-cover)[data-lay='wide'] .first {
+    width: 100%;
+  }
+}
+
+/* ---- the opening of the portfolio ------------------------------------------------- */
+.p-open {
+  padding: 16px var(--gap) 0;
+}
+.p-open > .words {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 24px;
+  padding-inline: calc(var(--edge) - var(--gap));
+}
+.p-open h1 {
+  grid-column: 1 / -1;
+  /* the whole width of a phone */
+  font-size: clamp(2.5rem, 17.6cqi, 11rem);
+}
+.p-open .t-lede {
+  grid-column: 1;
+  max-width: 34ch;
+}
+.p-open .cut {
+  animation: m3-open var(--spring-default-spatial) backwards;
+}
+.p-open .cut img {
+  animation: m3-settle var(--spring-default-spatial) backwards;
 }
 .p-open .badge {
-  position: absolute;
-  left: 0;
-  bottom: 2%;
+  grid-column: 2;
   isolation: isolate;
+  position: relative;
   display: grid;
   place-content: center;
   justify-items: center;
-  width: clamp(112px, 24%, 260px);
+  width: clamp(112px, 24cqi, 168px);
   aspect-ratio: 1;
-  color: var(--md-on-tertiary-container);
+  color: var(--md-on-tone-4);
   font-variant-numeric: tabular-nums;
-  pointer-events: none;
 }
 .p-open .badge::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--md-tertiary-container);
+  background: var(--md-tone-4);
   clip-path: var(--shape-cookie12);
   animation: m-turn 60s linear infinite;
 }
 .p-open .badge b {
   line-height: 1;
 }
-
 @media (min-width: 840px) {
   .p-open {
-    grid-template-columns: minmax(0, 1fr) min(54cqi, 100dvh - var(--appbar) - 16px - 2 * var(--gap));
-    gap: clamp(16px, 2cqi, 48px);
-    min-height: calc(100dvh - var(--appbar) - 16px);
-    padding-block: var(--gap);
+    padding-top: var(--gap);
   }
   .p-open > .words {
-    align-self: end;
-    gap: 24px;
-    padding-bottom: clamp(24px, 3.4vw, 72px);
+    padding: 20px clamp(16px, 1.6vw, 40px) 0;
   }
   .p-open h1 {
-    font-size: clamp(3rem, 6.5cqi, 11.5rem);
+    font-size: clamp(3rem, 11cqi, 11rem);
   }
-  .p-open .t-lede {
-    max-width: 34ch;
+  .p-open:not([data-lay='tall']) .badge {
+    grid-row: 1 / span 2;
   }
-  .p-open .first {
-    align-self: center;
-    width: 100%;
-  }
-  .p-open .badge {
-    left: 0;
-    bottom: 4%;
+  .p-open:not([data-lay='tall']) h1 {
+    grid-column: 1;
   }
 }
-
-/* beside the shape: the title takes the width its words have */
-@media (min-width: 1100px) and (min-aspect-ratio: 1 / 1) {
-  .p-open > .words {
-    container-type: inline-size;
+/* beside the photo: the title takes the width its words have, and all of it ends with the photo */
+@media (min-width: 840px) {
+  .p-open[data-lay='tall'] > .words {
+    align-content: end;
+    padding-block: 0 8px;
   }
-  .p-open:has(.first) h1 {
-    font-size: clamp(3rem, 17.6cqi, 14rem);
+  .p-open[data-lay='tall'] h1 {
+    font-size: clamp(2.5rem, 17.6cqi, 14rem);
   }
 }
-
-/* narrow or upright screens: the title across the top, the shape beside the words below it */
-@media (min-width: 840px) and (max-width: 1099.98px) and (min-height: 500px), (min-width: 840px) and (max-aspect-ratio: 1 / 1) {
-  .p-open {
-    grid-template-columns: minmax(0, 1fr) 62cqi;
-    min-height: 0;
-    padding-top: 24px;
+@media (min-width: 1100px) {
+  .p-open[data-lay='wide'] > .words {
+    align-content: end;
+    padding-block: 0 8px;
   }
-  .p-open > .words {
-    display: contents;
-  }
-  .p-open h1 {
+  .p-open[data-lay='wide'] h1 {
     grid-column: 1 / -1;
-    font-size: clamp(3rem, 16.4cqi, 15rem);
+    font-size: clamp(2.5rem, 17.6cqi, 14rem);
   }
-  .p-open .t-lede {
-    align-self: end;
-    padding-bottom: 24px;
+  .p-open[data-lay='wide'] .badge {
+    grid-row: auto;
   }
+}
+/* no photo chosen yet: only the words */
+.p-open:not([data-lay]) {
+  padding-top: clamp(16px, 3.4vw, 48px);
 }
 
 /* ---- the series --------------------------------------------------------------------- */
@@ -176,26 +183,30 @@
   padding: 4px var(--edge);
   margin: -4px calc(var(--edge) * -1);
 }
+/* every cover as tall as the others, and the next one always showing at the edge */
 .p-series li {
-  flex: 0 0 min(82%, 340px);
+  --pad: 8px;
+  container-type: inline-size;
+  flex: none;
+  width: calc(min(380px, 62svh, (100vw - 2 * var(--edge) - 2 * var(--pad) - 40px) / var(--widest)) * var(--r) + 2 * var(--pad));
   scroll-snap-align: start;
 }
 .p-series > ul[data-n='1'] > li {
-  flex-basis: 100%;
+  width: min(100%, 68svh * var(--r) + 2 * var(--pad));
 }
 .p-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
-  align-items: end;
-  gap: 16px 12px;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  column-gap: 8px;
   height: 100%;
-  padding: 8px;
+  padding: var(--pad);
 }
 .p-card .ph {
   position: relative;
   grid-column: 1 / -1;
-  height: clamp(260px, 25vw, 640px);
+  aspect-ratio: var(--r);
   border-radius: var(--r-li);
   overflow: clip;
   background: color-mix(in srgb, currentColor 14%, transparent);
@@ -206,29 +217,19 @@
 .p-photos img {
   transition: scale var(--spring-slow-spatial);
 }
-.p-card .text {
-  align-self: start;
-  display: grid;
-  gap: 4px;
-  padding: 0 0 12px 12px;
-}
 .p-card h3 {
-  font-size: clamp(1.375rem, 1.3vw, 2.125rem);
-  line-height: 1.3;
+  grid-column: 1 / -1;
+  margin: 14px 12px 4px;
+  font-size: clamp(1.125rem, 8cqi, 2.125rem);
+  line-height: 1.22;
+  text-wrap: balance;
 }
-/* the button in the ink of its card, whatever its colour */
-.p-card,
-.p-next {
-  --dark: var(--ink);
-  --pale: var(--bg);
-}
-.p-card .go.filled,
-.p-next .go.filled {
-  --bg: var(--dark);
-  --ink: var(--pale);
+.p-card p {
+  margin: 0 0 12px 12px;
 }
 .p-card .go {
-  margin: 0 8px 8px 0;
+  align-self: end;
+  margin: 8px 8px 8px 0;
   transition: width var(--spring-fast-spatial);
 }
 .p-card:active {
@@ -254,30 +255,57 @@
 }
 @media (min-width: 600px) {
   .p-series > ul {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    flex-wrap: wrap;
     overflow: visible;
     padding: 0;
     margin: 0;
   }
-  .p-series li {
-    grid-column: span var(--span);
+  /* what its cover takes of the row once the edges of all the cards are out, so that the covers end up as tall */
+  .p-series li,
+  .p-series > ul[data-n='1'] > li {
+    --part: var(--pb);
+    --gaps: var(--gb);
+    width: calc(min((100% - var(--gaps) * var(--gap) - (var(--gaps) + 1) * 2 * var(--pad)) * var(--part) - 0.02px, max(420px, 74svh) * var(--r)) + 2 * var(--pad));
   }
 }
-@media (min-width: 600px) and (max-width: 1099.98px) {
-  .p-series li {
-    grid-column: span 3;
-  }
-  .p-series li:first-child:nth-last-child(odd) {
+/* too narrow for the words beside the arrow */
+@container (max-width: 224px) {
+  .p-card p {
     grid-column: 1 / -1;
+    margin-right: 12px;
+  }
+  .p-card .go {
+    grid-column: 2;
+    margin-top: 0;
+  }
+}
+@media (min-width: 840px) {
+  /* only one: its words beside it */
+  .p-series > ul[data-n='1'] > li {
+    width: 100%;
+  }
+  .p-series > ul[data-n='1'] .p-card {
+    grid-template-columns: min(62%, max(380px, 66svh) * var(--r)) minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+  }
+  .p-series > ul[data-n='1'] .ph {
+    grid-area: 1 / 1 / span 2;
+  }
+  .p-series > ul[data-n='1'] h3 {
+    grid-column: 2 / -1;
+    font-size: clamp(1.75rem, 4cqi, 4rem);
   }
 }
 @media (min-width: 1200px) {
-  .p-card .text {
-    padding: 4px 0 16px 16px;
+  .p-series li {
+    --part: var(--pc);
+    --gaps: var(--gc);
   }
-  .p-card .go {
-    margin: 0 12px 12px 0;
+}
+@media (min-width: 1800px) {
+  .p-series li {
+    --part: var(--pd);
+    --gaps: var(--gd);
   }
 }
 
@@ -292,10 +320,9 @@
 .p-photos > li {
   --part: var(--pa);
   --gaps: var(--ga);
+  --before: var(--ba);
   /* a hair less than its part, so that rounding never sends the last one to another row */
   width: calc((100% - var(--gaps) * var(--gap)) * var(--part) - 0.02px);
-  aspect-ratio: var(--r);
-  max-height: 88svh;
 }
 @media (min-width: 600px) {
   .p-photos {
@@ -304,25 +331,32 @@
   .p-photos > li {
     --part: var(--pb);
     --gaps: var(--gb);
+    --before: var(--bb);
   }
 }
 @media (min-width: 1200px) {
   .p-photos > li {
     --part: var(--pc);
     --gaps: var(--gc);
+    --before: var(--bc);
   }
 }
 @media (min-width: 1800px) {
   .p-photos > li {
     --part: var(--pd);
     --gaps: var(--gd);
+    --before: var(--bd);
   }
 }
+/* an upright one alone in its row is seen whole at once, and two are not much taller than the screen: they stay together in the middle */
 .p-photos button {
+  --free: min(1, var(--gaps) + clamp(0, (var(--r) - 1) * 100, 1));
+  --w: min(100%, max(600px, 88svh + var(--free) * 32svh) * var(--r));
   position: relative;
   display: block;
-  width: 100%;
-  height: 100%;
+  width: var(--w);
+  aspect-ratio: var(--r);
+  margin-inline-start: calc((100% - var(--w)) * var(--before));
   border-radius: var(--round);
   overflow: clip;
   background: var(--md-surface-container-high);
@@ -369,8 +403,6 @@
 
 /* ---- a series: its cover ------------------------------------------------------------------ */
 .p-cover {
-  display: grid;
-  gap: 24px;
   padding: 8px var(--gap) 0;
 }
 .p-cover > .words {
@@ -381,14 +413,15 @@
   padding-inline: calc(var(--edge) - var(--gap));
 }
 .p-cover .name {
+  container-type: inline-size;
   display: grid;
   gap: 16px;
+  width: 100%;
 }
-@media (min-width: 1200px) {
-  .p-cover h1,
-  .p-next h2 {
-    font-size: clamp(3.5rem, 4.7vw, 8rem);
-  }
+.p-cover h1 {
+  /* the longest word fits in its column */
+  font-size: clamp(1.75rem, min(3.5625rem, 150cqi / var(--word, 1)), 8rem);
+  line-height: 1.08;
 }
 .p-cover .tags {
   display: flex;
@@ -398,16 +431,24 @@
 .p-cover .tags > span {
   padding: 8px 16px;
   border-radius: 18px;
-  background: var(--md-tertiary-container);
-  color: var(--md-on-tertiary-container);
+  background: var(--tone);
+  color: var(--on-tone);
 }
 .p-cover .tags > span + span {
   background: var(--md-surface-container-high);
   color: var(--md-on-surface-variant);
 }
+@media (min-width: 1200px) {
+  .p-cover h1 {
+    font-size: clamp(1.75rem, min(4.7vw, 150cqi / var(--word, 1)), 8rem);
+  }
+  .p-next h2 {
+    font-size: clamp(3.5rem, 4.7vw, 8rem);
+  }
+}
 @media (min-width: 1800px) {
   .p-cover .tags,
-  .p-card .text .muted,
+  .p-card p,
   .p-next .text .muted,
   .p-open .badge .t-label-l {
     font-size: 1.125rem;
@@ -418,23 +459,6 @@
     border-radius: 22px;
   }
 }
-.p-cover .cut {
-  position: relative;
-  display: block;
-  aspect-ratio: var(--r);
-  max-height: 88svh;
-  width: 100%;
-  border-radius: var(--r-xl);
-  overflow: clip;
-  background: var(--md-surface-container-high);
-  transition: border-radius var(--spring-default-spatial);
-}
-.p-cover .open {
-  border-radius: var(--r-xl);
-}
-.p-cover .open:active .cut {
-  border-radius: var(--r-s);
-}
 .p-cover + .p-photos {
   margin-top: var(--gap);
 }
@@ -443,42 +467,13 @@
     padding-top: var(--gap);
   }
   .p-cover > .words {
-    padding: 20px clamp(16px, 1.6vw, 40px) clamp(20px, 2vw, 48px);
+    padding: 20px clamp(16px, 1.6vw, 40px) 8px;
   }
   .p-cover .name {
     gap: 24px;
   }
-  .p-cover .cut,
-  .p-cover .open {
-    border-radius: var(--r-li);
-  }
-  /* upright: beside its words, as tall as the page */
-  .p-cover:not(.wide) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 0;
-  }
-  .p-cover:not(.wide) .cut {
-    max-height: max(480px, 100dvh - var(--appbar) - 16px - 2 * var(--gap));
-  }
-  /* wide: under them, from edge to edge */
-  .p-cover.wide {
-    gap: 8px;
-  }
-  .p-cover.wide .name {
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    width: 100%;
-  }
-  .p-cover.wide .name > h1 {
-    grid-column: 1;
-  }
-  .p-cover.wide .t-lede {
-    grid-column: 1;
+  .p-cover .t-lede {
     max-width: 52ch;
-  }
-  .p-cover.wide .tags {
-    grid-column: 2;
-    grid-row: 1;
   }
 }
 
@@ -514,7 +509,9 @@
 .p-next .ph {
   position: relative;
   grid-column: 1 / -1;
-  aspect-ratio: 1.2;
+  justify-self: center;
+  width: min(100%, 62svh * var(--r));
+  aspect-ratio: var(--r);
   border-radius: 40px;
   overflow: clip;
   background: color-mix(in srgb, currentColor 14%, transparent);
@@ -535,7 +532,7 @@
 }
 @media (min-width: 840px) {
   .p-next {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) min(56%, clamp(380px, 36vw, 860px) * var(--r));
     grid-template-rows: 1fr auto;
     gap: 24px clamp(16px, 2vw, 48px);
   }
@@ -548,8 +545,8 @@
   }
   .p-next .ph {
     grid-area: 1 / 2 / span 2;
-    aspect-ratio: auto;
-    height: clamp(380px, 34vw, 860px);
+    align-self: center;
+    width: 100%;
   }
 }
 

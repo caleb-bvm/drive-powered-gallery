@@ -1,59 +1,43 @@
 .m-caro {
-  --tall: clamp(300px, 62vw, 420px);
+  --t: clamp(320px, 100vw, 460px);
+  --peek: 48px;
+  container-type: inline-size;
   display: grid;
   gap: 16px;
 }
-@media (min-width: 840px) {
+@media (min-width: 600px) {
   .m-caro {
-    --tall: clamp(420px, 34vw, 860px);
+    --t: clamp(420px, 34vw, 860px);
   }
 }
+/* as tall as --t, more when all of them fit in the width at once, and never so tall that the widest one doesn't fit */
 .m-caro > .view {
   position: relative;
-  height: var(--tall);
+  height: min(
+    max(var(--t), (100cqi - (var(--n) - 1) * var(--gap)) / var(--sum)),
+    max(260px, 78svh),
+    (100cqi - min(var(--n) - 1, 1) * var(--peek)) / var(--widest)
+  );
   overflow: auto hidden;
   overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
   scrollbar-width: none;
 }
 .m-caro > .view > ul {
   display: flex;
   gap: var(--gap);
+  width: max-content;
   height: 100%;
 }
 .m-caro li {
+  container-type: inline-size;
   position: relative;
   flex: none;
-  width: min(76vw, 560px);
   height: 100%;
-  overflow: hidden;
+  aspect-ratio: var(--r);
   border-radius: var(--r-xl);
+  clip-path: inset(0 var(--right, 0px) 0 var(--left, 0px) round var(--round, 28px));
   background: var(--md-surface-container-high);
-}
-/* with scripts: the items stay in place and change size, and only the stops scroll */
-.m-caro[data-on] > .view {
-  scroll-snap-type: x mandatory;
-}
-.m-caro[data-on] > .view > ul {
-  position: sticky;
-  left: 0;
-  width: 100%;
-}
-.m-caro[data-on] li {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: 0;
-  will-change: transform, clip-path;
-}
-.m-caro .stops {
-  position: absolute;
-  inset: 0 auto auto 0;
-  display: flex;
-  width: 100%;
-  height: 1px;
-  pointer-events: none;
-}
-.m-caro .stops i {
-  flex: none;
   scroll-snap-align: start;
 }
 .m-caro .big {
