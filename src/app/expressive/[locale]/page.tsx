@@ -23,6 +23,8 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
   const prices = !c.servicesOff?.prices;
   const offered = coverages(services).map((x) => x.id);
   const title = p(c.hero.title);
+  // a line with nothing but a dot is one he left empty
+  const line = /[\p{L}\p{N}]/u.test(p(c.hero.line)) ? p(c.hero.line) : '';
   // without opening photos, the first ones of his work
   const slides = c.hero.slides.length ? c.hero.slides.map((s) => ({ img: s.img, caption: p(s.caption) })) : c.work.pieces.slice(0, 3).map((w) => ({ img: w.img, caption: p(w.title) }));
 
@@ -30,11 +32,13 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
     <Page>
       <section className="h-hero">
         <div className="words">
-          {/* the longest word fits in its column, and a long title takes less of the screen */}
-          <h1 className="t-hero" style={{ '--word': Math.max(...title.split(/\s+/).map((w) => w.length)), '--much': title.length > 60 ? 0.72 : 1 } as React.CSSProperties}>
-            {title}
-          </h1>
-          {p(c.hero.line) && <p className="t-lede muted">{p(c.hero.line)}</p>}
+          <div className="say">
+            {/* the longest word fits in its column, and a long title takes less of the screen */}
+            <h1 className="t-hero" style={{ '--word': Math.max(...title.split(/\s+/).map((w) => w.length)), '--much': title.length > 60 ? 0.72 : 1 } as React.CSSProperties}>
+              {title}
+            </h1>
+            {line && <p className="t-lede muted">{line}</p>}
+          </div>
           <div className="m-group">
             <Link className="m-btn m m-state" href="/portfolio" transitionTypes={THROUGH}>
               {t('seeWork')}

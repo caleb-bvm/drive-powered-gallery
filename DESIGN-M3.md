@@ -13,6 +13,8 @@ The site has two complete interfaces over the same content, addresses and featur
 
 `src/lib/m3-scheme.ts` works out the roles with Google's own library (`@material/material-color-utilities`, 2025 spec) from one colour and a style, and the page gets them as `--md-*`. Styles never name a colour: they use a role with the one that writes on it (`--md-primary` with `--md-on-primary`). There are 12 palettes in `src/lib/interface.ts`, and he can also choose any colour or take one from his slideshow photos (`photo-colours.ts`). Light and dark follow the device of each visitor unless he fixes one. `tests/m3-scheme.test.ts` checks that words can be read in all of them.
 
+Things of the same weight shown together, like the services, take `.tone-1` to `.tone-4` (`tonesOf`) and not the primary, secondary and tertiary: four neighbours on the colour wheel around the palette's own, as light and as strong as each other, so none stands out. In a palette of greys they are four greys. Inside one of them the buttons use its own strong colour. Caleb asked for this on 31 December 2026, when XV años was the only pink card among blue ones.
+
 A client's gallery keeps the four colours of its album: `galleryRoles` turns them into the same roles. The full-screen viewer is always dark (`.m-dark`).
 
 ## Type
@@ -29,7 +31,7 @@ Springs, in two kinds: `--spring-*-spatial` moves and reshapes things and may go
 
 ## Layout
 
-Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. In tall windows (an upright tablet) the pages that open in two columns use one. The button to write leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
+Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. The opening photos of the home are always 3:2, like the ones he takes, with nothing over them: what each one is and the thumbnails go under. From 840 px the title is beside the photo and ends where it does, and its buttons share the row of the thumbnails; under that it goes below. In tall windows (an upright tablet) the pages that open in two columns use one. The button to write leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
 
 ## Christmas
 

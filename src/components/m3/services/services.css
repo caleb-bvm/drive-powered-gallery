@@ -402,27 +402,15 @@
   width: 116px;
   aspect-ratio: 1;
   line-height: 1;
-  color: var(--c-ink);
+  color: var(--on-tone);
 }
 .c-figs .num::before {
   content: '';
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: var(--c-bg);
+  background: var(--tone);
   clip-path: var(--shape);
-}
-.c-figs .primary {
-  --c-bg: var(--md-primary);
-  --c-ink: var(--md-on-primary);
-}
-.c-figs .secondary {
-  --c-bg: var(--md-secondary-container);
-  --c-ink: var(--md-on-secondary-container);
-}
-.c-figs .tertiary {
-  --c-bg: var(--md-tertiary-container);
-  --c-ink: var(--md-on-tertiary-container);
 }
 .c-figs .num b {
   /* "≈100", the longest, fits in its shape at any size */
@@ -569,18 +557,18 @@ html:not(.js) .c-note:focus-within > .bubble {
   flex: none;
   width: 56px;
   height: 56px;
-  background: var(--md-secondary-container);
-  color: var(--md-on-secondary-container);
+  background: var(--md-tone-1);
+  color: var(--md-on-tone-1);
   clip-path: var(--shape-cookie9);
 }
 .c-how li:nth-child(3n + 2) .dot {
-  background: var(--md-tertiary-container);
-  color: var(--md-on-tertiary-container);
+  background: var(--md-tone-2);
+  color: var(--md-on-tone-2);
   clip-path: var(--shape-clover4);
 }
 .c-how li:nth-child(3n) .dot {
-  background: var(--md-primary-container);
-  color: var(--md-on-primary-container);
+  background: var(--md-tone-3);
+  color: var(--md-on-tone-3);
   clip-path: var(--shape-pentagon);
 }
 @media (min-width: 840px) {

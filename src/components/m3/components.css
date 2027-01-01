@@ -532,8 +532,37 @@
   --bg: var(--md-primary);
   --ink: var(--md-on-primary);
 }
+/* one of a set in colours of the same family. What is inside uses its own strong colour where it would use the main one */
+.tone-1 {
+  --tone: var(--md-tone-1);
+  --on-tone: var(--md-on-tone-1);
+  --md-primary: var(--md-strong-1);
+  --md-on-primary: var(--md-on-strong-1);
+}
+.tone-2 {
+  --tone: var(--md-tone-2);
+  --on-tone: var(--md-on-tone-2);
+  --md-primary: var(--md-strong-2);
+  --md-on-primary: var(--md-on-strong-2);
+}
+.tone-3 {
+  --tone: var(--md-tone-3);
+  --on-tone: var(--md-on-tone-3);
+  --md-primary: var(--md-strong-3);
+  --md-on-primary: var(--md-on-strong-3);
+}
+.tone-4 {
+  --tone: var(--md-tone-4);
+  --on-tone: var(--md-on-tone-4);
+  --md-primary: var(--md-strong-4);
+  --md-on-primary: var(--md-on-strong-4);
+}
+.m-card.tone {
+  --bg: var(--tone);
+  --ink: var(--on-tone);
+}
 /* inside a coloured one, quiet text keeps its ink */
-.m-card:is(.primary, .secondary, .tertiary, .vivid) .muted {
+.m-card:is(.primary, .secondary, .tertiary, .vivid, .tone) .muted {
   color: inherit;
   opacity: 0.92;
 }

@@ -64,7 +64,7 @@ export default async function CoveragePage({ params }: { params: Promise<{ local
               </Morph>
             )}
           </div>
-          <div className={`m-card ${tone} c-hero`} style={{ '--shape': shapeVar(shape), '--to': shapeVar(to) } as React.CSSProperties}>
+          <div className={`m-card tone ${tone} c-hero`} style={{ '--shape': shapeVar(shape), '--to': shapeVar(to) } as React.CSSProperties}>
             <div className="words">
               <h1 style={{ '--fit': lineLength(name) } as React.CSSProperties}>{name}</h1>
               <p className="t-lede muted">{line}</p>

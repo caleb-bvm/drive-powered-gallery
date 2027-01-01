@@ -75,6 +75,45 @@ export function rolesOf<K extends Role = Role>(look: Pick<Look, 'color' | 'style
   );
 }
 
+/** The colours of a set of things of the same weight, like the services: a card, its words, and the button on it. */
+export interface Tone {
+  tone: string;
+  'on-tone': string;
+  strong: string;
+  'on-strong': string;
+}
+
+/** How far apart the colours of a set are, in degrees of hue. */
+const APART = 36;
+/** With hardly any colour to turn, they go by steps of light instead. */
+const STEPS = { light: [76, 82, 87, 92], dark: [42, 35, 28, 21] };
+
+/**
+ * Four colours that belong together in any palette, with the palette's own in the middle
+ * of them: neighbours on the colour wheel, all as light and as strong as each other, so
+ * none stands out from the rest. In a palette of greys they are four greys.
+ */
+export function tonesOf(look: Pick<Look, 'color' | 'style'> & { contrast?: ContrastId }, dark: boolean): Tone[] {
+  const own = Hct.fromInt(argbFromHex(rolesOf(look, dark, ['primary']).primary));
+  const grey = own.chroma < 14;
+  // from the calm palettes to the vivid ones
+  const vivid = Math.max(0, Math.min(1, (own.chroma - 30) / 40));
+  const between = (a: number, b: number) => a + (b - a) * vivid;
+  const more = CONTRAST[look.contrast ?? 'standard'];
+  const hex = (hue: number, chroma: number, tone: number) => hexFromArgb(Hct.from((hue + 360) % 360, chroma, tone).toInt());
+  return [0, 1, 2, 3].map((i) => {
+    const hue = grey ? own.hue : own.hue + (i - 1.5) * APART;
+    const chroma = grey ? own.chroma : between(36, 48);
+    const tone = grey ? STEPS[dark ? 'dark' : 'light'][i] : dark ? between(36, 42) : between(85, 80);
+    return {
+      tone: hex(hue, chroma, tone),
+      'on-tone': hex(hue, Math.min(chroma, 40), dark ? 94 + 6 * more : 14 - 14 * more),
+      strong: hex(hue, grey ? chroma : between(44, 60), dark ? 84 + 8 * more : 36 - 16 * more),
+      'on-strong': hex(hue, Math.min(chroma, 20), dark ? 14 - 10 * more : 99),
+    };
+  });
+}
+
 const isDark = (hex: string) => Hct.fromInt(argbFromHex(hex)).tone < 50;
 
 /** The roles of a client's gallery. Without a palette of its own it has the site's original black, white and red. */
@@ -143,6 +182,9 @@ const vars = (roles: Roles) =>
     .map(([k, v]) => `--md-${k}:${v}`)
     .join(';');
 
+/** --tone-1, --on-tone-1, --strong-1 and --on-strong-1, and so on up to 4. */
+const toneVars = (look: Look, dark: boolean) => tonesOf(look, dark).flatMap((t, i) => Object.entries(t).map(([k, v]) => `--md-${k}-${i + 1}:${v}`)).join(';');
+
 /** The colours of the whole interface, light, dark or both by the visitor's device. */
 export function siteSchemeCss(ui: SiteUi | undefined): string {
   const look = lookOf(ui);
@@ -150,9 +192,11 @@ export function siteSchemeCss(ui: SiteUi | undefined): string {
   const dark = `color-scheme:dark;${vars(rolesOf(look, true))}`;
   // photos on the whole screen are always seen on the dark one
   const over = `.m-dark{${dark}}`;
-  if (look.mode === 'light') return `:root{${light}}${over}`;
-  if (look.mode === 'dark') return `:root{${dark}}${over}`;
-  return `:root{${light}}@media (prefers-color-scheme:dark){:root{${dark}}}${over}`;
+  const day = `:root{${light};${toneVars(look, false)}}`;
+  const night = `:root{${dark};${toneVars(look, true)}}`;
+  if (look.mode === 'light') return `${day}${over}`;
+  if (look.mode === 'dark') return `${night}${over}`;
+  return `${day}@media (prefers-color-scheme:dark){${night}}${over}`;
 }
 
 /** The colours of a client's gallery. Twice :root, so they win over the ones of the site wherever the browser puts them. */

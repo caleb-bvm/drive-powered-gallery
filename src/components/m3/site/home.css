@@ -3,29 +3,37 @@
   display: flex;
   flex-direction: column-reverse;
   gap: 24px;
-  /* the first screen: the photo has what the title, its line and its buttons leave of it */
-  min-height: calc(100svh - var(--appbar) - var(--navbar) - var(--strip, 0px) - 20px);
 }
 .h-hero > .words {
+  display: grid;
+  gap: 24px;
+  padding-inline: var(--edge);
+}
+.h-hero .say,
+.h-hero .words > .m-group {
   container-type: inline-size;
+}
+.h-hero .say {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  padding-inline: var(--edge);
 }
 .h-hero h1 {
   font-size: clamp(1.75rem, min(14.5cqi * var(--much, 1), 156cqi / var(--word, 1)), 9.5rem);
   overflow-wrap: break-word;
 }
-.h-hero .words > .m-group {
-  margin-top: 8px;
-}
 
+/* the photo, and under it what it is and the way to the others */
+.h-show {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  margin-inline: var(--gap);
+}
 .h-stage {
   position: relative;
   isolation: isolate;
-  flex: 1 0 216px;
-  margin-inline: var(--gap);
+  aspect-ratio: 3 / 2;
   border-radius: var(--r-xl);
   overflow: clip;
   background: var(--md-surface-container-high);
@@ -51,63 +59,71 @@
 .h-stage .slide.on {
   z-index: 1;
 }
-.h-stage .cap {
-  position: absolute;
-  z-index: 2;
-  top: 12px;
-  left: 12px;
-  max-width: calc(100% - 24px);
-  padding: 8px 16px;
-  border-radius: 18px;
-  background: var(--md-surface-container);
-  color: var(--md-on-surface);
-  animation: m-snack var(--spring-default-spatial) both;
+.h-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
 }
-.h-stage .pick {
-  position: absolute;
-  z-index: 3;
-  right: 12px;
-  bottom: 12px;
-  left: 12px;
-  width: fit-content;
-  margin-inline: auto;
+.h-bar .cap {
+  flex: 1 1 16ch;
+  display: grid;
+  padding-inline: calc(var(--edge) - var(--gap));
+}
+.h-bar .cap > span {
+  grid-area: 1 / 1;
+  align-self: center;
+  visibility: hidden;
+}
+.h-bar .cap > .on {
+  visibility: visible;
+  animation: h-cap var(--spring-default-spatial) both;
+}
+@keyframes h-cap {
+  from {
+    translate: 0 10px;
+  }
+}
+.h-bar .pick {
+  flex: none;
   gap: 8px;
-  max-width: calc(100% - 24px);
   overflow-x: auto;
   scrollbar-width: none;
+  box-shadow: none;
 }
-.h-stage .play {
+.h-bar .play {
   --h: 48px;
   margin-inline-end: 4px;
   overflow: visible;
 }
-.h-stage .pick .play {
+.h-bar .pick .play {
   --ink: var(--md-on-primary);
 }
-.h-stage .ring {
+.h-bar .ring {
   position: absolute;
   inset: -4px;
   pointer-events: none;
   opacity: 0;
   transition: opacity var(--spring-default-effects);
 }
-.h-stage .ring .track {
+.h-bar .ring .track {
   opacity: 0;
 }
-.h-stage .ring .done {
+.h-bar .ring .done {
   stroke: var(--md-primary);
 }
-.h-stage [data-playing] .ring {
+.h-bar [data-playing] .ring {
   opacity: 1;
 }
-.h-stage [data-playing] .play {
+.h-bar [data-playing] .play {
   --h: 40px;
   margin: 4px 8px 4px 4px;
 }
-.h-stage [data-playing] .ring {
+.h-bar [data-playing] .ring {
   inset: -8px;
 }
-.h-stage [data-playing] .ring .done {
+.h-bar [data-playing] .ring .done {
   animation: h-ring 5200ms linear both;
 }
 @keyframes h-ring {
@@ -118,13 +134,13 @@
     stroke-dasharray: 100 200;
   }
 }
-.h-stage .thumb {
+.h-bar .thumb {
   flex: none;
   width: 48px;
   height: 48px;
   border-radius: 12px;
 }
-.h-stage .thumb > span {
+.h-bar .thumb > span {
   position: relative;
   display: block;
   height: 100%;
@@ -133,10 +149,10 @@
     clip-path var(--spring-default-spatial),
     scale var(--spring-default-spatial);
 }
-.h-stage .thumb:hover > span {
+.h-bar .thumb:hover > span {
   scale: 1.06;
 }
-.h-stage .thumb[aria-current] > span {
+.h-bar .thumb[aria-current] > span {
   clip-path: var(--shape-cookie9);
   scale: 1.08;
 }
@@ -177,11 +193,30 @@
 }
 
 /* without scripts there is only the first photo */
-html:not(.js) .h-stage .pick {
+html:not(.js) .h-bar .pick {
   display: none;
 }
 
 @media (max-width: 599.98px) {
+  /* the photo, the title and the buttons in the first screen */
+  .h-hero,
+  .h-hero > .words {
+    gap: 16px;
+  }
+  .h-hero h1 {
+    font-size: clamp(1.75rem, min(14.5cqi * var(--much, 1), 156cqi / var(--word, 1), 6.6svh), 4rem);
+  }
+  .h-hero .say {
+    gap: 12px;
+  }
+  .h-show,
+  .h-bar {
+    gap: 8px;
+  }
+  .h-bar .cap {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
   /* both buttons on one line */
   .h-hero .words > .m-group {
     gap: 8px;
@@ -200,21 +235,41 @@ html:not(.js) .h-stage .pick {
 }
 
 @media (min-width: 840px) {
+  /* the words beside the photo. They end where it does, and the buttons share the row of the thumbnails */
   .h-hero {
+    --bar: 80px;
     display: grid;
-    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
-    gap: 0;
-    min-height: calc(100dvh - var(--appbar) - 16px);
+    /* as large as the first screen lets it be seen whole with its row */
+    grid-template-columns: minmax(0, 1fr) clamp(440px, calc((100dvh - var(--appbar) - 2 * var(--gap) - var(--bar) - 28px) * 1.5), 66%);
+    grid-template-rows: 1fr auto;
+    gap: 12px 0;
     padding: var(--gap);
   }
+  .h-hero > * {
+    grid-row: 1 / span 2;
+    grid-template-rows: subgrid;
+  }
   .h-hero > .words {
+    gap: 12px;
+    padding: 0 clamp(16px, 1.6vw, 40px);
+  }
+  .h-hero .say {
     align-content: end;
     gap: 24px;
-    padding: 32px clamp(16px, 1.6vw, 40px);
+  }
+  /* in the middle of the row while they fit on one line */
+  .h-hero .words > .m-group {
+    align-self: start;
+    gap: 8px;
+    margin-top: calc((var(--bar) - 56px) / 2);
+  }
+  .h-hero .m-btn {
+    --pad: clamp(14px, 9cqi - 20px, 24px);
+  }
+  .h-show {
+    margin: 0;
   }
   .h-stage {
-    min-height: 480px;
-    margin: 0;
     border-radius: var(--r-li);
   }
   @keyframes h-open {
@@ -225,16 +280,14 @@ html:not(.js) .h-stage .pick {
       clip-path: inset(0 round 20px);
     }
   }
-  .h-stage .cap {
-    top: 16px;
-    left: 16px;
+  .h-bar {
+    align-self: start;
+    min-height: var(--bar);
   }
-  .h-stage .pick {
-    right: 16px;
-    bottom: 16px;
-    left: auto;
+  .h-bar .cap {
+    padding-inline: 8px 0;
   }
-  .h-stage .thumb {
+  .h-bar .thumb {
     width: 64px;
     height: 64px;
   }
@@ -289,5 +342,12 @@ html:not(.js) .h-stage .pick {
   .h-hero {
     display: flex;
     flex-direction: column-reverse;
+    gap: 24px;
+  }
+  .h-hero > .words {
+    gap: 24px;
+  }
+  .h-hero .words > .m-group {
+    margin-top: 0;
   }
 }

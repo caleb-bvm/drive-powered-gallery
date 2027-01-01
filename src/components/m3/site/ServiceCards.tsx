@@ -11,7 +11,7 @@ import { FORWARD, Morph } from '../Page';
 import { shapeVar } from '../shape';
 import { SIGNATURE } from '../signature';
 
-/** The services, each a door in its own colour with its own shape: a photo in it when there is one, its icon when not. */
+/** The services, each a door in its own colour, all of the same weight, with its own shape: a photo in it when there is one, its icon when not. */
 export async function ServiceCards({ services, lang, prices, launchLabel, photos, skip, heading: H = 'h3' }: { services: Service[]; lang: Lang; prices: boolean; launchLabel: boolean; photos: Partial<Record<CoverageId, Img>>; /** The one being read, on its own page. */ skip?: CoverageId; heading?: 'h2' | 'h3' }) {
   const t = await getTranslations('services');
   const list = await Promise.all(
@@ -26,7 +26,7 @@ export async function ServiceCards({ services, lang, prices, launchLabel, photos
         const photo = photos[c.id];
         return (
           <li key={c.id} className="rise">
-            <Link className={`m-card ${tone} sv-card m-state`} href={coverageHref(c.id)} transitionTypes={FORWARD} style={{ '--shape': shapeVar(shape), '--to': shapeVar(to) } as React.CSSProperties}>
+            <Link className={`m-card tone ${tone} sv-card m-state`} href={coverageHref(c.id)} transitionTypes={FORWARD} style={{ '--shape': shapeVar(shape), '--to': shapeVar(to) } as React.CSSProperties}>
               <span className="text">
                 <H className="t-display-s em">{groupName(c.id, lang)}</H>
                 <span className="t-body-l muted">{c.line}</span>

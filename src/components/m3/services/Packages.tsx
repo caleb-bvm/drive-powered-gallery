@@ -15,8 +15,8 @@ export async function Packages({ list, group, tone, lang, phone, prices }: { lis
         const [lead, ...rest] = ownLines(s, lang);
         const unit = tu(s.unit);
         return (
-          <li key={s.id} className="c-pack rise">
-            <div className={`m-card ${tone} top`}>
+          <li key={s.id} className={`c-pack ${tone} rise`}>
+            <div className="m-card tone top">
               <h3 className="t-headline-s em">{name}</h3>
               {prices && (
                 <p className="price">

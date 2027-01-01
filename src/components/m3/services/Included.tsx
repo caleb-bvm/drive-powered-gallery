@@ -3,9 +3,9 @@ import { shapeVar, type ShapeId } from '../shape';
 import { Note } from './Note';
 
 const FIGURES = [
-  { k: 'photos', tone: 'primary', shape: 'cookie9' },
-  { k: 'days', tone: 'tertiary', shape: 'cookie7' },
-  { k: 'deposit', tone: 'secondary', shape: 'pentagon' },
+  { k: 'photos', tone: 'tone-1', shape: 'cookie9' },
+  { k: 'days', tone: 'tone-2', shape: 'cookie7' },
+  { k: 'deposit', tone: 'tone-3', shape: 'pentagon' },
 ] as const satisfies { k: string; tone: string; shape: ShapeId }[];
 
 /** What every coverage includes, as three figures, each in its shape. */

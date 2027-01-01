@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { contrast, ORIGINAL, PRESETS } from '../src/lib/palette.ts';
 import { CONTRASTS, PALETTES, STYLES } from '../src/lib/interface.ts';
 
-const { galleryRoles, gallerySchemeCss, rolesOf, siteSchemeCss, themeColors } = await import('../src/lib/m3-scheme.ts');
+const { galleryRoles, gallerySchemeCss, rolesOf, siteSchemeCss, themeColors, tonesOf } = await import('../src/lib/m3-scheme.ts');
 const { bestColours, gather } = await import('../src/lib/photo-colours.ts');
 type Roles = ReturnType<typeof galleryRoles>['roles'];
 
@@ -31,6 +31,25 @@ test('words can be read with every palette, style, light and contrast', () => {
   // the hardest colours to grow a palette from, besides the ones offered
   for (const color of [...PALETTES.map((p) => p.color), '#ffffff', '#000000', '#ffff00', '#00ff00', '#0000ff'])
     for (const style of STYLES) for (const level of CONTRASTS) for (const dark of [false, true]) readable(rolesOf({ color, style, contrast: level }, dark), `${color} ${style} ${level} ${dark ? 'dark' : 'light'}`);
+});
+
+test('the services have colours of one family in every palette: all can be read, all differ and none stands out', () => {
+  for (const color of [...PALETTES.map((p) => p.color), '#ffffff', '#000000', '#ffff00', '#00ff00', '#0000ff'])
+    for (const style of STYLES)
+      for (const level of CONTRASTS)
+        for (const dark of [false, true]) {
+          const what = `${color} ${style} ${level} ${dark ? 'dark' : 'light'}`;
+          const tones = tonesOf({ color, style, contrast: level }, dark);
+          assert.equal(new Set(tones.map((t) => t.tone)).size, 4, what);
+          for (const t of tones) {
+            assert.ok(contrast(t['on-tone'], t.tone) >= 4.5, `${what}: words ${contrast(t['on-tone'], t.tone).toFixed(2)}`);
+            assert.ok(contrast(t['on-strong'], t.strong) >= 4.5, `${what}: button ${contrast(t['on-strong'], t.strong).toFixed(2)}`);
+            assert.ok(contrast(t.strong, t.tone) >= 3, `${what}: button on its card ${contrast(t.strong, t.tone).toFixed(2)}`);
+          }
+          // as light as each other, save the steps of a palette of greys
+          const light = tones.map((t) => contrast(t.tone, '#000000'));
+          assert.ok(Math.max(...light) / Math.min(...light) < 2.4, `${what}: one is much lighter`);
+        }
 });
 
 test('words can be read in every gallery, in its own colours', () => {
