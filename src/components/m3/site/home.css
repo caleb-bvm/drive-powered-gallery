@@ -284,3 +284,10 @@ html:not(.js) .h-stage .pick {
 .h-label .m-btn {
   margin-inline-start: auto;
 }
+/* a tall window (an upright tablet): the photo across, the words under it */
+@media (min-width: 840px) and (max-aspect-ratio: 1) {
+  .h-hero {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+}

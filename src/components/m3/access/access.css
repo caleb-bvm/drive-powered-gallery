@@ -539,3 +539,14 @@
     font-size: 1.125rem;
   }
 }
+@media (min-width: 840px) and (max-aspect-ratio: 1) {
+  .k-page {
+    align-content: start;
+  }
+  .k-door {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .k-art {
+    width: min(70%, 640px);
+  }
+}

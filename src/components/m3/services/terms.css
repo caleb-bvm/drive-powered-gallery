@@ -45,6 +45,7 @@
   outline: none;
 }
 .c-terms > ol > li > div {
+  overflow-wrap: break-word;
   display: grid;
   gap: 6px;
   padding-top: 6px;

@@ -140,27 +140,27 @@
   border-start-end-radius: var(--r-l);
   border-end-end-radius: var(--r-l);
 }
-/* in this order because the accents and their containers look alike in one scheme or the other */
+/* one colour, from full to faint over the card: the accents can't be told apart in every palette. Neighbours are far from each other */
 .q-work [data-c] {
-  background: var(--md-primary);
+  background: color-mix(in oklab, var(--md-primary) var(--p, 100%), var(--md-surface-container-low));
 }
 .q-work [data-c='1'] {
-  background: var(--md-tertiary-container);
+  --p: 48%;
 }
 .q-work [data-c='2'] {
-  background: var(--md-outline);
+  --p: 74%;
 }
 .q-work [data-c='3'] {
-  background: var(--md-primary-container);
+  --p: 35%;
 }
 .q-work [data-c='4'] {
-  background: var(--md-on-tertiary-container);
+  --p: 87%;
 }
 .q-work [data-c='5'] {
-  background: var(--md-on-surface);
+  --p: 61%;
 }
 .q-work [data-c='6'] {
-  background: var(--md-secondary-container);
+  --p: 22%;
 }
 .q-work ul {
   display: grid;

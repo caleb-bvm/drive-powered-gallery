@@ -272,11 +272,15 @@ html:not(.js) :is(.m3-burger, .m3-write) {
 }
 @media (max-width: 839.98px) {
   /* the cover of the site has its own buttons: this one comes in as it scrolls */
-  html:not([data-scrolled]):has(.h-hero) .m3-write:not([data-open]) {
+  html:not([data-scrolled]):has(.h-hero) .m3-write:not([data-open], :focus-within) {
     translate: 0 160px;
   }
   [data-away] .m3-write {
     translate: 0 calc(var(--navbar) + 0px);
+  }
+  /* at the foot it would cover what it offers */
+  [data-close] .m3-write:not([data-open], :focus-within) {
+    translate: 0 160px;
   }
   html:has(:is(input:not([type='range'], [type='checkbox'], [type='radio']), textarea):focus) .m3-write {
     translate: 0 240px;
@@ -288,12 +292,6 @@ html:not(.js) :is(.m3-burger, .m3-write) {
   :root {
     --rail: 96px;
   }
-  :root[data-rail='open'] {
-    --rail: 240px;
-  }
-  :root:not(:has(.m3-nav)) {
-    --rail: 16px;
-  }
   :root:has(.m3-nav) {
     --navbar: 0px;
   }
@@ -304,6 +302,8 @@ html:not(.js) :is(.m3-burger, .m3-write) {
   }
   body {
     padding: 0 16px 16px var(--rail);
+  }
+  [data-rail-moving] body {
     transition: padding-left var(--spring-default-spatial);
   }
   .m3-bar {
@@ -313,10 +313,6 @@ html:not(.js) :is(.m3-burger, .m3-write) {
     margin-right: -16px;
     padding-inline: 28px 16px;
     transition: none;
-  }
-  .m3-burger {
-    display: inline-grid;
-    margin-inline-end: 12px;
   }
   .m3-main {
     min-height: calc(100dvh - var(--appbar) - 16px);
@@ -397,19 +393,6 @@ html:not(.js) :is(.m3-burger, .m3-write) {
   .m3-place .dot {
     left: 32px;
   }
-  [data-rail='open'] .m3-place .pill {
-    width: 200px;
-    height: 56px;
-    border-radius: 28px;
-    margin-bottom: 0;
-  }
-  [data-rail='open'] .m3-place .beside {
-    opacity: 1;
-    transition-delay: 80ms;
-  }
-  [data-rail='open'] .m3-place .below {
-    opacity: 0;
-  }
 
   .m3-write {
     right: auto;
@@ -437,6 +420,37 @@ html:not(.js) :is(.m3-burger, .m3-write) {
     opacity: 0;
     transition: opacity var(--spring-fast-effects);
   }
+  .m3-write .ways {
+    justify-items: start;
+  }
+  .m3-write .way {
+    transform-origin: 0 50%;
+    animation-delay: calc(var(--j) * 40ms);
+  }
+}
+
+/* with room to spare the rail opens: narrower, it would take it from the page */
+@media (min-width: 1280px) {
+  :root[data-rail='open'] {
+    --rail: 240px;
+  }
+  .m3-burger {
+    display: inline-grid;
+    margin-inline-end: 12px;
+  }
+  [data-rail='open'] .m3-place .pill {
+    width: 200px;
+    height: 56px;
+    border-radius: 28px;
+    margin-bottom: 0;
+  }
+  [data-rail='open'] .m3-place .beside {
+    opacity: 1;
+    transition-delay: 80ms;
+  }
+  [data-rail='open'] .m3-place .below {
+    opacity: 0;
+  }
   [data-rail='open'] .m3-write .m-fab {
     width: 200px;
   }
@@ -444,12 +458,11 @@ html:not(.js) :is(.m3-burger, .m3-write) {
     opacity: 1;
     transition-delay: 80ms;
   }
-  .m3-write .ways {
-    justify-items: start;
-  }
-  .m3-write .way {
-    transform-origin: 0 50%;
-    animation-delay: calc(var(--j) * 40ms);
+}
+/* a client's gallery has no places of the site */
+@media (min-width: 840px) {
+  :root:has(.m3-bar[data-bare]) {
+    --rail: 16px;
   }
 }
 

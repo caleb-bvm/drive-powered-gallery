@@ -112,6 +112,11 @@
 .sv-card .m-shape img {
   transition: scale var(--spring-slow-spatial);
 }
+/* on the pink card the button is of its own colour: in the dark scheme the other is as light as the card */
+.sv-card.tertiary .go.filled {
+  --bg: var(--md-on-tertiary-container);
+  --ink: var(--md-tertiary-container);
+}
 @media (hover: hover) {
   .sv-card:hover {
     border-radius: var(--r-xxl);

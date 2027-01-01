@@ -35,8 +35,11 @@ interface Before {
   middle: { id: string; y: number } | null;
 }
 
-/** The lower edge of what stays at the top of the screen. */
-const barEnd = () => document.querySelector('.g-bar')?.getBoundingClientRect().bottom ?? 0;
+/** The lower edge of what stays at the top of the screen, where it rests: a shorter list can have pushed it out of sight. */
+const barEnd = () => {
+  const bar = document.querySelector<HTMLElement>('.g-bar');
+  return bar ? (parseFloat(getComputedStyle(bar).top) || 0) + bar.offsetHeight : 0;
+};
 
 /**
  * Call the returned function right before the change; the layout that follows plays the
@@ -56,7 +59,8 @@ export function useFlow(grid: RefObject<HTMLElement | null>, spots: Spot[]) {
     if (was.scroll === 'keep' && was.middle && box.top < bar) {
       const s = spots.find((x) => x.id === was.middle!.id);
       if (s) window.scrollBy({ top: box.top + s.y + s.h / 2 - was.middle.y, behavior: 'instant' });
-    } else if (was.scroll === 'start' && box.top < bar) window.scrollBy({ top: box.top - bar - 8, behavior: 'instant' });
+    } // with nothing to show, on a phone the note goes above the toolbar
+    else if (was.scroll === 'start' && (box.top < bar || (!spots.length && window.innerWidth < 840))) window.scrollBy({ top: box.top - bar - 8, behavior: 'instant' });
     box = host.getBoundingClientRect();
     if (calm()) return;
 

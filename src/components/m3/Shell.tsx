@@ -76,7 +76,7 @@ export function Shell({ gallery, contact, xmas }: ShellProps) {
   );
 }
 
-/** Marks on <html>: data-scrolled once the page has moved, data-away while reading down (phones hide their bar then). */
+/** Marks on <html>: data-scrolled once the page has moved, data-away while reading down (phones hide their bar then), data-close at the foot, which has every way to write. */
 function useScrollMarks() {
   useEffect(() => {
     const d = document.documentElement;
@@ -84,6 +84,8 @@ function useScrollMarks() {
     const on = () => {
       const y = Math.max(0, window.scrollY);
       d.toggleAttribute('data-scrolled', y > 4);
+      const foot = document.querySelector('.f-foot')?.getBoundingClientRect().top ?? Infinity;
+      d.toggleAttribute('data-close', foot < window.innerHeight - 120);
       if (Math.abs(y - last) < 8) return;
       const end = y + window.innerHeight > d.scrollHeight - 120;
       d.toggleAttribute('data-away', y > last && y > 120 && !end);
@@ -107,18 +109,24 @@ function Bar({ inGallery, xmas }: { inGallery: boolean; xmas?: boolean }) {
   const key = (['id', 'token', 'slug', 'coverage'] as const).find((k) => params[k]);
   const here = (key ? { pathname, params: { [key]: params[key] } } : pathname) as '/';
 
+  const moving = useRef<ReturnType<typeof setTimeout>>(undefined);
   const toggle = () => {
     const now = !open;
     setOpen(now);
-    if (now) document.documentElement.dataset.rail = 'open';
-    else delete document.documentElement.dataset.rail;
+    // only then does the page move over, never while it loads
+    const d = document.documentElement;
+    d.toggleAttribute('data-rail-moving', true);
+    clearTimeout(moving.current);
+    moving.current = setTimeout(() => d.removeAttribute('data-rail-moving'), 800);
+    if (now) d.dataset.rail = 'open';
+    else delete d.dataset.rail;
     try {
       localStorage.setItem(RAIL, now ? 'open' : 'closed');
     } catch {}
   };
 
   return (
-    <header className="m3-bar">
+    <header className="m3-bar" data-bare={inGallery || undefined}>
       {!inGallery && (
         <button type="button" className="m-icon m-state m3-burger" aria-label={open ? tm('railClose') : tm('railOpen')} aria-expanded={open} data-tip="" onClick={toggle}>
           {open ? <SymMenuOpen /> : <SymMenu />}

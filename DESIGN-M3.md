@@ -29,7 +29,7 @@ Springs, in two kinds: `--spring-*-spatial` moves and reshapes things and may go
 
 ## Layout
 
-Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail that opens, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
+Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. In tall windows (an upright tablet) the pages that open in two columns use one. The button to write leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
 
 ## Christmas
 
