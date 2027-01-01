@@ -154,6 +154,12 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   /** What the server draws. The colours of the interface are put on the page in sight, without loading it again. */
   const drawing = useMemo(() => JSON.stringify({ ...c, ui: !!c.ui?.expressive }), [c]);
   const expressive = !!c.ui?.expressive;
+  /** An effect of the public site, on until it is turned off. Back as it was published, it leaves nothing to publish. */
+  const turn = (off: 'xmasOff' | 'staticOff' | 'powerOff', on: boolean) =>
+    set((d) => {
+      if (on && saved[off] === undefined) delete d[off];
+      else d[off] = !on;
+    });
   const wasExpressive = useRef(expressive);
   useEffect(() => {
     if (!mounted.current) {
@@ -206,7 +212,31 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
         <div className="ed-form">
           {error && !dirty && <Wrong>{error}</Wrong>}
 
-          {tab === 'look' && <LookPanel ui={c.ui} photos={slideImgs(c)} onChange={(ui) => set((d) => (d.ui = ui))} />}
+          {tab === 'look' && (
+            <>
+              <LookPanel ui={c.ui} photos={slideImgs(c)} onChange={(ui) => set((d) => (d.ui = ui))} />
+              {expressive && (
+                <Card title="Effects" hint="In the colours of the palette. Visitors who ask their device for less motion see neither.">
+                  <Fields>
+                    <Switch
+                      size="l"
+                      label="Static between pages"
+                      hint={c.staticOff ? 'Off. One page moves into the next.' : 'On. Each page is a channel: static covers the change from one to another.'}
+                      on={!c.staticOff}
+                      set={(v) => turn('staticOff', v)}
+                    />
+                    <Switch
+                      size="l"
+                      label="Television on entering"
+                      hint={c.powerOff ? 'Off. The home page is there at once.' : 'On. The home page turns on like an old television, once in each tab. Open your site in a new tab to see it.'}
+                      on={!c.powerOff}
+                      set={(v) => turn('powerOff', v)}
+                    />
+                  </Fields>
+                </Card>
+              )}
+            </>
+          )}
 
           {tab === 'hero' && (
             <>
@@ -232,8 +262,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                     label="Christmas effects on the public site"
                     hint={c.xmasOff ? 'Off. The site looks as it does the rest of the year.' : 'Snow, a pine garland with coloured lights and a lit forest at the foot, on every public page. Turn it off when the season ends.'}
                     on={!c.xmasOff}
-                    // as it was published, so that turning it back leaves nothing to publish
-                    set={(v) => set((d) => { if (v && saved.xmasOff === undefined) delete d.xmasOff; else d.xmasOff = !v; })}
+                    set={(v) => turn('xmasOff', v)}
                   />
                 </Fields>
               </Card>

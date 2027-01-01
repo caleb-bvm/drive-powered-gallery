@@ -64,3 +64,9 @@ test('Christmas is on until it is turned off, and the change is told', () => {
   assert.deepEqual(edit((d) => (d.xmasOff = false)), []);
   assert.deepEqual(edit((d) => (d.xmasOff = true)), ['hero: Christmas effects off']);
 });
+
+test('the static and the television are on until they are turned off, each on its own', () => {
+  assert.deepEqual(edit((d) => ((d.staticOff = false), (d.powerOff = false))), []);
+  assert.deepEqual(edit((d) => (d.staticOff = true)), ['look: Static between pages off']);
+  assert.deepEqual(edit((d) => (d.powerOff = true)), ['look: Television on entering off']);
+});

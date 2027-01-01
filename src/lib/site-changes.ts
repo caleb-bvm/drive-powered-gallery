@@ -73,6 +73,8 @@ export function siteChanges(was: SiteContent, now: SiteContent): Change[] {
   const out: Change[] = [];
   const add = (tab: SiteTab, list: string[]) => list.forEach((t) => out.push({ tab, text: t[0].toUpperCase() + t.slice(1) }));
   add('look', look(was.ui, now.ui));
+  if (!was.staticOff !== !now.staticOff) add('look', [`static between pages ${now.staticOff ? 'off' : 'on'}`]);
+  if (!was.powerOff !== !now.powerOff) add('look', [`television on entering ${now.powerOff ? 'off' : 'on'}`]);
   add('hero', [
     ...words({ ...was.hero }, { ...now.hero }, { title: 'title', line: 'subtitle' }),
     ...photos(was.hero.slides.map((s) => ({ img: s.img, words: s.caption })), now.hero.slides.map((s) => ({ img: s.img, words: s.caption })), 'slide', 'slides'),

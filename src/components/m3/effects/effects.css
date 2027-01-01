@@ -1,0 +1,138 @@
+/* Static between pages and the home page turning on (Static.tsx, PowerOn.tsx). */
+
+/* over the page alone: between the bar and the places on a phone, over the sheet on a computer */
+.fx-static {
+  position: fixed;
+  z-index: 12;
+  top: var(--appbar);
+  left: 0;
+  width: 100%;
+  height: calc(100dvh - var(--appbar) - var(--navbar) - env(safe-area-inset-bottom));
+  image-rendering: pixelated;
+  pointer-events: none;
+  view-transition-name: fx-static;
+}
+.fx-static[hidden] {
+  /* kept in place: taken away in the middle of a change of page, the change would be cut short */
+  display: block;
+  visibility: hidden;
+}
+@media (min-width: 840px) {
+  .fx-static {
+    left: var(--rail);
+    width: calc(100% - var(--rail) - 16px);
+    height: calc(100dvh - var(--appbar));
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+  }
+  [data-scrolled] .fx-static {
+    border-radius: 0;
+  }
+}
+/* the change of page goes on under it */
+::view-transition-group(fx-static) {
+  animation: none;
+  z-index: 8;
+}
+::view-transition-old(fx-static) {
+  display: none;
+}
+::view-transition-new(fx-static) {
+  animation: none;
+}
+
+.fx-crt {
+  --lo: #000;
+  --hi: var(--md-primary-container);
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  overflow: hidden;
+  pointer-events: none;
+  animation: fx-off 0s 1.75s forwards;
+}
+html:not(.power-on) .fx-crt {
+  display: none;
+}
+.fx-crt i {
+  position: absolute;
+  inset: 0 0 50%;
+  background: var(--lo);
+  animation: fx-up 0.8s cubic-bezier(0.7, 0, 0.2, 1) 0.85s both;
+}
+.fx-crt i + i {
+  inset: 50% 0 0;
+  animation-name: fx-down;
+}
+/* the glow left on the glass */
+.fx-crt::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--hi);
+  animation: fx-glow 0.85s ease-out 0.85s both;
+}
+.fx-crt b {
+  position: absolute;
+  inset: calc(50% - 1.5px) 0 auto;
+  height: 3px;
+  background: #fff;
+  box-shadow:
+    0 0 12px 2px #fff,
+    0 0 46px 8px var(--hi);
+  animation:
+    fx-line 0.5s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both,
+    m3-fade 0.35s linear 0.9s reverse forwards;
+}
+.power-on .m3-main {
+  /* the squeezed picture must not be taken for a jump in the page, which would scroll it */
+  overflow-anchor: none;
+  transform-origin: 50% calc(50svh - var(--appbar));
+  animation: fx-picture 0.8s cubic-bezier(0.7, 0, 0.2, 1) 0.85s both;
+}
+@keyframes fx-up {
+  to {
+    translate: 0 -101%;
+  }
+}
+@keyframes fx-down {
+  to {
+    translate: 0 101%;
+  }
+}
+@keyframes fx-line {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes fx-glow {
+  from {
+    opacity: 0.95;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fx-picture {
+  from {
+    transform: scaleY(0.04);
+  }
+}
+@keyframes fx-off {
+  to {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-crt {
+    display: none;
+  }
+  .power-on .m3-main {
+    animation: none;
+  }
+}
+@media print {
+  .fx-crt,
+  .fx-static {
+    display: none;
+  }
+}

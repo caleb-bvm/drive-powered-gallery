@@ -76,6 +76,10 @@ export interface SiteContent {
   about: { title: Bi; p1: Bi; p2: Bi; portrait: Img | null };
   /** The public site without its Christmas effects. They are on until this says so. */
   xmasOff?: boolean;
+  /** No static between pages. There is until this says so. */
+  staticOff?: boolean;
+  /** The home page opens the visit without turning on like a television. It does until this says so. */
+  powerOff?: boolean;
   /** Which of the two interfaces the site has, and the colours of the second one. Nothing here: the original. */
   ui?: SiteUi;
   contact: { heading: Bi; email: string; phone: string; instagram: string; location: string };

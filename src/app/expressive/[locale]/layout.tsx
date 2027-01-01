@@ -7,6 +7,8 @@ import { siteFlex } from '../fonts';
 import { Christmas } from '@/components/m3/christmas/Christmas';
 import { RailFlag } from '@/components/m3/Rail';
 import { Shell } from '@/components/m3/Shell';
+import { PowerOn } from '@/components/m3/effects/PowerOn';
+import { Static } from '@/components/m3/effects/Static';
 import { Ripple } from '@/components/m3/Ripple';
 import { SnackHost } from '@/components/m3/Snack';
 import { getContent } from '@/lib/content';
@@ -21,6 +23,7 @@ import '@/components/m3/carousel.css';
 import '@/components/m3/lens.css';
 import '@/components/m3/shell.css';
 import '@/components/m3/site/site.css';
+import '@/components/m3/effects/effects.css';
 
 /*
  * The root of the Material 3 Expressive interface. It shares no style with the
@@ -56,6 +59,7 @@ export default async function ExpressiveLayout({ children, params }: { children:
     <html lang={locale} className={siteFlex.variable} suppressHydrationWarning>
       <body>
         <RailFlag locale={locale} />
+        {!content.powerOff && <PowerOn />}
         <style dangerouslySetInnerHTML={{ __html: siteSchemeCss(content.ui) }} />
         <NextIntlClientProvider>
           <SnackHost>
@@ -69,6 +73,7 @@ export default async function ExpressiveLayout({ children, params }: { children:
               }}
             />
             {!content.xmasOff && <Christmas />}
+            {!content.staticOff && <Static />}
             {children}
           </SnackHost>
           <Ripple />
