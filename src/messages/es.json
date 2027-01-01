@@ -287,5 +287,11 @@
   },
   "aboutPage": {
     "title": "Sobre mí"
+  },
+  "m3": {
+    "write": "Escríbeme",
+    "writeClose": "Cerrar",
+    "railOpen": "Abrir menú",
+    "railClose": "Cerrar menú"
   }
 }

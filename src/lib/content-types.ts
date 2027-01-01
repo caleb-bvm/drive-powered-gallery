@@ -1,4 +1,5 @@
 import type { CoverageId } from '@/lib/coverage';
+import type { SiteUi } from '@/lib/interface';
 
 /** Editable main-page content. Spanish is required; empty English falls back to Spanish. */
 
@@ -75,6 +76,8 @@ export interface SiteContent {
   about: { title: Bi; p1: Bi; p2: Bi; portrait: Img | null };
   /** The public site without its Christmas effects. They are on until this says so. */
   xmasOff?: boolean;
+  /** Which of the two interfaces the site has, and the colours of the second one. Nothing here: the original. */
+  ui?: SiteUi;
   contact: { heading: Bi; email: string; phone: string; instagram: string; location: string };
 }
 

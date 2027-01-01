@@ -1,0 +1,304 @@
+/* ---- the opening ------------------------------------------------------------ */
+.h-hero {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 24px;
+}
+.h-hero > .words {
+  container-type: inline-size;
+  display: grid;
+  gap: 16px;
+  padding-inline: var(--edge);
+}
+.h-hero h1 {
+  font-size: clamp(2.5rem, 14.5cqi, 9.5rem);
+}
+.h-hero .words > .m-group {
+  margin-top: 8px;
+}
+
+.h-stage {
+  position: relative;
+  isolation: isolate;
+  /* what the title, its line and its buttons leave of the first screen */
+  height: clamp(320px, calc(100svh - 64px - 64px - 352px), 680px);
+  margin-inline: var(--gap);
+  border-radius: var(--r-xl);
+  overflow: clip;
+  background: var(--md-surface-container-high);
+  animation: h-open var(--spring-slow-spatial) both;
+}
+@keyframes h-open {
+  from {
+    clip-path: inset(14% 16% round 240px);
+  }
+  to {
+    clip-path: inset(0 round 28px);
+  }
+}
+.h-stage .slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+}
+.h-stage .slide.under,
+.h-stage .slide.on {
+  opacity: 1;
+}
+.h-stage .slide.on {
+  z-index: 1;
+}
+.h-stage .cap {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  padding: 8px 16px;
+  border-radius: 18px;
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  animation: m-snack var(--spring-default-spatial) both;
+}
+.h-stage .pick {
+  position: absolute;
+  z-index: 3;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  width: fit-content;
+  margin-inline: auto;
+  gap: 8px;
+  max-width: calc(100% - 24px);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.h-stage .play {
+  --h: 48px;
+  overflow: visible;
+}
+.h-stage .pick .play {
+  --ink: var(--md-on-primary);
+}
+.h-stage .ring {
+  position: absolute;
+  inset: -4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--spring-default-effects);
+}
+.h-stage .ring .track {
+  opacity: 0;
+}
+.h-stage .ring .done {
+  stroke: var(--md-primary);
+}
+.h-stage [data-playing] .ring {
+  opacity: 1;
+}
+.h-stage [data-playing] .play {
+  --h: 40px;
+  margin: 4px;
+}
+.h-stage [data-playing] .ring {
+  inset: -8px;
+}
+.h-stage [data-playing] .ring .done {
+  animation: h-ring 5200ms linear both;
+}
+@keyframes h-ring {
+  from {
+    stroke-dasharray: 0 200;
+  }
+  to {
+    stroke-dasharray: 100 200;
+  }
+}
+.h-stage .thumb {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+}
+.h-stage .thumb > span {
+  position: relative;
+  display: block;
+  height: 100%;
+  clip-path: var(--shape-square);
+  transition:
+    clip-path var(--spring-default-spatial),
+    scale var(--spring-default-spatial);
+}
+.h-stage .thumb:hover > span {
+  scale: 1.06;
+}
+.h-stage .thumb[aria-current] > span {
+  clip-path: var(--shape-cookie9);
+  scale: 1.08;
+}
+
+@media (min-width: 840px) {
+  .h-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
+    gap: 0;
+    min-height: calc(100dvh - var(--appbar) - 16px);
+    padding: var(--gap);
+  }
+  .h-hero > .words {
+    align-content: end;
+    gap: 24px;
+    padding: 32px clamp(16px, 1.6vw, 40px);
+  }
+  .h-stage {
+    height: auto;
+    min-height: 480px;
+    margin: 0;
+    border-radius: var(--r-li);
+  }
+  @keyframes h-open {
+    from {
+      clip-path: inset(16% 22% round 400px);
+    }
+    to {
+      clip-path: inset(0 round 20px);
+    }
+  }
+  .h-stage .cap {
+    top: 16px;
+    left: 16px;
+  }
+  .h-stage .pick {
+    right: 16px;
+    bottom: 16px;
+    left: auto;
+  }
+  .h-stage .thumb {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+/* ---- selected work ------------------------------------------------------------ */
+.h-piece {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  text-align: start;
+}
+.h-piece:focus-visible {
+  outline-offset: -6px;
+}
+.h-piece img {
+  transition: scale var(--spring-slow-spatial);
+}
+@media (hover: hover) {
+  .h-piece:hover img {
+    scale: 1.04;
+  }
+}
+.h-label {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 72px 24px 20px;
+  background: linear-gradient(transparent, rgb(0 0 0 / 0.66));
+  color: #fff;
+  pointer-events: none;
+}
+.h-label b {
+  flex: 1 1 100%;
+  text-wrap: balance;
+}
+.h-label .m-btn {
+  margin-inline-start: auto;
+}
+
+/* ---- who he is ------------------------------------------------------------------ */
+.a-block {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+.a-block > .words {
+  display: grid;
+  justify-items: start;
+  gap: 20px;
+}
+@media (min-width: 840px) {
+  .a-block {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    gap: clamp(40px, 6vw, 160px);
+  }
+  .a-block > .words {
+    gap: 28px;
+  }
+  .a-block .t-lede {
+    max-width: 44ch;
+  }
+}
+.a-me {
+  position: relative;
+  width: min(100%, 78dvh);
+  aspect-ratio: 1;
+  justify-self: center;
+  clip-path: var(--shape-cookie9);
+}
+.a-me > .turn {
+  position: absolute;
+  inset: 0;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* the outline turns with the page, the photo in it stays upright */
+    .a-me {
+      animation: a-turn linear both;
+      animation-timeline: view();
+    }
+    .a-me > .turn {
+      inset: -6%;
+      animation: a-turn linear reverse both;
+      animation-timeline: view();
+    }
+    @keyframes a-turn {
+      from {
+        rotate: -40deg;
+      }
+      to {
+        rotate: 40deg;
+      }
+    }
+  }
+}
+/* without a portrait: three of his photos, one shape each */
+.a-trio {
+  position: relative;
+  aspect-ratio: 1;
+  width: min(100%, 78dvh);
+  justify-self: center;
+}
+.a-trio > .m-shape {
+  position: absolute;
+}
+.a-trio > :nth-child(1) {
+  --shape: var(--shape-cookie9);
+  width: 66%;
+  left: 0;
+  top: 0;
+}
+.a-trio > :nth-child(2) {
+  --shape: var(--shape-clover4);
+  width: 44%;
+  right: 0;
+  top: 40%;
+}
+.a-trio > :nth-child(3) {
+  --shape: var(--shape-pill);
+  width: 38%;
+  left: 14%;
+  bottom: 0;
+}

@@ -287,5 +287,11 @@
   },
   "aboutPage": {
     "title": "About me"
+  },
+  "m3": {
+    "write": "Message me",
+    "writeClose": "Close",
+    "railOpen": "Open menu",
+    "railClose": "Close menu"
   }
 }
