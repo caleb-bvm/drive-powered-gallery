@@ -20,6 +20,7 @@ import {
   sumHours,
   whatsappLink,
   workParts,
+  workSteps,
   EMPTY_WORK,
 } from '../src/lib/pricing.ts';
 import { ADDON_GROUPS, GROUP_IDS, PORTRAIT_SERVICES, SEED_NOTES, SEED_SERVICES } from '../src/lib/catalog-seed.ts';
@@ -169,4 +170,24 @@ test('seed catalog is consistent', () => {
   assert.ok(PORTRAIT_SERVICES.some((s) => s.id === 'extra-lugar'));
   // Still open: hidden until priced
   for (const id of ['film-making', 'street']) assert.equal(SEED_SERVICES.find((s) => s.id === id)!.active, false);
+});
+
+test('the steps shown for a price are the sum it is made with', () => {
+  for (const s of SEED_SERVICES) {
+    const steps = workSteps(s.work, C);
+    assert.deepEqual(steps.map(({ key, hours }) => [key, hours]), workParts(s.work, C).map(({ key, hours }) => [key, hours]));
+    for (const p of steps.filter((x) => x.key === 'edit' || x.key === 'retouch')) {
+      const [, photos, seconds] = p.how.match(/([\d,]+) photos? × ([\d.]+) s$/)!;
+      assert.ok(Math.abs((Number(photos.replace(',', '')) * Number(seconds)) / 3600 - p.hours) < 1e-9, `${s.id}: ${p.how}`);
+    }
+  }
+  const how = (work: Partial<typeof EMPTY_WORK>) => Object.fromEntries(workSteps({ ...EMPTY_WORK, ...work }, C).map((p) => [p.key, p.how]));
+  assert.deepEqual(how({ coverageHours: 5, fixedHours: 3, retouchedPhotos: 1 }), {
+    coverage: 'Set in the service',
+    prep: 'Set in the service',
+    select: '5 h on camera × 0.5',
+    edit: '5 h × 100 photos = 500 photos × 30 s',
+    retouch: '1 photo × 60 s',
+  });
+  assert.equal(how({ sessionHours: 1, editedPhotos: 100 }).edit, '100 photos × 30 s');
 });

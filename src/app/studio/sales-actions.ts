@@ -23,10 +23,10 @@ const refreshCatalog = () => {
 
 /* ---- cost basis --------------------------------------------------------- */
 
-export async function updateCosts(input: Partial<CostSettings>): Promise<Result<{ costs: CostSettings }>> {
+export async function updateCosts(input: Partial<CostSettings>, prices?: Record<string, number>): Promise<Result<{ costs: CostSettings }>> {
   try {
     await requireAdmin();
-    const costs = await saveCosts(input);
+    const costs = await saveCosts(input, prices);
     refreshCatalog();
     return { ok: true, costs };
   } catch (e) {

@@ -306,7 +306,7 @@
   gap: 4px;
   min-width: 0;
 }
-.s-line > span:first-child:not(.s-step) {
+.s-line > span:first-child {
   color: var(--md-on-surface-variant);
 }
 .s-f :is(input:not([type='checkbox'], [type='color'], [type='radio']), textarea, select) {
@@ -379,18 +379,50 @@
 button.s-f:focus-visible {
   outline-offset: -3px;
 }
-/* one less and one more */
-.s-step {
-  display: inline-flex;
-  flex: none;
-  gap: 4px;
-  margin-block: -6px 0;
+/* one less and one more: in a column of their own, half way down the cell, so no
+   word is ever over or under them */
+.s-f.step {
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  align-content: stretch;
+  column-gap: 12px;
 }
-.s-step .m-icon {
-  --h: 36px;
+.s-f.step:not(.full) {
+  flex-basis: 13.5rem;
+}
+.s-f.step > * {
+  grid-column: 1;
+}
+.s-step {
+  display: flex;
+  align-self: center;
+  gap: 8px;
+}
+.s-f.step > .s-step {
+  grid-area: 1 / 2 / span 3;
 }
 .s-step .m-icon::before {
-  inset: -6px -2px;
+  inset: -6px -4px;
+}
+/* a unit goes right after its number */
+.s-f input.s-fit:not([type='checkbox']) {
+  flex: 0 1 auto;
+  width: calc(var(--n) * 1ch + 2px);
+  font-variant-numeric: tabular-nums;
+}
+@supports (field-sizing: content) {
+  .s-f input.s-fit:not([type='checkbox']) {
+    field-sizing: content;
+    width: auto;
+    min-width: 1ch;
+  }
+}
+.s-unit {
+  flex: 1;
+  min-width: 0;
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  white-space: nowrap;
 }
 /* a cell that opens a window to choose */
 .s-f > .s-open {
@@ -1050,39 +1082,6 @@ html:has(.s-save.on) .m-snack {
     opacity: 0;
     translate: 0 30%;
   }
-}
-
-/* ---- tables ------------------------------------------------------------------------------------ */
-.s-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-}
-.s-table :is(th, td) {
-  padding: 12px 8px;
-  text-align: start;
-  font-weight: inherit;
-  vertical-align: baseline;
-  border-bottom: 1px solid var(--md-outline-variant);
-}
-.s-table thead th {
-  color: var(--md-on-surface-variant);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-.s-table :is(th, td):first-child {
-  padding-inline-start: 0;
-}
-.s-table :is(th, td):last-child {
-  padding-inline-end: 0;
-}
-.s-table tbody tr:last-child > * {
-  border-bottom: 0;
-}
-.s-num {
-  font-variant-numeric: tabular-nums;
-  text-align: end !important;
 }
 
 /* nothing here yet */
