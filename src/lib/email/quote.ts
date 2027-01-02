@@ -6,7 +6,8 @@
  */
 import { formatDate, formatUsd, quoteTotals, sendText } from '../pricing.ts';
 import { quotePath, type Quote } from '../sales-types.ts';
-import { button, CHAT, esc, frame, heading, isLocalUrl, para, plate, QUOTE_TONE, SANS, slip, type Contact, type EmailText } from './frame.ts';
+import type { SiteUi } from '../interface.ts';
+import { button, CHAT, esc, frame, heading, isLocalUrl, para, plate, quoteTone, SANS, slip, type Contact, type EmailText } from './frame.ts';
 
 const TEXT = {
   es: {
@@ -38,10 +39,10 @@ const TEXT = {
 /** What the picture at the top says. */
 export const quoteHead = (q: Quote) => ({ title: q.title.trim(), label: TEXT[q.lang].label(q.number) });
 
-export function quoteEmail(q: Quote, siteUrl: string, contact: Contact = { phone: '', instagram: '' }): EmailText {
+export function quoteEmail(q: Quote, siteUrl: string, contact: Contact = { phone: '', instagram: '' }, ui?: SiteUi): EmailText {
   const L = q.lang;
   const t = TEXT[L];
-  const tone = QUOTE_TONE;
+  const tone = quoteTone(ui);
   const site = isLocalUrl(siteUrl) ? '' : siteUrl;
   const url = site && `${site}${quotePath(q.token, L)}`;
   const totals = quoteTotals(q.lines, q.depositPercent);
@@ -62,13 +63,12 @@ export function quoteEmail(q: Quote, siteUrl: string, contact: Contact = { phone
   const body = [
     heading(hello, tone),
     para(t.intro, { gap: 24 }),
-    slip(q.message, tone, site),
+    slip(q.message, tone),
     facts.length &&
       table(facts.map(([k, v]) => `<tr><td valign="top" style="padding:4px 16px 4px 0;white-space:nowrap;${small}">${k}</td><td width="100%" valign="top" style="padding:4px 0;font:bold 15px/1.5 ${SANS};color:${tone.ink}">${esc(v)}</td></tr>`).join(''), 20),
     plate(
-      `<span style="font-size:15px;color:${tone.plateMute}">${t.total}</span><br><span style="font-size:40px;line-height:1.2;font-weight:bold;letter-spacing:-1px;color:${tone.plateInk}">${total}</span>${deposit ? `<br><span style="display:inline-block;padding-top:10px;font-size:15px;color:${tone.plateInk}">${deposit[0]}: <b>${deposit[1]}</b></span>` : ''}`,
+      `<span style="font-size:15px;color:${tone.plateMute}">${t.total}</span><br><span style="font-size:40px;line-height:1.2;font-weight:bold;letter-spacing:-1px;color:${tone.btn}">${total}</span>${deposit ? `<br><span style="display:inline-block;padding-top:10px;font-size:15px;color:${tone.plateInk}">${deposit[0]}: <b>${deposit[1]}</b></span>` : ''}`,
       tone,
-      site,
     ),
     url && button(url, t.see, tone),
     para(t.reply, { gap: 24 }),

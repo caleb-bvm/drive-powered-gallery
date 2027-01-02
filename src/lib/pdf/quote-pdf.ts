@@ -1,8 +1,8 @@
 /*
- * A quote as a document to keep, print or sign off: a black head like the
- * site's, and everything it includes in black on white, so it reads and prints
- * well. Letter size. The words are the ones of the client's private page.
- * The letters in assets/fonts are the site's two faces, latin only.
+ * A quote as a document to keep, print or sign off: the private page of the
+ * client on paper, in the light palette of the site over white, so it reads and
+ * prints well. Letter size. Its words are the ones of that page and its letters
+ * the face of the site (public/fonts, scripts/mail-fonts.mjs).
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,34 +11,36 @@ import en from '../../messages/en.json' with { type: 'json' };
 import es from '../../messages/es.json' with { type: 'json' };
 import { CHAT, whatsapp, type Contact } from '../email/frame.ts';
 import { drawable, fit } from '../email/lettering.ts';
+import { lookOf, type SiteUi } from '../interface.ts';
+import { rolesOf } from '../m3-scheme.ts';
+import { mix } from '../palette.ts';
 import { formatDate, formatHours, formatUsd, lineTotal, mergeParts, ON_CAMERA, partLabel, quoteTotals, scaleParts, shares, sumHours } from '../pricing.ts';
 import { bi, splitLines, type NoteSnap, type Quote } from '../sales-types.ts';
 import { travelLinePlace } from '../travel.ts';
 
-const [W, H, M] = [612, 792, 48];
+const [W, H, M] = [612, 792, 36];
 const INNER = W - M * 2;
 const FOOT = 52;
-const [BLACK, RED, INK, MUTE, LINE, BONE, ASH] = ['#0c0b0b', '#c9180e', '#141312', '#5a5855', '#d5d3ce', '#f1f0ec', '#b5b2ad'];
-/** As on the private page: where the hours go. */
-const SHADES = ['#c9180e', '#141312', '#e4746a', '#8b8884', '#7d0f08', '#c4c1bb', '#f0aca5'];
+/** Inside a card, and the corners of one: round outside, small where two pieces of the same meet. */
+const PAD = 20;
+/** Over and under the words of a card. A line of text brings some room of its own under it. */
+const [OVER, UNDER] = [15, 11];
+const AIR = OVER + UNDER;
+const [ROUND, JOINT, SEAM] = [18, 4, 3];
 
 const LABELS = {
   es: { client: 'Para', date: 'Fecha', place: 'Lugar', until: 'Válida hasta', see: 'Ver y aceptar en línea', totalSmall: 'Total (USD, sin IVA)' },
   en: { client: 'For', date: 'Date', place: 'Place', until: 'Valid until', see: 'See and accept online', totalSmall: 'Total (USD, before IVA)' },
 };
 
-export interface PdfArt {
-  /** Film grain on black, W by `high` points. */
-  film?: (high: number) => Promise<Buffer>;
-  /** His signature, black on nothing. */
-  sign?: Buffer;
-}
-
 export interface PdfInput {
   /** The private page; empty while the site has no public address. */
   url: string;
   contact: Contact;
-  art?: PdfArt;
+  /** The palette of the site. */
+  ui?: SiteUi;
+  /** His signature, black on nothing. */
+  sign?: Buffer;
 }
 
 export const quotePdfName = (q: Pick<Quote, 'number' | 'lang'>) => `${q.lang === 'en' ? 'Quote' : 'Cotizacion'}-${q.number.replace(/[^\w-]/g, '')}.pdf`;
@@ -53,9 +55,17 @@ interface Style {
   gap?: number;
 }
 
-const FILES: Record<Face, string> = { display: 'Imbue-Display.ttf', text: 'Archivo-Regular.ttf', bold: 'Archivo-Bold.ttf' };
+const FILES: Record<Face, string> = { display: 'flex-display.ttf', text: 'flex-400.ttf', bold: 'flex-700.ttf' };
 
-export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): Promise<Buffer> {
+/** A piece of a card, which goes whole in one page. */
+interface Piece {
+  h: number;
+  draw: (y: number) => void;
+}
+
+export async function quotePdf(q: Quote, { url, contact, ui, sign }: PdfInput): Promise<Buffer> {
+  const c = rolesOf(lookOf(ui), false);
+  const [INK, MUTE] = [c['on-surface'], c['on-surface-variant']];
   const L = q.lang;
   const words = (L === 'en' ? en : es).quote as Record<string, string>;
   const units = (L === 'en' ? en : es).units as Record<string, string>;
@@ -79,7 +89,7 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     doc.on('end', () => ok(Buffer.concat(chunks)));
     doc.on('error', no);
   });
-  for (const [face, file] of Object.entries(FILES)) doc.registerFont(face, fs.readFileSync(path.join(process.cwd(), 'assets', 'fonts', file)));
+  for (const [face, file] of Object.entries(FILES)) doc.registerFont(face, fs.readFileSync(path.join(process.cwd(), 'public', 'fonts', file)));
 
   /* ---- small tools ------------------------------------------------------- */
 
@@ -98,11 +108,22 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     doc.text(clean(text), x, y, opts(s));
     return h;
   };
-  const rule = (y: number, color = LINE) => doc.moveTo(M, y).lineTo(W - M, y).lineWidth(0.7).strokeColor(color).stroke();
-  const black = async (y: number, h: number) => {
-    doc.rect(0, y, W, h).fill(BLACK);
-    if (art.film) doc.image(await art.film(h), 0, y, { width: W, height: h });
+  /** A box whose corners are not all alike: the two of the top and the two of the foot. */
+  const box = (x: number, y: number, w: number, h: number, top: number, foot: number, fill: string) => {
+    const k = 0.5523;
+    doc
+      .moveTo(x + top, y)
+      .lineTo(x + w - top, y)
+      .bezierCurveTo(x + w - top + top * k, y, x + w, y + top - top * k, x + w, y + top)
+      .lineTo(x + w, y + h - foot)
+      .bezierCurveTo(x + w, y + h - foot + foot * k, x + w - foot + foot * k, y + h, x + w - foot, y + h)
+      .lineTo(x + foot, y + h)
+      .bezierCurveTo(x + foot - foot * k, y + h, x, y + h - foot + foot * k, x, y + h - foot)
+      .lineTo(x, y + top)
+      .bezierCurveTo(x, y + top - top * k, x + top - top * k, y, x + top, y)
+      .fill(fill);
   };
+  const tick = (x: number, y: number) => doc.moveTo(x, y + 6.2).lineTo(x + 2.8, y + 9).lineTo(x + 8.4, y + 3.2).lineWidth(1.5).lineCap('round').lineJoin('round').strokeColor(c.primary).stroke();
 
   let y = 0;
   /** Starts another page when what comes next would not fit in this one. */
@@ -111,27 +132,58 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     doc.addPage();
     y = M;
   };
+  const HEADING: Style = { face: 'display', size: 20, gap: 0 };
   const title = (text: string, next = 40) => {
-    need(tall(text, { face: 'display', size: 27, gap: 0 }) + next);
-    y += write(text, M, y, { face: 'display', size: 27, color: RED, gap: 0 }) + 10;
+    need(tall(text, HEADING) + next);
+    y += write(text, M, y, HEADING) + 10;
+  };
+  /**
+   * A card of pieces. One that doesn't fit goes on in the next page; `hold` pieces
+   * of its start stay together, so a name is never left alone at the foot of one.
+   */
+  const card = (pieces: Piece[], { first = true, last = true, hold = 1, fill = c['surface-container-low'] }: { first?: boolean; last?: boolean; hold?: number; fill?: string } = {}) => {
+    need(AIR + pieces.slice(0, hold).reduce((a, p) => a + p.h, 0));
+    let at = 0;
+    while (at < pieces.length) {
+      let [end, h] = [at, 0];
+      while (end < pieces.length && (end === at || y + AIR + h + pieces[end].h <= H - FOOT)) h += pieces[end++].h;
+      const done = end === pieces.length;
+      box(M, y, INNER, h + AIR, at || !first ? JOINT : ROUND, done && last ? ROUND : JOINT, fill);
+      let py = y + OVER;
+      for (const p of pieces.slice(at, end)) {
+        p.draw(py);
+        py += p.h;
+      }
+      y += h + AIR + (done && last ? 0 : SEAM);
+      at = end;
+      if (!done) {
+        doc.addPage();
+        y = M;
+      }
+    }
   };
 
   /* ---- the head ---------------------------------------------------------- */
 
   const name = drawable(q.title.trim()) || t('fallbackTitle');
-  const f = fit(name, { width: INNER, max: 3, largest: 88, smallest: 34, track: -14 });
-  const step = f.size * 0.92;
-  const first = 92 + f.size * 0.72;
+  // a long one goes smaller in two lines before it takes a third, so a short quote stays in one page
+  const wideAs = { width: INNER - PAD * 2, track: -18 };
+  const two = fit(name, { ...wideAs, max: 2, largest: 58, smallest: 1 });
+  const f = two.size >= 32 ? two : fit(name, { ...wideAs, max: 3, largest: 40, smallest: 22 });
+  const step = f.size * 1.02;
+  const first = M + 66 + f.size * 0.74;
   const last = first + step * (f.lines.length - 1);
-  const head = last + 58;
-  await black(0, head);
-  set({ face: 'display', size: 25, color: BONE });
-  doc.text('Caleb’s Gallery', M, 42, { baseline: 'alphabetic', lineBreak: false });
-  set({ face: 'display', size: f.size, color: BONE });
-  f.lines.forEach((l, i) => doc.text(l, M, first + step * i, { baseline: 'alphabetic', lineBreak: false, characterSpacing: f.size * -0.014 }));
-  set({ size: 11, color: BONE });
-  doc.text(clean(label), M, last + 32, { baseline: 'alphabetic', lineBreak: false, characterSpacing: 0 });
-  y = head + 26;
+  box(M, M, INNER, last + 60 - M, 26, 26, c['primary-container']);
+  set({ face: 'bold', size: 14, color: c['on-primary-container'] });
+  doc.text('Caleb’s Gallery', M + PAD, M + 33, { baseline: 'alphabetic', lineBreak: false });
+  set({ face: 'display', size: f.size, color: c['on-primary-container'] });
+  f.lines.forEach((l, i) => doc.text(l, M + PAD - f.size * 0.03, first + step * i, { baseline: 'alphabetic', lineBreak: false, characterSpacing: f.size * -0.018 }));
+  set({ face: 'bold', size: 10 });
+  const tag = doc.widthOfString(clean(label)) + 24;
+  doc.roundedRect(M + PAD, last + 20, tag, 24, 12).fill(c.primary);
+  set({ face: 'bold', size: 10, color: c['on-primary'] });
+  doc.text(clean(label), M + PAD + 12, last + 35.6, { baseline: 'alphabetic', lineBreak: false, characterSpacing: 0 });
+  y = last + 60 + 18;
 
   /* ---- who, when, where -------------------------------------------------- */
 
@@ -142,9 +194,9 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     [own.until, q.validUntil ? formatDate(q.validUntil, L) : ''],
   ].filter(([, v]) => v);
   if (facts.length) {
-    const w = (INNER - 16 * (facts.length - 1)) / facts.length;
+    const w = (INNER - PAD * 2 - 16 * (facts.length - 1)) / facts.length;
     const hs = facts.map(([k, v], i) => {
-      const x = M + i * (w + 16);
+      const x = M + PAD + i * (w + 16);
       write(k, x, y, { size: 9, color: MUTE, width: w });
       return write(v, x, y + 14, { face: 'bold', size: 10.5, width: w });
     });
@@ -152,13 +204,10 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
   }
 
   if (q.message.trim()) {
-    const s: Style = { size: 10.5, width: INNER - 32, gap: 3 };
-    const h = tall(q.message.trim(), s) + 24;
-    need(h);
-    // a very long note runs over the pages without its box
-    if (h < H - M - FOOT) doc.roundedRect(M, y, INNER, h, 8).lineWidth(0.8).strokeColor(LINE).stroke();
-    write(q.message.trim(), M + 16, y + 13, s);
-    y += h + 24;
+    const s: Style = { size: 10.5, width: INNER - PAD * 2, gap: 3 };
+    // line by line, so that a very long note goes on in the next page
+    card(q.message.trim().split('\n').map((l) => ({ h: tall(l || ' ', s), draw: (at) => l && write(l, M + PAD, at, s) })), { fill: c['surface-container'] });
+    y += 24;
   }
 
   /* ---- what it includes --------------------------------------------------- */
@@ -166,8 +215,10 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
   const items = q.lines.filter((l) => l.kind === 'item');
   const discounts = q.lines.filter((l) => l.kind === 'discount');
   title(t('items'), 70);
-  const left = INNER - 130;
-  for (const l of items) {
+  const wide = INNER - PAD * 2;
+  const left = wide - 124;
+  const X = M + PAD;
+  items.forEach((l, n) => {
     const total = lineTotal(l);
     const free = total === 0 && travelLinePlace(l.serviceId);
     const unit = units[l.unit];
@@ -176,36 +227,37 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     const has = splitLines(bi(l.includesEs, l.includesEn, L));
     // long lists read in two columns
     const cols = has.length > 4 ? 2 : 1;
-    const cw = cols === 2 ? (INNER - 20) / 2 : left;
-    const bullet: Style = { size: 10, width: cw - 12, color: INK };
-    const rows: string[][] = [];
-    for (let i = 0; i < has.length; i += cols) rows.push(has.slice(i, i + cols));
-    const rowH = rows.map((r) => Math.max(...r.map((x) => tall(x, bullet))) + 3);
-    const nameS: Style = { face: 'bold', size: 12.5, width: left };
+    const cw = cols === 2 ? (wide - 20) / 2 : left;
+    const bullet: Style = { size: 10, width: cw - 16 };
+    const nameS: Style = { face: 'bold', size: 13, width: left };
     const descS: Style = { size: 10, color: MUTE, width: left };
+    const priceS: Style = { face: 'bold', size: 13, color: c.primary, width: 116, align: 'right' };
     const label = bi(l.nameEs, l.nameEn, L);
-    const topH = Math.max(tall(label, nameS), each ? 34 : 20);
-    const descH = desc ? tall(desc, descS) + 4 : 0;
-    // the name never stays alone at the foot of a page
-    need(12 + topH + descH + (rowH[0] ?? 0) + (rowH[1] ?? 0));
-    rule(y);
-    y += 12;
-    write(label, M, y, nameS);
-    write(free ? ((L === 'en' ? en : es).services as unknown as Record<string, string>).travelFree : formatUsd(total), W - M - 124, y, { face: 'bold', size: 12.5, width: 124, align: 'right' });
-    if (each) write(each, W - M - 124, y + 17, { size: 9, color: MUTE, width: 124, align: 'right' });
-    y += topH + 2;
-    if (desc) y += write(desc, M, y, descS) + 4;
-    rows.forEach((r, i) => {
-      need(rowH[i]);
-      r.forEach((x, k) => {
-        const at = M + k * (cw + 20);
-        doc.circle(at + 2.5, y + 5.5, 1.6).fill(RED);
-        write(x, at + 12, y, bullet);
+    const pieces: Piece[] = [
+      {
+        h: Math.max(tall(label, nameS), each ? 32 : 17) + (desc || has.length ? 4 : 0),
+        draw: (at) => {
+          write(label, X, at, nameS);
+          write(free ? ((L === 'en' ? en : es).services as unknown as Record<string, string>).travelFree : formatUsd(total), W - X - 116, at, priceS);
+          if (each) write(each, W - X - 116, at + 18, { size: 9, color: MUTE, width: 116, align: 'right' });
+        },
+      },
+    ];
+    if (desc) pieces.push({ h: tall(desc, descS) + (has.length ? 8 : 0), draw: (at) => write(desc, X, at, descS) });
+    for (let i = 0; i < has.length; i += cols) {
+      const row = has.slice(i, i + cols);
+      pieces.push({
+        h: Math.max(...row.map((x) => tall(x, bullet))) + (i + cols < has.length ? 4 : 0),
+        draw: (at) =>
+          row.forEach((x, k) => {
+            tick(X + k * (cw + 20), at);
+            write(x, X + k * (cw + 20) + 16, at, bullet);
+          }),
       });
-      y += rowH[i];
-    });
-    y += 10;
-  }
+    }
+    card(pieces, { first: n === 0, last: n === items.length - 1, hold: desc ? 3 : 2 });
+  });
+  y += 12;
 
   /* ---- the total ---------------------------------------------------------- */
 
@@ -216,38 +268,46 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     for (const d of discounts) sums.push([[bi(d.nameEs, d.nameEn, L), bi(d.descEs, d.descEn, L).trim()].filter(Boolean).join('. '), `−${formatUsd(-lineTotal(d))}`]);
   }
   if (totals.deposit > 0) sums.push([t('deposit', { pct: q.depositPercent }), formatUsd(totals.deposit)], [t('balance'), formatUsd(totals.balance)]);
-  const sumW = 290;
-  const sumS: Style = { size: 10, color: BONE, width: sumW - 74 };
+  const sumW = 270;
+  const sumS: Style = { size: 10, color: c['on-primary'], width: sumW - 74 };
   const sumH = sums.map(([k]) => tall(k, sumS) + 6);
   const plate = Math.max(92, sumH.reduce((a, b) => a + b, 0) + 34);
-  need(plate + 8);
-  y += 4;
-  doc.roundedRect(M, y, INNER, plate, 10).fill(BLACK);
-  write(own.totalSmall, M + 20, y + 18, { size: 10, color: ASH, width: 180 });
-  write(formatUsd(totals.total), M + 20, y + 32, { face: 'display', size: 46, color: BONE, width: 185, gap: 0 });
-  let sy = y + (plate - (sumH.reduce((a, b) => a + b, 0) - 6)) / 2;
-  sums.forEach(([k, v], i) => {
-    const x = W - M - 20 - sumW;
-    write(k, x, sy, sumS);
-    write(v, x + sumW - 70, sy, { face: 'bold', size: 10, color: BONE, width: 70, align: 'right' });
-    sy += sumH[i];
-  });
-  y += plate + 14;
-
+  // under it, in one row: when the date is theirs, and the way to accept it
   const open = q.status !== 'accepted' && q.status !== 'declined';
   const small = open && totals.deposit > 0 ? t('acceptNote', { pct: q.depositPercent }) : '';
-  const smallS: Style = { size: 9.5, color: MUTE };
-  need((small ? tall(small, smallS) + 14 : 0) + (url && open ? 34 : 0));
-  if (small) y += write(small, M, y, smallS) + 14;
-  if (url && open) {
-    set({ face: 'bold', size: 11.5 });
-    const w = doc.widthOfString(own.see) + 44;
-    doc.roundedRect(M, y, w, 34, 17).fill(RED);
-    write(own.see, M, y + 10.5, { face: 'bold', size: 11.5, color: '#ffffff', width: w, align: 'center', gap: 0 });
-    doc.link(M, y, w, 34, url);
-    y += 34 + 14;
+  const see: Style = { face: 'bold', size: 11.5, color: c['on-secondary-container'], align: 'center', gap: 0 };
+  set(see);
+  const seeW = url && open ? doc.widthOfString(own.see) + 48 : 0;
+  const smallS: Style = { size: 9.5, color: MUTE, width: seeW ? wide - seeW - 4 : wide };
+  const smallH = small ? tall(small, smallS) : 0;
+  const row = Math.max(smallH, seeW ? 40 : 0);
+  need(plate + (row ? 12 + row : 0));
+  box(M, y, INNER, plate, ROUND, ROUND, c.primary);
+  const price = formatUsd(totals.total);
+  const big = fit(price, { width: 205, max: 1, largest: 40, smallest: 20 }).size;
+  const mid = y + plate / 2;
+  write(own.totalSmall, M + PAD, mid - 29, { size: 10, color: c['on-primary'], width: 205 });
+  write(price, M + PAD, mid - 13, { face: 'display', size: big, color: c['on-primary'], width: 215, gap: 0 });
+  let sy = y + (plate - (sumH.reduce((a, b) => a + b, 0) - 6)) / 2;
+  sums.forEach(([k, v], i) => {
+    const x = W - M - PAD - sumW;
+    write(k, x, sy, sumS);
+    write(v, x + sumW - 70, sy, { face: 'bold', size: 10, color: c['on-primary'], width: 70, align: 'right' });
+    sy += sumH[i];
+  });
+  y += plate;
+  if (row) {
+    y += 12;
+    if (small) write(small, M + PAD, y + (row - smallH) / 2 + 1, smallS);
+    if (seeW) {
+      const x = small ? W - M - seeW : M;
+      doc.roundedRect(x, y, seeW, 40, 20).fill(c['secondary-container']);
+      write(own.see, x, y + 13, { ...see, width: seeW });
+      doc.link(x, y, seeW, 40, url);
+    }
+    y += row;
   }
-  y += 14;
+  y += 24;
 
   /* ---- the work behind it -------------------------------------------------- */
 
@@ -256,31 +316,55 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
   if (hours > 0) {
     const onCamera = sumHours(parts.filter((p) => ON_CAMERA.has(p.key)));
     const h = (n: number) => formatHours(n, L);
-    const cw = (INNER - 24) / 2;
+    const cw = (wide - 24) / 2;
     const partS: Style = { size: 10, width: cw - 60 };
-    const rowsH: number[] = [];
-    parts.forEach((p, i) => (rowsH[i >> 1] = Math.max(rowsH[i >> 1] ?? 0, tall(partLabel(p, L), partS) + 4)));
-    const below = rowsH.reduce((a, b) => a + b, 0);
-    const block = tall(t('seeMeLede'), { size: 10 }) + 34 + below;
-    title(onCamera > 0 ? t('seeMe', { onCamera: h(onCamera), total: h(hours) }) : t('work'), block);
-    y += write(t('seeMeLede'), M, y, { size: 10, color: MUTE }) + 10;
-    let x = M;
+    // what it takes, said aloud
+    const say = onCamera > 0 ? t('seeMe', { onCamera: h(onCamera), total: h(hours) }) : t('work');
+    const sayS: Style = { face: 'display', size: 20, color: c['on-tertiary-container'], width: wide, gap: 0 };
+    const ledeS: Style = { size: 10, color: c['on-tertiary-container'], width: wide };
+    const sayH = tall(say, sayS) + 8;
+    const rows = Array.from({ length: Math.ceil(parts.length / 2) }, (_, i) => parts.slice(i * 2, i * 2 + 2));
+    const rowH = rows.map((r) => Math.max(...r.map((p) => tall(partLabel(p, L), partS))) + 6);
+    need(sayH + tall(t('seeMeLede'), ledeS) + AIR * 2 + SEAM + 26 + rowH.reduce((a, b) => a + b, 0));
+    card(
+      [
+        { h: sayH, draw: (at) => write(say, X, at, sayS) },
+        { h: tall(t('seeMeLede'), ledeS), draw: (at) => write(t('seeMeLede'), X, at, ledeS) },
+      ],
+      { last: false, hold: 2, fill: c['tertiary-container'] },
+    );
+    // as on the private page: one colour, in steps
+    const shade = (i: number) => mix(c['surface-container-low'], c.primary, [1, 0.5, 0.78, 0.36, 0.9, 0.64, 0.28, 0.44][i % 8]);
     const bar = shares(parts);
-    doc.save().roundedRect(M, y, INNER, 12, 6).clip();
-    bar.forEach((b, i) => {
-      doc.rect(x, y, INNER * b.share + 0.5, 12).fill(SHADES[i % SHADES.length]);
-      x += INNER * b.share;
-    });
-    doc.restore();
-    y += 22;
-    parts.forEach((p, i) => {
-      const at = M + (i % 2) * (cw + 24);
-      const row = y + rowsH.slice(0, i >> 1).reduce((a, b) => a + b, 0);
-      doc.roundedRect(at, row + 1.5, 8, 8, 2).fill(SHADES[i % SHADES.length]);
-      write(partLabel(p, L), at + 15, row, partS);
-      write(t('hours', { h: h(p.hours) }), at + cw - 50, row, { face: 'bold', size: 10, width: 50, align: 'right' });
-    });
-    y += below + 20;
+    card(
+      [
+        {
+          h: 30,
+          draw: (at) => {
+            const room = wide - 2 * (bar.length - 1);
+            let x = X;
+            doc.save().roundedRect(X, at, wide, 16, 7).clip();
+            bar.forEach((b, i) => {
+              doc.roundedRect(x, at, room * b.share, 16, 2).fill(shade(i));
+              x += room * b.share + 2;
+            });
+            doc.restore();
+          },
+        },
+        ...rows.map((r, n) => ({
+          h: rowH[n],
+          draw: (at: number) =>
+            r.forEach((p, k) => {
+              const x = X + k * (cw + 24);
+              doc.circle(x + 4.5, at + 6.2, 4.5).fill(shade(n * 2 + k));
+              write(partLabel(p, L), x + 16, at, partS);
+              write(t('hours', { h: h(p.hours) }), x + cw - 50, at, { face: 'bold', size: 10, width: 50, align: 'right' });
+            }),
+        })),
+      ],
+      { first: false, hold: 2 },
+    );
+    y += 24;
   }
 
   /* ---- why: each reason once, however many lines share it ------------------- */
@@ -288,25 +372,26 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
   const why = new Map<string, NoteSnap>();
   for (const l of items) for (const n of l.notes) why.set(n.titleEs, n);
   if (why.size) {
-    const cw = (INNER - 28) / 2;
+    const cw = (wide - 28) / 2;
     const cards = [...why.values()].map((n) => {
       const [a, b] = [bi(n.titleEs, n.titleEn, L), bi(n.textEs, n.textEn, L)];
       const at: Style = { face: 'bold', size: 10.5, width: cw };
       const bt: Style = { size: 9.5, color: MUTE, width: cw };
-      return { a, b, at, bt, h: tall(a, at) + 2 + tall(b, bt) + 14 };
+      return { a, b, at, bt, h: tall(a, at) + 2 + tall(b, bt) };
     });
-    title(t('why'), Math.max(...cards.slice(0, 2).map((c) => c.h)));
-    for (let i = 0; i < cards.length; i += 2) {
-      const pair = cards.slice(i, i + 2);
-      const h = Math.max(...pair.map((c) => c.h));
-      need(h);
-      pair.forEach((c, k) => {
-        const x = M + k * (cw + 28);
-        const used = write(c.a, x, y, c.at);
-        write(c.b, x, y + used + 2, c.bt);
-      });
-      y += h;
-    }
+    const pairs = Array.from({ length: Math.ceil(cards.length / 2) }, (_, i) => cards.slice(i * 2, i * 2 + 2));
+    const highest = pairs.map((p) => Math.max(...p.map((x) => x.h)));
+    title(t('why'), AIR + highest[0]);
+    card(
+      pairs.map((pair, n) => ({
+        h: highest[n] + (n < pairs.length - 1 ? 14 : 0),
+        draw: (at) =>
+          pair.forEach((x, k) => {
+            const used = write(x.a, X + k * (cw + 28), at, x.at);
+            write(x.b, X + k * (cw + 28), at + used + 2, x.bt);
+          }),
+      })),
+    );
   }
 
   /* ---- the end: his signature alone on the page, or a plain foot ------------- */
@@ -324,7 +409,7 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
     doc.switchToPage(i);
     if (i === count - 1 && signed) {
       const top = H - band;
-      if (art.sign) doc.image(art.sign, W / 2 - 45, top + 12, { fit: [90, 44], align: 'center', valign: 'center' });
+      if (sign) doc.image(sign, W / 2 - 45, top + 12, { fit: [90, 44], align: 'center', valign: 'center' });
       ways.forEach(([text, href], k) => {
         const s: Style = { size: 10, color: MUTE, width: 190, align: k ? 'right' : 'left' };
         const x = k ? W - M - 190 : M;
@@ -333,7 +418,7 @@ export async function quotePdf(q: Quote, { url, contact, art = {} }: PdfInput): 
       });
       continue;
     }
-    rule(H - 40);
+    doc.moveTo(M, H - 40).lineTo(W - M, H - 40).lineWidth(0.7).strokeColor(c['outline-variant']).stroke();
     write(`${t('eyebrow', { number: q.number })}${count > 1 ? ` · ${i + 1} / ${count}` : ''}`, M, H - 31, { size: 8.5, color: MUTE, width: 220 });
     write(ways.map(([text]) => text).join(' · '), W - M - 280, H - 31, { size: 8.5, color: MUTE, width: 280, align: 'right' });
   }

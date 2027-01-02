@@ -66,6 +66,22 @@ Caleb's own side uses the same interface and the same palette as the site since 
 - **Settings** (`SettingsEditor`): each card saves by itself, after the server has tried the value. What could close the way in asks for the Studio password. Passwords, secrets and keys are never shown, only that there is one.
 - Styles: `studio.css` and `photos.css` are shared; `albums.css`, `choose.css`, `editor.css`, `sales.css` and `office.css` belong to one part each, with the prefixes `al-`, `ch-`, `ed-`, `sa-` and `of-`/`lo-`.
 
+## Emails and the PDF of a quote
+
+The delivery of a gallery, the reminder that it closes and a quote (`src/lib/email/`). Most mail programs load no fonts and their dark modes repaint every colour, so the look travels in three pictures and the rest is text on colour.
+
+- **The picture at the top** is a card with round corners (`deliveryTop`, `quoteTop`). For a gallery: the name of the site and the gallery's icon over its cover, and its name, large. For a quote: what it is for, large, and its number in a label. It has its own background, so no dark mode leaves a hole around it.
+- **The words that open the message and his signature** lie straight on the colour of the message: transparent, white or black by what reads on it (`headline`, `signatureOn`), with a thin edge of that colour. The signature closes every email alone, over two buttons: WhatsApp and Instagram.
+- **Colour.** A message has one colour from end to end and nothing over it, no texture and no shadow. A gallery lies on its own main colour, with its background as the card of the code and its paper as the button and the note (`galleryTone`). A quote is dark from end to end in the palette chosen in Studio > Site > Look (`quoteTone`). `tests/emails.test.ts` checks that any four colours and every palette can be read.
+- **Shape.** Cards have 28px corners and buttons are pills. Where a mail program draws no round corners they are square, and nothing else changes.
+- What must be read, copied or pressed is real text, in Google Sans Flex where the mail program loads fonts (Apple Mail) and in Arial in the rest, Gmail included. No word exists only in a picture.
+- No style holds an address: Gmail drops the whole style. Pictures travel inside the message, at twice their size, and the message stays under the 102 KB where Gmail cuts.
+- The subject and the first words sound like Caleb writing to someone he knows. The last day of a gallery is said inside, as time left, never as a threat in the subject. The email of a quote is short: greeting, note, total and button; the detail is in the PDF.
+
+The PDF (`src/lib/pdf/quote-pdf.ts`, letter size) is the client's private page on paper: its words, its order and its cards, in the light palette of the site over white, so it reads and prints well. The total is the one dark card. A card that doesn't fit goes on in the next page, its name never alone at the foot of one, and the total keeps its button beside it. A usual quote takes one page. The last one ends in his signature where there is room.
+
+The letters come from `scripts/mail-fonts.mjs`, which makes fixed cuts of Google Sans Flex (`public/fonts/flex-*.ttf`) and the outlines the pictures are drawn with (`letters.json`). `public/fonts/archivo-*.ttf` and `public/textures/mail-*.png` stay only for the emails sent before 2027, which load them from the site when someone opens them.
+
 ## What both share
 
 A photo that is cut keeps its subject in sight. No star and no TV frame. The logo only in the footer. No booking online, no travel prices on the public site. Both languages, the same words.

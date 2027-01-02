@@ -1,6 +1,6 @@
 /*
  * Words drawn as outlines, for the pictures of the emails: mail programs don't
- * load fonts and the server has none. The letters come from scripts/email-letters.mjs.
+ * load fonts and the server has none. The letters come from scripts/mail-fonts.mjs.
  */
 import letters from './letters.json' with { type: 'json' };
 
@@ -10,7 +10,7 @@ interface Face {
   kern: Record<string, Record<string, number>>;
 }
 
-const FACES = letters as unknown as { display: Face; wide: Face };
+const FACES = letters as unknown as { display: Face; bold: Face };
 export type FaceName = keyof typeof FACES;
 
 /** Only what can be drawn: a letter without its accent when the accented one is missing, and no emoji. */

@@ -78,24 +78,9 @@ The invitation on the left; on the right, three plates with every way to answer 
 
 It has had the look of Material 3 Expressive since 1 January 2027, whichever interface the public site shows. Its rules are in `DESIGN-M3.md`, section “The Studio”.
 
-## Emails
+## Emails and the PDF of a quote
 
-The delivery of a gallery, the reminder that it closes and a quote (`src/lib/email/`). Most mail programs load no fonts and their dark modes repaint every colour, so the look travels in three pictures and the rest is text on colour:
-
-- The picture at the top starts with the header of the site: for a gallery, its cover from edge to edge under it, with no frame, and its name inside the ring, without the star, in its own colours and with its icon; for a quote, what it is for, large. It fills its rectangle with its own background, so no dark mode leaves a hole around it.
-- The words that open the message and his signature at the end lie straight on the colour of the message: transparent, white or black by what reads on it (`headline`, `signatureOn`), with a thin edge of that colour that keeps them in sight if a dark mode repaints it. Nothing else closes an email, no horizon and no star.
-- The textures of the site lie on every colour as tiles without a colour of their own (`mail-*.png`, from `scripts/paper-grain.mjs`): film grain on the message and the plates, softer on light colours, and paper on the slip of a note. They load from the public site, in the `background` attribute and never in a style, because Gmail drops a style with an address in it. Where they don't load, the flat colour stays.
-- The subject and the first words sound like Caleb writing to someone he knows. The last day of a gallery is said inside, as time left, never as a threat in the subject.
-- The letters of those pictures are outlines of Imbue and Archivo (`letters.json`, made by `scripts/email-letters.mjs`).
-- The body has one colour from end to end. A gallery lies on its main colour, with its background as the plate of the code and its paper as the button and the slip of a note. A quote is black, with the red button.
-- What must be read, copied or pressed is real text, in Archivo where the mail program loads fonts (Apple Mail) and in Arial in the rest, Gmail included: the code and the total on a plate, one red button, never a word that exists only in a picture (the title is also its alternative text).
-- Pictures travel inside the message, at twice their size. The message stays under the 102 KB where Gmail cuts.
-- Any palette goes through `galleryTone`, which takes its readable tones from `palette.ts`; `tests/emails.test.ts` checks that any four colours can be read.
-- The email of a quote is short: greeting, note, total and button. The detail is in the PDF.
-
-## The PDF of a quote
-
-Letter size (`src/lib/pdf/quote-pdf.ts`). The head is black with the title large, and the last page ends in his signature alone, black on the bare page. Everything after the head is black on white, so it reads and prints well: red only for titles, bullets and the button, and the total on a black plate. Its words are the ones of the client's private page, and its letters are Imbue and Archivo from `assets/fonts`.
+They have had the look of Material 3 Expressive since 1 January 2027, whichever interface the public site shows. Their rules are in `DESIGN-M3.md`, section “Emails and the PDF of a quote”.
 
 ## Motion
 
