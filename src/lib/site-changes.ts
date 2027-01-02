@@ -61,7 +61,6 @@ function look(was: SiteUi | undefined, now: SiteUi | undefined): string[] {
   const recoloured = a.color !== b.color || a.style !== b.style;
   const preset = presetOf(b);
   return [
-    !was?.expressive !== !now?.expressive && `Material 3 Expressive ${now?.expressive ? 'on' : 'off'}`,
     recoloured && (preset ? `colours: ${preset.name}` : a.color !== b.color && `colour: ${b.color}`),
     recoloured && !preset && a.style !== b.style && `style: ${STYLE_NAMES[b.style].name}`,
     a.mode !== b.mode && `light or dark: ${MODE_NAMES[b.mode]}`,

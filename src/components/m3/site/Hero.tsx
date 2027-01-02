@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Img } from '@/lib/content-types';
 import { ratioOf } from '@/lib/photo-rows';
-import { SiteImage } from '@/components/site/SiteImage';
+import { SiteImage } from '@/components/m3/SiteImage';
 import { SymPause, SymPlayArrow } from '../icons';
 import { coverSize, shapeAt, type ShapeId } from '../shape';
 import { calm } from '../spring';

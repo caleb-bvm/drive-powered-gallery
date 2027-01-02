@@ -1,12 +1,8 @@
 /**
- * The colours of a client's gallery. A palette is four colours; every other tone
- * the page needs (words, thin lines, plates, the edge of a button) is worked out
- * from them here, so whatever is chosen can be read.
- *
- * An album without a palette keeps the site's own black, white and red, exactly as
- * retro.css draws them. The page of an album with one gets themeCss(): the same
- * variables retro.css already uses, plus the --g-* (on the background), --p-* (on
- * paper) and --a-* (on the main colour) it falls back from.
+ * The colours of a client's gallery. A palette is four colours; lib/m3-scheme.ts
+ * works out from them every other tone of its page, and the emails take theirs
+ * here, so whatever is chosen can be read. An album without a palette has the
+ * original one: black, white and red.
  */
 
 export interface Palette {
@@ -141,78 +137,10 @@ export function quiet(ink: string, bg: string, t: number, min = TEXT): string {
   return ink;
 }
 
-/** A plate that stands out a little from bg and still holds the same ink. */
-function plate(bg: string, ink: string, t: number): string {
-  const c = mix(bg, ink, t);
-  return contrast(c, ink) >= TEXT ? c : mix(bg, luminance(ink) > 0.5 ? '#000000' : '#ffffff', t);
-}
-
-/* ---- every tone of the page --------------------------------------------- */
-
-export function themeVars({ ground, paper, accent, second }: Palette): Record<string, string> {
-  const gInk = inkOn(ground);
-  const pInk = inkOn(paper);
-  const aInk = inkOn(accent);
-  const light = (ink: string) => luminance(ink) < 0.5;
-  // the opening develops out of black and its words lie on the photo: always the dark side of the background
-  let deep = ground;
-  while (luminance(deep) > 0.012) deep = mix(deep, '#000000', 0.12);
-  return {
-    '--black': ground,
-    '--bone': paper,
-    '--red': accent,
-    '--red-hover': mix(accent, light(aInk) ? '#ffffff' : '#000000', 0.16),
-    '--recycled': "url('/textures/paper-grain.avif') 0 0 / 1400px",
-    '--paperclean': "url('/textures/paper-clean-grain.avif') 0 0 / 1400px",
-    ...(light(gInk) ? { '--film': "url('/textures/film-light.avif') 0 0 / 256px" } : {}),
-    // on the background
-    '--g-scheme': light(gInk) ? 'light' : 'dark',
-    '--g-ink': gInk,
-    '--g-soft': quiet(gInk, ground, 0.16, 6),
-    '--g-mute': quiet(gInk, ground, 0.27, 5),
-    '--g-line': `${gInk}2b`,
-    '--g-hair': `${gInk}3d`,
-    '--g-wash': `${gInk}24`,
-    '--g-edge': quiet(gInk, ground, 0.5, MARK),
-    '--g-panel': plate(ground, gInk, 0.06),
-    '--g-panel2': plate(ground, gInk, 0.11),
-    '--g-mark': visibleOn(accent, ground),
-    '--g-star': visibleOn(second, ground),
-    // his signature is white: on a light background it is printed in black
-    '--g-sign': light(gInk) ? 'brightness(0)' : 'none',
-    '--g-deep': deep,
-    '--g-deepink': inkOn(deep),
-    '--g-deepveil': `${deep}e6`,
-    '--g-deepveil0': `${deep}00`,
-    '--g-scrim': `${deep}d9`,
-    // on paper
-    '--p-scheme': light(pInk) ? 'light' : 'dark',
-    '--p-ink': pInk,
-    '--p-mute': quiet(pInk, paper, 0.3, 5),
-    '--p-line': `${pInk}2e`,
-    '--p-edge': quiet(pInk, paper, 0.45, MARK),
-    '--p-title': visibleOn(accent, paper),
-    '--p-star': visibleOn(second, paper),
-    '--p-arrow': `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23${pInk.slice(1)}' stroke-width='1.4'/%3E%3C/svg%3E")`,
-    // on the main colour
-    '--a-ink': aInk,
-    '--a-soft': quiet(aInk, accent, 0.1),
-  };
-}
-
-/** The style sheet of a gallery with its own colours; nothing for one with the original ones. */
-export function themeCss(palette: Palette | null): string {
-  if (!palette || samePalette(palette, ORIGINAL)) return '';
-  // twice :root, so it wins over retro.css wherever the browser puts it
-  return `:root:root{${Object.entries(themeVars(palette))
-    .map(([k, v]) => `${k}:${v}`)
-    .join(';')}}`;
-}
-
 /** Colours that will not appear exactly as chosen, because they would be lost on what is behind them. */
 export function adjusted({ ground, paper, accent, second }: Palette): string[] {
   const out: string[] = [];
-  if (visibleOn(accent, ground) !== accent) out.push('The main colour gets a stronger tone in the ring and the lights, to be seen on the background.');
+  if (visibleOn(accent, ground) !== accent) out.push('The main colour gets a stronger tone in the drawing of the header, to be seen on the background.');
   if (visibleOn(accent, paper) !== accent) out.push('The main colour gets a stronger tone in the titles, to be read on the paper.');
   if (visibleOn(second, ground) !== second) out.push('The second colour gets a stronger tone in the small lights and hearts, to be seen on the background.');
   return out;

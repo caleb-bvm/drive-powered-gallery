@@ -1,10 +1,6 @@
 /*
- * The site has two complete interfaces over the same content, addresses and
- * features: the original one (src/app/[locale]) and one made with Material 3
- * Expressive (src/app/expressive). Studio > Site > Look turns one or the other
- * on for every visitor, and gives the second one its colours.
- *
- * Nothing saved means the original one.
+ * The colours of the site, chosen in Studio > Site > Look: one colour, what is done
+ * with it, light or dark, and the contrast. lib/m3-scheme.ts works out the rest.
  */
 
 /** How a colour becomes a palette: the scheme variants of Material 3. */
@@ -33,8 +29,6 @@ export const MODE_NAMES: Record<ModeId, string> = { auto: 'By device', light: 'L
 export const CONTRAST_NAMES: Record<ContrastId, string> = { standard: 'Standard', medium: 'Medium', high: 'High' };
 
 export interface SiteUi {
-  /** The Material 3 Expressive interface is on. */
-  expressive?: boolean;
   /** The colour the palette grows from, as #rrggbb. */
   color?: string;
   style?: StyleId;
@@ -95,7 +89,6 @@ export function cleanUi(v: unknown): SiteUi {
   const ui = (v && typeof v === 'object' ? v : {}) as SiteUi;
   const look = lookOf(ui);
   const out: SiteUi = {};
-  if (ui.expressive === true) out.expressive = true;
   if (look.color !== DEFAULT_LOOK.color) out.color = look.color;
   if (look.style !== DEFAULT_LOOK.style) out.style = look.style;
   if (look.mode !== DEFAULT_LOOK.mode) out.mode = look.mode;

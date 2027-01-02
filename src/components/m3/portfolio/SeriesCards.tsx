@@ -2,7 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { hasSeries, pick, piecePhotos, type Piece } from '@/lib/content-types';
 import { ratioOf } from '@/lib/photo-rows';
-import { SiteImage } from '@/components/site/SiteImage';
+import { SiteImage } from '@/components/m3/SiteImage';
 import { SymArrowForward } from '../icons';
 import { FORWARD, Morph } from '../Page';
 import { place } from './rhythm';

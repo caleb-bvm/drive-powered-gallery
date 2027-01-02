@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { setRequestLocale } from 'next-intl/server';
-import { GalleryView } from '@/components/site/GalleryView';
-import { SiteFooter } from '@/components/site/SiteFooter';
+import { Gallery } from '@/components/m3/gallery/Gallery';
+import { Page } from '@/components/m3/Page';
+import { Footer } from '@/components/m3/site/Footer';
 import { galleryMetadata, galleryThemeColor, loadGallery } from '@/lib/gallery-page';
-import { themeCss } from '@/lib/palette';
+import { gallerySchemeCss } from '@/lib/m3-scheme';
+import '@/components/m3/gallery/gallery.css';
+import '@/components/m3/gallery/show.css';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string; id: string }> }): Promise<Metadata> {
   const { locale, id } = await params;
@@ -11,20 +14,20 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export async function generateViewport({ params }: { params: Promise<{ id: string }> }): Promise<Viewport> {
-  return { themeColor: await galleryThemeColor((await params).id) };
+  return { themeColor: await galleryThemeColor((await params).id), viewportFit: 'cover' };
 }
 
+/** A client's gallery, in the album's own colours. */
 export default async function GalleryPage({ params }: { params: Promise<{ locale: string; id: string }> }) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const { data, palette } = await loadGallery(locale, id);
-  const theme = themeCss(palette);
   return (
-    <div className="room">
+    <Page className="g-page">
       {/* the colours of this gallery, for as long as its page is open */}
-      {theme && <style>{theme}</style>}
-      <GalleryView data={data} />
-      <SiteFooter plain />
-    </div>
+      <style dangerouslySetInnerHTML={{ __html: gallerySchemeCss(palette) }} />
+      <Gallery data={data} />
+      <Footer />
+    </Page>
   );
 }

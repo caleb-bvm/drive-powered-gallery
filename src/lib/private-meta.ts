@@ -1,4 +1,4 @@
-/* Title and robots of the pages a client opens from an email, the same in both interfaces. */
+/* Title and robots of the pages a client opens from an email. */
 import 'server-only';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';

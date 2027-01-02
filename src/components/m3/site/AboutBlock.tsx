@@ -1,7 +1,7 @@
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { pick, type SiteContent } from '@/lib/content-types';
-import { SiteImage } from '@/components/site/SiteImage';
+import { SiteImage } from '@/components/m3/SiteImage';
 import { SymArrowForward } from '../icons';
 import { Morph, THROUGH } from '../Page';
 import './about.css';

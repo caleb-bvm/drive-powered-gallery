@@ -21,5 +21,3 @@ export const routing = defineRouting({
     '/about': '/about',
   },
 });
-
-export type Locale = (typeof routing.locales)[number];

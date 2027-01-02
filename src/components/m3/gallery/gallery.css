@@ -45,7 +45,7 @@
   mask-image: linear-gradient(#000 70%, transparent);
 }
 /* where the drawing can't be made, the name alone */
-[data-name] > * {
+.g-head .scene[hidden] {
   display: none;
 }
 .g-head h1 {

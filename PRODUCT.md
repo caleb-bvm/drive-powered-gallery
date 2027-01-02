@@ -36,9 +36,9 @@ The photos never leave Caleb's own Google Drive: the site makes web previews onc
 
 ## Brand Commitments
 
-- Retro-futurist identity, asked for by Caleb on 2026-12-23 with three references (curved screen, signal red, paper, stamps). The curved screen was dropped on 2026-12-31. It replaces the earlier black-and-white look. See DESIGN.md.
-- A second complete interface in Material 3 Expressive, asked for by Caleb on 2026-12-31, lives beside it. The original is never removed, and a switch in the Studio changes the whole site. See DESIGN-M3.md.
-- Duotone, grain and scan lines are for the interface and for the moment a photo appears; photos always settle in their own colours.
+- One interface for the public site, the client galleries, the Studio, the emails and the PDF of a quote: Material 3 Expressive, with palettes Caleb chooses in the Studio. He asked for it on 2026-12-31 and made it the only one on 2027-01-01, when the retro-futurist look that came before was removed. See DESIGN.md.
+- Two things of that look stay by his decision, each with its switch in the Studio: the static between pages and the television that turns on at the start of a visit.
+- Photos keep their own shape and their own colours.
 - Spanish first, English second.
 - No tagline or fixed tone of voice recorded yet.
 

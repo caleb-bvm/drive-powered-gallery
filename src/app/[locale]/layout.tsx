@@ -3,28 +3,33 @@ import { notFound } from 'next/navigation';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
-import { siteDisplay, siteText } from '@/app/fonts';
-import { TopBar } from '@/components/site/TopBar';
-import { Rail } from '@/components/site/Rail';
-import { JsFlag } from '@/components/site/JsFlag';
-import { Static } from '@/components/site/retro/Static';
-import { Christmas } from '@/components/site/Christmas';
+import { siteFlex } from '@/app/fonts';
+import { Christmas } from '@/components/m3/christmas/Christmas';
+import { RailFlag } from '@/components/m3/Rail';
+import { Shell } from '@/components/m3/Shell';
+import { PowerOn } from '@/components/m3/effects/PowerOn';
+import { Static } from '@/components/m3/effects/Static';
+import { Ripple } from '@/components/m3/Ripple';
+import { SnackHost } from '@/components/m3/Snack';
 import { getContent } from '@/lib/content';
+import { siteSchemeCss, themeColors } from '@/lib/m3-scheme';
+import { whatsappLink } from '@/lib/pricing';
 import { currentGallery } from '@/lib/session';
-import { cleanIcon, iconGlyph } from '@/lib/gallery-look';
 import { siteUrl } from '@/lib/settings';
-import '../tokens.css';
-import './site.css';
-import './quote.css';
-import '../name-marks.css';
-import './retro.css';
+import '@/components/m3/shapes.css';
+import '@/components/m3/tokens.css';
+import '@/components/m3/components.css';
+import '@/components/m3/carousel.css';
+import '@/components/m3/lens.css';
+import '@/components/m3/shell.css';
+import '@/components/m3/site/site.css';
+import '@/components/m3/effects/effects.css';
 
 export const dynamic = 'force-dynamic';
 
-export const viewport: Viewport = {
-  themeColor: '#0c0b0b',
-  viewportFit: 'cover',
-};
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: themeColors((await getContent()).ui), viewportFit: 'cover' };
+}
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }): Promise<Metadata> {
   const { locale } = await params;
@@ -43,20 +48,30 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const [g, content] = await Promise.all([currentGallery(), getContent()]);
-  const icon = cleanIcon(g?.album.icon);
+  const [g, content, t] = await Promise.all([currentGallery(), getContent(), getTranslations('home')]);
 
   return (
-    // JsFlag adds a class to <html> before React starts
-    <html lang={locale} className={`${siteDisplay.variable} ${siteText.variable}`} suppressHydrationWarning>
+    <html lang={locale} className={siteFlex.variable} suppressHydrationWarning>
       <body>
-        <JsFlag locale={locale} />
+        <RailFlag locale={locale} />
+        {!content.powerOff && <PowerOn />}
+        <style dangerouslySetInnerHTML={{ __html: siteSchemeCss(content.ui) }} />
         <NextIntlClientProvider>
-          <Static />
-          <TopBar />
-          <Rail prices={!content.servicesOff?.prices} gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount, glyph: icon && iconGlyph(icon) } : null} />
-          {!content.xmasOff && <Christmas />}
-          {children}
+          <SnackHost>
+            <Shell
+              xmas={!content.xmasOff}
+              gallery={g ? { id: g.album.id, name: g.album.name, count: g.album.photoCount } : null}
+              contact={{
+                whatsapp: whatsappLink(content.contact.phone, t('contactText')),
+                email: content.contact.email,
+                instagram: content.contact.instagram.replace(/^@/, ''),
+              }}
+            />
+            {!content.xmasOff && <Christmas />}
+            {!content.staticOff && <Static />}
+            {children}
+          </SnackHost>
+          <Ripple />
         </NextIntlClientProvider>
       </body>
     </html>

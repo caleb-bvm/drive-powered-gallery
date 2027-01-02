@@ -11,8 +11,6 @@ export const COVERAGES = [
 
 export type CoverageId = (typeof COVERAGES)[number]['id'];
 
-export const isCoverage = (group: string): group is CoverageId => COVERAGES.some((c) => c.id === group);
-
 export const coverageSlug = (id: CoverageId) => COVERAGES.find((c) => c.id === id)!.slug;
 
 /** The coverage a slug names. */

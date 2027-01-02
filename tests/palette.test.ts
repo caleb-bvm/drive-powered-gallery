@@ -1,26 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cleanHex, cleanPalette, contrast, mix, ORIGINAL, paletteToStore, PRESETS, themeCss, themeVars, type Palette } from '../src/lib/palette.ts';
+import { cleanHex, cleanPalette, contrast, inkOn, mix, ORIGINAL, paletteToStore, PRESETS, quiet, visibleOn, type Palette } from '../src/lib/palette.ts';
 
 const readable = (c: Palette, name: string) => {
-  const v = themeVars(c);
-  const ok = (ink: string, bg: string, min: number, what: string) =>
-    assert.ok(contrast(v[ink], v[bg]) >= min, `${name}: ${what} ${v[ink]} on ${v[bg]} is ${contrast(v[ink], v[bg]).toFixed(2)}`);
-  ok('--g-ink', '--black', 4.5, 'words on the background');
-  ok('--g-soft', '--black', 4.5, 'soft words on the background');
-  ok('--g-mute', '--black', 4.5, 'quiet words on the background');
-  ok('--g-ink', '--g-panel2', 4.5, 'words on a plate');
-  ok('--g-edge', '--black', 3, 'edges on the background');
-  ok('--g-mark', '--black', 3, 'the ring');
-  ok('--g-star', '--black', 3, 'the stars');
-  ok('--g-deepink', '--g-deep', 4.5, 'words of the opening');
-  ok('--p-ink', '--bone', 4.5, 'words on paper');
-  ok('--p-mute', '--bone', 4.5, 'quiet words on paper');
-  ok('--p-edge', '--bone', 3, 'edges on paper');
-  ok('--p-title', '--bone', 3, 'titles on paper');
-  ok('--a-ink', '--red', 4.5, 'words on the main colour');
-  ok('--a-soft', '--red', 4.5, 'soft words on the main colour');
-  ok('--a-ink', '--red-hover', 4.5, 'words on a pressed button');
+  for (const bg of [c.ground, c.paper, c.accent]) {
+    const ink = inkOn(bg);
+    assert.ok(contrast(ink, bg) >= 4.5, `${name}: words ${ink} on ${bg}`);
+    for (const t of [0.1, 0.16, 0.3]) assert.ok(contrast(quiet(ink, bg, t), bg) >= 4.5, `${name}: quiet words on ${bg}`);
+    for (const mark of [c.accent, c.second]) assert.ok(contrast(visibleOn(mark, bg), bg) >= 3, `${name}: ${mark} drawn on ${bg}`);
+  }
 };
 
 test('every preset can be read', () => {
@@ -51,10 +39,8 @@ test('takes a colour however it is written, and nothing else', () => {
   assert.equal(cleanPalette({ ...ORIGINAL, accent: 'red}body{display:none' }), null);
 });
 
-test('the original colours leave the page as it is', () => {
+test('the original colours are saved as none', () => {
   assert.equal(paletteToStore({ ...ORIGINAL }), null);
-  assert.equal(themeCss(null), '');
-  assert.equal(themeCss({ ...ORIGINAL }), '');
-  assert.match(themeCss(PRESETS[1].colors), /^:root:root\{--black:#f6dcdf;/);
+  assert.deepEqual(paletteToStore(PRESETS[1].colors), PRESETS[1].colors);
   assert.equal(mix('#000000', '#ffffff', 0.5), '#808080');
 });

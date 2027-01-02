@@ -615,30 +615,3 @@
   background: var(--md-inverse-surface);
   color: var(--md-inverse-on-surface);
 }
-
-/* the opening of the site, in small */
-.screen {
-  position: relative;
-  overflow: hidden;
-  border-radius: var(--r-m);
-  background: var(--md-surface-container-highest);
-}
-.screen.wide {
-  aspect-ratio: 1.6;
-}
-.screen.tall {
-  aspect-ratio: 1.1;
-}
-.panels {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  gap: 2px;
-}
-.panels > div {
-  flex: 1 1 0;
-  overflow: hidden;
-}
-.panels .cut {
-  height: 100%;
-}

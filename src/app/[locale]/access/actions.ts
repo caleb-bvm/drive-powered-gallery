@@ -12,10 +12,10 @@ import { clientIp, describeVisitor } from '@/lib/request';
 import { galleryFor, previewUrl, startSession, type Album, type Role } from '@/lib/session';
 import { randomId } from '@/lib/crypto';
 import { env } from '@/lib/env';
-import { themeCss } from '@/lib/palette';
+import { dress, type Dress } from '@/components/m3/access/dress';
 
 export type UnlockResult =
-  | { status: 'ok'; reveal: { id: string; name: string; place: string; date: string | null; count: number; cover: string | null; focus: string; theme: string } }
+  | { status: 'ok'; reveal: { id: string; name: string; place: string; date: string | null; count: number; cover: string | null; focus: string }; /** its colours and a few more of its photos */ dress: Dress }
   | { status: 'wrong' | 'linkoff' | 'blocked' | 'preparing' | 'error' }
   | { status: 'expired'; closedOn: string };
 
@@ -98,6 +98,7 @@ async function enter(album: Album, role: Role, byLink = false): Promise<UnlockRe
   }
   return {
     status: 'ok',
-    reveal: { id: album.id, name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover, focus, theme: themeCss(album.palette) },
+    reveal: { id: album.id, name: album.name, place: album.place, date: album.eventDate, count: album.photoCount, cover, focus },
+    dress: await dress(album.id),
   };
 }

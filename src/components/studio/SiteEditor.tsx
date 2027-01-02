@@ -9,7 +9,7 @@ import { ratioOf } from '@/lib/photo-rows';
 import { replaceOnWall } from '@/lib/portfolio';
 import { SymCall, SymViewCarousel, SymDelete, SymHome, SymPalette, SymPerson, SymGridView, SymPreview, SymSell } from '@/components/m3/icons';
 import { Both, Card, Fields, Switch, Text, Wrong, Year } from './form';
-import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, PhotoDialog, ShotGrid, small } from './photos';
+import { AddFromDrive, AddPhotos, CropStage, PhotoDialog, ShotGrid, small } from './photos';
 import { CategoryPicker } from './CategoryPicker';
 import { DrivePicker } from './DrivePicker';
 import type { DrivePhoto } from './FolderBrowser';
@@ -34,7 +34,7 @@ const TABS = [
   ['contact', 'Contact', SymCall],
 ] as const satisfies readonly (readonly [SiteTab, string, unknown])[];
 
-/** How the home of Material 3 Expressive shows a slide: alone and at 3:2, whatever the screen. */
+/** How the home page shows a slide: alone and at 3:2, whatever the screen. */
 const STAGE = [{ id: 'site', name: 'On the site', ratio: 1.5 }];
 /** From here up the preview is beside the form. The same width as in editor.css. */
 const WIDE = '(min-width: 1200px)';
@@ -152,25 +152,21 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const sync = useCallback(async () => (await draftSite(editing.current).catch(() => ({ ok: false }))).ok, []);
   const mounted = useRef(false);
   /** What the server draws. The colours of the interface are put on the page in sight, without loading it again. */
-  const drawing = useMemo(() => JSON.stringify({ ...c, ui: !!c.ui?.expressive }), [c]);
-  const expressive = !!c.ui?.expressive;
+  const drawing = useMemo(() => JSON.stringify({ ...c, ui: null }), [c]);
   /** An effect of the public site, on until it is turned off. Back as it was published, it leaves nothing to publish. */
   const turn = (off: 'xmasOff' | 'staticOff' | 'powerOff', on: boolean) =>
     set((d) => {
       if (on && saved[off] === undefined) delete d[off];
       else d[off] = !on;
     });
-  const wasExpressive = useRef(expressive);
   useEffect(() => {
     if (!mounted.current) {
       mounted.current = true;
       return;
     }
-    // the switch is not typed: it is seen at once
-    const t = setTimeout(() => setDrawn((n) => n + 1), wasExpressive.current === expressive ? 700 : 0);
-    wasExpressive.current = expressive;
+    const t = setTimeout(() => setDrawn((n) => n + 1), 700);
     return () => clearTimeout(t);
-  }, [drawing, expressive]);
+  }, [drawing]);
   const changes = useMemo(() => siteChanges(saved, c), [saved, c]);
   const look = () => setFull(true);
   const preview = { ui: c.ui, tab, cov, onCov: setCov, drawn, sync, withPage, changes, onTab: (t: SiteTab) => go(t) };
@@ -215,26 +211,24 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           {tab === 'look' && (
             <>
               <LookPanel ui={c.ui} photos={slideImgs(c)} onChange={(ui) => set((d) => (d.ui = ui))} />
-              {expressive && (
-                <Card title="Effects" hint="In the colours of the palette. Visitors who ask their device for less motion see neither.">
-                  <Fields>
-                    <Switch
-                      size="l"
-                      label="Static between pages"
-                      hint={c.staticOff ? 'Off. One page moves into the next.' : 'On. Each page is a channel: static covers the change from one to another.'}
-                      on={!c.staticOff}
-                      set={(v) => turn('staticOff', v)}
-                    />
-                    <Switch
-                      size="l"
-                      label="Television on entering"
-                      hint={c.powerOff ? 'Off. The home page is there at once.' : 'On. The home page turns on like an old television, once in each tab. Open your site in a new tab to see it.'}
-                      on={!c.powerOff}
-                      set={(v) => turn('powerOff', v)}
-                    />
-                  </Fields>
-                </Card>
-              )}
+              <Card title="Effects" hint="In the colours of the palette. Visitors who ask their device for less motion see neither.">
+                <Fields>
+                  <Switch
+                    size="l"
+                    label="Static between pages"
+                    hint={c.staticOff ? 'Off. One page moves into the next.' : 'On. Each page is a channel: static covers the change from one to another.'}
+                    on={!c.staticOff}
+                    set={(v) => turn('staticOff', v)}
+                  />
+                  <Switch
+                    size="l"
+                    label="Television on entering"
+                    hint={c.powerOff ? 'Off. The home page is there at once.' : 'On. The home page turns on like an old television, once in each tab. Open your site in a new tab to see it.'}
+                    on={!c.powerOff}
+                    set={(v) => turn('powerOff', v)}
+                  />
+                </Fields>
+              </Card>
             </>
           )}
 
@@ -246,7 +240,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   <Both label="Subtitle" area eg="Retratos, bodas y paisajes desde El Salvador." v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
                 </Fields>
               </Card>
-              <Card title="Slideshow" hint={`Drag to order. Press one to frame it, caption it or replace it. ${expressive ? 'They pass one at a time, beside the words on a computer and above them on a phone.' : 'They fill the screen. Upright ones share it on a computer. On a phone they pass one at a time.'}`}>
+              <Card title="Slideshow" hint="Drag to order. Press one to frame it, caption it or replace it. They pass one at a time, beside the words on a computer and above them on a phone.">
                 <ShotGrid
                   label="Slides, in order"
                   captions
@@ -345,7 +339,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
             <>
               <Card title="Your portrait" className={portrait ? `ed-portrait${ratioOf(portrait) < 1.15 ? ' upright' : ''}` : undefined}>
                 {portrait ? (
-                  <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: expressive ? 1 : 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))}>
+                  <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: 1 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))}>
                     <div className="s-acts">
                       <AddPhotos className="m-btn tonal m-state" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
                       <button type="button" className="m-btn text m-state" onClick={() => set((d) => (d.about.portrait = null))}>
@@ -417,10 +411,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           onFocus={(f) => set((d) => (d.hero.slides[open].img.focus = f))}
           onReplace={() => fromDrive('replace', false, slideImgs, (img) => set((d) => { const x = d.hero.slides.find((y) => y.img.src === s.img.src); if (x) x.img = img; replaceOnWall(d, s.img.src, img); }))}
           onRemove={slides.length > 1 ? () => (set((d) => d.hero.slides.splice(open, 1)), setOpen(null)) : undefined}
-          frames={expressive ? STAGE : [
-            { id: 'wide', name: 'Computer', ratio: heroHole(slides.map((x) => x.img), open, 'wide'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="wide" />, shape: 1.6 },
-            { id: 'tall', name: 'Phone', ratio: heroHole(slides.map((x) => x.img), open, 'tall'), look: <HeroScreen photos={slides.map((x) => x.img)} at={open} shape="tall" />, shape: 1.1 },
-          ]}
+          frames={STAGE}
         >
           <Fields>
             <Both label="Caption" eg="Volcán de Agua al atardecer, 2026" v={s.caption} on={(v) => set((d) => (d.hero.slides[open].caption = v))} />

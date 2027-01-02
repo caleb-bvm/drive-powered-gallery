@@ -16,18 +16,11 @@ test('a look has nothing left out, and nothing unknown', () => {
 
 test('only what is known is saved', () => {
   for (const v of [undefined, null, 'x', 3, [], {}]) assert.deepEqual(cleanUi(v), {});
-  assert.deepEqual(cleanUi({ expressive: 'true', color: 'url(x)', style: '__proto__', extra: 1 }), {});
-  assert.deepEqual(cleanUi({ contrast: 'high', color: '#FF0000', expressive: true, extra: 1 }), { expressive: true, color: '#ff0000', contrast: 'high' });
+  assert.deepEqual(cleanUi({ expressive: true, color: 'url(x)', style: '__proto__', extra: 1 }), {});
+  assert.deepEqual(cleanUi({ contrast: 'high', color: '#FF0000', expressive: true, extra: 1 }), { color: '#ff0000', contrast: 'high' });
   // what is the default, and the order of the keys in the database, are not changes
-  assert.equal(JSON.stringify(cleanUi({ ...DEFAULT_LOOK, expressive: false })), '{}');
-  assert.equal(JSON.stringify(cleanUi({ style: 'vibrant', expressive: true, color: '#111111' })), JSON.stringify(cleanUi({ color: '#111111', style: 'vibrant', expressive: true })));
-});
-
-test('turning it off keeps its colours', () => {
-  const on = cleanUi({ expressive: true, color: '#0b6bcb', mode: 'dark' });
-  const off = cleanUi({ ...on, expressive: false });
-  assert.deepEqual(off, { color: '#0b6bcb', mode: 'dark' });
-  assert.deepEqual(cleanUi({ ...off, expressive: true }), on);
+  assert.equal(JSON.stringify(cleanUi(DEFAULT_LOOK)), '{}');
+  assert.equal(JSON.stringify(cleanUi({ style: 'vibrant', mode: 'dark', color: '#111111' })), JSON.stringify(cleanUi({ color: '#111111', style: 'vibrant', mode: 'dark' })));
 });
 
 test('every palette is a look of its own, and every choice has a name', () => {
@@ -45,10 +38,10 @@ test('changes of the look are told before publishing', () => {
   const say = (was: SiteUi | undefined, now: SiteUi | undefined) =>
     siteChanges({ ...DEFAULT_CONTENT, ui: was }, { ...DEFAULT_CONTENT, ui: now }).map((c) => `${c.tab}: ${c.text}`);
   assert.deepEqual(say(undefined, {}), []);
-  assert.deepEqual(say(undefined, { ...DEFAULT_LOOK, expressive: false }), []);
-  assert.deepEqual(say({}, { expressive: true }), ['look: Material 3 Expressive on']);
-  assert.deepEqual(say({ expressive: true, color: '#0b6bcb' }, { color: '#0b6bcb' }), ['look: Material 3 Expressive off']);
-  assert.deepEqual(say({ expressive: true }, { expressive: true, color: '#4b57d8', style: 'vibrant' }), ['look: Colours: Iris']);
-  assert.deepEqual(say({ expressive: true }, { expressive: true, color: '#123456', style: 'neutral' }), ['look: Colour: #123456', 'look: Style: Quiet']);
-  assert.deepEqual(say({ expressive: true }, { expressive: true, mode: 'dark', contrast: 'high' }), ['look: Light or dark: Dark', 'look: Contrast: High']);
+  assert.deepEqual(say(undefined, DEFAULT_LOOK), []);
+  // the mark of the old switch, still saved, is not a change
+  assert.deepEqual(say(odd({ expressive: true }), {}), []);
+  assert.deepEqual(say({}, { color: '#4b57d8', style: 'vibrant' }), ['look: Colours: Iris']);
+  assert.deepEqual(say({}, { color: '#123456', style: 'neutral' }), ['look: Colour: #123456', 'look: Style: Quiet']);
+  assert.deepEqual(say({}, { mode: 'dark', contrast: 'high' }), ['look: Light or dark: Dark', 'look: Contrast: High']);
 });

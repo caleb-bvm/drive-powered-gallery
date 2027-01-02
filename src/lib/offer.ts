@@ -1,4 +1,4 @@
-/* What the services pages of both interfaces say about each coverage: which there are, their line, what each package includes. */
+/* What the services pages say about each coverage: which there are, their line, what each package includes. */
 import { getTranslations } from 'next-intl/server';
 import { DELIVERY_EN, DELIVERY_ES, SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { COVERAGES, coverageSlug, type CoverageId } from '@/lib/coverage';

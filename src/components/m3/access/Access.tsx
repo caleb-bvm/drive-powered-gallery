@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, useTransition } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { freshPage } from '@/lib/stale-page';
-import { openLinkDressed, unlockDressed, type OpenResult } from '@/app/expressive/[locale]/access/actions';
-import { SiteImage } from '@/components/site/SiteImage';
+import { openLink, unlock, type UnlockResult } from '@/app/[locale]/access/actions';
+import { SiteImage } from '@/components/m3/SiteImage';
 import { useRouter } from '@/i18n/navigation';
 import { CODE_LENGTH, normalizeCode } from '@/lib/codes';
 import type { Img } from '@/lib/content-types';
@@ -49,12 +49,12 @@ export function Access({ phone, ended, photo }: { phone: string; ended: boolean;
   const busy = waiting !== null;
   const dateLong = (iso: string) => format.dateTime(new Date(iso), { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
-  const attempt = (ask: () => Promise<OpenResult>, how: 'checking' | 'opening', failed?: (r: OpenResult) => void) => {
+  const attempt = (ask: () => Promise<UnlockResult>, how: 'checking' | 'opening', failed?: (r: UnlockResult) => void) => {
     setMsg({ key: how });
     setWaiting(how);
     setRetry(null);
     start(async () => {
-      const r = await ask().catch((): OpenResult => ({ status: 'error' }));
+      const r = await ask().catch((): UnlockResult => ({ status: 'error' }));
       if (r.status === 'ok') {
         router.prefetch({ pathname: '/gallery/[id]', params: { id: r.reveal.id } });
         const photos = [r.reveal.cover, ...r.dress.photos.map((p) => p.src)].filter((s) => s !== null);
@@ -77,7 +77,7 @@ export function Access({ phone, ended, photo }: { phone: string; ended: boolean;
   const openByLink = (token: string) => {
     // it stays in the address, so reloading opens the gallery again
     attempt(
-      () => freshPage(() => openLinkDressed(token)),
+      () => freshPage(() => openLink(token)),
       'opening',
       (r) => {
         if (r.status === 'preparing' || r.status === 'error') setRetry(token);
@@ -121,7 +121,7 @@ export function Access({ phone, ended, photo }: { phone: string; ended: boolean;
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     if (code.length < CODE_LENGTH || busy) return;
-    attempt(() => freshPage(() => unlockDressed(code), code), 'checking');
+    attempt(() => freshPage(() => unlock(code), code), 'checking');
   };
 
   const byLink = waiting === 'opening';

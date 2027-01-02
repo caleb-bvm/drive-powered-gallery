@@ -5,7 +5,7 @@ import type { CoverageId } from '@/lib/coverage';
 import { cheapest, coverageHref, coverageLine, coverages, groupName } from '@/lib/offer';
 import { formatUsd, type Lang } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
-import { SiteImage } from '@/components/site/SiteImage';
+import { SiteImage } from '@/components/m3/SiteImage';
 import { SymArrowForward } from '../icons';
 import { FORWARD, Morph } from '../Page';
 import { shapeVar } from '../shape';

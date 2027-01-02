@@ -37,7 +37,6 @@ import { checkCodeLocally, normalizeCode } from '@/lib/codes';
 import { saveContent } from '@/lib/content';
 import { settledPortfolio } from '@/lib/portfolio';
 import { keepDraft } from '@/lib/site-draft';
-import { interfaceSaved } from '@/lib/site-interface';
 import { cleanUi } from '@/lib/interface';
 import { slugify, type Focus, type Img, type SiteContent } from '@/lib/content-types';
 import { randomId } from '@/lib/crypto';
@@ -487,7 +486,6 @@ export async function saveSite(content: SiteContent): Promise<Result<{ content: 
     content.portfolio = settledPortfolio(content, content.portfolio);
     content.ui = cleanUi(content.ui);
     await saveContent(content);
-    interfaceSaved(!!content.ui.expressive);
     revalidatePath('/', 'layout');
     return { ok: true, content };
   } catch (e) {

@@ -1,5 +1,5 @@
 /*
- * Colours for the Material 3 Expressive interface taken from the photos of the
+ * Colours for the site taken from the photos of the
  * site, the way a phone takes them from its wallpaper: the library of Google
  * gathers the pixels of each photo in groups of one colour, and ranks the
  * groups by how well a whole interface would grow from them.

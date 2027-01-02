@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next';
-import { siteFlex } from '@/app/expressive/fonts';
+import { siteFlex } from '@/app/fonts';
 import { RailFlag } from '@/components/m3/Rail';
 import { Ripple } from '@/components/m3/Ripple';
 import { SnackHost } from '@/components/m3/Snack';
@@ -23,7 +23,7 @@ import '@/components/studio/office.css';
 
 /*
  * The Studio: Caleb's own side of the site, in the same Material 3 Expressive
- * interface and the same palette as the public one. Its rules are in DESIGN-M3.md.
+ * interface and the same palette as the public one. Its rules are in DESIGN.md.
  */
 
 export const dynamic = 'force-dynamic';

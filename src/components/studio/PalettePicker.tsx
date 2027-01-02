@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useState, useTransition, type CSSProperties, type ReactNode } from 'react';
 import { keepPalette, removePalette } from '@/app/studio/actions';
 import { SymDownload, SymFavorite, SymSlideshow } from '@/components/m3/icons';
-import { HeaderScene } from '@/components/site/stage/HeaderScene';
+import { HeaderScene } from '@/components/m3/stage/HeaderScene';
 import type { HeaderId } from '@/lib/gallery-look';
 import { galleryRoles } from '@/lib/m3-scheme';
 import { adjusted, cleanHex, PRESETS, samePalette, type NamedPalette, type Palette } from '@/lib/palette';

@@ -3,7 +3,6 @@
 /* Photos in the Studio's forms: added, put in order, framed and chosen. They are seen whole and in rows that fill the width, like prints laid on a table. */
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Focus, Img } from '@/lib/content-types';
-import { FRAME, heroFrames, type Shape } from '@/lib/hero-frames';
 import { ratioOf } from '@/lib/photo-rows';
 import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
 import { SymAddPhotoAlternate, SymCheck, SymChevronLeft, SymChevronRight, SymClose, SymDelete, SymFirstPage, SymLastPage, SymPhotoSizeSelectLarge, SymPhotoSizeSelectSmall, SymSync } from '@/components/m3/icons';
@@ -334,32 +333,8 @@ export function CropStage({ img, frames, onFocus, busy, children }: { img: Img; 
 /** A photo filling a frame, cut just as the site cuts it. */
 export const Cut = ({ img, ratio }: { img: Img; ratio?: number }) => <img className="cut" src={small(img)} alt="" style={{ objectPosition: focusPosition(img), aspectRatio: ratio }} />;
 
-/** The hole a slide fills on the opening screen: all of it, or its part when it shares it. */
-export function heroHole(photos: Img[], at: number, shape: Shape) {
-  const part = heroFrames(photos.map(ratioOf), shape).flat().find((p) => p.item === at)?.part ?? 1;
-  return FRAME[shape] * part;
-}
-
-/** One moment of the opening slideshow: the photo alone, or with the ones that share the screen with it. */
-export function HeroScreen({ photos, at, shape, children }: { photos: Img[]; at: number; shape: Shape; children?: ReactNode }) {
-  const frames = heroFrames(photos.map(ratioOf), shape);
-  const panels = frames.find((f) => f.some((p) => p.item === at)) ?? frames[0] ?? [];
-  return (
-    <div className={`screen ${shape}`}>
-      <div className="panels">
-        {panels.map((p) => (
-          <div key={p.item} style={{ flexGrow: p.part }}>
-            <Cut img={photos[p.item]} />
-          </div>
-        ))}
-      </div>
-      {children}
-    </div>
-  );
-}
-
 /** A photo in the window that edits it: what shows of it, its words, replace it, take it out, go to the next one. */
-export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames, more, onClose, children }: { title: string; /** it has a lot beside the photo: the window takes the whole screen */ more?: boolean; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** the places that cut it */ frames: CropFrame[]; onClose: () => void; children?: React.ReactNode }) {
+export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRemove, removeLabel = 'Remove', busy, frames = [], more, onClose, children }: { title: string; /** it has a lot beside the photo: the window takes the whole screen */ more?: boolean; img: Img; at?: number; of?: number; onGo?: (i: number) => void; onFocus?: (f: Focus) => void; onReplace?: () => void; onRemove?: () => void; removeLabel?: string; busy?: string; /** the places that cut it, with onFocus */ frames?: CropFrame[]; onClose: () => void; children?: React.ReactNode }) {
   // an upright photo has its words beside it; a wide one, under it. With a lot to fill in, or a low screen, only a very wide one goes on top
   const ratio = ratioOf(img);
   return (

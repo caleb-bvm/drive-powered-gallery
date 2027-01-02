@@ -4,9 +4,9 @@
  * its shortcut on a phone.
  */
 import { LETTERS } from './icon-letters.ts';
-import { ORIGINAL, themeVars, type Palette } from './palette.ts';
+import { inkOn, ORIGINAL, type Palette } from './palette.ts';
 
-/* ---- what moves behind the name (components/site/stage draws each one) ---- */
+/* ---- what moves behind the name (components/m3/stage draws each one) ---- */
 
 export const HEADERS = [
   { id: 'orbit', name: 'Ring and star', hint: 'The original' },
@@ -20,7 +20,7 @@ export const HEADERS = [
   { id: 'laurel', name: 'Laurel', hint: 'Leaves open one by one' },
   { id: 'signature', name: 'Signature', hint: 'A stroke of gold ink' },
   { id: 'confetti', name: 'Confetti', hint: 'Thrown, and it goes on falling' },
-  // clean strokes in flat colours (components/site/stage/lines.ts)
+  // clean strokes in flat colours (components/m3/stage/lines.ts)
   { id: 'orbits', name: 'Orbits', hint: 'The ring, with fine circles', quiet: true },
   { id: 'starburst', name: 'Starburst', hint: 'Fine rays around the name', quiet: true },
   { id: 'sparkles', name: 'Sparkles', hint: 'They open and close', quiet: true },
@@ -33,7 +33,7 @@ export const HEADERS = [
   { id: 'flutter', name: 'Line butterflies', hint: 'A few, that come and go', quiet: true },
   { id: 'links', name: 'Linked circles', hint: 'Two that meet, like rings', quiet: true },
   { id: 'daisies', name: 'Daisies', hint: 'Open flowers that turn', quiet: true },
-  // the same strokes, for December (components/site/stage/xmas.ts)
+  // the same strokes, for December (components/m3/stage/xmas.ts)
   { id: 'snowfall', name: 'Snowfall', hint: 'Snowflakes that turn as they fall', xmas: true },
   { id: 'lights', name: 'String lights', hint: 'Bulbs that light in turns', xmas: true },
   { id: 'xmastree', name: 'One-line tree', hint: 'A stroke that climbs to its star', xmas: true },
@@ -141,16 +141,9 @@ export function iconSvg(icon: string, bg: string, ink: string, corner = 22): str
   return s.replaceAll('#bg', bg).replaceAll('currentColor', ink);
 }
 
-/** Only the drawing, in the colour of the text around it: what stood in the colour behind is left open. */
-export function iconGlyph(icon: string): string {
-  const art = artOf(icon);
-  const cut = art.replaceAll('#bg', '#000').replaceAll('currentColor', '#fff');
-  return `<svg class="gglyph" viewBox="0 0 100 100" aria-hidden="true"><mask id="gglyph" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">${cut}</mask><rect width="100" height="100" fill="currentColor" stroke="none" mask="url(#gglyph)"/></svg>`;
-}
-
 export const iconColors = (p: Palette | null) => {
   const c = p ?? ORIGINAL;
-  return { bg: c.accent, ink: p ? themeVars(c)['--a-ink'] : '#ffffff' };
+  return { bg: c.accent, ink: p ? inkOn(c.accent) : '#ffffff' };
 };
 
 /**

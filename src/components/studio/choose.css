@@ -606,7 +606,7 @@
 .ch-scene:active .stage {
   border-radius: var(--r-s);
 }
-/* what moves behind a name, over its whole header (components/site/stage) */
+/* what moves behind a name, over its whole header (components/m3/stage) */
 :is(.ch-scene, .ch-prev) .scene {
   position: absolute;
   inset: 0;
@@ -616,7 +616,7 @@
   pointer-events: none;
 }
 /* where the drawing can't be made, the name alone */
-:is(.ch-scene, .ch-prev) :is(.scene[hidden], [data-name] > *) {
+:is(.ch-scene, .ch-prev) .scene[hidden] {
   display: none;
 }
 
