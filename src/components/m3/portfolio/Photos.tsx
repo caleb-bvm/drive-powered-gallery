@@ -4,7 +4,7 @@ import { useCallback, useMemo } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Img } from '@/lib/content-types';
 import { ratioOf } from '@/lib/photo-rows';
-import { SiteImage } from '@/components/site/SiteImage';
+import { SiteImage } from '@/components/m3/SiteImage';
 import { Lens } from '../Lens';
 import { Morph } from '../Page';
 import { lensPhoto } from '../site/Work';

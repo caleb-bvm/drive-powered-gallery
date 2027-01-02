@@ -80,7 +80,7 @@ export interface SiteContent {
   staticOff?: boolean;
   /** The home page opens the visit without turning on like a television. It does until this says so. */
   powerOff?: boolean;
-  /** Which of the two interfaces the site has, and the colours of the second one. Nothing here: the original. */
+  /** The colours of the site. Nothing here: the ones it starts with (DEFAULT_LOOK). */
   ui?: SiteUi;
   contact: { heading: Bi; email: string; phone: string; instagram: string; location: string };
 }

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useTranslations } from 'next-intl';
-import { HeaderScene } from '@/components/site/stage/HeaderScene';
+import { HeaderScene } from '@/components/m3/stage/HeaderScene';
 import type { HeaderId } from '@/lib/gallery-look';
 import type { GPhoto } from '@/lib/gallery-types';
 import { focusPosition } from '@/lib/site-images';

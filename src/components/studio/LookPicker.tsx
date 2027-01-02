@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { SymAnimation, SymBadge, SymPalette } from '@/components/m3/icons';
-import { HeaderScene } from '@/components/site/stage/HeaderScene';
+import { HeaderScene } from '@/components/m3/stage/HeaderScene';
 import { cleanInitials, HEADERS, iconColors, ICONS, iconMask, iconSvg, initialsOf, type HeaderId } from '@/lib/gallery-look';
 import { relief } from '@/lib/icon-relief';
 import type { NamedPalette, Palette } from '@/lib/palette';

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { leaveGallery } from '@/app/[locale]/gallery/actions';
-import { HeaderScene } from '@/components/site/stage/HeaderScene';
+import { HeaderScene } from '@/components/m3/stage/HeaderScene';
 import type { GalleryData, GPhoto } from '@/lib/gallery-types';
 import { justify } from '@/lib/justify';
 import { sortForClient, type ClientSort } from '@/lib/photo-order';

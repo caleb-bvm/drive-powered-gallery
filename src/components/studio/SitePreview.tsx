@@ -45,15 +45,15 @@ const LANGUAGES = [
   { id: 'en', name: <abbr title="English">EN</abbr> },
 ] as const;
 
-/** The site without what would get in the way of looking at it again and again: the power-on, and links that leave the page. */
-const QUIET = '.crt{display:none!important}.crt~.hero{animation:none!important}html{scroll-behavior:auto!important;scrollbar-width:none!important}html::-webkit-scrollbar{display:none}';
+/** The site without what would get in the way of looking at it again and again: the bar of the browser, and links that leave the page. */
+const QUIET = 'html{scroll-behavior:auto!important;scrollbar-width:none!important}html::-webkit-scrollbar{display:none}';
 
 /**
  * The colours being chosen, over the ones the page came with. A sheet adopted by
  * the document goes after all of its own and adds nothing to its elements.
  */
 function dress(win: Window | null | undefined, css: string) {
-  // only the pages of Material 3 Expressive wear them
+  // a page that didn't load has nothing to wear them
   if (!css || !win?.document?.querySelector('.m3-bar')) return;
   const own = win as Window & { mgLook?: CSSStyleSheet; CSSStyleSheet: typeof CSSStyleSheet };
   if (!own.mgLook) {
@@ -112,7 +112,7 @@ export function SiteFrame({ path, at, device, version, sync, css = '' }: { /** c
     const win = frames.current.get(n)?.contentWindow;
     if (!win) return;
     const spot = at && win.document.querySelector(at);
-    // the bar of Material 3 Expressive stays over the page
+    // the bar stays over the page
     const bar = win.document.querySelector<HTMLElement>('.m3-bar')?.offsetHeight ?? 0;
     win.scrollTo(0, y ?? (spot ? spot.getBoundingClientRect().top + win.scrollY - bar : 0));
   };
@@ -210,8 +210,8 @@ function useView({ tab, cov, ui }: Pick<Shown, 'tab' | 'cov' | 'ui'>) {
   const [lang, setLang] = useState<Lang>('es');
   const [light, setLight] = useState<Light>(() => (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
   // by device, both can be looked at from here
-  const both = !!ui?.expressive && lookOf(ui).mode === 'auto';
-  const css = useMemo(() => (ui?.expressive ? siteSchemeCss(both ? { ...ui, mode: light } : ui) : ''), [ui, both, light]);
+  const both = lookOf(ui).mode === 'auto';
+  const css = useMemo(() => siteSchemeCss(both ? { ...ui, mode: light } : ui), [ui, both, light]);
   const page = PAGE[tab];
   const path = tab === 'services' ? `${page[lang]}/${coverageSlug(cov)}` : page[lang];
   const [device, setDevice] = useState<Device>(() => (window.innerWidth < 700 ? 'phone' : 'computer'));

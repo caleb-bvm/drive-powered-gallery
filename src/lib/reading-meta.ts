@@ -1,4 +1,4 @@
-/* The title, description and languages of the services, about and terms pages, the same in both interfaces. */
+/* The title, description and languages of the services, about and terms pages. */
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';

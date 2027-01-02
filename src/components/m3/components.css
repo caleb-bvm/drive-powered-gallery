@@ -1,5 +1,5 @@
 /*
- * The components of the Material 3 Expressive interface, all with the prefix m-.
+ * The components of the site and the Studio, all with the prefix m-.
  * Sizes, corners and colour roles are the ones of the design kit; what moves
  * uses the springs of shapes.css.
  */
@@ -1027,9 +1027,3 @@
   scale: 0.5 1;
 }
 
-/* ---- divider ------------------------------------------------------------------------ */
-.m-rule {
-  height: 1px;
-  border: 0;
-  background: var(--md-outline-variant);
-}

@@ -3,7 +3,7 @@
 import { useParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link, usePathname } from '@/i18n/navigation';
-import { NAV_HREF, navKeyFor } from '@/components/site/nav';
+import { NAV_HREF, navKeyFor } from '@/components/m3/nav';
 import { BarGarland } from './christmas/Garland';
 import {
   SymHome,

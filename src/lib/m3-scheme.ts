@@ -1,5 +1,5 @@
 /*
- * The colour roles of the Material 3 Expressive interface, worked out by
+ * The colour roles of the site, worked out by
  * Google's own library from one colour (the 2025 spec, the one of Expressive).
  * A client's gallery gets its roles from the four colours chosen for the album
  * instead: its background, its paper and its two colours stay as they were

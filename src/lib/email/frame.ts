@@ -6,7 +6,7 @@
  */
 import { lookOf, type SiteUi } from '../interface.ts';
 import { rolesOf } from '../m3-scheme.ts';
-import { contrast, inkOn, ORIGINAL, quiet, themeVars, visibleOn, type Palette } from '../palette.ts';
+import { contrast, inkOn, ORIGINAL, quiet, visibleOn, type Palette } from '../palette.ts';
 import type { Lang } from '../pricing.ts';
 
 /** Names of the pictures inside the message. */
@@ -72,15 +72,14 @@ function apart(bg: string, colors: string[]): string {
 /** A gallery: all of it on the main colour of that gallery, with its paper and its background as cards. */
 export function galleryTone(palette: Palette | null): Tone {
   const p = palette ?? ORIGINAL;
-  const v = themeVars(p);
   const body = p.accent;
-  const ink = v['--a-ink'];
+  const ink = inkOn(body);
   const plate = [p.ground, p.paper].find((c) => contrast(c, body) >= 1.6) ?? ink;
   const paper = apart(body, [p.paper, p.ground, ink]);
   return {
     body,
     ink,
-    mute: v['--a-soft'],
+    mute: quiet(ink, body, 0.1),
     slip: paper,
     slipInk: inkOn(paper),
     plate,
@@ -89,7 +88,7 @@ export function galleryTone(palette: Palette | null): Tone {
     btn: paper,
     btnInk: visibleOn(body, paper, 4.5),
     art: p.ground,
-    artInk: v['--g-ink'],
+    artInk: inkOn(p.ground),
   };
 }
 

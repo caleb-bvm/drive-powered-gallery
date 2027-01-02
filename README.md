@@ -105,7 +105,6 @@ order (`01 Preparativos`, `02 Ceremonia`); the number is hidden on the site.
 ```
 src/
   app/[locale]/        public site, /access (/en/access), /gallery/<album id> (/en/gallery/...)
-  app/expressive/       the same pages in the second interface, Material 3 Expressive (src/proxy.ts picks one)
   app/studio/          Studio pages and server actions
   app/api/             previews (signed URLs), originals, ZIP streaming, favourites, auth
   lib/albums.ts        create, publish job (previews), sync from Drive, codes, lifecycle
@@ -116,10 +115,9 @@ src/
   messages/            Spanish and English text
 ```
 
-**Two interfaces.** The site has two complete interfaces over the same content and addresses: the original
-(`DESIGN.md`) and Material 3 Expressive (`DESIGN-M3.md`). Studio → Site → Look changes the whole site from one to
-the other, for everyone, and holds the palettes of the second. The original is the one it starts with.
-The Studio always uses the second.
+**Look.** The site, the client galleries, the Studio, the emails and the PDF of a quote share one interface,
+Material 3 Expressive (`DESIGN.md`). Studio → Site → Look holds its palettes, light or dark, its contrast and its
+effects. Each gallery has its own four colours, header animation and icon.
 
 **Access codes.** Exactly 6 letters/numbers typed by Michael, case-insensitive. Stored as
 an HMAC (lookup and global uniqueness) plus an encrypted copy so the Studio can show
@@ -146,9 +144,8 @@ portfolio are chosen in the Studio from the library on Drive; only the portrait 
 from the device. The site copies each one once (`src/lib/site-photos.ts`): 640 to 3200 px
 wide, AVIF and WebP, plus a tiny blurred placeholder. The original is only read, and moving,
 editing or deleting it later does not change the site: to show an edited photo, choose it again. Pages pick the size that fits the screen and the server never resizes on
-request. The hero is never taller than a 3:2 frame, so camera-ratio photos keep almost
-their full width on wide screens; click a photo in the Studio to set the point that
-stays in frame when it is cropped (phones, portrait frames).
+request. Photos are shown in their own shape. The slides of the home page are 3:2: click a
+photo in the Studio to set the point that stays in frame where it is cropped.
 
 **Categories.** Each album has a category (wedding, XV años, newborn, product, street…),
 shown to the client in their language. About a hundred come built in, grouped in

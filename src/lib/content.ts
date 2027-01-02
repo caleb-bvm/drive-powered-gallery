@@ -4,6 +4,7 @@ import { eq } from 'drizzle-orm';
 import { getDb, schema } from '@/lib/db';
 import { DEFAULT_CONTENT, type SiteContent } from '@/lib/content-types';
 import { withFocus } from '@/lib/focus-store';
+import { cleanUi } from '@/lib/interface';
 import { settledPortfolio } from '@/lib/portfolio';
 import { draftContent } from '@/lib/site-draft';
 import { tidyContent } from '@/lib/tidy';
@@ -16,6 +17,8 @@ export const publishedContent = cache(async (): Promise<SiteContent> => {
   const merged = { ...DEFAULT_CONTENT, ...data };
   merged.services = { ...DEFAULT_CONTENT.services, ...data.services };
   merged.portfolio = settledPortfolio(merged, data.portfolio);
+  // what was saved before may hold choices that are no longer there
+  if (data.ui) merged.ui = cleanUi(data.ui);
   return withFocus(tidyContent(merged));
 });
 

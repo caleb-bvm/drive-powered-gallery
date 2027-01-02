@@ -1,16 +1,9 @@
-import { Archivo, Imbue } from 'next/font/google';
+import { Google_Sans_Flex } from 'next/font/google';
 
-/* The site and the Studio: a tall, narrow display serif, and Archivo with its wide cut for labels */
-export const siteDisplay = Imbue({
+/* One family whose weight, width and roundness all vary: every word of the site and the Studio. */
+export const siteFlex = Google_Sans_Flex({
   subsets: ['latin'],
-  axes: ['opsz'],
-  variable: '--font-display',
-  display: 'swap',
-});
-
-export const siteText = Archivo({
-  subsets: ['latin'],
-  axes: ['wdth'],
-  variable: '--font-text',
+  axes: ['wdth', 'ROND'],
+  variable: '--font-flex',
   display: 'swap',
 });

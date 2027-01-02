@@ -1,87 +1,99 @@
 # Design
 
-This file describes the original interface of the public site, the emails and the PDF of a quote. The second one, Material 3 Expressive, which Caleb can turn on for the whole site in Studio > Site > Look, has its own rules in `DESIGN-M3.md`, and so does the Studio.
+Everything Michael's Gallery shows follows Material 3 Expressive, the design language of Google: the public site, the client galleries, the Studio, the emails and the PDF of a quote. It has been the only interface since 1 January 2027. The retro-futurist one it replaced is in the history of the repository, and nothing of it comes back except the two effects under “Motion”.
 
-The public site is a retro-futurist broadcast: pages on recycled paper, with whole sections in red or black. The rules live in `src/app/[locale]/retro.css`, loaded after `site.css` (layout).
+## How it is put together
+
+- The pages are in `src/app/[locale]` and `src/app/studio`, the pieces in `src/components/m3` and `src/components/studio`. Each area has its own folder and a prefix for its classes.
+- What a page needs to know (who may see a gallery, metadata, the lines of the services) lives in `src/lib`, apart from how it looks.
+
+## What always holds
+
+- A photo that is cut keeps its subject in sight.
+- No star as an ornament, a separator or a mark: they live only in the headers of the client galleries. No television frame around the page.
+- The logo only in the footer.
+- No booking online and no travel prices on the public site.
+- Spanish and English say the same.
 
 ## Colour
 
-Three colours: black, white and red. There is no fourth: anything that needs to stand out uses another of the three. Greys are only for small secondary text, thin lines and disabled states, and they carry no tint. The dark blue of the first version was dropped because four colours were too many to look at.
+`src/lib/m3-scheme.ts` works out the roles with Google's own library (`@material/material-color-utilities`, 2025 spec) from one colour and a style, and the page gets them as `--md-*`. Styles never name a colour: they use a role with the one that writes on it (`--md-primary` with `--md-on-primary`). There are 12 palettes in `src/lib/interface.ts`, and he can also choose any colour or take one from his slideshow photos (`photo-colours.ts`). Light and dark follow the device of each visitor unless he fixes one. `tests/m3-scheme.test.ts` checks that words can be read in all of them.
 
-| Name | Value | Use |
-| --- | --- | --- |
-| Red | `#c9180e` | Titles on paper, the main button, the services section, client access |
-| Black | `#0c0b0b` | The header, the hero, the photo plates, About, every service card, the footer, the opening of the client's gallery, and the viewer |
-| White | `#ebeae6` | Paper; `#f1f0ec` for words on black |
+Things of the same weight shown together, like the services and the series, take `.tone-1` to `.tone-4` (`tonesOf`) and not the primary, secondary and tertiary: four neighbours on the colour wheel around the palette's own, as light and as strong as each other, so none stands out. In a palette of greys they are four greys. Inside one of them the buttons use its own strong colour. Caleb asked for this on 31 December 2026, when XV años was the only pink card among blue ones.
 
-Two textures: a fine film grain (`--film`) on black and red, and recycled paper with fibres and dark specks (`--recycled`) on white grounds. Every page uses them, client galleries and the footer included. Where small print sits straight on it (terms, quotes, the access card) the same paper goes without specks (`--paperclean`). Slips, plates and boxes that hold small print on paper stay plain.
+The full-screen viewer is always dark (`.m-dark`).
 
-Each ground redefines the same variables (`--ink`, `--mute`, `--title`, `--btn`...), so components never name a colour.
+## A client's gallery
 
-### A gallery with its own colours
+**Its colours.** Four, chosen when its album is created or later in its page: background, paper, main and second. `src/lib/palette.ts` holds the presets, and `galleryRoles` turns any four into the same roles as the rest of the site, readable whatever is chosen. An album without a palette has the original one: black, white and red.
 
-Each client gallery can leave black, white and red. In the Studio, when an album is created or later in its page, Caleb picks a palette or any four colours: background, paper, main and second. The public site never changes, and an album without a palette looks as described here.
+**Its animation.** It fills the whole band of the header behind the name, and the whole first screen of the show. There are three kinds, shown apart in the Studio. The quiet ones (`lines.ts`) are clean strokes in flat colours with retro and Y2K shapes: a ring, a flash, a horizon, bands, a wire globe, sparkles; no glow, haze or grain, few pieces and slow. The Christmas ones (`xmas.ts`) follow the same rules with snow, bulbs, a tree of one line, ornaments, pine, a star and a small forest; they take the colours of the gallery, and the Christmas palette is green, red and gold. The others are light and metal, fuller. They are listed in `src/lib/gallery-look.ts` and live in `src/components/m3/stage`: `glsl.ts` paints each scene, `curves.ts` measures the lines that go around the name, `engine.ts` plays them and `HeaderScene.tsx` puts one in a page. The Studio plays the same ones, so its preview is the real thing.
 
-`src/lib/palette.ts` holds the presets and works out every other tone (words, lines, plates, edges, the dark side of the background for the opening), keeping text at 4.5:1 and drawings and large titles at 3:1 whatever is chosen; `tests/palette.test.ts` checks it. The page gets them as variables: `--g-*` on the background, `--p-*` on paper, `--a-*` on the main colour. Any new rule for the gallery uses them with the original value as fallback, such as `var(--g-ink, #f1f0ec)`, and `--mark` and `--star` for drawings and stars.
+Rules for a scene: only the colours of the gallery and the highlights made from them; it is measured from the real letters and always stays whole beside them; it goes under all the words, small ones included, and is never cut or dimmed around them: only what gets too light (or too dark) for them to be read is eased, up to the limit worked out in `caps.ts` (4.5:1 small, 3:1 the name), and small words over it are in the ink, not in grey; it has an entrance and then a slow life. With less motion asked for it is one still frame, it stops when it is out of sight, and it draws less on a device that falls behind. One hidden canvas paints all of them, because phones allow few. Where there is no WebGL the name is alone. Look at a new one on a dark and a light palette, at 393 px and 2560 px.
 
-### Its animation and its icon
-
-The ring belongs to the site; with a star on it, it is where every gallery starts. That star lives only in these headers: Caleb took it off everything else (31 December 2026), so it is not used as an ornament, a separator or a mark beside the name. A gallery can wear another animation, or none. It fills the whole band of the header behind the name, and the whole first screen of the show: light, metal, paper and wings drawn by the graphics card, not flat shapes beside the name. There are three kinds, shown apart in the Studio. The quiet ones (`lines.ts`) are clean strokes in flat colours, in the language of the site with retro and Y2K shapes: its ring, its flash, a horizon, bands, a wire globe, sparkles; no glow, haze or grain, few pieces and slow. The Christmas ones (`xmas.ts`) follow the same rules with snow, bulbs, a tree of one line, ornaments, pine, a star and a small forest; they take the colours of the gallery, and the Christmas palette is green, red and gold. The others are light and metal, fuller. They are listed in `src/lib/gallery-look.ts` and live in `src/components/site/stage`: `glsl.ts` paints each scene, `curves.ts` measures the lines that go around the name, `engine.ts` plays them and `HeaderScene.tsx` puts one in a page. The Studio plays the same ones, so its preview is the real thing.
-
-Rules for a scene: only the colours of the gallery and the highlights made from them; it is measured from the real letters and always stays whole beside them; it goes under all the words, small ones included, and is never cut or dimmed around them: only what gets too light (or too dark) for them to be read is eased, up to the limit worked out in `caps.ts` (4.5:1 small, 3:1 the name), and small words over it are in the ink, not in grey; it has an entrance and then a slow life. With less motion asked for it is one still frame, it stops when it is out of sight, and it draws less on a device that falls behind. One hidden canvas paints all of them, because phones allow few. Where there is no WebGL, the old drawing of `NameMark.tsx` and `src/app/name-marks.css` appears around the name. Look at a new one on a dark and a light palette, at 393 px and 2560 px.
-
-The icon is a drawing or up to three initials on the main colour of the gallery. On the shortcut of a phone it is raised in metal, in the second colour or silver, on enamel (`src/lib/icon-relief.ts`); in the browser tab it is flat, because at 16 px that reads better. `/api/icon` serves it from what its address says, so it reveals nothing about any gallery. The letters are outlines of Imbue kept in `src/lib/icon-letters.ts`, because the server has no fonts. The site and the Studio keep the BVM logo. In the side rail of the site only the drawing appears, without its background and in the colour of the other icons.
-
-### Christmas on the public site
-
-One switch (Studio > Site > Home) dresses the whole public site. The three colours don't hold for these ornaments (Caleb asked for the colours of Christmas, 31 December 2026): bulbs in red, amber, green, blue and pink, green pine, gold, and snow with a cold tint. The rest of the page keeps black, white and red.
-
-- **Garland** (`retro/Garland.tsx`), under the header at the top of each page: pine in swags, old ceramic bulbs and glass balls. The bulbs come on one after another and change of rhythm every few seconds; each lights the needles around it. The balls swing on their own; the pointer doesn't move them (Caleb, 31 December 2026).
-- **Forest** (`retro/Forest.tsx`), on the horizon of the footer: snow instead of the red light, pines, some with lights in every colour and some only in warm ones, and a cabin with smoke. The lights colour the snow under them. It is taller on the home page.
-- **Snow** (`Snow.tsx`): white with a soft glow and some golden specks on black and red, ice blue and thin on paper, faint over anything to read. It stays off cards, photos in the page and anything to press. It settles under the first photo, over lights that shine through it, and the pointer pushes it.
-- **Ticker** (`retro/Christmas.tsx`): bulbs, balls and snowflakes between the words.
-
-Glow is what a light does to what is near it, so it stays close to its bulb and never washes over words. What doesn't move is painted once (`retro/xmas-art.ts`) and stamped on a canvas that rests when it is off screen or something covers the page (`retro/useScene.ts`). None of it takes a press. With less motion asked for it doesn't snow and every light stays on, still. There are no stars: the trees end in a small lamp. Quotes and client galleries never wear any of it, and there is no snow on the terms.
+**Its icon.** A drawing or up to three initials on the main colour of the gallery. On the shortcut of a phone it is raised in metal, in the second colour or silver, on enamel (`src/lib/icon-relief.ts`); in the browser tab it is flat, because at 16 px that reads better. `/api/icon` serves it from what its address says, so it reveals nothing about any gallery. The letters are outlines of Imbue kept in `src/lib/icon-letters.ts`, because the server has no fonts. The site and the Studio keep the BVM logo.
 
 ## Type
 
-- Imbue, tall and narrow, for titles, names and prices. `opsz` stays at 42 or less so thin strokes hold on dark.
-- Archivo for text; its wide cut (`font-stretch: 125%`) for the ticker and small labels.
+Google Sans Flex, one family whose weight, width and roundness change. The fifteen sizes of Material are `.t-display-l` to `.t-label-s`; `.em` is the emphasized pair of each (heavier, rounder, a little wider). `.t-hero` is for the one line that opens a page.
 
-- Titles fill the space they have. A service card sizes its name and price from its own width (`cqi`), and a service page sizes its title from the letters in the name (`--fit`, set in `Services.tsx`), so neither leaves a hole on a large screen.
-- Reading text grows with the screen through `--read` and `--say`.
+## Shape
 
-## Marks
-
-The orbit around the opening title, the horizon that closes every page except `/about`, right before the contact section (the dark edge of a planet with a red light over it, rising onto the section above), and his BVM signature, always alone and only in the footer. All in `src/components/site/retro/`.
-
-## Footer
-
-The invitation on the left; on the right, three plates with every way to answer (`.fways`): WhatsApp on the light one, mail and Instagram on dark ones, each address in the display face at a size that fits it on one line, and red under the pointer. Then the signature and the access key. The last row holds the links to the rest of the site and, at the other end, the small print; on narrow screens the small print goes above the links.
-
-## Photos
-
-- A photo starts in black and white, then tunes in to its own colours as it comes into view, like the hero. It never stays without colour, and no photo is tinted red.
-- The top of the page is a plain black header (`--case`, 64 px, 56 on phones): the name alone on the left, the language on the right as two lamps, lit on the one in use. The page starts below it, and nothing floats over the content.
-- On a service page every kind of information has its own title and shape (`.block`): the packages are black cards with white prices, what is included is a slip of paper, how he works is a black plate, the other coverages are small black doors.
-- Prices, and the photos of each service, can be turned off in Studio > Site > Services (`servicesOff`); what was chosen is kept. Without prices (`.noprices`) nothing of them is sent to the page: the line that says what each service or package is takes their place in the display face, and titles stop naming them. Without its cover, or without photos, a service page is set in type across the whole width, and on the list a service without photos has its name on a black poster where its photo would be.
-- Buttons near a large title need `position: relative; z-index: 1`: the empty box of tall letters covers them and takes the click.
-- A photo lies flat: rounded corners (`--round`), no shadow and nothing darkening its edges, and a picture that drifts a little behind the frame on scroll. Where it has a name, the name and category sit in a black plate joined to its lower edge (`.piece`), never loose on the paper.
-- An open photo (`.lb`, on the site and in client galleries) is shown whole on film grain, between two flat black strips: close and the count at the upper left, the zoom at the right, its name in the display face below and, in a client's gallery, favourite and download in the middle of that lower strip. Its corners are square on phones and while zoomed, so nothing is lost. A favourite has a red heart.
-- Cards and the rail have one short, faint shadow (`--lift`). Nothing casts a long one.
-- There is no television frame around the site or the client galleries: Caleb had it removed on 2026-12-31. The page reaches the edges of the window. Do not bring it back.
-- In a client's gallery photos keep their identity as they move: a new size, order or chapter makes them travel to their new place, an opened photo grows from its place in the grid and goes back to it. Small answers (a heart, a tick, a lamp) play once. Reduced motion turns all of it off.
-- A client's gallery can be watched as a show, on a television (`Show`): it turns on like a tube, the gallery's animation fills the screen behind the name, each chapter opens on a red card, and the photos pass whole, from black and white to colour, with a slow camera move. Two upright photos share a wide screen. The end sets behind the horizon and the show starts over. The buttons live on two black strips that leave when nobody touches them. Its sizes come from the shorter side of the screen.
-- The client's gallery opens in black, with its animation across the header behind the name of the event. Its chapters are channels, each with a lamp that lights red; that strip holds nothing else. How the photos are shown (a size dial with a red knob, and their order) sits beside the title of the chapter. Its floating bar is the site's rail: round icons with a red label on hover, and leaving in red on its own. The photos lie on paper with nothing darkening them; each button over a photo has its own corner (choose at the upper right, favourite at the lower left, download at the lower right), all one size that grows with the photo; a chosen photo sits on red, and the page ends with the site's own footer.
-
-## The Studio
-
-It has had the look of Material 3 Expressive since 1 January 2027, whichever interface the public site shows. Its rules are in `DESIGN-M3.md`, section “The Studio”.
-
-## Emails and the PDF of a quote
-
-They have had the look of Material 3 Expressive since 1 January 2027, whichever interface the public site shows. Their rules are in `DESIGN-M3.md`, section “Emails and the PDF of a quote”.
+Corners are `--r-xs` to `--r-xxl` (4 to 48). The 19 shapes of Material in use come from `scripts/m3-shapes.mjs`, which writes `shapes.css` and `shape-data.ts`. They all have the same number of points, so any of them turns into any other. Star-like shapes were left out on purpose. Each service has a shape and a tone of its own in `signature.ts`, the same wherever it appears. Icons are Material Symbols Rounded, written by `scripts/m3-icons.mjs`.
 
 ## Motion
 
-A change of page is a change of channel (`Static.tsx`): static fills the window under the header and the rail when a link is pressed, covers the wait and clears when the page is here, in about 0.7 s. It is dark and never flashes. A visit that starts on the home page turns on like a tube, once in each tab; after that, reloading or coming back to it, there is only the static: black, a line of light across the middle, and the picture opens up and down from it (`.crt`, under two seconds, never blocks a click). A change of photo is a change of channel, every 3.5 seconds. Price cards settle into place and their digits roll in like a counter (`Deal`, `Rolling`), once, the first time each is seen. The ticker passes by in an endless loop, on the hero's own black, and waits under the pointer. With reduced motion everything is still.
+Springs, in two kinds: `--spring-*-spatial` moves and reshapes things and may go a little past; `--spring-*-effects` changes colour and opacity and never does. What follows a finger uses `spring.ts`, which starts from the speed the finger had. Pages follow each other with view transitions: links say which way they go (`THROUGH`, `FORWARD`, `BACK` in `Page.tsx`), and `<Morph>` carries a photo or a card from one page into the next. What moves as a page opens moves only with `scale`, `translate` and `opacity` (`m3-open`, `m3-settle`): the browser goes on with those while the scripts start, and anything else, such as `clip-path`, stops half way just then. With less motion asked for, things change without moving. Without scripts everything is there.
+
+Two effects of the retro-futurist site live on by his decision, in the colours of the palette, each with a switch in Studio > Site > Look and on until he turns it off (`m3/effects`). **Static between pages** covers the sheet of the page while one gives way to the next, and never the bar or the places; quotes have none. **The television** opens the visit when it starts on the home page, once in each tab, and never in the previews of the Studio: dark, a line of light, and the page opening from it. They never play together, and neither does with less motion asked for.
+
+## Layout
+
+Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. The opening photos of the home are always 3:2, like the ones he takes, with nothing over them: what each one is and the thumbnails go under. From 840 px the title is beside the photo and ends where it does, and its buttons share the row of the thumbnails; under that it goes below. In tall windows (an upright tablet) the pages that open in two columns use one. In the rail the button to write is the last thing, under every place. On phones and tablets it floats over the bar and leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
+
+## Photos
+
+Every photo is shown in its own shape, and it is the frame that takes it, never the photo that is cut to fit: the cards of the series are as wide as their cover asks for, the ones of a row with their covers as tall as each other (`cardRows`), and so are the home carousel, the opening of the portfolio and of a series, and the card of the next one. An upright first photo and one like those of a camera go beside their words, a panorama under them (`data-lay`). Caleb asked for this on 31 December 2026. Prices, and the photos of each service, can be turned off in Studio > Site > Services (`servicesOff`); what was chosen is kept, and without prices nothing of them is sent to the page. Three things are cut on purpose: the small shapes that stand for a service or for him, the thumbnails, and a slide of the home that is not 3:2.
+
+## Christmas
+
+One switch (Studio > Site > Home) dresses the public pages: a garland on the bar, snow of soft shapes and a lit scene at the foot, in full Christmas colours whatever the palette (Caleb asked for them, 31 December 2026). Glow is what a light does to what is near it, so it stays close to its bulb and never washes over words. What doesn't move is painted once (`christmas/art.ts`) and stamped on a canvas that rests out of sight (`useScene.ts`). None of it takes a press, and with less motion asked for it stays still. Never in a gallery or a quote.
+
+## The Studio
+
+Caleb's own side, in the same palette as the site. It is a tool, used from a computer with a very wide screen and from an Android phone, so usability goes first: fewer large shapes, less motion, the same pieces everywhere.
+
+- **Shell**, `StudioShell.tsx`: the bar, rail and floating button of the site (`m3/Rail.tsx` has what both share). On phones four places and More; the button to make an album or a quote only on the lists.
+- **A page** is `<Page className="s-page">`: a `.s-head` (title `.t-headline-l.em`, one line under it, its actions in `.s-acts`; `.s-back`, a round icon button, leads up), then cards. `.s-cols` with `.s-side` puts beside the form what is looked at while filling it in. It fills the screen at 2560 px: by columns, never by stretching a field.
+- **A card** is `Card`. At most one of a page has a colour, the one that matters most. No card inside a card.
+- **Fields** are cells held together by 2px (`Fields`, `Field` and the rest of `form.tsx`), which grow until their row is full, with the help inside the cell. No hole is ever left at the end of a row. `Switch` for on and off, `Seg` for one of up to four, chips for more.
+- **Buttons**: one filled button for the main action of a page or window, tonal for the next, text for leaving. Deleting a whole thing (an album, a quote, a service, a note) asks over the page (`useAsk`); the rest asks in place (`Confirm`). When it deletes, the button has the colour of an error (`bad`). The browser's own confirm and alert are never used.
+- **Saving**: `SaveBar`, which comes up when something changed, and `useSnack` to say that it was done. Every action goes through `tried`: when no answer comes, the form says so and keeps what was typed.
+- **Windows** are `Dialog`: the whole screen on phones. They use all the space they take, with even gaps. Escape and a press outside close them, unless something in them is not saved (`dirty`): then they ask.
+- **Lists of things** are cards or `.m-list`, whole rows that can be pressed, with their state as `State`.
+- **What the Studio already knows, it fills in**: the names, date and type of an album from its Drive folder, a client from their name, a code that isn't easy to guess. It never writes over what was typed by hand.
+- **Words for the public** are two cells together, ES and EN. An empty English says that the Spanish is shown.
+- **Photos** lie whole in rows that fill the width (`photos.tsx`): drag to order, press to open. To frame one, the piece the site shows is lit over the whole photo and is dragged. A place that shows the photo whole has no frame.
+- **Photos of the site** come from Drive through one window (`DrivePicker`). Only the portrait is a file of the device. The portfolio holds only what is added to it by hand (`lib/portfolio.ts`), in its own order, and the first one shown opens the page. The first photo of a piece is its cover (`piecePhotos`, `setPiecePhotos`).
+- **The preview of the site** is its real pages drawn with what is being edited (`SitePreview`, `lib/site-draft.ts`). Only someone signed in to the Studio, inside that frame, sees a draft.
+- **A new album** goes by steps that open in any order. The first one shows every photo of the folder, all in, and a press takes one out. What is left out (`leftOut`) stays out when the album is synced, and waits in its own tab of the album in case it goes in after all.
+- **Details** holds everything of an album that can change after publishing, in four parts with one button that saves them all. What he chooses of its cover (`coverFocus`) goes with that cover: another one starts with the part found by itself.
+- **A category** is chosen from its whole list (`CategoryPicker`), never typed. Category and year are always two fields.
+- **Settings** (`SettingsEditor`): each card saves by itself, after the server has tried the value. What could close the way in asks for the Studio password. Passwords, secrets and keys are never shown, only that there is one.
+- Styles: `studio.css` and `photos.css` are shared; `albums.css`, `choose.css`, `editor.css`, `sales.css` and `office.css` belong to one part each, with the prefixes `al-`, `ch-`, `ed-`, `sa-` and `of-`/`lo-`.
+
+## Emails and the PDF of a quote
+
+The delivery of a gallery, the reminder that it closes and a quote (`src/lib/email/`). Most mail programs load no fonts and their dark modes repaint every colour, so the look travels in three pictures and the rest is text on colour.
+
+- **The picture at the top** is a card with round corners (`deliveryTop`, `quoteTop`). For a gallery: the name of the site and the gallery's icon over its cover, and its name, large. For a quote: what it is for, large, and its number in a label. It has its own background, so no dark mode leaves a hole around it.
+- **The words that open the message and his signature** lie straight on the colour of the message: transparent, white or black by what reads on it (`headline`, `signatureOn`), with a thin edge of that colour. The signature closes every email alone, over two buttons: WhatsApp and Instagram.
+- **Colour.** A message has one colour from end to end and nothing over it, no texture and no shadow. A gallery lies on its own main colour, with its background as the card of the code and its paper as the button and the note (`galleryTone`). A quote is dark from end to end in the palette chosen in Studio > Site > Look (`quoteTone`). `tests/emails.test.ts` checks that any four colours and every palette can be read.
+- **Shape.** Cards have 28px corners and buttons are pills. Where a mail program draws no round corners they are square, and nothing else changes.
+- What must be read, copied or pressed is real text, in Google Sans Flex where the mail program loads fonts (Apple Mail) and in Arial in the rest, Gmail included. No word exists only in a picture.
+- No style holds an address: Gmail drops the whole style. Pictures travel inside the message, at twice their size, and the message stays under the 102 KB where Gmail cuts.
+- The subject and the first words sound like Caleb writing to someone he knows. The last day of a gallery is said inside, as time left, never as a threat in the subject. The email of a quote is short: greeting, note, total and button; the detail is in the PDF.
+
+The PDF (`src/lib/pdf/quote-pdf.ts`, letter size) is the client's private page on paper: its words, its order and its cards, in the light palette of the site over white, so it reads and prints well. The total is the one dark card. A card that doesn't fit goes on in the next page, its name never alone at the foot of one, and the total keeps its button beside it. A usual quote takes one page. The last one ends in his signature where there is room.
+
+The letters come from `scripts/mail-fonts.mjs`, which makes fixed cuts of Google Sans Flex (`public/fonts/flex-*.ttf`) and the outlines the pictures are drawn with (`letters.json`). `public/fonts/archivo-*.ttf` and `public/textures/mail-*.png` stay only for the emails sent before 2027, which load them from the site when someone opens them.

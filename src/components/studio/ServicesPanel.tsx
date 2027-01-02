@@ -18,7 +18,6 @@ export function ServicesPanel({ c, cov, set, busy, onAdd, onReplace, onLook }: {
   const off = c.servicesOff ?? {};
   const photos = c.services[cov];
   const none = !!off.photos?.includes(cov);
-  const expressive = !!c.ui?.expressive;
   const noCover = !!off.cover?.includes(cov);
   const turn = (k: 'cover' | 'photos', on: boolean) =>
     set((d) => {
@@ -44,7 +43,7 @@ export function ServicesPanel({ c, cov, set, busy, onAdd, onReplace, onLook }: {
         </div>
         {photos.length > 0 && (
           <Fields>
-            <Switch label="Show photos" hint={none ? `Off. They are kept here. On the list of services it has ${expressive ? 'its icon' : 'its name on a black poster'} instead.` : 'All the ones of this service.'} on={!none} set={(v) => turn('photos', v)} />
+            <Switch label="Show photos" hint={none ? 'Off. They are kept here. On the list of services it has its icon instead.' : 'All the ones of this service.'} on={!none} set={(v) => turn('photos', v)} />
             <Switch label="Show the cover photo" hint="The wide one that opens its page." on={!none && !noCover} disabled={none} set={(v) => turn('cover', v)} />
           </Fields>
         )}
@@ -72,14 +71,7 @@ export function ServicesPanel({ c, cov, set, busy, onAdd, onReplace, onLook }: {
           onFocus={(f) => set((d) => (d.services[open.id][at].focus = f))}
           onReplace={() => onReplace(open.id, open.src, (src) => setOpen((o) => (o?.src === open.src ? { id: open.id, src } : o)))}
           onRemove={() => (set((d) => d.services[open.id].splice(at, 1)), setOpen(null))}
-          frames={
-            expressive
-              ? [{ id: 'site', name: 'On the site', ratio: 1 }]
-              : [
-                  { id: 'page', name: 'Opening its page', ratio: 1.5 },
-                  { id: 'list', name: 'List of services', ratio: 0.8 },
-                ]
-          }
+          frames={[{ id: 'site', name: 'On the site', ratio: 1 }]}
         />
       )}
     </>

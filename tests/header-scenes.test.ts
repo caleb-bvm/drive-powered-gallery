@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { limitFor } from '../src/components/site/stage/caps.ts';
+import { limitFor } from '../src/components/m3/stage/caps.ts';
 import { iconUrl } from '../src/lib/gallery-look.ts';
 import { metalOn, relief } from '../src/lib/icon-relief.ts';
-import { contrast, luminance, PRESETS, themeVars } from '../src/lib/palette.ts';
+import { contrast, inkOn, luminance, PRESETS } from '../src/lib/palette.ts';
 
 test('what a scene may paint behind the words never makes them hard to read, with any palette', () => {
   const custom = ['#ff0000', '#00ff88', '#808080', '#ffffff', '#000000'].map((c, i, all) => ({ id: c, colors: { ground: c, paper: '#ffffff', accent: all[(i + 1) % 5], second: all[(i + 2) % 5] } }));
   for (const { id, colors } of [...PRESETS, ...custom]) {
-    const ink = themeVars(colors)['--g-ink'];
+    const ink = inkOn(colors.ground);
     const [i, g] = [luminance(ink), luminance(colors.ground)];
     for (const min of [4.6, 3.2]) {
       // what a scene may turn the background into, at most

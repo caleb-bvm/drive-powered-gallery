@@ -1,12 +1,75 @@
 /*
- * What the Christmas of this interface is painted with: the Material shapes on a
- * canvas, in the full colours of the season whatever the palette of the site is.
- * The pieces shared with the original one (its lamps, its glow) come from there.
+ * What the Christmas of the public site is painted with: the Material shapes on a
+ * canvas, in the full colours of the season whatever the palette of the site is,
+ * and the glow around them. Everything that doesn't move is painted once on a
+ * canvas of its own and stamped from there, so a frame costs a few hundred stamps.
  */
-import { LAMPS, NIGHT, plate, rgba, to, WARM, WHITE, type C2, type RGB } from '@/components/site/retro/xmas-art';
 import { SHAPE_RADII, type ShapeId } from '../shape-data';
 
-export { dice, glow, LAMPS, NIGHT, plate, rgba, stamp, to, WARM, WHITE, type C2, type RGB } from '@/components/site/retro/xmas-art';
+export type C2 = CanvasRenderingContext2D;
+export type RGB = readonly [number, number, number];
+
+/** The old ceramic bulbs: warm red, amber, green, blue and pink. */
+export const LAMPS: RGB[] = [
+  [255, 62, 44],
+  [255, 176, 46],
+  [38, 214, 104],
+  [52, 138, 255],
+  [255, 92, 158],
+];
+export const WARM: RGB = [255, 206, 122];
+
+export const rgba = ([r, g, b]: RGB, a = 1) => `rgba(${r},${g},${b},${a})`;
+/** Towards another colour, 0 to 1. */
+export const to = (a: RGB, b: RGB, u: number): RGB => [0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * u)) as unknown as RGB;
+export const WHITE: RGB = [255, 255, 255];
+export const NIGHT: RGB = [6, 14, 12];
+
+/** The same numbers every time, so nothing changes place when the window does. */
+export function dice(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let x = Math.imul(s ^ (s >>> 15), 1 | s);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A canvas in CSS pixels, painted once. */
+export function plate(w: number, h: number, k: number, paint: (c: C2) => void): HTMLCanvasElement {
+  const el = document.createElement('canvas');
+  el.width = Math.max(1, Math.ceil(w * k));
+  el.height = Math.max(1, Math.ceil(h * k));
+  const c = el.getContext('2d');
+  if (c) {
+    c.setTransform(k, 0, 0, k, 0, 0);
+    paint(c);
+  }
+  return el;
+}
+
+/** The bloom of a light: hot in the middle, long and thin at the end. */
+export function glow(colour: RGB, size = 128): HTMLCanvasElement {
+  return plate(size, size, 1, (c) => {
+    const r = size / 2;
+    const g = c.createRadialGradient(r, r, 0, r, r, r);
+    for (let i = 0; i <= 12; i++) {
+      const u = i / 12;
+      const a = 0.9 * Math.exp(-u * 5.2) * (1 - u) + 0.1 * (1 - u) ** 2;
+      g.addColorStop(u, rgba(to(colour, WHITE, 0.45 * Math.max(0, 1 - u * 5)), a));
+    }
+    c.fillStyle = g;
+    c.fillRect(0, 0, size, size);
+  });
+}
+
+/** Stamps a glow with its middle on a point. */
+export function stamp(c: C2, img: HTMLCanvasElement, x: number, y: number, rx: number, alpha: number, ry = rx) {
+  if (alpha < 0.01) return;
+  c.globalAlpha = Math.min(1, alpha);
+  c.drawImage(img, x - rx, y - ry, rx * 2, ry * 2);
+}
 
 export const RED: RGB = [214, 34, 44];
 export const GREEN: RGB = [20, 122, 74];

@@ -4,7 +4,6 @@ import { useState } from 'react';
 import type { SiteContent, WallPhoto } from '@/lib/content-types';
 import { linkedPhoto, sitePhotos, wallItems, type SitePhoto, type WallSource } from '@/lib/portfolio';
 import { ratioOf } from '@/lib/photo-rows';
-import { FRAME } from '@/lib/hero-frames';
 import { SymArrowForward, SymCheckCircle, SymPhotoLibrary, SymSelectAll, SymVisibility, SymVisibilityOff } from '@/components/m3/icons';
 import { Both, Card, Dialog, Fields, Seg, Switch } from './form';
 import { PhotoDialog, AddFromDrive, Sheet, ShotGrid, small, Tray, useBig } from './photos';
@@ -106,16 +105,10 @@ export function PortfolioPanel({ c, set, busy, onAdd, replacing, onReplace, onTa
           onGo={(i) => setOpen(wall[i].img.src)}
           onClose={() => setOpen(null)}
           busy={replacing}
-          // the other interface shows it whole, in its own shape
-          onFocus={now.source === 'own' && !c.ui?.expressive ? (f) => own((w) => (w.img.focus = f)) : undefined}
           onReplace={now.source === 'own' ? () => onReplace(now.img.src, (next) => setOpen((o) => (o === now.img.src ? next : o))) : undefined}
           onRemove={() => (setOpen(null), set((d) => d.portfolio.wall.splice(at, 1)))}
           // beside Replace, on a phone there is only room for the word
           removeLabel={now.source === 'own' ? 'Remove' : 'Remove from portfolio'}
-          frames={[
-            { id: 'wide', name: 'Opening, computer', ratio: FRAME.wide },
-            { id: 'tall', name: 'Opening, phone', ratio: FRAME.tall },
-          ]}
         >
           {now.source === 'own' ? (
             <Fields>

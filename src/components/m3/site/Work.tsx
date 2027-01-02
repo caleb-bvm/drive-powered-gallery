@@ -6,7 +6,7 @@ import { Link } from '@/i18n/navigation';
 import type { Img } from '@/lib/content-types';
 import { isMediaSrc, mediaUrl } from '@/lib/site-images';
 import { ratioOf } from '@/lib/photo-rows';
-import { SiteImage } from '@/components/site/SiteImage';
+import { SiteImage } from '@/components/m3/SiteImage';
 import { Carousel } from '../Carousel';
 import { Lens, type LensPhoto } from '../Lens';
 import { FORWARD, Morph } from '../Page';

@@ -13,7 +13,7 @@ import { currentGallery, galleryFor, hadGallerySession, previewUrl } from '@/lib
 import { previewKey } from '@/lib/storage';
 
 /*
- * What the page of a client's gallery needs, for the two interfaces of the site:
+ * What the page of a client's gallery needs:
  * who may come in, where everyone else goes, and what the browser gets to know.
  */
 

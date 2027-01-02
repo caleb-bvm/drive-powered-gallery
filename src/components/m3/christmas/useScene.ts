@@ -1,15 +1,18 @@
 'use client';
 
 /*
- * Plays a drawing on a canvas while it is on screen. Like the one of the original
- * interface, but here the rail opens and closes beside the page: what stays still is
- * painted again once the size has settled, and not at each step of that spring.
+ * Plays a drawing on a canvas while it is on screen. The rail opens and closes
+ * beside the page: what stays still is painted again once the size has settled,
+ * and not at each step of that spring.
  */
 import { useEffect, type RefObject } from 'react';
-import type { Scene } from '@/components/site/retro/useScene';
 import { calm } from '../spring';
+import type { C2 } from './art';
 
-export type { Scene };
+export interface Scene {
+  /** `t` in seconds since it began, `dt` since the last frame. With less motion asked for it is called once, with `still`. */
+  draw(c: C2, t: number, dt: number, still: boolean): void;
+}
 
 /** How long the size has to hold before the scene is made again. */
 const SETTLED = 160;

@@ -1,6 +1,6 @@
 /*
- * What the two interfaces share of the portfolio pages: their words for search
- * engines, and how a series is found.
+ * What the portfolio pages share: their words for search engines, and how a
+ * series is found.
  */
 import 'server-only';
 import type { Metadata } from 'next';

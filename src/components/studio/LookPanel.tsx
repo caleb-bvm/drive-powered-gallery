@@ -1,9 +1,8 @@
 'use client';
 
 /*
- * Studio > Site > Look: which of the two interfaces the site has, and the
- * colours of Material 3 Expressive. Every sample is painted with the tones the
- * site will really use, worked out by the same code (lib/m3-scheme.ts).
+ * Studio > Site > Look: the colours of the site. Every sample is painted with the
+ * tones it will really use, worked out by the same code (lib/m3-scheme.ts).
  */
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { photoColours } from '@/app/studio/look-actions';
@@ -13,7 +12,7 @@ import { rolesOf } from '@/lib/m3-scheme';
 import type { PhotoColour } from '@/lib/photo-colours';
 import { SymCheck, SymRefresh } from '@/components/m3/icons';
 import { Load } from '@/components/m3/Load';
-import { Card, Choice, Fields, Switch } from './form';
+import { Card, Choice, Fields } from './form';
 import { ColourField } from './PalettePicker';
 import { small } from './photos';
 
@@ -138,61 +137,46 @@ export function LookPanel({ ui, photos, onChange }: { ui: SiteUi | undefined; ph
   const preset = presetOf(look);
   return (
     <>
-      <Card title="Interface" hint="Both have the same pages, photos, words and addresses. Change whenever you want: the colours you choose are kept.">
+      <Card title="Colours" hint="The whole site grows from one colour. Each client’s gallery keeps its own.">
+        <InUse look={look} />
+        <Samples title="Palettes">
+          <div className="ed-pals">
+            {PALETTES.map((p) => (
+              <button key={p.id} type="button" className="ed-pal m-state" aria-pressed={preset?.id === p.id} onClick={() => put({ color: p.color, style: p.style })}>
+                <Swatch look={{ ...look, color: p.color, style: p.style }} on={preset?.id === p.id} />
+                {p.name}
+              </button>
+            ))}
+          </div>
+        </Samples>
+        <FromPhotos photos={photos} look={look} onPick={(color) => put({ color })} />
         <Fields>
-          <Switch
-            label="Material 3 Expressive"
-            hint={ui?.expressive ? 'On. Every visitor sees it. The colours of each client’s gallery stay their own.' : 'Off. Every visitor sees the original interface, in black, white and red.'}
-            on={!!ui?.expressive}
-            set={(expressive) => put({ expressive })}
-          />
+          <ColourField size="full" name="Your own colour" hint="Press the sample to choose it, or write its code." value={look.color} onChange={(color) => put({ color })} />
         </Fields>
       </Card>
 
-      {ui?.expressive && (
-        <>
-          <Card title="Colours" hint="The whole site grows from one colour.">
-            <InUse look={look} />
-            <Samples title="Palettes">
-              <div className="ed-pals">
-                {PALETTES.map((p) => (
-                  <button key={p.id} type="button" className="ed-pal m-state" aria-pressed={preset?.id === p.id} onClick={() => put({ color: p.color, style: p.style })}>
-                    <Swatch look={{ ...look, color: p.color, style: p.style }} on={preset?.id === p.id} />
-                    {p.name}
-                  </button>
-                ))}
-              </div>
-            </Samples>
-            <FromPhotos photos={photos} look={look} onPick={(color) => put({ color })} />
-            <Fields>
-              <ColourField size="full" name="Your own colour" hint="Press the sample to choose it, or write its code." value={look.color} onChange={(color) => put({ color })} />
-            </Fields>
-          </Card>
+      <Card title="Style" hint="What is done with the colour.">
+        <div className="ed-box">
+          <div className="ed-styles" role="group" aria-label="Style">
+            {STYLES.map((style) => (
+              <button key={style} type="button" className="m-state" aria-pressed={look.style === style} onClick={() => put({ style })}>
+                <Swatch look={{ ...look, style }} on={look.style === style} />
+                <span>
+                  <b>{STYLE_NAMES[style].name}</b>
+                  <small>{STYLE_NAMES[style].does}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      </Card>
 
-          <Card title="Style" hint="What is done with the colour.">
-            <div className="ed-box">
-              <div className="ed-styles" role="group" aria-label="Style">
-                {STYLES.map((style) => (
-                  <button key={style} type="button" className="m-state" aria-pressed={look.style === style} onClick={() => put({ style })}>
-                    <Swatch look={{ ...look, style }} on={look.style === style} />
-                    <span>
-                      <b>{STYLE_NAMES[style].name}</b>
-                      <small>{STYLE_NAMES[style].does}</small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-          </Card>
-
-          <Card title="Light and contrast">
-            <Fields>
-              <Choice size="l" label="Light or dark" hint="By device: each visitor sees the one their phone or computer uses." options={MODES.map((id) => ({ id, name: MODE_NAMES[id] }))} value={look.mode} onChange={(mode) => put({ mode })} />
-              <Choice size="l" label="Contrast" hint="Words can be read in all three. More contrast sets them further apart." options={CONTRASTS.map((id) => ({ id, name: CONTRAST_NAMES[id] }))} value={look.contrast} onChange={(contrast) => put({ contrast })} />
-            </Fields>
-          </Card>
-        </>
-      )}
+      <Card title="Light and contrast">
+        <Fields>
+          <Choice size="l" label="Light or dark" hint="By device: each visitor sees the one their phone or computer uses." options={MODES.map((id) => ({ id, name: MODE_NAMES[id] }))} value={look.mode} onChange={(mode) => put({ mode })} />
+          <Choice size="l" label="Contrast" hint="Words can be read in all three. More contrast sets them further apart." options={CONTRASTS.map((id) => ({ id, name: CONTRAST_NAMES[id] }))} value={look.contrast} onChange={(contrast) => put({ contrast })} />
+        </Fields>
+      </Card>
     </>
   );
 }
