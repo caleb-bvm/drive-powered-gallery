@@ -141,7 +141,7 @@
     grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 460px);
   }
   .sa-send,
-  .sa-quote > :is(.sa-del, .s-confirm) {
+  .sa-quote > .sa-del {
     grid-column: 1 / -1;
   }
 }
@@ -292,11 +292,14 @@
   order: 1;
   flex: 1 1 40%;
 }
+.sa-fold {
+  order: 2;
+  flex: 1 1 100%;
+  min-width: 0;
+}
 .sa-more {
   display: flex;
   flex-wrap: wrap;
-  order: 2;
-  flex: 1 1 100%;
   gap: 2px;
 }
 .sa-more > .s-acts {

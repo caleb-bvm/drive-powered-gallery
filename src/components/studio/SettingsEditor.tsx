@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { backToFile, driveNow, saveAddress, saveDrive, saveGoogle, savePassword } from '@/app/studio/settings-actions';
 import { PASSWORD_MIN } from '@/lib/settings-format';
 import { Confirm, Fields, State, Text, Wrong } from './form';
+import { Fold } from './motion';
 import { SymAccountCircle, SymDns, SymFolder, SymKey, SymKeyboardArrowDown, SymLanguage, SymMail, SymOpenInNew, SymPassword, type SymProps } from '@/components/m3/icons';
 import { THROUGH } from '@/components/m3/Page';
 import { useSnack } from '@/components/m3/Snack';
@@ -96,21 +97,26 @@ function Back({ what, now, toast }: { what: Group; now: SettingsNow; toast: (s: 
   const { pending, error, setError, send } = useSend(toast);
   if (!now.here[what] || !now.file[what]) return null;
   const close = () => (setAsking(false), setPassword(''), setError(''));
-  return asking ? (
-    <Confirm yes={pending ? 'Checking…' : 'Go back'} pending={pending} error={error} ready={what === 'drive' || !!password} onYes={() => send(() => backToFile(what, password), 'Back to the server’s own', close)} onNo={close}>
-      <p>What you saved here is forgotten, and the site uses what the file of the server says, if it still works.</p>
-      {what !== 'drive' && (
-        <Fields>
-          <Prove id={`back-${what}`} value={password} onChange={setPassword} />
-        </Fields>
+  return (
+    <>
+      <Fold open={asking}>
+        <Confirm yes={pending ? 'Checking…' : 'Go back'} pending={pending} error={error} ready={what === 'drive' || !!password} onYes={() => send(() => backToFile(what, password), 'Back to the server’s own', close)} onNo={close}>
+          <p>What you saved here is forgotten, and the site uses what the file of the server says, if it still works.</p>
+          {what !== 'drive' && (
+            <Fields>
+              <Prove id={`back-${what}`} value={password} onChange={setPassword} />
+            </Fields>
+          )}
+        </Confirm>
+      </Fold>
+      {!asking && (
+        <div className="s-acts">
+          <button type="button" className="m-btn text m-state" onClick={() => setAsking(true)}>
+            Go back to the server’s own
+          </button>
+        </div>
       )}
-    </Confirm>
-  ) : (
-    <div className="s-acts">
-      <button type="button" className="m-btn text m-state" onClick={() => setAsking(true)}>
-        Go back to the server’s own
-      </button>
-    </div>
+    </>
   );
 }
 
@@ -174,7 +180,9 @@ function Address({ now, toast }: Part) {
       >
         <Fields>
           <Text id="surl" size="full" label="Address" inputMode="url" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} hint="It goes in the links of galleries, quotes and emails." eg="https://name.com" value={url} onChange={setUrl} />
-          {changed && <Prove id="surlp" value={password} onChange={setPassword} />}
+          <Fold className="of-prove" open={changed}>
+            <Prove id="surlp" value={password} onChange={setPassword} />
+          </Fold>
         </Fields>
         {changed && (
           <p className="t-body-m muted">
@@ -324,7 +332,9 @@ function Google({ now, toast }: Part) {
           <Text id="sadm" size="full" label="Accounts that can enter the Studio" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={600} hint="Separate them with commas." eg="name@gmail.com" value={emails} onChange={setEmails} />
           <Text id="scid" size="full" label="Client ID" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={200} eg="123-abc.apps.googleusercontent.com" value={clientId} onChange={setClientId} />
           <Text id="ssec" size="full" label="Client secret" type="password" autoComplete="off" spellCheck={false} maxLength={200} hint={now.google ? 'There is one saved. Write here only to change it.' : 'Kept encrypted, never shown again.'} value={secret} onChange={setSecret} />
-          {changed && <Prove id="sgp" value={password} onChange={setPassword} />}
+          <Fold className="of-prove" open={changed}>
+            <Prove id="sgp" value={password} onChange={setPassword} />
+          </Fold>
         </Fields>
         <p className="t-body-m muted">
           In Google, the client needs this return address: <code>{now.url}/api/auth/google/callback</code>

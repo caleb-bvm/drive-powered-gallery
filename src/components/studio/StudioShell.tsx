@@ -2,13 +2,14 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useTransition, type ReactElement } from 'react';
+import { useEffect, useState, useTransition, type ReactElement } from 'react';
 import { SymAccountCircle, SymCategory, SymLogout, SymMail, SymMenu, SymMenuOpen, SymMoreHoriz, SymOpenInNew, SymPhotoAlbum, SymPhotoLibrary, SymRequestQuote, SymSell, SymSettings, SymWeb, type SymProps } from '@/components/m3/icons';
 import { Menu } from '@/components/m3/Menu';
-import { THROUGH } from '@/components/m3/Page';
+import { FORWARD, THROUGH } from '@/components/m3/Page';
 import { Place, Unfold, useRail, useScrollMarks } from '@/components/m3/Rail';
 import { Sheet } from '@/components/m3/Sheet';
 import { Tip } from '@/components/m3/Tip';
+import { calm } from '@/components/m3/spring';
 
 interface Where {
   href: string;
@@ -43,6 +44,15 @@ export function StudioShell({ email, logout }: { email: string; logout: () => Pr
   const [more, setMore] = useState(false);
   const [leaving, start] = useTransition();
   useScrollMarks();
+  // a photo that took its time comes in softly, instead of all at once
+  useEffect(() => {
+    const on = (e: Event) => {
+      const img = e.target;
+      if (img instanceof HTMLImageElement && !calm() && img.closest('.studio')) img.animate([{ opacity: 0 }, {}], { duration: 200, easing: 'linear' });
+    };
+    document.addEventListener('load', on, true);
+    return () => document.removeEventListener('load', on, true);
+  }, []);
   const out = () => start(() => logout());
   const rest = PLACES.filter((p) => p.more);
   // on a phone the button to make things is only on the two lists that it adds to
@@ -58,7 +68,7 @@ export function StudioShell({ email, logout }: { email: string; logout: () => Pr
           {open ? <SymMenuOpen /> : <SymMenu />}
           <Tip at="below">{open ? 'Close the menu' : 'Open the menu'}</Tip>
         </button>
-        <Link className="m3-brand t-title-l em" href="/studio">
+        <Link className="m3-brand t-title-l em" href="/studio" transitionTypes={THROUGH}>
           Studio
         </Link>
         <a className="m-btn text m-state" href="/" target="_blank" rel="noopener">
@@ -100,7 +110,7 @@ export function StudioShell({ email, logout }: { email: string; logout: () => Pr
         <Unfold
           items={MAKE}
           item={(m, props) => (
-            <Link key={m.href} {...props} href={m.href}>
+            <Link key={m.href} {...props} href={m.href} transitionTypes={FORWARD}>
               {m.icon}
               {m.label}
             </Link>
@@ -116,7 +126,7 @@ export function StudioShell({ email, logout }: { email: string; logout: () => Pr
       <Sheet open={more} onClose={() => setMore(false)} label="More places">
         <div className="m-list s-more">
           {rest.map(({ href, label, icon: Icon }) => (
-            <Link key={href} className="m-item m-state" href={href} aria-current={isIn(path, href) ? 'page' : undefined} onClick={() => setMore(false)}>
+            <Link key={href} className="m-item m-state" href={href} transitionTypes={THROUGH} aria-current={isIn(path, href) ? 'page' : undefined} onClick={() => setMore(false)}>
               <Icon fill={isIn(path, href)} />
               <b className="grow">{label}</b>
             </Link>

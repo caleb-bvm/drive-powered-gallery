@@ -72,8 +72,8 @@
   gap: 8px;
   padding-inline-end: 12px;
 }
-.of-cats .s-confirm {
-  margin-top: 8px;
+.of-cats > li > .s-fold {
+  padding-top: 8px;
 }
 .of-kinds {
   columns: 24rem;
@@ -276,6 +276,9 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
+.of-prove {
+  flex: 1 1 100%;
+}
 .of-sec .muted {
   overflow-wrap: anywhere;
 }
@@ -342,8 +345,8 @@
     padding: 0;
     gap: 0;
   }
-  .of-sec > header,
-  .of-sec:not(.open) > .in {
+  /* its rest opens at its height (motion.css) */
+  .of-sec > header {
     display: none;
   }
   .of-sec > .in {

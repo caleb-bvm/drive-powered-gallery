@@ -6,6 +6,7 @@ import { resetOrder, saveOrder } from '@/app/studio/actions';
 import { ratioOf } from '@/lib/photo-rows';
 import { SymHideImage, SymUndo } from '@/components/m3/icons';
 import { Card, Confirm, Seg } from './form';
+import { Fold } from './motion';
 import { ShotGrid } from './photos';
 import { TakeOut } from './TakeOut';
 import { SaveBar } from './SaveBar';
@@ -132,11 +133,11 @@ export function PhotoOrder({ albumId, photos, chapters, custom, favourites, toas
             )
           }
         >
-          {askReset && (
+          <Fold open={askReset}>
             <Confirm yes="Use Drive order" pending={pending} onYes={reset} onNo={() => setAskReset(false)}>
               <p>Puts every chapter back in the order of the file names. Your order is lost.</p>
             </Confirm>
-          )}
+          </Fold>
           {tabs.length > 1 && <Seg label="Chapter" value={tab} onChange={setTab} options={tabs.map((t) => ({ ...t, n: groups[t.id]?.length ?? 0 }))} />}
           <ShotGrid
             key={tab}

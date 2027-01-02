@@ -27,6 +27,14 @@ export function Menu({
   start?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  /** Still there while it leaves. */
+  const [there, setThere] = useState(false);
+  if (open && !there) setThere(true);
+  useEffect(() => {
+    if (open || !there) return;
+    const t = setTimeout(() => setThere(false), 120);
+    return () => clearTimeout(t);
+  }, [open, there]);
   const id = useId();
   const box = useRef<HTMLSpanElement>(null);
   const items = () => [...(box.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]:not(:disabled)') ?? [])];
@@ -35,8 +43,14 @@ export function Menu({
     if (!open) return;
     (items().find((x) => x.getAttribute('aria-checked') === 'true') ?? items()[0])?.focus({ preventScroll: true });
     const out = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    // a press inside a frame isn't heard here, but it takes the keyboard with it
+    const into = () => document.activeElement?.tagName === 'IFRAME' && setOpen(false);
     document.addEventListener('pointerdown', out);
-    return () => document.removeEventListener('pointerdown', out);
+    window.addEventListener('blur', into);
+    return () => {
+      document.removeEventListener('pointerdown', out);
+      window.removeEventListener('blur', into);
+    };
   }, [open]);
 
   const close = (focus = true) => {
@@ -66,12 +80,13 @@ export function Menu({
       <button type="button" className={className} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? id : undefined} aria-label={label} onClick={() => setOpen((o) => !o)}>
         {button}
       </button>
-      {open && (
+      {there && (
         <span
           id={id}
           role="menu"
           aria-label={label}
-          className="m-menu"
+          className={open ? 'm-menu' : 'm-menu out'}
+          inert={!open}
           style={
             {
               [up ? 'bottom' : 'top']: 'calc(100% + 8px)',

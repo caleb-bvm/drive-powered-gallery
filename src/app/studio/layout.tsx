@@ -20,6 +20,7 @@ import '@/components/studio/choose.css';
 import '@/components/studio/editor.css';
 import '@/components/studio/sales.css';
 import '@/components/studio/office.css';
+import '@/components/studio/motion.css';
 
 /*
  * The Studio: Caleb's own side of the site, in the same Material 3 Expressive

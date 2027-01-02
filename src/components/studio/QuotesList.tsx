@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import Link from 'next/link';
 import type { QuoteSummary } from '@/lib/quotes';
 import { formatUsd } from '@/lib/pricing';
@@ -9,6 +9,7 @@ import { SymBlock, SymCheck, SymEditNote, SymHistory, SymHourglassTop, SymReques
 import { FORWARD } from '@/components/m3/Page';
 import { Chips, Find, matches } from './Find';
 import { State } from './form';
+import { useFlow } from './motion';
 
 type Stage = 'draft' | 'sent' | 'accepted' | 'declined' | 'expired';
 const STAGES: Record<Stage, { name: string; is: 'on' | 'warn' | 'bad' | 'off'; icon: typeof SymCheck }> = {
@@ -26,6 +27,8 @@ export function QuotesList({ quotes }: { quotes: QuoteSummary[] }) {
   const [q, setQ] = useState('');
   const isIn = (k: Stage) => quotes.filter((x) => stageOf(x) === k);
   const list = quotes.filter((x) => (f === 'all' || stageOf(x) === f) && matches(q, x.number, x.clientName, x.title, x.eventDate, fmt(x.eventDate)));
+  const box = useRef<HTMLUListElement>(null);
+  useFlow(box, list.map((x) => x.id).join());
   const sum = (k: Stage) => formatUsd(isIn(k).reduce((s, x) => s + x.totalCents, 0));
 
   return (
@@ -47,7 +50,7 @@ export function QuotesList({ quotes }: { quotes: QuoteSummary[] }) {
         </div>
       )}
       {list.length > 0 ? (
-        <ul className="sa-quotes">
+        <ul ref={box} className="sa-quotes">
           {list.map((x) => {
             const { name, is, icon: Icon } = STAGES[stageOf(x)];
             return (

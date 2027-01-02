@@ -619,7 +619,6 @@ button.s-f:focus-visible {
   font-size: 0.875rem;
   line-height: 1.375rem;
   font-weight: 500;
-  animation: m3-fade 200ms linear both;
 }
 .s-err .sym {
   width: 22px;
@@ -636,7 +635,6 @@ button.s-f:focus-visible {
   border-radius: var(--r-li);
   background: var(--md-tertiary-container);
   color: var(--md-on-tertiary-container);
-  animation: s-in var(--spring-default-spatial) both;
 }
 .s-confirm .m-btn:not(.text, .bad) {
   --bg: var(--md-tertiary);

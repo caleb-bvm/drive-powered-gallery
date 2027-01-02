@@ -1,0 +1,177 @@
+/*
+ * The motion of the Studio. Short and with the springs of tokens.css: what
+ * comes does it from where it was asked for, and nothing waits for it. What
+ * moves by itself as a list changes, or opens at its height, is in motion.tsx.
+ */
+
+/* the page keeps its width, with the bar of the browser or without it */
+html:has(> .studio) {
+  scrollbar-gutter: stable;
+}
+
+/* what comes from a side never makes the page wider */
+.s-page {
+  overflow-x: clip;
+}
+
+/* ---- coming in ---------------------------------------------------------------
+   --x and --y say from where: from below, or from the side of the tab that was
+   pressed (Tabs.tsx). */
+@keyframes s-come {
+  from {
+    opacity: 0;
+    translate: var(--x, 0) var(--y, 20px);
+  }
+  /* read before it has stopped */
+  35% {
+    opacity: 1;
+  }
+}
+/* the parts of a page, as its tab changes */
+.ed-form > :not(.s-save, dialog),
+.al-parts > :not(.s-tabs, .s-save, dialog),
+.al-part,
+.ch-step,
+.ch-looks > div,
+.s-page > .s-tabs ~ :not(.s-save, dialog) {
+  animation: s-come var(--spring-default-spatial) backwards;
+}
+.ed-form > :nth-child(2):not(dialog),
+.s-page > .s-tabs ~ :not(.s-save) ~ :not(dialog) {
+  animation-delay: 35ms;
+}
+.ed-form > :nth-child(n + 3):not(dialog) {
+  animation-delay: 70ms;
+}
+/* the lists, one after the other */
+.al-card,
+.sa-quotes > li,
+.sa-groups > .s-card {
+  animation: s-come var(--spring-default-spatial) backwards;
+  animation-delay: calc(var(--nth, 0) * 30ms);
+}
+:is(.al-grid, .sa-quotes, .sa-groups) > :nth-child(2) {
+  --nth: 1;
+}
+:is(.al-grid, .sa-quotes, .sa-groups) > :nth-child(3) {
+  --nth: 2;
+}
+:is(.al-grid, .sa-quotes, .sa-groups) > :nth-child(4) {
+  --nth: 3;
+}
+:is(.al-grid, .sa-quotes, .sa-groups) > :nth-child(5) {
+  --nth: 4;
+}
+:is(.al-grid, .sa-quotes, .sa-groups) > :nth-child(n + 6) {
+  --nth: 5;
+}
+/* nothing here yet: its shape grows into place */
+.s-none,
+.ed-none {
+  animation: m3-fade 200ms linear backwards;
+}
+.s-none .m-shape {
+  animation: s-pop var(--spring-slow-spatial) backwards;
+}
+@keyframes s-pop {
+  from {
+    scale: 0.6;
+    rotate: -40deg;
+  }
+}
+
+/* ---- the tab in use -------------------------------------------------------------
+   Its ground is a piece of its own, under the words of the others: it goes from
+   the tab it was on to the new one (Tabs.tsx). */
+.s-tabs {
+  isolation: isolate;
+}
+.s-tab::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: var(--md-secondary);
+  opacity: 0;
+}
+.s-tab:is([aria-pressed='true'], [aria-current='page']) {
+  z-index: -1;
+  background: none;
+}
+.s-tab:is([aria-pressed='true'], [aria-current='page'])::before {
+  opacity: 1;
+}
+
+/* ---- changing ------------------------------------------------------------------- */
+.s-state {
+  transition:
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+/* a photo under the pointer */
+.al-cover > img,
+.al-face img {
+  transition: scale var(--spring-slow-spatial);
+}
+@media (hover: hover) {
+  .al-card:hover .al-cover > img,
+  .al-face:hover img {
+    scale: 1.04;
+  }
+}
+/* a question answered leaves as a window does */
+.s-ask.off {
+  opacity: 0;
+  scale: 0.96;
+  transition:
+    opacity 150ms linear,
+    scale 150ms cubic-bezier(0.3, 0, 0.8, 0.15);
+}
+.s-ask.off::backdrop {
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+/* what is wrong is said where it happened, and seen */
+.s-err {
+  animation: s-err var(--spring-default-spatial) backwards;
+}
+@keyframes s-err {
+  from {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+}
+
+/* on a narrow screen each setting opens at its height */
+@media (max-width: 1099.98px) {
+  .of-sec > .in {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    transition:
+      height var(--spring-default-spatial),
+      padding var(--spring-default-spatial),
+      opacity var(--spring-default-effects),
+      visibility 0s;
+  }
+  .of-sec:not(.open) > .in {
+    height: 0;
+    padding-block: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition-delay: 0s, 0s, 0s, 300ms;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-delay: 0s !important;
+  }
+  .s-ask.off,
+  .s-ask.off::backdrop,
+  .of-sec > .in {
+    transition: none;
+  }
+}

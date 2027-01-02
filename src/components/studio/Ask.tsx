@@ -20,6 +20,8 @@ export const LEAVE: Question = { title: 'Leave without saving?', text: 'What you
 
 export function AskHost({ children }: { children: ReactNode }) {
   const [q, setQ] = useState<(Question & { answer: (yes: boolean) => void }) | null>(null);
+  /** Answered, on its way out. */
+  const [off, setOff] = useState(false);
   const box = useRef<HTMLDialogElement>(null);
   const ask = useCallback(
     (now: Question) =>
@@ -32,18 +34,21 @@ export function AskHost({ children }: { children: ReactNode }) {
     [],
   );
   useEffect(() => {
+    setOff(false);
     if (q && !box.current?.open) box.current?.showModal();
   }, [q]);
   const end = (yes: boolean) => {
-    box.current?.close();
-    q?.answer(yes);
-    setQ(null);
+    if (!q || off) return;
+    setOff(true);
+    q.answer(yes);
+    // closed before it goes, so the keyboard returns to what was pressed. Another question may have come meanwhile
+    setTimeout(() => setQ((now) => (now === q ? (box.current?.close(), null) : now)), 150);
   };
   return (
     <Ctx.Provider value={ask}>
       {children}
       {q && (
-        <dialog ref={box} className="s-ask" role="alertdialog" aria-labelledby="ask-t" aria-describedby={q.text ? 'ask-d' : undefined} onCancel={(e) => (e.preventDefault(), end(false))} onClose={() => end(false)} onKeyDown={(e) => e.stopPropagation()}>
+        <dialog ref={box} className={off ? 's-ask off' : 's-ask'} role="alertdialog" aria-labelledby="ask-t" aria-describedby={q.text ? 'ask-d' : undefined} onCancel={(e) => (e.preventDefault(), end(false))} onClose={() => end(false)} onKeyDown={(e) => e.stopPropagation()}>
           <h2 id="ask-t" className="t-headline-s em">
             {q.title}
           </h2>

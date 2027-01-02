@@ -155,7 +155,7 @@
   .al-access {
     grid-template-rows: auto 1fr;
   }
-  :is(.al-access, .al-send) > :is(header, .s-confirm) {
+  :is(.al-access, .al-send) > :is(header, .s-fold) {
     grid-column: 1 / -1;
   }
   :is(.al-access, .al-send) > .s-fields {

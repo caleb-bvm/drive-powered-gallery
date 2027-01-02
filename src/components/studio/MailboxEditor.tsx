@@ -8,6 +8,7 @@ import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
 import { Card, Confirm, Fields, LANGS, Num, Seg, State, Text, Wrong } from './form';
+import { Fold } from './motion';
 import { tried } from './tried';
 import { SymSend } from '@/components/m3/icons';
 import { THROUGH } from '@/components/m3/Page';
@@ -122,11 +123,11 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
                   </button>
                 )}
               </div>
-              {leaving && (
+              <Fold open={leaving}>
                 <Confirm yes="Disconnect it" pending={pending} error={error} onYes={disconnect} onNo={() => setLeaving(false)}>
                   <p>The Studio forgets the password and stops sending emails.</p>
                 </Confirm>
-              )}
+              </Fold>
               {!leaving && <Wrong>{error}</Wrong>}
             </>
           )}

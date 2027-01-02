@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState, useTransition, type ReactElement } from 'react';
+import { useEffect, useRef, useState, useTransition, type ReactElement } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { addLeftOut, changeCode, changeLink, close, extend, removeAlbum, retryProcessing, switchReminder, sync } from '@/app/studio/actions';
@@ -24,6 +24,7 @@ import { useAsk } from './Ask';
 import { Card, Confirm, Field, Fields, State, Switch, Wrong } from './form';
 import { Cell } from './photos';
 import { Tabs } from './Tabs';
+import { Fold } from './motion';
 import {
   SymAdd,
   SymArrowBack,
@@ -131,6 +132,8 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
   const sure = useAsk();
   const [pending, start] = useTransition();
   const [ask, setAsk] = useState<null | 'rotate' | 'link' | 'revoke' | 'guest'>(null);
+  const asked = useRef(ask);
+  asked.current = ask;
   const [newCode, setNewCode] = useState('');
   const [newOk, setNewOk] = useState(false);
   const [error, setError] = useState('');
@@ -192,7 +195,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
       const r = await removeAlbum(a.id).catch(() => ({ ok: false as const, error: 'It could not be deleted. Reload the page and try again.' }));
       if (!r.ok) return setLeaving(false), setError(r.error);
       // Back doesn't return to what is gone
-      router.replace('/studio');
+      router.replace('/studio', { transitionTypes: BACK });
     });
   };
   const shut = s === 'closed';
@@ -270,7 +273,7 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
                 </button>
               )}
             </div>
-            {ask === 'rotate' && (
+            <Fold open={ask === 'rotate'}>
               <Confirm yes="Save new code" ready={newOk} pending={pending} error={error} onNo={no} onYes={() => run(() => changeCode(a.id, 'client', newCode), 'Code changed. The old one no longer works')}>
                 <p>The current code stops working on every device that used it. Send the client the new one.</p>
                 <Fields>
@@ -282,18 +285,20 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
                     idle="6 letters or numbers."
                     value={newCode}
                     onChange={(v, st) => {
+                      // closing, it may still hear about the code it was checking
+                      if (asked.current !== 'rotate') return;
                       setNewCode(v);
                       setNewOk(st.ok);
                     }}
                   />
                 </Fields>
               </Confirm>
-            )}
-            {ask === 'revoke' && (
+            </Fold>
+            <Fold open={ask === 'revoke'}>
               <Confirm yes="Close it" pending={pending} error={error} onNo={no} onYes={() => run(() => close(a.id), 'Gallery closed')}>
                 <p>The client loses access right away. Photos stay in Drive and you can reopen it later.</p>
               </Confirm>
-            )}
+            </Fold>
             <Fields>
               <Switch
                 size="full"
@@ -354,12 +359,12 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
                 </span>
               </div>
             </Fields>
-            {ask === 'link' && (
+            <Fold open={ask === 'link'}>
               <Confirm yes="Make a new link" pending={pending} error={error} onNo={no} onYes={() => run(() => changeLink(a.id, 'new'), 'New link ready. The old one no longer works')}>
                 <p>The current link stops working, also in the emails you already sent, and whoever came in with it has to open the new one. The code stays the same.</p>
               </Confirm>
-            )}
-            {ask === 'guest' && (
+            </Fold>
+            <Fold open={ask === 'guest'}>
               <Confirm yes="Save guest code" ready={newOk && newCode !== code} pending={pending} error={error} onNo={no} onYes={() => run(() => changeCode(a.id, 'guest', newCode), 'Guest code saved')}>
                 <p>Guests can look and heart favourites, but not download.</p>
                 <Fields>
@@ -372,13 +377,14 @@ export function AlbumDetail({ siteUrl, album: a, clients, categories, used, pale
                     bad={newCode && newCode === code ? 'Use a different code from the client’s.' : undefined}
                     value={newCode}
                     onChange={(v, st) => {
+                      if (asked.current !== 'guest') return;
                       setNewCode(v);
                       setNewOk(st.ok);
                     }}
                   />
                 </Fields>
               </Confirm>
-            )}
+            </Fold>
           </Card>
 
           <Card title="Delivery" className="al-send" aside={<State is={a.deliveredAt ? 'on' : 'off'}>{a.deliveredAt ? 'Sent' : 'Not sent yet'}</State>}>

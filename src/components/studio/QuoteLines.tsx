@@ -1,11 +1,12 @@
 'use client';
 
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { formatHours, formatUsd, lineTotal, parseUsd, sumHours, type Lang } from '@/lib/pricing';
 import { bi, type QuoteLine } from '@/lib/sales-types';
 import { travelLinePlace } from '@/lib/travel';
 import { SymArrowDownward, SymArrowUpward, SymDelete, SymDragIndicator, SymKeyboardArrowDown } from '@/components/m3/icons';
 import { Both, Num, Text } from './form';
+import { Fold, useFlow } from './motion';
 
 /** A line while it is being edited: the price stays as typed text. */
 export interface Row extends QuoteLine {
@@ -35,21 +36,7 @@ export function QuoteLines({ rows, lang, onChange, onMove, onRemove }: { rows: R
   const live = useRef({ rows, onMove });
   live.current = { rows, onMove };
 
-  // each one slides to its new place when the order changes
-  const was = useRef(new Map<string, number>());
-  const order = rows.map((r) => r.key).join();
-  const before = useRef(order);
-  useLayoutEffect(() => {
-    const now = new Map<string, number>();
-    const slide = before.current !== order && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    box.current?.querySelectorAll<HTMLElement>(':scope > li').forEach((li) => {
-      const from = was.current.get(li.dataset.key!);
-      now.set(li.dataset.key!, li.offsetTop);
-      if (slide && from !== undefined && from !== li.offsetTop) li.animate([{ translate: `0 ${from - li.offsetTop}px` }, { translate: '0 0' }], { duration: 240, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
-    });
-    was.current = now;
-    before.current = order;
-  });
+  useFlow(box, rows.map((r) => r.key).join());
 
   /** Held by its handle, it changes places with the one above or below as the pointer passes the middle of it. */
   const drag = (e: React.PointerEvent, key: number) => {
@@ -99,7 +86,7 @@ export function QuoteLines({ rows, lang, onChange, onMove, onRemove }: { rows: R
         const name = bi(r.nameEs, r.nameEn, lang);
         const about = disc ? 'Discount' : h > 0 ? `${formatHours(h, 'en')} h of work` : travelLinePlace(r.serviceId) ? 'Travel' : 'No hours';
         return (
-          <li key={r.key} data-key={r.key} data-held={held === r.key || undefined} className={`s-fields sa-line${r.open ? ' open' : ''}${isBad(r) ? ' bad' : ''}`}>
+          <li key={r.key} data-held={held === r.key || undefined} className={`s-fields sa-line${r.open ? ' open' : ''}${isBad(r) ? ' bad' : ''}`}>
             <div className="s-f sa-name">
               <span
                 className="sa-grip"
@@ -144,7 +131,7 @@ export function QuoteLines({ rows, lang, onChange, onMove, onRemove }: { rows: R
               <output>{cents === null ? '—' : `${disc ? '−' : ''}${formatUsd(Math.abs(lineTotal({ kind: r.kind, qty: disc ? 1 : r.qty, unitCents: cents })))}`}</output>
               <SymKeyboardArrowDown />
             </button>
-            {r.open && (
+            <Fold open={!!r.open} className="sa-fold">
               <div className="sa-more">
                 <Both label={disc ? 'Reason' : 'Name'} maxLength={120} eg={disc ? 'Descuento por segundo evento' : 'Hora extra de cobertura'} v={{ es: r.nameEs, en: r.nameEn }} on={(v) => set({ nameEs: v.es, nameEn: v.en })} />
                 <Both label="Description" area eg="Cobertura de la ceremonia y la recepción." maxLength={600} v={{ es: r.descEs, en: r.descEn }} on={(v) => set({ descEs: v.es, descEn: v.en })} />
@@ -162,7 +149,7 @@ export function QuoteLines({ rows, lang, onChange, onMove, onRemove }: { rows: R
                   </button>
                 </div>
               </div>
-            )}
+            </Fold>
           </li>
         );
       })}

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { BACK } from '@/components/m3/Page';
 import { quoteSent, quoteStatus, removeQuote, storeQuote } from '@/app/studio/sales-actions';
 import {
   formatHours,
@@ -246,7 +247,7 @@ export function QuoteBuilder({
     start(async () => {
       const r = await tried(removeQuote(saved.id));
       if (!r.ok) return setError(r.error);
-      router.push('/studio/quotes');
+      router.push('/studio/quotes', { transitionTypes: BACK });
     });
 
   const L = client.lang;

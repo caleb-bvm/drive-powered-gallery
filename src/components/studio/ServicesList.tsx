@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useTransition } from 'react';
+import { useRef, useTransition, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { reorderService } from '@/app/studio/sales-actions';
 import { SERVICE_GROUPS } from '@/lib/catalog-seed';
@@ -11,12 +11,24 @@ import { SymAdd, SymArrowDownward, SymArrowUpward, SymRequestQuote, SymVisibilit
 import { FORWARD } from '@/components/m3/Page';
 import { useSnack } from '@/components/m3/Snack';
 import { Card } from './form';
+import { useFlow } from './motion';
 import { tried } from './tried';
 
 function priceText(s: Service) {
   const u = UNIT_LABEL[s.unit].en;
   if (s.priceMode === 'from' && !s.priceCents) return ['Per quote', u];
   return [`${s.priceMode === 'from' ? 'from ' : ''}${formatUsd(s.priceCents)}`, u];
+}
+
+/** The services of a group: moved up or down, each goes to its place. */
+function Flow({ order, children }: { order: string; children: ReactNode }) {
+  const box = useRef<HTMLUListElement>(null);
+  useFlow(box, order);
+  return (
+    <ul ref={box} className="m-list">
+      {children}
+    </ul>
+  );
 }
 
 /** The services by their group, as many groups beside each other as fit, so that the whole list is seen at once. */
@@ -49,7 +61,7 @@ export function ServicesList({ services, costs }: { services: Service[]; costs: 
                 </Link>
               }
             >
-              <ul className="m-list">
+              <Flow order={list.map((s) => s.id).join()}>
                 {list.map((s, i) => {
                   const hours = sumHours(workParts(s.work, costs));
                   const sug = suggestedCents(hours, costs);
@@ -94,7 +106,7 @@ export function ServicesList({ services, costs }: { services: Service[]; costs: 
                     </li>
                   );
                 })}
-              </ul>
+              </Flow>
             </Card>
           );
         })}

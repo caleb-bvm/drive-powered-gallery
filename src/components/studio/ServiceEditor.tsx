@@ -2,6 +2,7 @@
 
 import { useMemo, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { BACK } from '@/components/m3/Page';
 import { removeService, storeService } from '@/app/studio/sales-actions';
 import { SERVICE_GROUPS, type PriceMode, type PriceUnit, type ServiceKind } from '@/lib/catalog-seed';
 import { formatUsd, parseUsd, suggestedCents, sumHours, workParts, type CostSettings, type WorkSpec } from '@/lib/pricing';
@@ -66,7 +67,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
     start(async () => {
       const r = await tried(removeService(s.id));
       if (!r.ok) return setError(r.error);
-      router.push('/studio/services');
+      router.push('/studio/services', { transitionTypes: BACK });
     });
 
   /** A text of the service in both languages. */

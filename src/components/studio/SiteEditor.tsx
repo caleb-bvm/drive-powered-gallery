@@ -171,10 +171,12 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const look = () => setFull(true);
   const preview = { ui: c.ui, tab, cov, onCov: setCov, drawn, sync, withPage, changes, onTab: (t: SiteTab) => go(t) };
 
+  /** On a computer the form moves inside its own side; on a narrow screen, with the page. */
+  const form = useRef<HTMLDivElement>(null);
   const go = (t: SiteTab) => {
     setTab(t);
     setOpen(null);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    for (const x of [window, form.current]) x?.scrollTo({ top: 0, behavior: 'instant' });
     // in the address too, so a reload comes back here. Without the mark of Next, which then takes note of it
     const { __NA: _, ...state } = window.history.state ?? {};
     window.history.replaceState(state, '', `?tab=${t}`);
@@ -205,7 +207,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
         </Tabs>
       </header>
       <div className="ed-cols">
-        <div className="ed-form">
+        <div ref={form} className="ed-form">
           {error && !dirty && <Wrong>{error}</Wrong>}
 
           {tab === 'look' && (

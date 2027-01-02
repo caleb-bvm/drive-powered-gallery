@@ -61,7 +61,9 @@ One switch (Studio > Site > Home) dresses the public pages: a garland on the bar
 
 ## The Studio
 
-Caleb's own side, in the same palette as the site. It is a tool, used from a computer with a very wide screen and from an Android phone, so usability goes first: fewer large shapes, less motion, the same pieces everywhere.
+Caleb's own side, in the same palette as the site. It is a tool, used from a computer with a very wide screen and from an Android phone, so usability goes first: fewer large shapes, the same pieces everywhere, and motion that is short but never missing.
+
+**Its motion** (`motion.css`, `motion.tsx`). Nothing appears, leaves or changes place at once, and nothing waits for a movement to end. The ground of the tab in use slides to the new one, and what it shows comes from that side (`Tabs`, `--x`). A list glides to its new order, and what leaves it fades where it was (`useFlow`). What is there only at times opens and closes at its height, pushing what is under it (`Fold`). Windows, questions and menus leave as well as come. A list goes `FORWARD` to one of its things and comes `BACK`, and the cover of an album travels with it. Two parts side by side keep their size whatever they hold: in Studio > Site the form and the preview are always equal, and the form moves inside its own side.
 
 - **Shell**, `StudioShell.tsx`: the bar, rail and floating button of the site (`m3/Rail.tsx` has what both share). On phones four places and More; the button to make an album or a quote only on the lists.
 - **A page** is `<Page className="s-page">`: a `.s-head` (title `.t-headline-l.em`, one line under it, its actions in `.s-acts`; `.s-back`, a round icon button, leads up), then cards. `.s-cols` with `.s-side` puts beside the form what is looked at while filling it in. It fills the screen at 2560 px: by columns, never by stretching a field.
