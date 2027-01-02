@@ -56,7 +56,7 @@ interface Base {
   size?: 's' | 'm' | 'l' | 'full';
 }
 
-export function Field({ label, tag, hint, bad, size = 'm', id, group, children }: Base & { id?: string; /** several controls under one label */ group?: boolean; children: ReactNode }) {
+export function Field({ label, tag, hint, bad, size = 'm', id, group, end, children }: Base & { id?: string; /** several controls under one label */ group?: boolean; /** buttons at the end of the cell, apart from all of its words */ end?: ReactNode; children: ReactNode }) {
   const words = (
     <>
       <span>{label}</span>
@@ -81,9 +81,10 @@ export function Field({ label, tag, hint, bad, size = 'm', id, group, children }
   ) : (
     // pressing anywhere in the cell goes to its field
     <div
-      className={`${name} type`}
+      className={`${name} type${end ? ' step' : ''}`}
       onClick={(e) => {
-        if (e.target === e.currentTarget && id) document.getElementById(id)?.focus();
+        const on = e.target as Element;
+        if (id && (on === e.currentTarget || on.matches('.s-line, .s-unit'))) document.getElementById(id)?.focus();
       }}
     >
       <label className="s-lbl" htmlFor={id}>
@@ -91,6 +92,7 @@ export function Field({ label, tag, hint, bad, size = 'm', id, group, children }
       </label>
       {children}
       {under}
+      {end && <span className="s-step">{end}</span>}
     </div>
   );
 }
@@ -100,21 +102,37 @@ type Typed<T> = Base & { value: string; onChange: (v: string) => void; /** An ex
 const example = (eg?: string) => (eg ? `e.g. ${eg}` : undefined);
 const described = (id: string, p: Base) => (p.bad || p.hint ? `${id}-h` : undefined);
 
-export function Text({ label, tag, hint, bad, size, id, value, onChange, prefix, eg, after, ...rest }: Typed<InputHTMLAttributes<HTMLInputElement>> & { prefix?: string; /** a button at the end of the line */ after?: ReactNode }) {
+export function Text({ label, tag, hint, bad, size, id, value, onChange, prefix, unit, eg, after, end, ...rest }: Typed<InputHTMLAttributes<HTMLInputElement>> & { prefix?: string; /** read after what is typed: 100 an hour */ unit?: string; /** a button at the end of the line */ after?: ReactNode; /** buttons at the end of the cell */ end?: ReactNode }) {
   const auto = useId();
   const at = id ?? auto;
+  const about = [unit && `${at}-u`, described(at, { label, hint, bad })].filter(Boolean).join(' ') || undefined;
   return (
-    <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
+    <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size} end={end}>
       <div className="s-line">
         {prefix && <span aria-hidden="true">{prefix}</span>}
-        <input id={at} value={value} placeholder={example(eg)} onChange={(e) => onChange(e.target.value)} aria-invalid={bad ? true : undefined} aria-describedby={described(at, { label, hint, bad })} {...rest} />
+        <input
+          id={at}
+          value={value}
+          placeholder={example(eg)}
+          onChange={(e) => onChange(e.target.value)}
+          aria-invalid={bad ? true : undefined}
+          aria-describedby={about}
+          {...rest}
+          // as wide as what is in it, so the unit is read right after
+          {...(unit && { className: 's-fit', style: { '--n': Math.max(1, (value || rest.placeholder || '').length) } as CSSProperties })}
+        />
+        {unit && (
+          <span className="s-unit" id={`${at}-u`}>
+            {unit}
+          </span>
+        )}
         {after}
       </div>
     </Field>
   );
 }
 
-/** A number with its unit beside the label, typed or changed with the two buttons. Empty is null. */
+/** A number with its unit after it, typed or changed with the two buttons. Empty is null. */
 export function Num({ value, onChange, min = 0, max = Infinity, step = 1, unit, prefix, size = 's', ...rest }: Omit<Base, 'tag'> & { id?: string; value: number | null; onChange: (n: number | null) => void; min?: number; max?: number; step?: number; unit?: string; prefix?: string; placeholder?: string }) {
   const [text, setText] = useState<string | null>(null);
   const name = typeof rest.label === 'string' ? rest.label : 'number';
@@ -128,7 +146,7 @@ export function Num({ value, onChange, min = 0, max = Infinity, step = 1, unit, 
     <Text
       {...rest}
       size={size}
-      tag={unit}
+      unit={unit}
       prefix={prefix}
       inputMode="decimal"
       autoComplete="off"
@@ -146,15 +164,15 @@ export function Num({ value, onChange, min = 0, max = Infinity, step = 1, unit, 
         setText(t);
         onChange(t === '' ? null : fit(Number(t) || 0));
       }}
-      after={
-        <span className="s-step">
-          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label={`Less: ${name}`} disabled={(value ?? 0) <= min} onClick={() => (setText(null), by(-1))}>
+      end={
+        <>
+          <button type="button" className="m-icon tonal m-state" tabIndex={-1} aria-label={`Less: ${name}`} disabled={(value ?? 0) <= min} onClick={() => (setText(null), by(-1))}>
             <SymRemove />
           </button>
-          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label={`More: ${name}`} disabled={(value ?? 0) >= max} onClick={() => (setText(null), by(1))}>
+          <button type="button" className="m-icon tonal m-state" tabIndex={-1} aria-label={`More: ${name}`} disabled={(value ?? 0) >= max} onClick={() => (setText(null), by(1))}>
             <SymAdd />
           </button>
-        </span>
+        </>
       }
     />
   );
@@ -184,15 +202,15 @@ export function Year({ value, onChange, label = 'Year' }: { value: string; onCha
         setText(t);
         if (!t || /^(19|20)\d{2}$/.test(t)) onChange(t);
       }}
-      after={
-        <span className="s-step">
-          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label="The year before" onClick={() => by(-1)}>
+      end={
+        <>
+          <button type="button" className="m-icon tonal m-state" tabIndex={-1} aria-label="The year before" onClick={() => by(-1)}>
             <SymRemove />
           </button>
-          <button type="button" className="m-icon tonal xs m-state" tabIndex={-1} aria-label="The year after" onClick={() => by(1)}>
+          <button type="button" className="m-icon tonal m-state" tabIndex={-1} aria-label="The year after" onClick={() => by(1)}>
             <SymAdd />
           </button>
-        </span>
+        </>
       }
     />
   );

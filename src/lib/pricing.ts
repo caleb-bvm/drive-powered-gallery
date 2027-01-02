@@ -112,6 +112,26 @@ export function workParts(w: WorkSpec, c: CostSettings): HoursPart[] {
   return parts.filter((p) => p.hours > 0);
 }
 
+/** Up to two decimals, for showing how a sum is made. Clients see half hours (formatHours). */
+export const exact = (n: number) => new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(n);
+
+/**
+ * The same parts, each with how its hours come out, for the Studio. The hours are
+ * the ones of workParts: only the words are made here.
+ */
+export function workSteps(w: WorkSpec, c: CostSettings): (HoursPart & { how: string })[] {
+  const onCamera = pos(w.coverageHours) + pos(w.sessionHours);
+  const photos = (n = 0) => `${exact(n)} ${n === 1 ? 'photo' : 'photos'}`;
+  const how = (p: HoursPart) => {
+    if (p.key === 'select') return `${exact(onCamera)} h on camera × ${exact(c.selectRatio)}`;
+    if (p.key === 'retouch') return `${photos(p.count)} × ${exact(c.retouchSeconds)} s`;
+    if (p.key !== 'edit') return 'Set in the service';
+    const each = `${photos(p.count)} × ${exact(c.editSeconds)} s`;
+    return w.editedPhotos === null || w.editedPhotos === undefined ? `${exact(pos(w.coverageHours))} h × ${photos(c.photosPerHour)} = ${each}` : each;
+  };
+  return workParts(w, c).map((p) => ({ ...p, how: how(p) }));
+}
+
 export const sumHours = (parts: HoursPart[]) => parts.reduce((s, p) => s + p.hours, 0);
 
 /** Multiply every part by a quantity (two extra hours, three sessions...). */

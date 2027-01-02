@@ -325,6 +325,22 @@
     color: var(--md-on-error-container);
   }
 }
+/* on a phone the quantity takes what it needs, and the price the rest */
+@container (max-width: 639px) {
+  .sa-line > .s-f.step {
+    flex: 1 0 172px;
+  }
+  .sa-line > .s-f.step + .s-f.s {
+    flex: 1 1 108px;
+  }
+  .sa-line .s-step {
+    gap: 4px;
+  }
+  .sa-line .s-step .m-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
 @container (min-width: 640px) {
   .sa-grip {
     display: grid;
@@ -337,7 +353,10 @@
   }
   .sa-line > .s-f.s {
     order: 0;
-    flex: 0 0 156px;
+    flex: 0 0 140px;
+  }
+  .sa-line > .s-f.step {
+    flex-basis: 188px;
   }
   .sa-sum {
     flex-basis: 128px;
@@ -560,7 +579,7 @@
 
 @media (min-width: 600px) {
   .sa-thirds .s-f {
-    flex-basis: 30%;
+    flex-basis: max(30%, 13.5rem);
   }
 }
 @media (max-width: 599.98px) {
@@ -598,8 +617,230 @@
     grid-column: 1 / -1;
   }
 }
-.sa-means :is(th, td) {
-  padding-block: 7px;
+
+/* ---- what the numbers of Cost basis give ------------------------------------------- */
+.sa-costs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--between);
+}
+/* his hour on a row of its own, and the rest by twos */
+.sa-time .s-f.step:not(.full) {
+  flex-basis: max(40%, 13.5rem);
+}
+@media (min-width: 1100px) {
+  .sa-costs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sa-effects {
+    grid-column: 1 / -1;
+  }
+  /* both sides end together */
+  .sa-costs > .s-stack {
+    grid-template-rows: auto 1fr;
+    align-content: stretch;
+  }
+  .sa-sum-card {
+    grid-template-rows: auto auto auto 1fr;
+  }
+}
+/* what is different with the numbers being changed */
+.sa-costs .moved b {
+  color: var(--md-primary);
+}
+.sa-groups-in {
+  columns: 3 440px;
+  column-gap: 32px;
+  margin-bottom: -24px;
+}
+.sa-groups-in > section {
+  break-inside: avoid;
+  padding-bottom: 24px;
+}
+.sa-eff-head,
+.sa-eff {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 4.25rem 5.25rem;
+  column-gap: 8px;
+  align-items: start;
+}
+.sa-eff-head {
+  align-items: end;
+  margin-bottom: 8px;
+  padding-inline: 16px;
+  color: var(--md-on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+}
+.sa-eff-head h3 {
+  color: var(--md-on-surface);
+}
+:is(.sa-eff-head, .sa-eff) > :not(:first-child) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.m-item.sa-eff[aria-pressed='true'] {
+  --item: var(--md-secondary-container);
+  border-radius: var(--r-li);
+  color: var(--md-on-secondary-container);
+}
+.sa-eff[aria-pressed='true'] small:not(.neg) {
+  color: inherit;
+}
+.sa-eff small.neg {
+  color: var(--md-error);
+}
+.sa-eff .none {
+  color: var(--md-on-surface-variant);
+  font-weight: 500;
+}
+@media (min-width: 600px) {
+  .sa-eff-head,
+  .sa-eff {
+    grid-template-columns: minmax(0, 1fr) 6rem 6rem;
+  }
+}
+/* the sum of one, a step after the other */
+.sa-sum-card {
+  scroll-margin-top: calc(var(--appbar) + 8px);
+}
+.sa-steps {
+  display: grid;
+  gap: 2px;
+  border-radius: var(--r-l);
+  overflow: clip;
+}
+.sa-steps li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px;
+  padding: 12px 16px;
+  border-radius: var(--r-xs);
+  background: var(--md-surface-container);
+}
+.sa-steps b {
+  display: block;
+  font-weight: 600;
+}
+.sa-steps small {
+  display: block;
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.sa-steps li > :last-child {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.sa-steps .all {
+  background: var(--cell);
+}
+.sa-result {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: 16px;
+  padding: 20px var(--in);
+  border-radius: var(--r-l);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+  font-variant-numeric: tabular-nums;
+}
+.sa-result > .s-acts {
+  grid-column: 1 / -1;
+}
+/* the quote, as a sheet of its own */
+.sa-paper {
+  display: grid;
+  gap: 16px;
+  padding: var(--in);
+  border-radius: var(--r-l);
+  background: var(--md-surface);
+}
+.sa-paper h4 {
+  margin-top: 8px;
+}
+.sa-paper .bar {
+  display: flex;
+  gap: 3px;
+  height: 32px;
+  border-radius: var(--r-m);
+  overflow: clip;
+}
+.sa-paper .bar span {
+  flex-basis: 0;
+  min-width: 6px;
+  border-radius: var(--r-xs);
+  transition: flex-grow var(--spring-default-spatial);
+}
+/* the same tones as in the quote */
+.sa-paper [data-c] {
+  background: color-mix(in oklab, var(--md-primary) var(--p, 100%), var(--md-surface-container-low));
+}
+.sa-paper [data-c='1'] {
+  --p: 48%;
+}
+.sa-paper [data-c='2'] {
+  --p: 74%;
+}
+.sa-paper [data-c='3'] {
+  --p: 35%;
+}
+.sa-paper [data-c='4'] {
+  --p: 87%;
+}
+.sa-paper [data-c='5'] {
+  --p: 61%;
+}
+.sa-paper [data-c='6'] {
+  --p: 22%;
+}
+.sa-paper ul {
+  display: grid;
+  gap: 12px;
+}
+.sa-paper li {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+}
+.sa-paper li i {
+  width: 20px;
+  height: 20px;
+  clip-path: var(--shape-cookie6);
+}
+.sa-paper small {
+  display: block;
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.sa-paper :is(b, dd) {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sa-paper dl {
+  display: grid;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--md-outline-variant);
+}
+.sa-paper dl > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sa-paper .total {
+  font-size: 1.375rem;
+  line-height: 1.75rem;
+  font-weight: 650;
+}
+.sa-onsite {
+  display: grid;
+  gap: 4px;
 }
 .sa-fares {
   columns: 5 330px;

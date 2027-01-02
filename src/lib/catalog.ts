@@ -157,11 +157,24 @@ export async function getCosts(): Promise<CostSettings> {
   return normalizeCosts(row?.data as Partial<CostSettings> | undefined);
 }
 
-export async function saveCosts(input: Partial<CostSettings>): Promise<CostSettings> {
+/** Saves the numbers and, with them, the prices taken from what they suggest (by service, in cents): all of it or nothing. */
+export async function saveCosts(input: Partial<CostSettings>, prices: Record<string, number> = {}): Promise<CostSettings> {
   await ensureCatalog();
   const data = normalizeCosts(input);
   const db = await getDb();
-  await db.update(schema.costSettings).set({ data, updatedAt: new Date() }).where(eq(schema.costSettings.id, 1));
+  const updatedAt = new Date();
+  await db.transaction(async (tx) => {
+    for (const [id, cents] of Object.entries(prices)) {
+      if (!Number.isFinite(cents) || cents <= 0) throw new CatalogError('One of the prices isn’t a number.');
+      const res = await tx
+        .update(schema.services)
+        .set({ priceCents: Math.round(num(cents, 10_000_000)), updatedAt })
+        .where(eq(schema.services.id, id))
+        .returning({ id: schema.services.id });
+      if (!res.length) throw new CatalogError('One of those services no longer exists. Reload the page.');
+    }
+    await tx.update(schema.costSettings).set({ data, updatedAt }).where(eq(schema.costSettings.id, 1));
+  });
   return data;
 }
 
