@@ -1,0 +1,253 @@
+/* The lists to choose from (Pick.tsx): beside their cell, or a sheet on a touch screen. */
+
+/* ---- the cell ------------------------------------------------------------------ */
+.pk-open > span {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pk-open small {
+  margin-inline-start: 8px;
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+.pk-open b {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.pk-open .sym {
+  flex: none;
+  color: var(--md-on-surface-variant);
+  transition: rotate var(--spring-fast-spatial);
+}
+.pk-open[aria-expanded='true'] .sym {
+  rotate: 180deg;
+}
+/* what was just chosen comes up into its place */
+.pk-open .fresh {
+  animation: pk-fresh var(--spring-fast-spatial) both;
+}
+@keyframes pk-fresh {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+/* the keyboard is in the list, and the cell it belongs to stays lit */
+.s-f:has(> [aria-expanded='true']) {
+  border-radius: var(--r-l);
+  box-shadow: inset 0 0 0 2px var(--md-primary);
+}
+.s-f:has(> [aria-expanded='true']) > .s-lbl > span {
+  color: var(--md-primary);
+}
+
+/* ---- beside the cell -------------------------------------------------------------- */
+.pk {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-li);
+  background: var(--md-surface-container-low);
+  color: var(--md-on-surface);
+  /* the line is its edge in the dark, where no shadow shows */
+  box-shadow:
+    0 0 0 1px var(--md-outline-variant),
+    var(--e3);
+  overflow: clip;
+  transform-origin: top;
+}
+.pk[data-over='true'] {
+  transform-origin: bottom;
+}
+.pk:popover-open {
+  display: flex;
+  flex-direction: column;
+  animation: pk-in var(--spring-fast-spatial) both;
+}
+@keyframes pk-in {
+  from {
+    opacity: 0;
+    scale: 1 0.82;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pk.out {
+    opacity: 0;
+    scale: 1 0.94;
+    transition:
+      opacity 110ms linear,
+      scale 110ms cubic-bezier(0.3, 0, 0.8, 0.15);
+  }
+}
+.pk-in {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.pk-find {
+  flex: none;
+  height: 48px;
+  margin: 8px 8px 0;
+  padding-inline: 16px 4px;
+}
+.pk-list {
+  flex: 1;
+  min-height: 0;
+  padding: 8px;
+  outline: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+/* in columns when there is room, each group whole in its own */
+.pk-list > div {
+  column-gap: 8px;
+}
+
+/* ---- a group, and what is in it ------------------------------------------------------ */
+.pk-group {
+  display: grid;
+  gap: 2px;
+  break-inside: avoid;
+}
+.pk-group.loose {
+  column-span: all;
+}
+/* a margin, which is left out at the top of a column */
+.pk-group + .pk-group {
+  margin-top: 8px;
+}
+.pk-group.loose:not(:last-child) {
+  margin-bottom: 4px;
+}
+.pk-group.loose + .pk-group {
+  margin-top: 0;
+}
+.pk-name {
+  padding: 6px 12px 4px;
+  color: var(--md-primary);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 650;
+}
+.pk-opt {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: var(--r-xs);
+  background: var(--md-surface-container);
+  font-size: 1rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects);
+}
+.pk-group > :is(.pk-name + .pk-opt, .pk-opt:first-child) {
+  border-start-start-radius: var(--r-m);
+  border-start-end-radius: var(--r-m);
+}
+.pk-group > .pk-opt:last-child {
+  border-end-start-radius: var(--r-m);
+  border-end-end-radius: var(--r-m);
+}
+.pk-opt > span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pk-opt small {
+  display: block;
+  color: var(--md-on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 400;
+}
+.pk-opt b {
+  flex: none;
+  color: var(--md-on-surface-variant);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+/* before the price, so the prices stay in line */
+.pk-opt .sym {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+/* only one is lit, by the mouse or by the keys. Under a finger none is, before it is pressed */
+.pk-opt.m-state::after {
+  opacity: 0;
+}
+:is(.pk, .pk-list:focus-visible) .pk-opt[data-at]:not([aria-selected='true']) {
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-highest);
+}
+.pk-group > .pk-opt[aria-selected='true'] {
+  border-radius: var(--r-m);
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+  font-weight: 650;
+}
+.pk-opt[aria-selected='true'] :is(small, b) {
+  color: inherit;
+}
+.pk-opt[aria-selected='true'][data-at]::after {
+  opacity: 0.08;
+}
+.pk-opt:active::after {
+  opacity: 0.1;
+}
+.pk-none {
+  padding: 20px 20px 24px;
+  color: var(--md-on-surface-variant);
+}
+
+/* ---- a sheet, for a finger ---------------------------------------------------------------- */
+.pk-sheet > .in {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.pk-sheet h2 {
+  flex: none;
+  padding-bottom: 12px;
+}
+/* it keeps its height while it is searched, so what is found stays over the keyboard */
+.pk-sheet.long {
+  height: calc(100dvh - 56px);
+}
+.pk-sheet .pk-find {
+  height: 56px;
+  margin: 0 0 12px;
+}
+.pk-sheet .pk-list {
+  padding: 0 0 8px;
+}
+.pk-sheet .pk-opt {
+  min-height: 56px;
+  padding: 8px 16px;
+}
+/* the group being looked at says its name */
+.pk-sheet .pk-name {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  padding: 10px 16px 6px;
+  background: var(--md-surface-container-low);
+  font-size: 0.875rem;
+}

@@ -28,6 +28,7 @@ import { PalettePreview } from './PalettePicker';
 import { MailComposer } from './MailComposer';
 import { Chips } from './Find';
 import { Card, Choice, Fields, LANGS, Switch, Text, Wrong } from './form';
+import { emailsOf, Suggest } from './Pick';
 import { from } from './Tabs';
 import { PhotoChooser, Sheet, useBig } from './photos';
 import { useUnsavedGuard } from './SaveBar';
@@ -313,22 +314,10 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, used, palettes, c
                 <Text size="full" id="nm" label="Names" eg="Sofía & Andrés" maxLength={60} value={name} onChange={(v) => (by('name'), setName(v))} />
                 <CategoryPicker id="ev" value={categoryOf(eventType, categories)} categories={categories} used={used} none={NO_CATEGORY} onPick={(c) => (by('eventType'), setEventType(c.id ?? OTHER.id))} />
                 <Text id="dt" label="Date" type="date" value={eventDate} onChange={(v) => (by('eventDate'), setEventDate(v))} />
-                <Text id="pl" label="Place" tag="optional" eg="Suchitoto, El Salvador" list="places" maxLength={80} value={place} onChange={setPlace} />
-                <Text id="cem" label="Client’s email" tag="optional" type="email" list="cknown" eg="ana@gmail.com" maxLength={160} hint="Nothing is sent now." value={email} onChange={setEmail} />
+                <Suggest known={places.map((name) => ({ name }))} id="pl" label="Place" tag="optional" eg="Suchitoto, El Salvador" maxLength={80} value={place} onChange={setPlace} />
+                <Suggest known={emailsOf(clients)} id="cem" label="Client’s email" tag="optional" type="email" eg="ana@gmail.com" maxLength={160} hint="Nothing is sent now." value={email} onChange={setEmail} />
                 <Choice size="l" label="Language of the emails" options={LANGS} value={emailLang} onChange={setEmailLang} />
               </Fields>
-              <datalist id="places">
-                {places.map((p) => (
-                  <option key={p} value={p} />
-                ))}
-              </datalist>
-              <datalist id="cknown">
-                {[...new Map(clients.filter((c) => c.email).map((c) => [c.email, c])).values()].map((c) => (
-                  <option key={c.email} value={c.email}>
-                    {c.name}
-                  </option>
-                ))}
-              </datalist>
             </Card>
           )}
 

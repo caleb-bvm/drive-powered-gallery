@@ -10,7 +10,8 @@ import type { Bi } from '@/lib/content-types';
 import type { Service, ValueNote } from '@/lib/sales-types';
 import { useSnack } from '@/components/m3/Snack';
 import { DeleteRow } from './DeleteRow';
-import { Both, Card, Choice, Fields, Num, Pick, Switch, Text, Wrong } from './form';
+import { Both, Card, Choice, Fields, Num, Switch, Text, Wrong } from './form';
+import { Pick, type PickGroup } from './Pick';
 import { HoursCard } from './HoursCard';
 import { money } from './QuoteLines';
 import { SaveBar } from './SaveBar';
@@ -23,12 +24,17 @@ const KINDS: { id: ServiceKind; name: string }[] = [
   { id: 'other', name: 'Other' },
 ];
 
-const UNITS: { id: PriceUnit; label: string }[] = [
-  { id: 'flat', label: 'Per job' },
-  { id: 'month', label: 'Per month' },
-  { id: 'hour', label: 'Per hour' },
-  { id: 'each', label: 'Each (prints)' },
+const UNITS: PickGroup[] = [
+  {
+    options: [
+      { id: 'flat', name: 'Per job' },
+      { id: 'month', name: 'Per month' },
+      { id: 'hour', name: 'Per hour' },
+      { id: 'each', name: 'Each', note: 'For prints' },
+    ],
+  },
 ];
+const GROUPS: PickGroup[] = [{ options: SERVICE_GROUPS.map((g) => ({ id: g.id, name: g.es, note: g.en })) }];
 
 export function ServiceEditor({ initial, notes, costs }: { initial: Service; notes: ValueNote[]; costs: CostSettings }) {
   const router = useRouter();
@@ -83,13 +89,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
           <Card title="What it is">
             <Fields>
               <Both label="Name" maxLength={60} eg="Clásica" {...bi('name')} />
-              <Pick label="Group" value={s.group} onChange={(v) => set('group', v)}>
-                {SERVICE_GROUPS.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.es} / {g.en}
-                  </option>
-                ))}
-              </Pick>
+              <Pick label="Group" value={s.group} onChange={(v) => set('group', v)} groups={GROUPS} />
               <Choice label="Kind" options={KINDS} value={s.kind} onChange={(k) => set('kind', k)} />
               <Both label="Short description" area maxLength={400} eg="Para bodas de un solo lugar, de la ceremonia al primer baile." {...bi('desc')} />
               <Both label="What it includes" hint="One thing on each line." area maxLength={1200} eg={'5 horas de cobertura\nGalería privada en línea'} {...bi('includes')} />
@@ -99,13 +99,7 @@ export function ServiceEditor({ initial, notes, costs }: { initial: Service; not
           <Card title="Price" hint="In US dollars, without IVA.">
             <Fields>
               <Text size="s" label="Price" prefix="$" inputMode="decimal" value={price} onFocus={(e) => e.currentTarget.select()} onChange={setPrice} bad={priceCents === null && 'Write a number, like 295 or 0.50.'} />
-              <Pick size="s" label="Charged" value={s.unit} onChange={(v) => set('unit', v as PriceUnit)}>
-                {UNITS.map((u) => (
-                  <option key={u.id} value={u.id}>
-                    {u.label}
-                  </option>
-                ))}
-              </Pick>
+              <Pick size="s" label="Charged" value={s.unit} onChange={(v) => set('unit', v as PriceUnit)} groups={UNITS} />
               <Choice
                 size="l"
                 label="Type of price"
