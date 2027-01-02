@@ -2,14 +2,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { copyDrivePhoto, draftSite, saveSite, uploadImage } from '@/app/studio/actions';
-import { piecePhotos, setPiecePhotos, slugify, type Focus, type Img, type Piece, type SiteContent } from '@/lib/content-types';
+import { piecePhotos, setPiecePhotos, slugify, type Img, type Piece, type SiteContent } from '@/lib/content-types';
 import { changeMeta, metaType, metaYear, typesInUse, type Category } from '@/lib/categories';
 import type { CoverageId } from '@/lib/coverage';
 import { ratioOf } from '@/lib/photo-rows';
 import { replaceOnWall } from '@/lib/portfolio';
-import { IconExpand, IconLeft, IconRight } from '@/components/icons';
-import { Both, Card, Dialog, Fields, Switch, Text, Year } from './form';
-import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, PhotoDialog, ShotGrid, small, type CropFrame } from './photos';
+import { SymCall, SymViewCarousel, SymDelete, SymHome, SymPalette, SymPerson, SymGridView, SymPreview, SymSell } from '@/components/m3/icons';
+import { Both, Card, Fields, Switch, Text, Wrong, Year } from './form';
+import { AddFromDrive, AddPhotos, CropStage, heroHole, HeroScreen, PhotoDialog, ShotGrid, small } from './photos';
 import { CategoryPicker } from './CategoryPicker';
 import { DrivePicker } from './DrivePicker';
 import type { DrivePhoto } from './FolderBrowser';
@@ -20,24 +20,24 @@ import { SaveBar } from './SaveBar';
 import { siteChanges, type SiteTab } from '@/lib/site-changes';
 import { Tabs } from './Tabs';
 import { SitePreview, SiteReview } from './SitePreview';
-import { useToast } from './Toast';
+import { useSnack } from '@/components/m3/Snack';
 import { moved } from './useSortable';
+import { tried } from './tried';
 
 const TABS = [
-  ['look', 'Look'],
-  ['hero', 'Home'],
-  ['work', 'Selected work'],
-  ['services', 'Services'],
-  ['portfolio', 'Portfolio'],
-  ['about', 'About'],
-  ['contact', 'Contact'],
-] as const satisfies readonly (readonly [SiteTab, string])[];
+  ['look', 'Look', SymPalette],
+  ['hero', 'Home', SymHome],
+  ['work', 'Selected work', SymViewCarousel],
+  ['services', 'Services', SymSell],
+  ['portfolio', 'Portfolio', SymGridView],
+  ['about', 'About', SymPerson],
+  ['contact', 'Contact', SymCall],
+] as const satisfies readonly (readonly [SiteTab, string, unknown])[];
 
-/** How the home of Material 3 Expressive cuts a slide: one photo at a time in a frame almost square, whatever the screen. */
-const STAGE = [
-  { id: 'wide', name: 'Computer', ratio: 1.1 },
-  { id: 'tall', name: 'Phone', ratio: 1.3 },
-];
+/** How the home of Material 3 Expressive shows a slide: alone and at 3:2, whatever the screen. */
+const STAGE = [{ id: 'site', name: 'On the site', ratio: 1.5 }];
+/** From here up the preview is beside the form. The same width as in editor.css. */
+const WIDE = '(min-width: 1200px)';
 /** How many pieces the home page shows. */
 const ON_HOME = 5;
 const EMPTY = { es: '', en: '' };
@@ -52,7 +52,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const [saved, setSaved] = useState(() => clone(initial));
   const [c, setC] = useState(() => clone(initial));
   const [tab, setTab] = useState<SiteTab>(() => (TABS.some(([k]) => k === initialTab) ? (initialTab as SiteTab) : 'hero'));
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   /** What is on its way, and how far it is. */
   const [up, setUp] = useState<{ key: string; text: string } | null>(null);
@@ -121,7 +121,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const publish = () =>
     start(async () => {
       setError('');
-      const r = await saveSite(c);
+      const r = await tried(saveSite(c));
       if (!r.ok) return setError(r.error);
       // the server fills in the addresses of the series
       const next = r.content ?? c;
@@ -137,10 +137,10 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   const [drawn, setDrawn] = useState(0);
   /** The preview over the whole window, to look at before publishing. */
   const [full, setFull] = useState(false);
-  /** On a phone there is no preview beside the form: nothing is drawn until it is opened. */
+  /** On a narrower screen there is no preview beside the form: nothing is drawn until it is opened. */
   const [beside, setBeside] = useState(false);
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 1181px)');
+    const mq = window.matchMedia(WIDE);
     const on = () => setBeside(mq.matches);
     on();
     mq.addEventListener('change', on);
@@ -154,6 +154,12 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
   /** What the server draws. The colours of the interface are put on the page in sight, without loading it again. */
   const drawing = useMemo(() => JSON.stringify({ ...c, ui: !!c.ui?.expressive }), [c]);
   const expressive = !!c.ui?.expressive;
+  /** An effect of the public site, on until it is turned off. Back as it was published, it leaves nothing to publish. */
+  const turn = (off: 'xmasOff' | 'staticOff' | 'powerOff', on: boolean) =>
+    set((d) => {
+      if (on && saved[off] === undefined) delete d[off];
+      else d[off] = !on;
+    });
   const wasExpressive = useRef(expressive);
   useEffect(() => {
     if (!mounted.current) {
@@ -166,9 +172,17 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
     return () => clearTimeout(t);
   }, [drawing, expressive]);
   const changes = useMemo(() => siteChanges(saved, c), [saved, c]);
+  const look = () => setFull(true);
   const preview = { ui: c.ui, tab, cov, onCov: setCov, drawn, sync, withPage, changes, onTab: (t: SiteTab) => go(t) };
 
-  const go = (t: SiteTab) => (setTab(t), setOpen(null));
+  const go = (t: SiteTab) => {
+    setTab(t);
+    setOpen(null);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    // in the address too, so a reload comes back here. Without the mark of Next, which then takes note of it
+    const { __NA: _, ...state } = window.history.state ?? {};
+    window.history.replaceState(state, '', `?tab=${t}`);
+  };
   const slides = c.hero.slides;
   const pieces = c.work.pieces;
   const s = tab === 'hero' && open !== null ? slides[open] : undefined;
@@ -177,29 +191,52 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
 
   return (
     <>
-      <div className="head">
-        <h1>Site</h1>
-        <button type="button" className="pill" onClick={() => setFull(true)}>
-          <IconExpand />
-          Preview
-        </button>
-      </div>
-      <Tabs label="Parts of the site" current={tab}>
-        {TABS.map(([k, l]) => (
-          <button key={k} type="button" className={`tab lamp${tab === k ? ' on' : ''}`} aria-pressed={tab === k} onClick={() => go(k)}>
-            {l}
+      <header className="ed-head">
+        <h1 className="t-headline-l em">Site</h1>
+        {!beside && (
+          <button type="button" className="m-btn tonal m-state" onClick={look}>
+            <SymPreview />
+            Preview
           </button>
-        ))}
-      </Tabs>
-      <div className="cols sitecols">
-        <div className="cards">
-          {error && !dirty && (
-            <p className="err" role="alert">
-              {error}
-            </p>
-          )}
+        )}
+        <Tabs label="Parts of the site" current={tab}>
+          {TABS.map(([k, name, Icon]) => (
+            <button key={k} type="button" className="s-tab m-state" aria-pressed={tab === k} onClick={() => go(k)}>
+              <Icon fill={tab === k} />
+              {name}
+            </button>
+          ))}
+        </Tabs>
+      </header>
+      <div className="ed-cols">
+        <div className="ed-form">
+          {error && !dirty && <Wrong>{error}</Wrong>}
 
-          {tab === 'look' && <LookPanel ui={c.ui} photos={slideImgs(c)} onChange={(ui) => set((d) => (d.ui = ui))} />}
+          {tab === 'look' && (
+            <>
+              <LookPanel ui={c.ui} photos={slideImgs(c)} onChange={(ui) => set((d) => (d.ui = ui))} />
+              {expressive && (
+                <Card title="Effects" hint="In the colours of the palette. Visitors who ask their device for less motion see neither.">
+                  <Fields>
+                    <Switch
+                      size="l"
+                      label="Static between pages"
+                      hint={c.staticOff ? 'Off. One page moves into the next.' : 'On. Each page is a channel: static covers the change from one to another.'}
+                      on={!c.staticOff}
+                      set={(v) => turn('staticOff', v)}
+                    />
+                    <Switch
+                      size="l"
+                      label="Television on entering"
+                      hint={c.powerOff ? 'Off. The home page is there at once.' : 'On. The home page turns on like an old television, once in each tab. Open your site in a new tab to see it.'}
+                      on={!c.powerOff}
+                      set={(v) => turn('powerOff', v)}
+                    />
+                  </Fields>
+                </Card>
+              )}
+            </>
+          )}
 
           {tab === 'hero' && (
             <>
@@ -209,7 +246,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   <Both label="Subtitle" area eg="Retratos, bodas y paisajes desde El Salvador." v={c.hero.line} on={(v) => set((d) => (d.hero.line = v))} />
                 </Fields>
               </Card>
-              <Card title="Slideshow" hint="Drag to order. Press one to frame it, caption it or replace it.">
+              <Card title="Slideshow" hint={`Drag to order. Press one to frame it, caption it or replace it. ${expressive ? 'They pass one at a time, beside the words on a computer and above them on a phone.' : 'They fill the screen. Upright ones share it on a computer. On a phone they pass one at a time.'}`}>
                 <ShotGrid
                   label="Slides, in order"
                   captions
@@ -218,19 +255,16 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
                   onOpen={setOpen}
                   add={<AddFromDrive busy={busy('hero')} onClick={() => fromDrive('hero', true, slideImgs, (img) => set((d) => d.hero.slides.push({ img, caption: { ...EMPTY } })))} />}
                 />
-                <p className="small">{expressive ? 'Photos pass one at a time, beside the words on a computer and above them on a phone.' : 'Photos fill the screen. Upright ones share it on a computer. On a phone they pass one at a time.'}</p>
               </Card>
-              <Card title="Christmas">
+              <Card title="Christmas" hint="Client galleries have their own: choose a Christmas animation in each album.">
                 <Fields>
                   <Switch
                     label="Christmas effects on the public site"
                     hint={c.xmasOff ? 'Off. The site looks as it does the rest of the year.' : 'Snow, a pine garland with coloured lights and a lit forest at the foot, on every public page. Turn it off when the season ends.'}
                     on={!c.xmasOff}
-                    // as it was published, so that turning it back leaves nothing to publish
-                    set={(v) => set((d) => { if (v && saved.xmasOff === undefined) delete d.xmasOff; else d.xmasOff = !v; })}
+                    set={(v) => turn('xmasOff', v)}
                   />
                 </Fields>
-                <p className="small">Client galleries have their own: choose a Christmas animation in each album.</p>
               </Card>
             </>
           )}
@@ -266,6 +300,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
           {tab === 'services' && (
             <ServicesPanel
               c={c}
+              cov={cov}
               set={set}
               busy={busy}
               onLook={setCov}
@@ -308,18 +343,17 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
 
           {tab === 'about' && (
             <>
-              <Card title="Your portrait">
+              <Card title="Your portrait" className={portrait ? `ed-portrait${ratioOf(portrait) < 1.15 ? ' upright' : ''}` : undefined}>
                 {portrait ? (
-                  <>
-                    <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))}>
-                      <div className="acts">
-                        <AddPhotos className="pill" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
-                        <button type="button" className="pill quiet" onClick={() => set((d) => (d.about.portrait = null))}>
-                          Remove
-                        </button>
-                      </div>
-                    </CropStage>
-                  </>
+                  <CropStage img={portrait} busy={!!busy('portrait')} frames={[{ id: 'site', name: 'On the site', ratio: expressive ? 1 : 0.8 }]} onFocus={(f) => set((d) => d.about.portrait && (d.about.portrait.focus = f))}>
+                    <div className="s-acts">
+                      <AddPhotos className="m-btn tonal m-state" multiple={false} label="Replace photo" busy={busy('portrait')} onFiles={upload} />
+                      <button type="button" className="m-btn text m-state" onClick={() => set((d) => (d.about.portrait = null))}>
+                        <SymDelete />
+                        Remove
+                      </button>
+                    </div>
+                  </CropStage>
                 ) : (
                   <div className="shots">
                     <div className="cell">
@@ -349,8 +383,26 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
               </Fields>
             </Card>
           )}
+          <SaveBar
+            error={error}
+            dirty={dirty}
+            pending={pending}
+            canSave={!up}
+            onSave={publish}
+            onDiscard={() => (setC(clone(saved)), setOpen(null), setError(''), toast('Changes discarded'))}
+            label="Publish"
+            extra={
+              !beside && (
+                <button type="button" className="m-btn tonal m-state" onClick={look}>
+                  <SymPreview />
+                  Preview
+                </button>
+              )
+            }
+            note={up?.text ?? `${changes.length || 'Some'} change${changes.length === 1 ? '' : 's'} not on the site yet`}
+          />
         </div>
-        {beside && <SitePreview {...preview} />}
+        {beside && <SitePreview {...preview} onFull={look} />}
       </div>
 
       {s && open !== null && (
@@ -394,7 +446,7 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
         >
           <Fields>
             <Both short label="Title" eg="Amanecer sobre Atitlán" v={w.title} on={(v) => set((d) => (d.work.pieces[open].title = v))} />
-            <div className="pair short">
+            <div className="s-pair short">
               <CategoryPicker id="piece-cat" value={metaType(w.meta)} categories={categories} used={typesInUse(pieces)} none={{ ...EMPTY, label: 'No category' }} onPick={(type) => set((d) => (d.work.pieces[open].meta = changeMeta(w.meta, { type })))} />
               <Year key={open} value={metaYear(w.meta)} onChange={(year) => set((d) => (d.work.pieces[open].meta = changeMeta(w.meta, { year })))} />
             </div>
@@ -418,23 +470,6 @@ export function SiteEditor({ initial, categories, initialTab, withPage }: { init
       {full && <SiteReview {...preview} dirty={dirty} pending={pending} ready={!up} error={error} onPublish={publish} onClose={() => setFull(false)} />}
 
       {picker && <DrivePicker {...picker} onClose={() => setPicker(null)} />}
-
-      <SaveBar
-        error={error}
-        dirty={dirty}
-        pending={pending}
-        canSave={!up}
-        onSave={publish}
-        onDiscard={() => (setC(clone(saved)), setOpen(null), setError(''), toast('Changes discarded'))}
-        label="Publish"
-        extra={
-          <button type="button" className="pill only-narrow" onClick={() => setFull(true)}>
-            Preview
-          </button>
-        }
-        note={up?.text ?? `${changes.length || 'Some'} change${changes.length === 1 ? '' : 's'} not on the site yet`}
-      />
-      {Toast}
     </>
   );
 }
@@ -444,9 +479,9 @@ function SeriesFields({ piece, busy, onChange, onAdd }: { piece: Piece; busy?: s
   const photos = piecePhotos(piece);
   const change = (fn: (list: Img[]) => Img[]) => onChange((p) => setPiecePhotos(p, fn(piecePhotos(p))));
   return (
-    <section className="group">
-      <h3>Photos</h3>
-      <p className="small">{photos.length > 1 ? 'The first one is the cover. To change it, move another to the first place.' : 'This is the cover. Add more and the piece opens a page of its own.'}</p>
+    <section className="ed-series">
+      <h3 className="t-title-s em">Photos</h3>
+      <p className="t-body-s muted">{photos.length > 1 ? 'The first one is the cover. To change it, move another to the first place.' : 'This is the cover. Add more and the piece opens a page of its own.'}</p>
       <ShotGrid
         label="Photos of the piece, the cover first"
         first="Make cover"

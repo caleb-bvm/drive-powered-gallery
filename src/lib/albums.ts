@@ -362,12 +362,12 @@ export function startResuming() {
   setInterval(look, 10 * 60_000).unref();
 }
 
-/** Re-read the Drive folder: add new photos, drop deleted ones, refresh edited ones. The ones left out stay out. */
-export async function syncAlbum(albumId: string): Promise<{ added: number; removed: number; changed: number }> {
+/** Re-read the Drive folder: add new photos, drop deleted ones, refresh edited ones. The ones left out stay out, except `back`. */
+export async function syncAlbum(albumId: string, back: string[] = []): Promise<{ added: number; removed: number; changed: number }> {
   const db = await getDb();
   const [album] = await db.select().from(schema.albums).where(eq(schema.albums.id, albumId));
   if (!album) throw new Error('Album not found');
-  const { scan, out } = leaveOut(await (await getDrive()).scanFolder(album.driveFolderId), album.leftOut.map((p) => p.id));
+  const { scan, out } = leaveOut(await (await getDrive()).scanFolder(album.driveFolderId), album.leftOut.map((p) => p.id).filter((id) => !back.includes(id)));
   const existing = await db.select().from(schema.photos).where(eq(schema.photos.albumId, albumId));
   const chapters = await db.select().from(schema.chapters).where(eq(schema.chapters.albumId, albumId));
 
@@ -469,13 +469,7 @@ export async function takeOut(albumId: string, ids: string[]): Promise<number> {
 }
 
 /** Photos that were left out of the album, when it was made or later, go in after all. */
-export async function bringBack(albumId: string, ids: string[]) {
-  const db = await getDb();
-  const album = await getAlbum(albumId);
-  if (!album) throw new Error('Album not found');
-  await db.update(schema.albums).set({ leftOut: album.leftOut.filter((p) => !ids.includes(p.id)) }).where(eq(schema.albums.id, albumId));
-  return syncAlbum(albumId);
-}
+export const bringBack = (albumId: string, ids: string[]) => syncAlbum(albumId, ids);
 
 /* ---- photo order ------------------------------------------------------- */
 

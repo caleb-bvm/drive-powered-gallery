@@ -1,8 +1,10 @@
+import './app-imports.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { quotePdf, quotePdfName } from '../src/lib/pdf/quote-pdf.ts';
-import { CHAT } from '../src/lib/email/frame.ts';
 import type { Quote, QuoteLine } from '../src/lib/sales-types.ts';
+
+const { quotePdf, quotePdfName } = await import('../src/lib/pdf/quote-pdf.ts');
+const { CHAT } = await import('../src/lib/email/frame.ts');
 
 const line = (x: Partial<QuoteLine>): QuoteLine => ({ kind: 'item', serviceId: null, nameEs: 'Clásica', nameEn: 'Classic', descEs: '', descEn: '', includesEs: '5 horas\nGalería privada', includesEn: '', qty: 1, unitCents: 29500, unit: 'flat', parts: [], notes: [], ...x });
 const quote: Quote = {

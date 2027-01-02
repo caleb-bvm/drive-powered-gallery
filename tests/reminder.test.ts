@@ -1,6 +1,9 @@
+import './app-imports.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { goodHour, reminderDue, reminderState, type ReminderFacts } from '../src/lib/reminder.ts';
+import type { ReminderFacts } from '../src/lib/reminder.ts';
+
+const { goodHour, reminderDue, reminderState } = await import('../src/lib/reminder.ts');
 
 const a: ReminderFacts = { reminder: true, status: 'live', expiresAt: '2027-02-14T18:00:00.000Z', clientEmail: 'ana@example.com', deliveredAt: '2026-11-20T18:00:00.000Z', remindedFor: null };
 const at = (s: string) => new Date(s);

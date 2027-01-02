@@ -1,12 +1,17 @@
+import './app-imports.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { deliveryChat, deliveryEmail, reminderEmail, type Delivery } from '../src/lib/email/delivery.ts';
-import { galleryTone, isEmail, isLocalUrl, QUOTE_TONE, type Tone } from '../src/lib/email/frame.ts';
+import type { Delivery } from '../src/lib/email/delivery.ts';
+import type { Tone } from '../src/lib/email/frame.ts';
 import { drawable, fit, widthOf } from '../src/lib/email/lettering.ts';
-import { quoteEmail } from '../src/lib/email/quote.ts';
 import { readLinkToken } from '../src/lib/gallery-link.ts';
+import { PALETTES, STYLES } from '../src/lib/interface.ts';
 import { contrast, PRESETS, type Palette } from '../src/lib/palette.ts';
 import type { Quote, QuoteLine } from '../src/lib/sales-types.ts';
+
+const { deliveryChat, deliveryEmail, reminderEmail } = await import('../src/lib/email/delivery.ts');
+const { galleryTone, isEmail, isLocalUrl, quoteTone } = await import('../src/lib/email/frame.ts');
+const { quoteEmail } = await import('../src/lib/email/quote.ts');
 
 const line = (x: Partial<QuoteLine>): QuoteLine => ({ kind: 'item', serviceId: null, nameEs: '', nameEn: '', descEs: '', descEn: '', includesEs: '', includesEn: '', qty: 1, unitCents: 0, unit: 'flat', parts: [], notes: [], ...x });
 const quote: Quote = {
@@ -87,13 +92,13 @@ test('his note goes as text, in the colours of any gallery', () => {
   }
 });
 
-test('the textures come from the site, never inside a style, and never from this computer', () => {
+test('nothing a mail program would throw away: no address inside a style, and none of this computer', () => {
   for (const p of PRESETS) {
     const { html } = deliveryEmail({ ...delivery, note: 'Gracias', palette: p.colors }, 'https://x.com', contact);
-    assert.match(html, /background="https:\/\/x\.com\/textures\/mail-film(-light)?\.png"/, p.name);
     assert.ok(![...html.matchAll(/style="([^"]*)"/g)].some(([, s]) => s.includes('url(')), p.name);
+    assert.ok(html.includes('https://x.com/fonts/flex-400.ttf'));
   }
-  assert.ok(!reminderEmail(delivery, 'http://localhost:3000', contact).html.includes('/textures/'));
+  assert.ok(!reminderEmail(delivery, 'http://localhost:3000', contact).html.includes('/fonts/'));
 });
 
 test('Gmail cuts messages over 102 KB', () => {
@@ -113,10 +118,10 @@ test('names are drawn to fit, whatever is written', () => {
 
 test('everything in an email can be read, whatever the four colours', () => {
   const ok = (t: Tone, name: string) => {
-    for (const [ink, bg, min] of [['ink', 'body', 4.5], ['mute', 'body', 4.5], ['slipInk', 'slip', 4.5], ['plateInk', 'plate', 4.5], ['plateMute', 'plate', 4.5], ['btnInk', 'btn', 4.5]] as const)
+    for (const [ink, bg, min] of [['ink', 'body', 4.5], ['mute', 'body', 4.5], ['slipInk', 'slip', 4.5], ['plateInk', 'plate', 4.5], ['plateMute', 'plate', 4.5], ['btnInk', 'btn', 4.5], ['artInk', 'art', 4.5]] as const)
       assert.ok(contrast(t[ink], t[bg]) >= min, `${name}: ${ink} ${t[ink]} on ${bg} ${t[bg]} is ${contrast(t[ink], t[bg]).toFixed(2)}`);
   };
-  ok(QUOTE_TONE, 'quote');
+  for (const { name, color } of PALETTES) for (const style of STYLES) for (const look of ['standard', 'high'] as const) ok(quoteTone({ color, style, contrast: look }), `quote in ${name}, ${style}`);
   ok(galleryTone(null), 'original');
   for (const p of PRESETS) ok(galleryTone(p.colors), p.name);
   const steps = ['00', '66', 'aa', 'ff'];

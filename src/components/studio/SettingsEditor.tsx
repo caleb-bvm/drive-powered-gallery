@@ -1,12 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState, useTransition, type ReactNode } from 'react';
+import { useEffect, useId, useState, useTransition, type ReactElement, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { backToFile, driveNow, saveAddress, saveDrive, saveGoogle, savePassword } from '@/app/studio/settings-actions';
 import { PASSWORD_MIN } from '@/lib/settings-format';
-import { Card, Confirm, Fields, Text, Wrong } from './form';
-import { useToast } from './Toast';
+import { Confirm, Fields, State, Text, Wrong } from './form';
+import { SymAccountCircle, SymDns, SymFolder, SymKey, SymKeyboardArrowDown, SymLanguage, SymMail, SymOpenInNew, SymPassword, type SymProps } from '@/components/m3/icons';
+import { THROUGH } from '@/components/m3/Page';
+import { useSnack } from '@/components/m3/Snack';
 
 type Group = 'address' | 'google' | 'drive';
 
@@ -47,7 +49,40 @@ function useSend(toast: (s: string) => void) {
   return { pending, error, setError, send };
 }
 
-const Lamp = ({ on, children }: { on: boolean; children: ReactNode }) => <span className={`lamp${on ? ' on' : ' half'}`}>{children}</span>;
+type Is = Parameters<typeof State>[0]['is'];
+
+/**
+ * One thing the site runs on. On a wide screen a card, side by side with the
+ * others; on a narrow one only its name and how it is, and pressing it opens
+ * the rest in its place, so the page is never one long column.
+ */
+function Sec({ title, icon: Icon, is, state, children }: { title: string; icon: (p: SymProps) => ReactElement; is?: Is; state: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <section className={`m-card s-card of-sec${open ? ' open' : ''}`}>
+      <header>
+        <h2 className="t-title-l em">{title}</h2>
+        {is && <State is={is}>{state}</State>}
+      </header>
+      <h2 className="fold">
+        <button type="button" className="m-state" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+          <Icon fill={open} />
+          <span className="grow">
+            <b className="t-title-m em">{title}</b>
+            <small className="t-body-m">{state}</small>
+          </span>
+          {/* what needs him is seen without opening it */}
+          {(is === 'warn' || is === 'bad') && <i className={is} />}
+          <SymKeyboardArrowDown />
+        </button>
+      </h2>
+      <div className="in" id={id}>
+        {children}
+      </div>
+    </section>
+  );
+}
 
 /** The password of the Studio, asked before what could leave him outside. */
 const Prove = ({ id, value, onChange }: { id: string; value: string; onChange: (v: string) => void }) => (
@@ -71,8 +106,8 @@ function Back({ what, now, toast }: { what: Group; now: SettingsNow; toast: (s: 
       )}
     </Confirm>
   ) : (
-    <div className="acts">
-      <button type="button" className="copy quiet" onClick={() => setAsking(true)}>
+    <div className="s-acts">
+      <button type="button" className="m-btn text m-state" onClick={() => setAsking(true)}>
         Go back to the server’s own
       </button>
     </div>
@@ -80,46 +115,43 @@ function Back({ what, now, toast }: { what: Group; now: SettingsNow; toast: (s: 
 }
 
 export function SettingsEditor({ now }: { now: SettingsNow }) {
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const p = { now, toast };
   return (
     <>
-      {now.lost && <p className="err">Something saved here can’t be read any more, because APP_SECRET changed on the server. The site uses the server’s own values until you save it again.</p>}
-      <div className="setpage">
-        <div className="cards">
+      <Wrong>{now.lost && 'Something saved here can’t be read any more, because APP_SECRET changed on the server. The site uses the server’s own values until you save it again.'}</Wrong>
+      <div className="of-set">
+        <div className="s-stack">
           <Address key={now.url} {...p} />
-          <Drive key={`${now.folder} ${now.account}`} {...p} />
-          <Card title="Email" aside={<Lamp on={!!now.mail}>{now.mail ? 'Connected' : 'Not connected'}</Lamp>}>
-            <p>{now.mail ? <>Emails leave from <b>{now.mail}</b>.</> : 'No mailbox is connected yet.'}</p>
-            <div className="acts">
-              <Link className="pill" href="/studio/email">
-                Open Email
-              </Link>
-            </div>
-          </Card>
-        </div>
-        <div className="cards">
-          <Password {...p} />
           <Google key={`${now.emails} ${now.clientId}`} {...p} />
-          <Card title="Only on the server" hint="These can’t be changed from here.">
-            <dl className="fixed">
-              <div>
-                <dt>The secret key of the site (APP_SECRET)</dt>
-                <dd>It locks every code, link and session, and what is saved on this page. With another one, no client could open their gallery.</dd>
-              </div>
-              <div>
-                <dt>The database and its password</dt>
-                <dd>This page is kept in the database, so the site has to open it before it can read anything here.</dd>
-              </div>
-              <div>
-                <dt>The folder where photos are stored</dt>
-                <dd>It is part of how the server was set up. Pointing to another one would leave the site without its photos.</dd>
-              </div>
-            </dl>
-          </Card>
         </div>
+        <Sec title="Email" icon={SymMail} is={now.mail ? 'on' : 'warn'} state={now.mail ? 'Connected' : 'Not connected'}>
+          <p className="of-say">{now.mail ? <>Emails leave from <b>{now.mail}</b>.</> : 'No mailbox is connected yet.'}</p>
+          <div className="s-acts">
+            <Link className="m-btn tonal m-state" href="/studio/email" transitionTypes={THROUGH}>
+              Open Email
+            </Link>
+          </div>
+        </Sec>
+        <Password {...p} />
+        <Drive key={`${now.folder} ${now.account}`} {...p} />
+        <Sec title="Only on the server" icon={SymDns} state="Can’t be changed from here">
+          <dl className="of-fixed">
+            <div>
+              <dt>The secret key of the site (APP_SECRET)</dt>
+              <dd>It locks every code, link and session, and what is saved on this page. With another one, no client could open their gallery.</dd>
+            </div>
+            <div>
+              <dt>The database and its password</dt>
+              <dd>This page is kept in the database, so the site has to open it before it can read anything here.</dd>
+            </div>
+            <div>
+              <dt>The folder where photos are stored</dt>
+              <dd>It is part of how the server was set up. Pointing to another one would leave the site without its photos.</dd>
+            </div>
+          </dl>
+        </Sec>
       </div>
-      {Toast}
     </>
   );
 }
@@ -132,9 +164,9 @@ function Address({ now, toast }: Part) {
   const { pending, error, send } = useSend(toast);
   const changed = url.trim() !== now.url;
   return (
-    <Card title="Site address" aside={<Lamp on={!now.local}>{now.local ? 'Only this computer' : 'Public'}</Lamp>}>
+    <Sec title="Site address" icon={SymLanguage} is={now.local ? 'warn' : 'on'} state={now.local ? 'Only this computer' : 'Public'}>
       <form
-        className="stack"
+        className="of-form"
         onSubmit={(e) => {
           e.preventDefault();
           send(() => saveAddress(url, password), 'Address saved', () => setPassword(''));
@@ -145,20 +177,20 @@ function Address({ now, toast }: Part) {
           {changed && <Prove id="surlp" value={password} onChange={setPassword} />}
         </Fields>
         {changed && (
-          <p className="small">
+          <p className="t-body-m muted">
             The new domain has to lead to this site already. Links you sent before keep working only while the old one does.
             {now.google && ' For Google sign-in, add its return address to the client in Google first.'}
           </p>
         )}
         <Wrong>{error}</Wrong>
-        <div className="acts">
-          <button type="submit" className="pill solid" disabled={pending || !changed || !password}>
+        <div className="s-acts">
+          <button type="submit" className="m-btn m-state" disabled={pending || !changed || !password}>
             {pending ? 'Checking the address…' : 'Save address'}
           </button>
         </div>
       </form>
       <Back what="address" now={now} toast={toast} />
-    </Card>
+    </Sec>
   );
 }
 
@@ -188,10 +220,10 @@ function Drive({ now, toast }: Part) {
   };
 
   return (
-    <Card title="Google Drive" aside={state ? <Lamp on={'name' in state}>{'name' in state ? 'Connected' : 'Not working'}</Lamp> : <span className="lamp">Checking…</span>}>
-      {state && ('name' in state ? <p>Your photos come from <b>{state.name}</b>.</p> : <Wrong>{state.error}</Wrong>)}
+    <Sec title="Google Drive" icon={SymFolder} is={!state ? 'off' : 'name' in state ? 'on' : 'bad'} state={!state ? 'Checking…' : 'name' in state ? 'Connected' : 'Not working'}>
+      {state && ('name' in state ? <p className="of-say">Your photos come from <b>{state.name}</b>.</p> : <Wrong>{state.error}</Wrong>)}
       <form
-        className="stack"
+        className="of-form"
         onSubmit={(e) => {
           e.preventDefault();
           send(() => saveDrive(folder, key?.text ?? ''), 'Drive saved', () => setKey(null));
@@ -201,17 +233,18 @@ function Drive({ now, toast }: Part) {
           <Text id="sfolder" size="full" label="Photo library folder" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={300} hint="Paste its link from Drive. The Studio sees this folder and what is inside." eg="https://drive.google.com/drive/folders/…" value={folder} onChange={setFolder} />
         </Fields>
         {now.account && (
-          <p className="small">
+          <p className="t-body-m muted">
             The folder has to be shared, as Viewer, with <code>{now.account}</code>
           </p>
         )}
-        <div className="acts">
-          <label className="pill keyfile">
+        <div className="s-acts">
+          <label className="m-btn tonal m-state of-file">
+            <SymKey />
             {key ? key.name : now.account ? 'Change the key' : 'Choose the key'}
             <input
               type="file"
               accept=".json,application/json"
-              className="sr"
+              className="vh"
               onChange={(e) => {
                 void take(e.target.files?.[0]);
                 e.target.value = '';
@@ -219,21 +252,21 @@ function Drive({ now, toast }: Part) {
             />
           </label>
           {key && (
-            <button type="button" className="pill quiet" onClick={() => setKey(null)}>
+            <button type="button" className="m-btn text m-state" onClick={() => setKey(null)}>
               Keep the current one
             </button>
           )}
         </div>
-        {key && <p className="small">The .json file of a Google service account. It is kept encrypted and never shown. Before saving, the Studio checks that it opens the folder of every gallery.</p>}
+        {key && <p className="t-body-m muted">The .json file of a Google service account. It is kept encrypted and never shown. Before saving, the Studio checks that it opens the folder of every gallery.</p>}
         <Wrong>{error}</Wrong>
-        <div className="acts">
-          <button type="submit" className="pill solid" disabled={pending || !changed || !folder.trim()}>
+        <div className="s-acts">
+          <button type="submit" className="m-btn m-state" disabled={pending || !changed || !folder.trim()}>
             {pending ? 'Checking with Drive…' : 'Save Drive'}
           </button>
         </div>
       </form>
       <Back what="drive" now={now} toast={toast} />
-    </Card>
+    </Sec>
   );
 }
 
@@ -246,9 +279,9 @@ function Password({ now, toast }: Part) {
   const short = next.length > 0 && next.length < PASSWORD_MIN;
   const differs = again.length > 0 && again !== next;
   return (
-    <Card title="Studio password" aside={<Lamp on={now.password}>{now.password ? 'On' : 'None yet'}</Lamp>}>
+    <Sec title="Studio password" icon={SymPassword} is={now.password ? 'on' : 'warn'} state={now.password ? 'On' : 'None yet'}>
       <form
-        className="stack"
+        className="of-form"
         onSubmit={(e) => {
           e.preventDefault();
           send(() => savePassword(current, next), 'Password saved', () => (setCurrent(''), setNext(''), setAgain('')));
@@ -259,15 +292,15 @@ function Password({ now, toast }: Part) {
           <Text id="spw1" size="l" label="New password" type="password" autoComplete="new-password" maxLength={200} hint={`At least ${PASSWORD_MIN} characters.`} bad={short ? `At least ${PASSWORD_MIN} characters.` : undefined} value={next} onChange={setNext} />
           <Text id="spw2" size="l" label="Again" type="password" autoComplete="new-password" maxLength={200} hint="To be sure of what you typed." bad={differs ? 'They are not the same.' : undefined} value={again} onChange={setAgain} />
         </Fields>
-        <p className="small">Keep it somewhere safe: it is your way in if Google fails. Other devices that came in with the old one are signed out.</p>
+        <p className="t-body-m muted">Keep it somewhere safe: it is your way in if Google fails. Other devices that came in with the old one are signed out.</p>
         <Wrong>{error}</Wrong>
-        <div className="acts">
-          <button type="submit" className="pill solid" disabled={pending || next.length < PASSWORD_MIN || next !== again || (asks && !current)}>
+        <div className="s-acts">
+          <button type="submit" className="m-btn m-state" disabled={pending || next.length < PASSWORD_MIN || next !== again || (asks && !current)}>
             {pending ? 'Saving…' : 'Save password'}
           </button>
         </div>
       </form>
-    </Card>
+    </Sec>
   );
 }
 
@@ -279,9 +312,9 @@ function Google({ now, toast }: Part) {
   const { pending, error, send } = useSend(toast);
   const changed = emails.trim() !== now.emails || clientId.trim() !== now.clientId || !!secret;
   return (
-    <Card title="Google sign-in" aside={<Lamp on={now.google}>{now.google ? 'On' : 'Off'}</Lamp>}>
+    <Sec title="Google sign-in" icon={SymAccountCircle} is={now.google ? 'on' : 'off'} state={now.google ? 'On' : 'Off'}>
       <form
-        className="stack"
+        className="of-form"
         onSubmit={(e) => {
           e.preventDefault();
           send(() => saveGoogle({ emails, clientId, secret }, password), 'Google sign-in saved', () => (setSecret(''), setPassword('')));
@@ -293,20 +326,21 @@ function Google({ now, toast }: Part) {
           <Text id="ssec" size="full" label="Client secret" type="password" autoComplete="off" spellCheck={false} maxLength={200} hint={now.google ? 'There is one saved. Write here only to change it.' : 'Kept encrypted, never shown again.'} value={secret} onChange={setSecret} />
           {changed && <Prove id="sgp" value={password} onChange={setPassword} />}
         </Fields>
-        <p className="small">
+        <p className="t-body-m muted">
           In Google, the client needs this return address: <code>{now.url}/api/auth/google/callback</code>
         </p>
         <Wrong>{error}</Wrong>
-        <div className="acts">
-          <button type="submit" className="pill solid" disabled={pending || !changed || !password}>
+        <div className="s-acts">
+          <button type="submit" className="m-btn m-state" disabled={pending || !changed || !password}>
             {pending ? 'Checking with Google…' : 'Save Google sign-in'}
           </button>
-          <a className="pill quiet" href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">
+          <a className="m-btn text m-state" href="https://console.cloud.google.com/auth/clients" target="_blank" rel="noopener noreferrer">
+            <SymOpenInNew />
             Open Google Cloud
           </a>
         </div>
       </form>
       <Back what="google" now={now} toast={toast} />
-    </Card>
+    </Sec>
   );
 }

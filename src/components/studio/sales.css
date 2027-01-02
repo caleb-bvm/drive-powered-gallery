@@ -1,0 +1,625 @@
+/* Quotes and services: their lists, the quote being written, the service and the numbers behind the prices. */
+
+/* ---- the list of quotes ------------------------------------------------------- */
+.sa-quotes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.sa-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1.5fr) 7.5rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 24px;
+  height: 100%;
+  padding: 16px 24px 16px 16px;
+  border-radius: var(--r-li);
+  background: var(--md-surface-container-low);
+  transition: border-radius var(--spring-fast-spatial);
+}
+.sa-row:active {
+  border-radius: var(--r-xl);
+}
+.sa-row .s-state {
+  justify-self: start;
+}
+.sa-mark {
+  --shape: var(--shape-cookie7);
+  width: 48px;
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+}
+.sa-mark.on {
+  --shape: var(--shape-clover4);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
+}
+.sa-mark.warn {
+  --shape: var(--shape-cookie9);
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+}
+.sa-mark.bad {
+  background: var(--md-error-container);
+  color: var(--md-on-error-container);
+}
+.sa-who,
+.sa-when,
+.sa-sum-of {
+  display: grid;
+  min-width: 0;
+}
+.sa-who small span::before {
+  content: ',';
+}
+.sa-who b {
+  overflow-wrap: anywhere;
+}
+.sa-when,
+.sa-row small {
+  color: var(--md-on-surface-variant);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.sa-sum-of {
+  min-width: 7rem;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+@media (min-width: 1900px) {
+  .sa-quotes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 719.98px) {
+  .sa-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 12px 16px;
+  }
+  .sa-mark {
+    display: none;
+  }
+  /* the date under the event */
+  .sa-who small span {
+    display: block;
+  }
+  .sa-who small span::before {
+    content: none;
+  }
+  .sa-sum-of {
+    order: 1;
+    min-width: 0;
+  }
+  .sa-row .s-state {
+    order: 2;
+  }
+  .sa-when {
+    order: 3;
+    justify-items: end;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+}
+
+/* ---- a quote ------------------------------------------------------------------- */
+.sa-quote {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--between);
+}
+.sa-main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--between);
+}
+@media (max-width: 1099.98px) {
+  /* in one column, the total of a saved quote goes up with its state; the one of a new quote is in the toolbar that saves */
+  .sa-quote {
+    reading-flow: grid-order;
+  }
+  .sa-aside {
+    display: contents;
+  }
+  .sa-quote > *,
+  .sa-aside > * {
+    order: 3;
+  }
+  .sa-quote.saved > .sa-send {
+    order: 0;
+  }
+  .sa-quote.saved .sa-total {
+    order: 1;
+  }
+  .sa-quote > .sa-main {
+    order: 2;
+  }
+}
+@media (min-width: 1100px) {
+  .sa-quote {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 460px);
+  }
+  .sa-send,
+  .sa-quote > :is(.sa-del, .s-confirm) {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1800px) {
+  /* the lines take a column of their own, as tall as the three cards beside them */
+  .sa-main {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    grid-template-rows: auto auto 1fr;
+    align-items: start;
+  }
+  .sa-linescard {
+    grid-area: 1 / 2 / span 3 / auto;
+  }
+}
+
+/* its state, the answer, and the ways to send it */
+@media (min-width: 1300px) {
+  .sa-send {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 16px 24px;
+  }
+  .sa-notice {
+    grid-column: 1 / -1;
+  }
+}
+.sa-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.sa-answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.sa-answer > p {
+  flex: 1 1 14rem;
+}
+.sa-answer > .m-seg {
+  flex: 1 1 18rem;
+}
+.sa-ways {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sa-ways > * {
+  --h: 48px;
+  flex: 1 1 auto;
+}
+@media (max-width: 599.98px) {
+  .sa-ways {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .sa-ways > * {
+    --pad: 8px;
+  }
+}
+
+/* the button that leaves the client stays beside the title on a phone */
+.sa-main .s-card > header > div:first-child {
+  flex-basis: 8rem;
+}
+.sa-known {
+  display: grid;
+  gap: 8px;
+}
+
+/* the lines: each is a group of cells, and opens into the rest of them */
+.sa-lines {
+  container-type: inline-size;
+  display: grid;
+  gap: 8px;
+}
+.sa-line {
+  background: var(--md-surface-container-low);
+  transition: box-shadow var(--spring-default-effects);
+}
+.sa-line[data-held] {
+  position: relative;
+  z-index: 2;
+  box-shadow: var(--e3);
+}
+.sa-name {
+  display: flex;
+  align-items: stretch;
+  flex: 1 1 0;
+  padding: 0;
+}
+.sa-name > button {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 16px;
+  text-align: start;
+}
+.sa-name b {
+  display: block;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.sa-name small {
+  display: block;
+  color: var(--md-on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+:is(.sa-name > button, .sa-grip):focus-visible {
+  outline-offset: -3px;
+  border-radius: var(--r-l);
+}
+.sa-grip {
+  display: none;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  color: var(--md-on-surface-variant);
+  cursor: grab;
+  touch-action: none;
+}
+.sa-line[data-held] .sa-grip {
+  cursor: grabbing;
+}
+.sa-sum {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  flex: 0 0 auto;
+  padding-inline: 12px 8px;
+}
+.sa-sum output {
+  font-size: 1.125rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.sa-sum .sym {
+  color: var(--md-on-surface-variant);
+  transition: rotate var(--spring-fast-spatial);
+}
+.sa-line.open .sa-sum .sym {
+  rotate: 180deg;
+}
+.sa-line > .s-f.s {
+  order: 1;
+  flex: 1 1 40%;
+}
+.sa-more {
+  display: flex;
+  flex-wrap: wrap;
+  order: 2;
+  flex: 1 1 100%;
+  gap: 2px;
+}
+.sa-more > .s-acts {
+  display: flex;
+}
+.sa-more > .s-acts > :last-child {
+  margin-inline-start: auto;
+  --ink: var(--md-error);
+}
+@container (max-width: 639.98px) {
+  /* the name and the total share the first row, open or not */
+  .sa-line > .sa-name {
+    flex: 1 1 calc(100% - 130px);
+  }
+  .sa-line > .sa-sum {
+    flex: 0 0 128px;
+  }
+  .sa-line:not(.open) > .s-f.s {
+    display: none;
+  }
+  .sa-line.bad:not(.open) > :is(.sa-name, .sa-sum) {
+    background: var(--md-error-container);
+    color: var(--md-on-error-container);
+  }
+}
+@container (min-width: 640px) {
+  .sa-grip {
+    display: grid;
+  }
+  .sa-name > button {
+    padding-inline-start: 4px;
+  }
+  .sa-times {
+    display: none;
+  }
+  .sa-line > .s-f.s {
+    order: 0;
+    flex: 0 0 156px;
+  }
+  .sa-sum {
+    flex-basis: 128px;
+  }
+}
+.sa-add {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+@media (max-width: 599.98px) {
+  .sa-add > :first-child {
+    flex: 1 1 100%;
+  }
+  .sa-add > * {
+    flex: 1;
+  }
+}
+
+/* amounts, one under the other */
+.sa-total > p:first-child {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 16px;
+  font-variant-numeric: tabular-nums;
+}
+.sa-sums {
+  display: grid;
+  gap: 8px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.sa-sums > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.sa-sums dd {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sa-hours {
+  display: grid;
+  gap: 10px;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+.sa-hours li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+}
+.sa-hours b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.sa-hours i {
+  grid-column: 1 / -1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--md-secondary);
+  transition: inline-size var(--spring-default-effects);
+}
+
+/* what deletes, at the end */
+.sa-del {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px 12px;
+  padding-inline: var(--in);
+}
+.sa-del > .m-btn {
+  --ink: var(--md-error);
+}
+
+/* ---- the window to add services --------------------------------------------------- */
+.sa-offer {
+  columns: 2 320px;
+  column-gap: 24px;
+}
+.sa-offer > section {
+  display: grid;
+  gap: 8px;
+  break-inside: avoid;
+  padding-bottom: 20px;
+}
+.sa-offer .m-item {
+  min-height: 56px;
+}
+.sa-offer .m-item[aria-pressed='true'] {
+  border-radius: var(--r-li);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.sa-offer .m-item[aria-pressed='true'] small {
+  color: inherit;
+}
+.sa-picked {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* ---- the services ------------------------------------------------------------------ */
+.sa-groups {
+  columns: 3 440px;
+  column-gap: var(--between);
+}
+.sa-groups > .s-card {
+  break-inside: avoid;
+  margin-bottom: var(--between);
+}
+.sa-service {
+  gap: 12px;
+  padding-inline-end: 8px;
+}
+@media (hover: hover) {
+  .sa-service:hover {
+    border-radius: var(--r-l);
+  }
+}
+/* the name opens it, and all the row is its name except the two buttons */
+.sa-service a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.sa-service a:focus-visible {
+  outline: none;
+}
+.sa-service:has(a:focus-visible) {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: -3px;
+}
+.sa-service a b {
+  display: inline;
+}
+.sa-service.off :is(.grow, .sa-price) {
+  color: var(--md-on-surface-variant);
+}
+.sa-tag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: var(--r-s);
+  background: var(--md-tertiary-container);
+  color: var(--md-on-tertiary-container);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.m-item .sa-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  font-size: 0.8125rem;
+}
+.sa-facts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: pre;
+}
+.sa-facts .sym {
+  width: 16px;
+  height: 16px;
+}
+.sa-facts em {
+  font-style: normal;
+}
+.sa-facts .neg {
+  color: var(--md-error);
+}
+.sa-price {
+  flex: none;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.sa-order {
+  display: flex;
+  flex: none;
+  position: relative;
+  z-index: 1;
+}
+.sa-order .m-icon:disabled {
+  background: none;
+}
+@media (max-width: 1099.98px) {
+  .sa-groups {
+    columns: 2 340px;
+  }
+  .sa-service {
+    gap: 8px;
+    padding-inline: 12px 0;
+  }
+  .sa-order {
+    flex-direction: column;
+  }
+}
+
+/* a page of cards in two columns where the screen has room for them, beside what is looked at */
+.sa-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--between);
+}
+@media (min-width: 1800px) {
+  .sa-duo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 600px) {
+  .sa-thirds .s-f {
+    flex-basis: 30%;
+  }
+}
+@media (max-width: 599.98px) {
+  .sa-duo .s-f .m-seg > * {
+    padding-inline: 8px;
+    white-space: nowrap;
+  }
+}
+
+/* ---- notes, costs and travel --------------------------------------------------------- */
+.sa-notes {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2px;
+  border-radius: var(--r-li);
+  overflow: clip;
+}
+.sa-notes > li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 12px 8px 12px 16px;
+  border-radius: var(--r-xs);
+  background: var(--md-surface-container);
+}
+.sa-notes p:last-child {
+  margin-top: 4px;
+}
+@media (min-width: 1100px) {
+  .sa-notes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* an odd one at the end fills its row */
+  .sa-notes > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+.sa-means :is(th, td) {
+  padding-block: 7px;
+}
+.sa-fares {
+  columns: 5 330px;
+  column-gap: 24px;
+  margin-bottom: -20px;
+}
+.sa-fares > section {
+  break-inside: avoid;
+  padding-bottom: 20px;
+}
+.sa-fares .s-flabel {
+  margin-bottom: 8px;
+}
+.sa-fares .s-f {
+  flex-basis: 6rem;
+  padding-inline: 12px;
+}
+/* rows of three for five or six, and of two for four on a phone, so none is left alone */
+.sa-fares .s-fields:has(> :nth-child(5)) > * {
+  flex-basis: 30%;
+}
+@media (max-width: 599.98px) {
+  .sa-fares .s-fields:not(:has(> :nth-child(5))):has(> :nth-child(4)) > * {
+    flex-basis: 40%;
+  }
+}

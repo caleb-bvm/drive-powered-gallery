@@ -5,8 +5,9 @@ import { getCosts, getService, listNotes } from '@/lib/catalog';
 import { GROUP_IDS } from '@/lib/catalog-seed';
 import { EMPTY_WORK } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
+import { SymArrowBack } from '@/components/m3/icons';
+import { BACK, Page } from '@/components/m3/Page';
 import { ServiceEditor } from '@/components/studio/ServiceEditor';
-import { IconLeft } from '@/components/icons';
 
 export const metadata = { title: 'Service' };
 
@@ -42,17 +43,16 @@ export default async function ServicePage({ params, searchParams }: { params: Pr
     if (!service) notFound();
   }
   return (
-    <main className="gut">
-      <Link className="back" href="/studio/services">
-        <IconLeft />
-        Services
-      </Link>
-      <div className="head">
-        <div>
-          <h1>{service.id ? service.nameEs : 'New service'}</h1>
+    <Page className="s-page">
+      <header className="s-head">
+        <Link className="m-icon m-state s-back" href="/studio/services" transitionTypes={BACK} aria-label="Services">
+          <SymArrowBack />
+        </Link>
+        <div className="grow">
+          <h1 className="t-headline-l em">{service.id ? service.nameEs : 'New service'}</h1>
         </div>
-      </div>
+      </header>
       <ServiceEditor initial={service} notes={notes} costs={costs} />
-    </main>
+    </Page>
   );
 }

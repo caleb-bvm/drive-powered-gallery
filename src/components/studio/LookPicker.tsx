@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
+import { SymAnimation, SymBadge, SymPalette } from '@/components/m3/icons';
 import { HeaderScene } from '@/components/site/stage/HeaderScene';
 import { cleanInitials, HEADERS, iconColors, ICONS, iconMask, iconSvg, initialsOf, type HeaderId } from '@/lib/gallery-look';
 import { relief } from '@/lib/icon-relief';
-import { samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
-import { Text } from './form';
-import { PalettePicker } from './PalettePicker';
+import type { NamedPalette, Palette } from '@/lib/palette';
+import { Fields, Seg, Text } from './form';
+import { Group, PalettePicker, sceneVars } from './PalettePicker';
 
 export interface Look {
   palette: Palette;
@@ -14,8 +15,6 @@ export interface Look {
   /** null = the site's own icon */
   icon: string | null;
 }
-
-export const sameLook = (a: Look, b: Look) => samePalette(a.palette, b.palette) && a.header === b.header && a.icon === b.icon;
 
 export const headerName = (id: HeaderId) => HEADERS.find((h) => h.id === id)!.name;
 export const iconName = (icon: string | null) => (!icon ? 'Site logo' : icon.startsWith('=') ? `Initials ${icon.slice(1)}` : (ICONS.find((i) => i.id === icon)?.name ?? ''));
@@ -63,7 +62,7 @@ export function GalleryIcon({ icon, palette, flat, className = '' }: { icon: str
   }, [key, flat]);
   const src = !icon ? '/brand/icon.png' : !flat && art?.key === key ? art.url : `data:image/svg+xml,${encodeURIComponent(iconSvg(icon, bg, ink))}`;
   // eslint-disable-next-line @next/next/no-img-element
-  return <img className={`gicon ${className}`} src={src} alt="" />;
+  return <img className={`ch-gicon ${className}`} src={src} alt="" />;
 }
 
 function HeaderCard({ id, name, hint, on, sample, look, onPick }: { id: HeaderId; name: string; hint: string; on: boolean; sample: string; /** its colours */ look: string; onPick: () => void }) {
@@ -71,17 +70,13 @@ function HeaderCard({ id, name, hint, on, sample, look, onPick }: { id: HeaderId
   const [turn, setTurn] = useState(0);
   const again = () => setTurn((n) => n + 1);
   return (
-    <button type="button" className="hcard" aria-pressed={on} onPointerEnter={again} onFocus={again} onClick={onPick}>
-      <span className="hstage" aria-hidden="true">
+    <button type="button" className="ch-pick ch-scene m-state" aria-pressed={on} onPointerEnter={again} onFocus={again} onClick={onPick}>
+      <span className="stage" aria-hidden="true">
         <HeaderScene key={turn} kind={id} look={look} rest />
-        <b className="mname" data-name>
-          {sample}
-        </b>
+        <b data-name>{sample}</b>
       </span>
-      <span className="hname">
-        {name}
-        <small>{hint}</small>
-      </span>
+      <b>{name}</b>
+      <small>{hint}</small>
     </button>
   );
 }
@@ -89,31 +84,27 @@ function HeaderCard({ id, name, hint, on, sample, look, onPick }: { id: HeaderId
 const quiet = (h: (typeof HEADERS)[number]) => 'quiet' in h;
 const xmas = (h: (typeof HEADERS)[number]) => 'xmas' in h;
 const KINDS = [
-  { name: 'Clean strokes', say: 'Flat colours and fine lines, as on the site.', all: HEADERS.filter(quiet) },
-  { name: 'Christmas', say: 'Clean strokes too, for December. Red and green, or any colours.', all: HEADERS.filter(xmas) },
-  { name: 'Light and metal', say: 'Fuller, with glow, depth and texture.', all: HEADERS.filter((h) => !quiet(h) && !xmas(h)) },
+  { id: 'clean', name: 'Strokes', say: 'Clean strokes, in flat colours and fine lines.', all: HEADERS.filter(quiet) },
+  { id: 'xmas', name: 'Christmas', say: 'Clean strokes too, for December. Red and green, or any colours.', all: HEADERS.filter(xmas) },
+  { id: 'light', name: 'Metal', say: 'Fuller, with glow, depth and texture.', all: HEADERS.filter((h) => !quiet(h) && !xmas(h)) },
 ];
 
 function HeaderPicker({ value, onChange, name, palette }: { value: HeaderId; onChange: (h: HeaderId) => void; name: string; palette: Palette }) {
+  // the kind of the one it has comes first, so the chosen one is always in sight
+  const [kind, setKind] = useState(() => KINDS.find((k) => k.all.some((h) => h.id === value))!.id);
+  const now = KINDS.find((k) => k.id === kind)!;
   const first = name.trim().split(/\s+/)[0];
   const sample = first && first.length <= 9 ? first : 'Sofía';
   return (
-    <div className="palgroup" role="group" aria-label="Animation of the header">
-      <span className="lbl">Animation of the header</span>
-      <span className="fhint">What moves behind the name, across the whole header, when the gallery and its show open. Point at one or tap it to play it.</span>
-      {KINDS.map((k) => (
-        <div key={k.name} className="hkind" role="group" aria-label={k.name}>
-          <p>
-            <b>{k.name}</b> {k.say}
-          </p>
-          <div className="hcards" style={themeVars(palette) as CSSProperties}>
-            {k.all.map(({ id, name, hint }) => (
-              <HeaderCard key={id} id={id} name={name} hint={hint} on={value === id} sample={sample} look={Object.values(palette).join()} onPick={() => onChange(id)} />
-            ))}
-          </div>
-        </div>
-      ))}
-    </div>
+    <Group bare title="Animation of the header" hint="What moves behind the name when the gallery and its show open. Point at one or tap it to play it.">
+      <Seg label="Kind of animation" options={KINDS.map((k) => ({ id: k.id, name: k.name }))} value={kind} onChange={setKind} />
+      <p className="t-body-m muted">{now.say}</p>
+      <div className="ch-scenes" style={sceneVars(palette)}>
+        {now.all.map(({ id, name, hint }) => (
+          <HeaderCard key={id} id={id} name={name} hint={hint} on={value === id} sample={sample} look={Object.values(palette).join()} onPick={() => onChange(id)} />
+        ))}
+      </div>
+    </Group>
   );
 }
 
@@ -123,27 +114,25 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
   const suggested = initialsOf(name) || 'VG';
   const letters = text || suggested;
   return (
-    <div className="palgroup" role="group" aria-label="Icon">
-      <span className="lbl">Icon</span>
-      <span className="fhint">For the shortcut on a phone, raised in metal on the main colour of the gallery, and flat in the browser tab.</span>
-      <div className="iown">
-        <button type="button" className="icard" aria-pressed={!value} onClick={() => onChange(null)}>
+    <Group bare title="Icon" hint="For the shortcut on a phone, raised in metal on the main colour of the gallery, and flat in the browser tab.">
+      <div className="ch-owns">
+        <button type="button" className="ch-pick ch-icon m-state" aria-pressed={!value} onClick={() => onChange(null)}>
           <GalleryIcon icon={null} palette={palette} />
           <span>
-            Site logo
+            <b>Site logo</b>
             <small>The one of every page</small>
           </span>
         </button>
-        <button type="button" className="icard" aria-pressed={isText} onClick={() => (setText(letters), onChange(`=${letters}`))}>
+        <button type="button" className="ch-pick ch-icon m-state" aria-pressed={isText} onClick={() => (setText(letters), onChange(`=${letters}`))}>
           <GalleryIcon icon={`=${letters}`} palette={palette} />
           <span>
-            Initials
+            <b>Initials</b>
             <small>{isText ? 'Written below' : `Such as ${letters}`}</small>
           </span>
         </button>
       </div>
       {isText && (
-        <div className="fields initials">
+        <Fields>
           <Text
             label="Initials"
             hint="Up to 3: letters, numbers or &"
@@ -157,19 +146,26 @@ function IconPicker({ value, onChange, name, palette }: { value: string | null; 
               onChange(`=${t || suggested}`);
             }}
           />
-        </div>
+        </Fields>
       )}
-      <div className="icards">
+      <div className="ch-icons">
         {ICONS.map((i) => (
-          <button key={i.id} type="button" className="icard" aria-pressed={value === i.id} onClick={() => onChange(i.id)}>
+          <button key={i.id} type="button" className="ch-pick ch-icon m-state" aria-pressed={value === i.id} onClick={() => onChange(i.id)}>
             <GalleryIcon icon={i.id} palette={palette} />
-            {i.name}
+            <b>{i.name}</b>
           </button>
         ))}
       </div>
-    </div>
+    </Group>
   );
 }
+
+const LOOKS = [
+  { id: 'colours', name: 'Colours', icon: <SymPalette /> },
+  { id: 'name', name: 'Animation', icon: <SymAnimation /> },
+  { id: 'icon', name: 'Icon', icon: <SymBadge /> },
+] as const;
+type LookPart = (typeof LOOKS)[number]['id'];
 
 /** Everything that dresses a client's gallery. The form that holds it shows the preview beside. */
 export function LookPicker({
@@ -185,14 +181,26 @@ export function LookPicker({
   name: string;
   saved: NamedPalette[];
   toast: (s: string) => void;
-  /** Only one of the three; without it, one under the other. */
-  part?: 'colours' | 'name' | 'icon';
+  /** Only one of the three; without it, the three with their own tabs. */
+  part?: LookPart;
 }) {
+  const [tab, setTab] = useState<LookPart>('colours');
+  const show = part ?? tab;
+  const pieces: Record<LookPart, React.ReactNode> = {
+    colours: <PalettePicker value={value.palette} onChange={(palette) => onChange({ ...value, palette })} saved={saved} toast={toast} />,
+    name: <HeaderPicker value={value.header} onChange={(header) => onChange({ ...value, header })} name={name} palette={value.palette} />,
+    icon: <IconPicker value={value.icon} onChange={(icon) => onChange({ ...value, icon })} name={name} palette={value.palette} />,
+  };
+  if (part) return pieces[part];
   return (
-    <div className="looks">
-      {(!part || part === 'colours') && <PalettePicker value={value.palette} onChange={(palette) => onChange({ ...value, palette })} saved={saved} toast={toast} />}
-      {(!part || part === 'name') && <HeaderPicker value={value.header} onChange={(header) => onChange({ ...value, header })} name={name} palette={value.palette} />}
-      {(!part || part === 'icon') && <IconPicker value={value.icon} onChange={(icon) => onChange({ ...value, icon })} name={name} palette={value.palette} />}
+    <div className="ch-looks">
+      <Seg label="What to dress" options={LOOKS} value={show} onChange={setTab} />
+      {/* the three stay drawn, so a palette kept in one is still there on coming back */}
+      {LOOKS.map((l) => (
+        <div key={l.id} hidden={l.id !== show}>
+          {pieces[l.id]}
+        </div>
+      ))}
     </div>
   );
 }

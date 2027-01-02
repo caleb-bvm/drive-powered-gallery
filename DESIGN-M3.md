@@ -29,6 +29,8 @@ Corners are `--r-xs` to `--r-xxl` (4 to 48). The 19 shapes of Material in use co
 
 Springs, in two kinds: `--spring-*-spatial` moves and reshapes things and may go a little past; `--spring-*-effects` changes colour and opacity and never does. What follows a finger uses `spring.ts`, which starts from the speed the finger had. Pages follow each other with view transitions: links say which way they go (`THROUGH`, `FORWARD`, `BACK` in `Page.tsx`), and `<Morph>` carries a photo or a card from one page into the next. What moves as a page opens moves only with `scale`, `translate` and `opacity` (`m3-open`, `m3-settle`): the browser goes on with those while the scripts start, and anything else, such as `clip-path`, stops half way just then. With less motion asked for, things change without moving. Without scripts everything is there.
 
+Two effects of the original interface live on here by his decision, in the colours of the palette, each with a switch in Studio > Site > Look and on until he turns it off (`m3/effects`). **Static between pages** covers the sheet of the page while one gives way to the next, and never the bar or the places; quotes have none. **The television** opens the visit when it starts on the home page, once in each tab, and never in the previews of the Studio: dark, a line of light, and the page opening from it. They never play together, and neither does with less motion asked for.
+
 ## Layout
 
 Under 840 px: a bar on top, the places of the site at the bottom and a button to write to Caleb. From 840 px: a rail, which opens from 1280 px, and the page as a rounded sheet beside it that fills the screen, also at 2560 px. The opening photos of the home are always 3:2, like the ones he takes, with nothing over them: what each one is and the thumbnails go under. From 840 px the title is beside the photo and ends where it does, and its buttons share the row of the thumbnails; under that it goes below. In tall windows (an upright tablet) the pages that open in two columns use one. In the rail the button to write is the last thing, under every place. On phones and tablets it floats over the bar and leaves when the foot of the page, with every way to write, comes in. In a client's gallery the places of the site go away and its own toolbar takes the bottom.
@@ -40,6 +42,45 @@ Every photo is shown in its own shape, and it is the frame that takes it, never 
 ## Christmas
 
 The same switch as the original (Studio > Site > Home), in its own version: a garland on the bar, snow of soft shapes and a lit scene at the foot, in full Christmas colours. Only on the public pages, never in a gallery or a quote.
+
+## The Studio
+
+Caleb's own side uses the same interface and the same palette as the site since 1 January 2027. It is a tool, used from a computer with a very wide screen and from an Android phone, so usability goes first: fewer large shapes, less motion, the same pieces everywhere.
+
+- **Shell**, `StudioShell.tsx`: the bar, rail and floating button of the site (`m3/Rail.tsx` has what both share). On phones four places and More; the button to make an album or a quote only on the lists.
+- **A page** is `<Page className="s-page">`: a `.s-head` (title `.t-headline-l.em`, one line under it, its actions in `.s-acts`; `.s-back`, a round icon button, leads up), then cards. `.s-cols` with `.s-side` puts beside the form what is looked at while filling it in. It fills the screen at 2560 px: by columns, never by stretching a field.
+- **A card** is `Card`. At most one of a page has a colour, the one that matters most. No card inside a card.
+- **Fields** are cells held together by 2px (`Fields`, `Field` and the rest of `form.tsx`), which grow until their row is full, with the help inside the cell. No hole is ever left at the end of a row. `Switch` for on and off, `Seg` for one of up to four, chips for more.
+- **Buttons**: one filled button for the main action of a page or window, tonal for the next, text for leaving. Deleting a whole thing (an album, a quote, a service, a note) asks over the page (`useAsk`); the rest asks in place (`Confirm`). When it deletes, the button has the colour of an error (`bad`). The browser's own confirm and alert are never used.
+- **Saving**: `SaveBar`, which comes up when something changed, and `useSnack` to say that it was done. Every action goes through `tried`: when no answer comes, the form says so and keeps what was typed.
+- **Windows** are `Dialog`: the whole screen on phones. They use all the space they take, with even gaps. Escape and a press outside close them, unless something in them is not saved (`dirty`): then they ask.
+- **Lists of things** are cards or `.m-list`, whole rows that can be pressed, with their state as `State`.
+- **What the Studio already knows, it fills in**: the names, date and type of an album from its Drive folder, a client from their name, a code that isn't easy to guess. It never writes over what was typed by hand.
+- **Words for the public** are two cells together, ES and EN. An empty English says that the Spanish is shown.
+- **Photos** lie whole in rows that fill the width (`photos.tsx`): drag to order, press to open. To frame one, the piece the site shows is lit over the whole photo and is dragged. The frames are the ones of the interface that is on; a place that shows the photo whole has none.
+- **Photos of the site** come from Drive through one window (`DrivePicker`). Only the portrait is a file of the device. The portfolio holds only what is added to it by hand (`lib/portfolio.ts`), in its own order, and the first one shown opens the page. The first photo of a piece is its cover (`piecePhotos`, `setPiecePhotos`).
+- **The preview of the site** is its real pages drawn with what is being edited (`SitePreview`, `lib/site-draft.ts`). Only someone signed in to the Studio, inside that frame, sees a draft.
+- **A new album** goes by steps that open in any order. The first one shows every photo of the folder, all in, and a press takes one out. What is left out (`leftOut`) stays out when the album is synced, and waits in its own tab of the album in case it goes in after all.
+- **Details** holds everything of an album that can change after publishing, in four parts with one button that saves them all. What he chooses of its cover (`coverFocus`) goes with that cover: another one starts with the part found by itself.
+- **A category** is chosen from its whole list (`CategoryPicker`), never typed. Category and year are always two fields.
+- **Settings** (`SettingsEditor`): each card saves by itself, after the server has tried the value. What could close the way in asks for the Studio password. Passwords, secrets and keys are never shown, only that there is one.
+- Styles: `studio.css` and `photos.css` are shared; `albums.css`, `choose.css`, `editor.css`, `sales.css` and `office.css` belong to one part each, with the prefixes `al-`, `ch-`, `ed-`, `sa-` and `of-`/`lo-`.
+
+## Emails and the PDF of a quote
+
+The delivery of a gallery, the reminder that it closes and a quote (`src/lib/email/`). Most mail programs load no fonts and their dark modes repaint every colour, so the look travels in three pictures and the rest is text on colour.
+
+- **The picture at the top** is a card with round corners (`deliveryTop`, `quoteTop`). For a gallery: the name of the site and the gallery's icon over its cover, and its name, large. For a quote: what it is for, large, and its number in a label. It has its own background, so no dark mode leaves a hole around it.
+- **The words that open the message and his signature** lie straight on the colour of the message: transparent, white or black by what reads on it (`headline`, `signatureOn`), with a thin edge of that colour. The signature closes every email alone, over two buttons: WhatsApp and Instagram.
+- **Colour.** A message has one colour from end to end and nothing over it, no texture and no shadow. A gallery lies on its own main colour, with its background as the card of the code and its paper as the button and the note (`galleryTone`). A quote is dark from end to end in the palette chosen in Studio > Site > Look (`quoteTone`). `tests/emails.test.ts` checks that any four colours and every palette can be read.
+- **Shape.** Cards have 28px corners and buttons are pills. Where a mail program draws no round corners they are square, and nothing else changes.
+- What must be read, copied or pressed is real text, in Google Sans Flex where the mail program loads fonts (Apple Mail) and in Arial in the rest, Gmail included. No word exists only in a picture.
+- No style holds an address: Gmail drops the whole style. Pictures travel inside the message, at twice their size, and the message stays under the 102 KB where Gmail cuts.
+- The subject and the first words sound like Caleb writing to someone he knows. The last day of a gallery is said inside, as time left, never as a threat in the subject. The email of a quote is short: greeting, note, total and button; the detail is in the PDF.
+
+The PDF (`src/lib/pdf/quote-pdf.ts`, letter size) is the client's private page on paper: its words, its order and its cards, in the light palette of the site over white, so it reads and prints well. The total is the one dark card. A card that doesn't fit goes on in the next page, its name never alone at the foot of one, and the total keeps its button beside it. A usual quote takes one page. The last one ends in his signature where there is room.
+
+The letters come from `scripts/mail-fonts.mjs`, which makes fixed cuts of Google Sans Flex (`public/fonts/flex-*.ttf`) and the outlines the pictures are drawn with (`letters.json`). `public/fonts/archivo-*.ttf` and `public/textures/mail-*.png` stay only for the emails sent before 2027, which load them from the site when someone opens them.
 
 ## What both share
 

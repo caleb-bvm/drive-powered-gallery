@@ -4,20 +4,27 @@ import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createCategory, removeCategory, updateCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
+import { Find, matches } from './Find';
 import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
-import { useToast } from './Toast';
+import { tried } from './tried';
+import { SymAdd, SymDelete, SymEdit } from '@/components/m3/icons';
+import { useSnack } from '@/components/m3/Snack';
+import { Tip } from '@/components/m3/Tip';
 
 const used = (n: number) => (n ? `${n} album${n === 1 ? '' : 's'}` : 'Not used yet');
 
 export function CategoriesEditor({ builtin, initial, usage }: { builtin: Category[]; initial: Category[]; usage: Record<string, number> }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [list, setList] = useState(initial);
   const [error, setError] = useState('');
   /** The category in the window: a new one has no id. */
   const [editing, setEditing] = useState<{ id: string; es: string; en: string } | null>(null);
   const [confirmDel, setConfirmDel] = useState<string | null>(null);
+
+  const [q, setQ] = useState('');
+  const groups = groupCategories(builtin.filter((c) => matches(q, c.es, c.en)));
 
   const was = editing && (list.find((x) => x.id === editing.id) ?? { es: '', en: '' });
   const changed = !!editing && !!was && (was.es !== editing.es || was.en !== editing.en);
@@ -29,12 +36,12 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
       setError('');
       const { id, es, en } = editing;
       if (id) {
-        const r = await updateCategory(id, es, en);
+        const r = await tried(updateCategory(id, es, en));
         if (!r.ok) return setError(r.error);
         setList((l) => l.map((x) => (x.id === id ? { ...x, es: es.trim(), en: en.trim() } : x)));
         toast('Saved');
       } else {
-        const r = await createCategory(es, en);
+        const r = await tried(createCategory(es, en));
         if (!r.ok) return setError(r.error);
         setList((l) => [...l, r.category]);
         toast(`Added "${r.category.es}"`);
@@ -46,7 +53,7 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
   const del = (id: string) =>
     start(async () => {
       setError('');
-      const r = await removeCategory(id);
+      const r = await tried(removeCategory(id));
       setConfirmDel(null);
       if (!r.ok) return setError(r.error);
       setList((l) => l.filter((x) => x.id !== id));
@@ -55,36 +62,40 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
     });
 
   return (
-    <div className="cards">
+    <div className="s-stack">
       <Card
         title="My categories"
         hint={list.length ? 'One in use by an album can be renamed, but not removed.' : 'None yet. New ones show up here and in the list of every album.'}
         aside={
-          <button type="button" className="pill solid" onClick={() => edit({ id: '', es: '', en: '' })}>
+          <button type="button" className="m-btn m-state" onClick={() => edit({ id: '', es: '', en: '' })}>
+            <SymAdd />
             New category
           </button>
         }
       >
         {!editing && <Wrong>{error}</Wrong>}
         {list.length > 0 && (
-          <ul className="catlist">
+          <ul className="of-cats">
             {list.map((c) => (
               <li key={c.id}>
-                <div>
-                  <b>{c.es}</b>
-                  <span>{c.en || 'No English name'}</span>
-                </div>
-                <small>{used(usage[c.id] ?? 0)}</small>
-                <div className="acts">
-                  <button type="button" className="copy" onClick={() => edit(c)}>
-                    Rename
+                <div className="m-item">
+                  <div className="grow">
+                    <b>{c.es}</b>
+                    <small>
+                      {c.en || 'No English name'}. {used(usage[c.id] ?? 0)}
+                    </small>
+                  </div>
+                  <button type="button" className="m-icon m-state" aria-label={`Rename ${c.es}`} data-tip="" onClick={() => edit(c)}>
+                    <SymEdit />
+                    <Tip>Rename</Tip>
                   </button>
-                  <button type="button" className="copy quiet" onClick={() => setConfirmDel(c.id)} disabled={!!usage[c.id]} title={usage[c.id] ? 'In use by an album' : undefined}>
-                    Remove
+                  <button type="button" className="m-icon m-state" aria-label={`Remove ${c.es}`} data-tip="" disabled={!!usage[c.id]} onClick={() => setConfirmDel(c.id)}>
+                    <SymDelete />
+                    <Tip>{usage[c.id] ? 'In use by an album' : 'Remove'}</Tip>
                   </button>
                 </div>
                 {confirmDel === c.id && (
-                  <Confirm yes="Remove it" pending={pending} onYes={() => del(c.id)} onNo={() => setConfirmDel(null)}>
+                  <Confirm bad yes="Remove it" pending={pending} onYes={() => del(c.id)} onNo={() => setConfirmDel(null)}>
                     <p>It leaves the list of categories.</p>
                   </Confirm>
                 )}
@@ -95,17 +106,33 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
       </Card>
 
       <Card title="Built in" hint={`${builtin.length} categories that come with the site. A number says how many albums use one.`}>
-        {groupCategories(builtin).map((g) => (
-          <div key={g.id} className="chaps">
-            <span className="lbl">{g.en}</span>
-            {g.items.map((c) => (
-              <span key={c.id} title={c.en === c.es ? c.es : `${c.es} / ${c.en}`}>
-                {c.es}
-                {usage[c.id] ? <em>{usage[c.id]}</em> : null}
-              </span>
+        <Find label="Search in English or Spanish" value={q} onChange={setQ} />
+        {groups.length ? (
+          <div className="of-kinds">
+            {groups.map((g) => (
+              <section key={g.id} aria-label={g.en}>
+                <h3 className="t-title-s em">{g.en}</h3>
+                <ul>
+                  {g.items.map((c) => (
+                    <li key={c.id} title={c.en === c.es ? c.es : `${c.es} / ${c.en}`}>
+                      {c.es}
+                      {/* why it was found, when what was typed is its English name */}
+                      {q.trim() && c.en !== c.es && <small>{c.en}</small>}
+                      {usage[c.id] ? <em>{usage[c.id]}</em> : null}
+                    </li>
+                  ))}
+                </ul>
+              </section>
             ))}
           </div>
-        ))}
+        ) : (
+          <div className="s-acts">
+            <button type="button" className="m-btn tonal m-state of-long" onClick={() => edit({ id: '', es: q.trim().slice(0, 40), en: '' })}>
+              <SymAdd />
+              Add “{q.trim()}” as a category
+            </button>
+          </div>
+        )}
       </Card>
 
       {editing && (
@@ -116,8 +143,8 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
           onClose={() => setEditing(null)}
           foot={
             <>
-              <span className="small">{changed ? 'Unsaved' : ''}</span>
-              <button type="button" className="pill solid" onClick={save} disabled={pending || !changed || !editing.es.trim()}>
+              <Wrong>{error}</Wrong>
+              <button type="button" className="m-btn m-state" onClick={save} disabled={pending || !changed || !editing.es.trim()}>
                 {pending ? 'Saving…' : editing.id ? 'Save' : 'Add category'}
               </button>
             </>
@@ -126,10 +153,8 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
           <Fields>
             <Both label="Name" maxLength={40} eg="Autos clásicos" v={editing} on={(v) => setEditing({ ...editing, ...v })} />
           </Fields>
-          <Wrong>{error}</Wrong>
         </Dialog>
       )}
-      {Toast}
     </div>
   );
 }

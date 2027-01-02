@@ -84,7 +84,7 @@ export function CodeField({
   const trouble = failed && (
     <>
       {failed === 'old' ? 'The Studio was updated while this page was open. Reload it and type the code again.' : 'The code could not be checked.'}{' '}
-      <button type="button" className="copy" onClick={() => (failed === 'old' ? window.location.reload() : setTries((n) => n + 1))}>
+      <button type="button" className="m-btn text xs m-state" onClick={() => (failed === 'old' ? window.location.reload() : setTries((n) => n + 1))}>
         {failed === 'old' ? 'Reload' : 'Check again'}
       </button>
     </>
@@ -96,10 +96,10 @@ export function CodeField({
       id={id}
       label={label}
       size={size}
-      className="codein"
+      className="ch-code"
       after={
         from !== undefined && (
-          <button type="button" className="copy" onClick={() => onChange(suggestCode(from), { ok: false, msg: '', bad: false })}>
+          <button type="button" className="m-btn tonal xs m-state" onClick={() => onChange(suggestCode(from), { ok: false, msg: '', bad: false })}>
             {value ? 'Another' : 'Suggest one'}
           </button>
         )

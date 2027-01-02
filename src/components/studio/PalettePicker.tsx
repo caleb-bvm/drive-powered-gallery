@@ -1,22 +1,37 @@
 'use client';
 
-import { useEffect, useId, useState, useTransition } from 'react';
+import { useEffect, useId, useMemo, useState, useTransition, type CSSProperties, type ReactNode } from 'react';
 import { keepPalette, removePalette } from '@/app/studio/actions';
+import { SymDownload, SymFavorite, SymSlideshow } from '@/components/m3/icons';
 import { HeaderScene } from '@/components/site/stage/HeaderScene';
 import type { HeaderId } from '@/lib/gallery-look';
-import { Field, Fields, Wrong } from './form';
-import { adjusted, cleanHex, PRESETS, samePalette, themeVars, type NamedPalette, type Palette } from '@/lib/palette';
+import { galleryRoles } from '@/lib/m3-scheme';
+import { adjusted, cleanHex, PRESETS, samePalette, type NamedPalette, type Palette } from '@/lib/palette';
+import { Confirm, Field, Fields, Wrong } from './form';
+import { Cell } from './photos';
+import { tried } from './tried';
 
 const PARTS: { key: keyof Palette; name: string; hint: string }[] = [
-  { key: 'ground', name: 'Background', hint: 'Opening, bars and footer' },
-  { key: 'paper', name: 'Paper', hint: 'Behind the photos' },
-  { key: 'accent', name: 'Main colour', hint: 'Buttons, titles, the ring' },
+  { key: 'ground', name: 'Background', hint: 'Behind the name, the photos and the bars' },
+  { key: 'paper', name: 'Paper', hint: 'The words on a dark background' },
+  { key: 'accent', name: 'Main colour', hint: 'Buttons and the chapter in use' },
   { key: 'second', name: 'Second colour', hint: 'Small lights and favourite hearts' },
 ];
 
+/** Choices that go together, under their name. `bare`: the tab they are in already says it. */
+export const Group = ({ title, hint, bare, children }: { title: string; hint?: string; bare?: boolean; children: ReactNode }) => (
+  <div className="ch-group" role="group" aria-label={title}>
+    <div>
+      {!bare && <h3 className="t-title-m em">{title}</h3>}
+      {hint && <p className="t-body-m muted">{hint}</p>}
+    </div>
+    {children}
+  </div>
+);
+
 export function Swatch({ colors }: { colors: Palette }) {
   return (
-    <span className="swatch" aria-hidden="true">
+    <span className="ch-swatch" aria-hidden="true">
       {PARTS.map((p) => (
         <i key={p.key} style={{ background: colors[p.key] }} />
       ))}
@@ -32,7 +47,7 @@ export function ColourField({ name, hint, value, onChange, size = 's' }: { name:
   const bad = !cleanHex(text);
   return (
     <Field id={id} size={size} label={name} hint={hint} bad={bad && 'Write it like #a84a62'}>
-      <div className="colour">
+      <div className="s-line ch-colour">
         <input type="color" value={value} aria-label={`Choose: ${name}`} onChange={(e) => onChange(e.target.value)} />
         <input
           id={id}
@@ -41,6 +56,7 @@ export function ColourField({ name, hint, value, onChange, size = 's' }: { name:
           spellCheck={false}
           autoComplete="off"
           aria-invalid={bad}
+          aria-describedby={`${id}-h`}
           onChange={(e) => {
             setText(e.target.value);
             // three letters are also a colour, but he may still be typing the other three
@@ -82,7 +98,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
   const keep = (id?: string) =>
     start(async () => {
       setError('');
-      const r = await keepPalette(name.trim() || (id && own?.name) || '', value, id);
+      const r = await tried(keepPalette(name.trim() || (id && own?.name) || '', value, id));
       if (!r.ok) return setError(r.error);
       setMine((l) => (id ? l.map((x) => (x.id === id ? r.palette : x)) : [...l, r.palette]));
       setFrom(r.palette.id);
@@ -93,7 +109,7 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
     own &&
     start(async () => {
       setError('');
-      const r = await removePalette(own.id);
+      const r = await tried(removePalette(own.id));
       if (!r.ok) return setError(r.error);
       setMine((l) => l.filter((x) => x.id !== own.id));
       setFrom(null);
@@ -103,115 +119,165 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
     });
 
   const list = (title: string, items: NamedPalette[], isMine: boolean) => (
-    <div className="palgroup" role="group" aria-label={title}>
-      <span className="lbl">{title}</span>
-      <div className="pals">
+    <Group title={title}>
+      <div className="ch-pals">
         {items.map((x) => (
-          <button key={x.id} type="button" className="pal" aria-pressed={samePalette(x.colors, value)} onClick={() => pick(x, isMine)}>
+          <button key={x.id} type="button" className="ch-pick ch-pal m-state" aria-pressed={samePalette(x.colors, value)} onClick={() => pick(x, isMine)}>
             <Swatch colors={x.colors} />
-            {x.name}
+            <b>{x.name}</b>
           </button>
         ))}
       </div>
-    </div>
+    </Group>
   );
 
   return (
-    <div className="looks">
+    <div className="ch-looks">
       {list('Palettes', PRESETS, false)}
       {mine.length > 0 && list('My palettes', mine, true)}
-      <Fields>
-        {PARTS.map((p) => (
-          <ColourField key={p.key} name={p.name} hint={p.hint} value={value[p.key]} onChange={(c) => onChange({ ...value, [p.key]: c })} />
-        ))}
-      </Fields>
-      {notes.map((n) => (
-        <p key={n} className="small">
-          {n}
-        </p>
-      ))}
-      {(!known || own) && (
-        <div className="fields">
-        <Field id={nameId} size="full" label={own ? 'Name of this palette' : 'Save these colours to use them again'} tag={own ? undefined : 'optional'}>
-          <div className="palsave">
-            <input
-              id={nameId}
-              value={name}
-              maxLength={40}
-              placeholder={own?.name ?? 'e.g. XV Valeria'}
-              onChange={(e) => setName(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key !== 'Enter') return;
-                e.preventDefault();
-                if (own ? changed : name.trim()) keep(own?.id);
-              }}
-            />
-            {own ? (
-              <>
-                <button type="button" className="pill" disabled={pending || !changed} onClick={() => keep(own.id)}>
-                  Update palette
-                </button>
-                {!known && name.trim() && name.trim() !== own.name && (
-                  <button type="button" className="pill" disabled={pending} onClick={() => keep()}>
-                    Save as new
+      <Group title="These colours" hint="Change any of the four.">
+        <Fields>
+          {PARTS.map((p) => (
+            <ColourField key={p.key} name={p.name} hint={p.hint} value={value[p.key]} onChange={(c) => onChange({ ...value, [p.key]: c })} />
+          ))}
+          {(!known || own) && (
+            <Field id={nameId} size="full" label={own ? 'Name of this palette' : 'Save these colours to use them again'} tag={own ? undefined : 'optional'}>
+              <div className="ch-keep">
+                <input
+                  id={nameId}
+                  value={name}
+                  maxLength={40}
+                  placeholder={own?.name ?? 'e.g. XV Valeria'}
+                  onChange={(e) => setName(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'Enter') return;
+                    e.preventDefault();
+                    if (own ? changed : name.trim()) keep(own?.id);
+                  }}
+                />
+                {own ? (
+                  <span className="s-acts">
+                    <button type="button" className="m-btn text xs m-state" disabled={pending} onClick={() => setSure(true)}>
+                      Remove
+                    </button>
+                    {!known && name.trim() && name.trim() !== own.name && (
+                      <button type="button" className="m-btn tonal xs m-state" disabled={pending} onClick={() => keep()}>
+                        Save as new
+                      </button>
+                    )}
+                    <button type="button" className="m-btn tonal xs m-state" disabled={pending || !changed} onClick={() => keep(own.id)}>
+                      Update palette
+                    </button>
+                  </span>
+                ) : (
+                  <button type="button" className="m-btn tonal xs m-state" disabled={pending || !name.trim()} onClick={() => keep()}>
+                    Save palette
                   </button>
                 )}
-                <button type="button" className="pill quiet" disabled={pending} onClick={() => (sure ? drop() : setSure(true))}>
-                  {sure ? 'Yes, remove it' : 'Remove'}
-                </button>
-              </>
-            ) : (
-              <button type="button" className="pill" disabled={pending || !name.trim()} onClick={() => keep()}>
-                Save palette
-              </button>
-            )}
-          </div>
+              </div>
+            </Field>
+          )}
+        </Fields>
+        {own && sure ? (
+          <Confirm bad yes="Remove it" pending={pending} error={error} onYes={drop} onNo={() => setSure(false)}>
+            <p>Remove “{own.name}” from your palettes? Galleries that use it keep their colours.</p>
+          </Confirm>
+        ) : (
           <Wrong>{error}</Wrong>
-        </Field>
-        </div>
-      )}
+        )}
+        {notes.map((n) => (
+          <p key={n} className="t-body-m muted">
+            {n}
+          </p>
+        ))}
+      </Group>
     </div>
   );
 }
 
-/** The gallery in small, with the very tones its page will use. */
-export function PalettePreview({ colors, name, photo, photoAt = 'center', shots = [], count, chapter, header, icon, line }: { colors: Palette; name: string; photo?: string; /** CSS position of the part of it that shows */ photoAt?: string; header: HeaderId; icon: React.ReactNode; /** Other photos of the gallery, for its grid. */ shots?: string[]; count?: number; chapter?: string; /** What goes under the name. */ line: string }) {
+/** What the drawing behind a name takes its colours from, the same as in the gallery (.g-head in gallery.css). */
+export function sceneVars(palette: Palette): CSSProperties {
+  const { roles } = galleryRoles(palette);
+  return { '--black': roles.surface, '--mark': roles.primary, '--star': roles.tertiary, '--ink': roles['on-surface'] } as CSSProperties;
+}
+
+/** The gallery in small, with the very roles its page will use: how it opens, its name and its photos. */
+export function PalettePreview({ colors, name, photo, photoAt = 'center', shots = [], count, chapter, header, icon, line }: { colors: Palette; name: string; photo?: string; /** CSS position of the part of it that shows */ photoAt?: string; header: HeaderId; icon: ReactNode; /** Other photos of the gallery, for its grid. */ shots?: string[]; count?: number; chapter?: string; /** What goes under the name; each sentence has its own chip. */ line: string }) {
   const title = name.trim() || 'Client names';
+  const dress = useMemo(() => {
+    const { roles, dark } = galleryRoles(colors);
+    return { ...Object.fromEntries(Object.entries(roles).map(([k, v]) => [`--md-${k}`, v])), ...sceneVars(colors), colorScheme: dark ? 'dark' : 'light' } as CSSProperties;
+  }, [colors]);
+  const long = Math.max(...title.split(/\s+/).map((w) => w.length), 6);
   return (
-    <div className="preview">
-      <div className="mtab">
-        {icon}
-        <span>{title}</span>
-      </div>
-      <div className="mini" style={themeVars(colors) as React.CSSProperties}>
-        <div className={`mhead${photo ? ' lit' : ''}`} style={photo ? ({ '--cover': `url(${photo})`, '--at': photoAt } as React.CSSProperties) : undefined}>
+    <div className="ch-prev" style={dress} role="img" aria-label="The gallery in small">
+      <div className="in">
+        <div className="tab t-label-l em">
+          {icon}
+          <span>{title}</span>
+        </div>
+        {photo && (
+          <div className="door">
+            <div>
+              <b className="t-title-l em">{title}</b>
+              <span className="m-btn">Open the gallery</span>
+            </div>
+            <div className="pics">
+              <img src={photo} alt="" style={{ objectPosition: photoAt }} />
+              {shots.slice(1, 3).map((s) => (
+                <img key={s} src={s} alt="" />
+              ))}
+            </div>
+          </div>
+        )}
+        <div className={`head wears-${header}`}>
           <HeaderScene kind={header} look={Object.values(colors).join()} />
-          <b className="mname" data-name>
+          <b className="t-hero" data-name style={{ '--len': long } as CSSProperties}>
             {title}
           </b>
-          <small data-words>{line}</small>
-          <span className="mbtns">
-            <span>Show</span>
-            <span className="on">Download</span>
+          <span className="facts" data-words>
+            {line.split('. ').map((f) => (
+              <i key={f} className="t-label-m">
+                {f}
+              </i>
+            ))}
+          </span>
+          <span className="does">
+            <span className="m-btn">
+              <SymDownload />
+              Download
+            </span>
+            <span className="m-btn tonal">
+              <SymSlideshow />
+              Slideshow
+            </span>
           </span>
         </div>
-        <div className="mpaper">
-          <b>All</b>
-          <small>{count ? `${count} photos` : 'Its photos'}</small>
-          <div className="mgrid">
-            {[0, 1, 2].map((i) => (
-              <span key={i} style={(shots[i] ?? photo) ? { backgroundImage: `url(${shots[i] ?? photo})` } : undefined}>
-                {i === 0 && (
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" fill="currentColor" />
-                  </svg>
-                )}
-              </span>
-            ))}
+        <div className="roll">
+          <div className="chips">
+            <span className="m-chip" aria-pressed="true">
+              All
+              {!!count && <small>{count}</small>}
+            </span>
+            <span className="m-chip">
+              <SymFavorite fill />
+              Favourites
+            </span>
+            {chapter && <span className="m-chip">{chapter}</span>}
           </div>
-        </div>
-        <div className="mcard">
-          <b>{chapter || 'Chapter'}</b>
+          <div className="shots">
+            {shots.length
+              ? shots.slice(0, 6).map((s) => (
+                  <Cell key={s}>
+                    <img src={s} alt="" />
+                  </Cell>
+                ))
+              : [1.5, 0.67, 1.5].map((r, i) => (
+                  <Cell key={i} ratio={r}>
+                    <i />
+                  </Cell>
+                ))}
+          </div>
         </div>
       </div>
     </div>

@@ -6,8 +6,10 @@ import type { Focus, Img } from '@/lib/content-types';
 import { FRAME, heroFrames, type Shape } from '@/lib/hero-frames';
 import { ratioOf } from '@/lib/photo-rows';
 import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
-import { IconClose, IconLarge, IconLeft, IconRight, IconSmall } from '@/components/icons';
-import { Dialog, Plus, Seg, Tick } from './form';
+import { SymAddPhotoAlternate, SymCheck, SymChevronLeft, SymChevronRight, SymClose, SymDelete, SymFirstPage, SymLastPage, SymPhotoSizeSelectLarge, SymPhotoSizeSelectSmall, SymSync } from '@/components/m3/icons';
+import { Load } from '@/components/m3/Load';
+import { Tip } from '@/components/m3/Tip';
+import { Dialog, Seg } from './form';
 import { useSortable, type Spot } from './useSortable';
 
 export const small = (img: Img, width = 640) => (isMediaSrc(img.src) ? mediaUrl(img.src, width) : img.src);
@@ -66,15 +68,15 @@ function useSlide(box: React.RefObject<HTMLElement | null>, order: string) {
 /* ---- adding ---------------------------------------------------------------- */
 
 /** A frame of the sheet, or a button, that opens the library on Drive to choose photos. */
-export const AddFromDrive = ({ label = 'Add from Drive', busy, onClick, className = 'shot add' }: { label?: string; /** what it is doing, while it brings them */ busy?: string; onClick: () => void; className?: string }) => (
+export const AddFromDrive = ({ label = 'Add from Drive', busy, onClick, className = 'shot add m-state' }: { label?: string; /** what it is doing, while it brings them */ busy?: string; onClick: () => void; className?: string }) => (
   <button type="button" className={className} disabled={!!busy} onClick={onClick}>
-    {!busy && <Plus />}
+    {busy ? <Load size={24} /> : <SymAddPhotoAlternate />}
     <span>{busy || label}</span>
   </button>
 );
 
 /** The same frame for files of this device: press it, or drop them on it. */
-export function AddPhotos({ label, busy, multiple = true, onFiles, className = 'shot add' }: { label: string; /** what it is doing, while it uploads */ busy?: string; multiple?: boolean; onFiles: (files: File[]) => void; className?: string }) {
+export function AddPhotos({ label, busy, multiple = true, onFiles, className = 'shot add m-state' }: { label: string; /** what it is doing, while it uploads */ busy?: string; multiple?: boolean; onFiles: (files: File[]) => void; className?: string }) {
   const [over, setOver] = useState(false);
   const take = (list: FileList | null) => {
     const files = [...(list ?? [])].filter((f) => f.type.startsWith('image/'));
@@ -92,14 +94,14 @@ export function AddPhotos({ label, busy, multiple = true, onFiles, className = '
         if (!busy) take(e.dataTransfer.files);
       }}
     >
-      {!busy && <Plus />}
+      {busy ? <Load size={24} /> : <SymAddPhotoAlternate />}
       <span>{busy || label}</span>
       <input
         type="file"
         accept="image/*"
         multiple={multiple}
         disabled={!!busy}
-        className="sr"
+        className="vh"
         onChange={(e) => {
           take(e.target.files);
           e.target.value = '';
@@ -166,7 +168,7 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, tool, label, di
     <>
       {!onOpen && shots.length > 0 && (
         <div className="otools">
-          <span className="small" aria-live="polite">
+          <span className="t-body-m muted" aria-live="polite">
             {now ? (
               <>
                 <b>{now.name}</b>, {n + 1} of {shots.length}
@@ -176,23 +178,22 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, tool, label, di
             )}
           </span>
           {now && (
-            <span className="acts">
-              <button type="button" className="copy" disabled={n <= 0} onClick={() => go(now.id, 0)}>
-                {first}
+            <span className="m-group">
+              <button type="button" className="m-icon tonal m-state" aria-label={first} title={first} disabled={n <= 0} onClick={() => go(now.id, 0)}>
+                <SymFirstPage />
               </button>
-              <button type="button" className="ib" aria-label="Move earlier" disabled={n <= 0} onClick={() => go(now.id, n - 1)}>
-                <IconLeft />
+              <button type="button" className="m-icon tonal m-state" aria-label="Move earlier" title="Move earlier" disabled={n <= 0} onClick={() => go(now.id, n - 1)}>
+                <SymChevronLeft />
               </button>
-              <button type="button" className="ib" aria-label="Move later" disabled={n >= shots.length - 1} onClick={() => go(now.id, n + 1)}>
-                <IconRight />
+              <button type="button" className="m-icon tonal m-state" aria-label="Move later" title="Move later" disabled={n >= shots.length - 1} onClick={() => go(now.id, n + 1)}>
+                <SymChevronRight />
               </button>
-              <button type="button" className="copy" disabled={n >= shots.length - 1} onClick={() => go(now.id, shots.length - 1)}>
-                To end
+              <button type="button" className="m-icon tonal m-state" aria-label="To end" title="To end" disabled={n >= shots.length - 1} onClick={() => go(now.id, shots.length - 1)}>
+                <SymLastPage />
               </button>
               {onRemove && (
-                <button type="button" className="copy" onClick={() => (setPicked(null), onRemove(n))}>
-                  <IconClose />
-                  Remove
+                <button type="button" className="m-icon m-state" aria-label="Remove" title="Remove" onClick={() => (setPicked(null), onRemove(n))}>
+                  <SymDelete />
                 </button>
               )}
             </span>
@@ -202,14 +203,14 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, tool, label, di
       <div className={`shots${captions ? ' named' : ''}${held ? ' dragging' : ''}`} ref={gridRef} role={onOpen ? 'group' : 'listbox'} aria-label={label}>
         {shots.map((s, i) => (
           <Cell key={s.id} ratio={s.ratio} className={`${s.off ? 'off' : ''}${mark?.over === s.id ? (mark.after ? ' land after' : ' land') : ''}`}>
-            <div className="shot" role={onOpen ? 'button' : 'option'} tabIndex={0} aria-selected={onOpen ? undefined : picked === s.id} aria-label={`${i + 1}. ${s.name}`} {...tile(s.id)} onKeyDown={(e) => onKey(e, s.id, i)}>
+            <div className="shot m-state" role={onOpen ? 'button' : 'option'} tabIndex={0} aria-selected={onOpen ? undefined : picked === s.id} aria-label={`${i + 1}. ${s.name}`} {...tile(s.id)} onKeyDown={(e) => onKey(e, s.id, i)}>
               <img src={s.src} alt="" loading="lazy" draggable={false} />
               <i>{i + 1}</i>
               {s.badge && <em>{s.badge}</em>}
             </div>
             {captions && (
               <span className="cname">
-                {s.name}
+                <span>{s.name}</span>
                 {s.note && <small>{s.note}</small>}
               </span>
             )}
@@ -309,21 +310,23 @@ export function CropStage({ img, frames, onFocus, busy, children }: { img: Img; 
             {axis && <i />}
           </span>
         </div>
-        <p>{axis ? `Drag ${axis === 'x' ? 'sideways' : 'up or down'} to choose what shows.` : 'Nothing is cut here: the photo shows whole.'}</p>
+        <p className="t-body-s">{axis ? `Drag ${axis === 'x' ? 'sideways' : 'up or down'} to choose what shows.` : 'Nothing is cut here: the photo shows whole.'}</p>
       </div>
-      <div className="photowords">
-        {children && <div className="words">{children}</div>}
-        {frames.length > 1 && (
-          <div className="cuts" style={{ '--n': frames.length, '--sum': frames.reduce((n, x) => n + 1 / (x.shape ?? x.ratio), 0) } as CSSProperties} role="group" aria-label="Where it is cut">
-            {frames.map((x) => (
-              <button key={x.id} type="button" className="cutpick" style={{ '--r': x.shape ?? x.ratio } as CSSProperties} aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
-                <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
-                {x.name}
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
+      {(children || frames.length > 1) && (
+        <div className="photowords">
+          {children && <div className="words">{children}</div>}
+          {frames.length > 1 && (
+            <div className="cuts" style={{ '--n': frames.length, '--sum': frames.reduce((n, x) => n + 1 / (x.shape ?? x.ratio), 0) } as CSSProperties} role="group" aria-label="Where it is cut">
+              {frames.map((x) => (
+                <button key={x.id} type="button" className="cutpick m-state" style={{ '--r': x.shape ?? x.ratio } as CSSProperties} aria-pressed={x.id === frame.id} onClick={() => setId(x.id)}>
+                  <span>{x.look ?? <Cut img={img} ratio={x.ratio} />}</span>
+                  {x.name}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -371,29 +374,35 @@ export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRe
         of !== undefined &&
         of > 1 && (
           <div className="turn">
-            <button type="button" className="ib" aria-label="Previous photo" disabled={at === 0} onClick={() => onGo(at - 1)}>
-              <IconLeft />
+            <button type="button" className="m-icon m-state" aria-label="Previous photo" disabled={at === 0} onClick={() => onGo(at - 1)}>
+              <SymChevronLeft />
             </button>
-            <span className="t">
+            <span className="t-label-l">
               {at + 1} / {of}
             </span>
-            <button type="button" className="ib" aria-label="Next photo" disabled={at === of - 1} onClick={() => onGo(at + 1)}>
-              <IconRight />
+            <button type="button" className="m-icon m-state" aria-label="Next photo" disabled={at === of - 1} onClick={() => onGo(at + 1)}>
+              <SymChevronRight />
             </button>
           </div>
         )
       }
       foot={
         <>
-          <div className="acts">
-            {onReplace && <AddFromDrive className="pill" label="Replace" busy={busy} onClick={onReplace} />}
+          <div className="s-acts">
+            {onReplace && (
+              <button type="button" className="m-btn tonal m-state" disabled={!!busy} onClick={onReplace}>
+                <SymSync />
+                {busy || 'Replace'}
+              </button>
+            )}
             {onRemove && (
-              <button type="button" className="pill quiet" onClick={onRemove}>
+              <button type="button" className="m-btn text m-state" onClick={onRemove}>
+                <SymDelete />
                 {removeLabel}
               </button>
             )}
           </div>
-          <button type="button" className="pill solid" onClick={onClose}>
+          <button type="button" className="m-btn m-state" onClick={onClose}>
             Done
           </button>
         </>
@@ -421,6 +430,8 @@ export function PhotoDialog({ title, img, at, of, onGo, onFocus, onReplace, onRe
 /* ---- choosing one of many --------------------------------------------------------- */
 
 const PAGE = 60;
+/** Up to here they are shown larger, so they fill their window. */
+const FEW = 12;
 
 export interface Candidate {
   id: string;
@@ -436,14 +447,14 @@ export function Sheet({ photos, chosen, onPick, onUse, numbered, big, keeping }:
   const place = new Map(chosen.map((id, i) => [id, i]));
   return (
     <>
-      <div className={`shots pickable${big ? ' big' : ''}${keeping ? ' keeping' : ''}`}>
+      <div className={`shots pickable${big ? ' big' : photos.length <= FEW ? ' few' : ''}${keeping ? ' keeping' : ''}`}>
         {photos.slice(0, shown).map((p) => {
           const n = place.get(p.id) ?? -1;
           return (
             <Cell key={p.id} ratio={p.ratio}>
-              <button type="button" className="shot" aria-pressed={n >= 0} aria-label={p.name} title={p.name} onClick={() => onPick(p.id)} onDoubleClick={onUse && (() => onUse(p.id))}>
+              <button type="button" className="shot m-state" aria-pressed={n >= 0} aria-label={p.name} title={p.name} onClick={() => onPick(p.id)} onDoubleClick={onUse && (() => onUse(p.id))}>
                 <img src={p.thumb} alt="" loading="lazy" />
-                {n >= 0 ? <i>{numbered ? n + 1 : <Tick />}</i> : keeping && <i />}
+                {n >= 0 ? <i>{numbered ? n + 1 : <SymCheck />}</i> : keeping && <i />}
               </button>
             </Cell>
           );
@@ -469,8 +480,9 @@ export function useBig() {
     } catch {}
   };
   const button = (
-    <button type="button" className="ib" aria-label={big ? 'Smaller photos' : 'Larger photos'} title={big ? 'Smaller photos' : 'Larger photos'} onClick={() => set(!big)}>
-      {big ? <IconSmall /> : <IconLarge />}
+    <button type="button" className="m-icon tonal m-state s-size" aria-label={big ? 'Smaller photos' : 'Larger photos'} data-tip="" onClick={() => set(!big)}>
+      {big ? <SymPhotoSizeSelectSmall /> : <SymPhotoSizeSelectLarge />}
+      <Tip at="below">{big ? 'Smaller photos' : 'Larger photos'}</Tip>
     </button>
   );
   return [big, button] as const;
@@ -494,15 +506,15 @@ export function useMore(total: number, start: unknown = '') {
 /** What is chosen so far, at the foot of the window. With `onDrop`, pressing one takes it out. */
 export const Tray = ({ photos, onDrop }: { photos: { id: string; name: string; thumb: string }[]; onDrop?: (id: string) => void }) => (
   <div className="tray" aria-live="polite">
-    {!photos.length && <span className="small">Nothing chosen yet</span>}
+    {!photos.length && <span className="t-body-m muted">Nothing chosen yet</span>}
     {photos.map((p) =>
       onDrop ? (
         <button key={p.id} type="button" title={`Take out ${p.name}`} aria-label={`Take out ${p.name}`} onClick={() => onDrop(p.id)}>
           <img src={p.thumb} alt="" />
-          <IconClose />
+          <SymClose />
         </button>
       ) : (
-        <span key={p.id} className="small">
+        <span key={p.id} className="t-body-m">
           <img src={p.thumb} alt="" />
           {p.name}
         </span>
@@ -524,24 +536,24 @@ export function PhotoChooser({ title, photos, value, onPick, onClose }: { title:
   return (
     <Dialog
       title={title}
-      size="tall"
+      size="tall list"
       onClose={onClose}
       foot={
         <>
           <Tray photos={chosen ? [chosen] : []} />
-          <div className="acts">
-            <button type="button" className="pill quiet" onClick={onClose}>
+          <div className="s-acts">
+            <button type="button" className="m-btn text m-state" onClick={onClose}>
               Cancel
             </button>
-            <button type="button" className="pill solid" disabled={!now} onClick={() => now && use(now)}>
+            <button type="button" className="m-btn m-state" disabled={!now} onClick={() => now && use(now)}>
               Use this photo
             </button>
           </div>
         </>
       }
     >
-      <div className="ptools">
-        {chapters.length > 1 ? <Seg label="Chapter" value={chapter} onChange={setChapter} options={[{ id: '*', name: 'All', n: photos.length }, ...chapters.map((c) => ({ id: c, name: c || 'Loose photos', n: photos.filter((p) => p.chapter === c).length }))]} /> : <span className="small">{photos.length} photos</span>}
+      <div className="s-tools">
+        {chapters.length > 1 ? <Seg label="Chapter" value={chapter} onChange={setChapter} options={[{ id: '*', name: 'All', n: photos.length }, ...chapters.map((c) => ({ id: c, name: c || 'Loose photos', n: photos.filter((p) => p.chapter === c).length }))]} /> : <span className="t-body-m muted">{photos.length} photos</span>}
         {sizeButton}
       </div>
       <Sheet key={chapter} photos={list} chosen={now ? [now] : []} onPick={setNow} onUse={use} big={big} />

@@ -119,6 +119,7 @@ src/
 **Two interfaces.** The site has two complete interfaces over the same content and addresses: the original
 (`DESIGN.md`) and Material 3 Expressive (`DESIGN-M3.md`). Studio → Site → Look changes the whole site from one to
 the other, for everyone, and holds the palettes of the second. The original is the one it starts with.
+The Studio always uses the second.
 
 **Access codes.** Exactly 6 letters/numbers typed by Michael, case-insensitive. Stored as
 an HMAC (lookup and global uniqueness) plus an encrypted copy so the Studio can show

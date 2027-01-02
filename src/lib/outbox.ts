@@ -3,13 +3,13 @@ import { eq, sql } from 'drizzle-orm';
 import { albumCodes, getAlbum, linkToken, listAlbums, logEvent } from '@/lib/albums';
 import { publishedContent } from '@/lib/content';
 import { getDb, schema } from '@/lib/db';
-import { deliveryTop, filmBand, headline, quoteTop, signature, signatureOn } from '@/lib/email/art';
+import { deliveryTop, headline, quoteTop, signature, signatureOn } from '@/lib/email/art';
 import { deliveryEmail, reminderEmail, type Delivery } from '@/lib/email/delivery';
 import { END, HEAD, isEmail, isLocalUrl, TOP, type EmailText } from '@/lib/email/frame';
 import { quoteEmail, quoteHead } from '@/lib/email/quote';
 import { siteUrl } from '@/lib/settings';
 import { coverFocusOf } from '@/lib/focus-store';
-import { cleanHeader, cleanIcon } from '@/lib/gallery-look';
+import { cleanIcon } from '@/lib/gallery-look';
 import { MailError, sendMail, type Attachment, type Picture } from '@/lib/mail';
 import type { MailRef, SampleKind } from '@/lib/mail-types';
 import { addDays, isExpired, todaySV, type Lang } from '@/lib/pricing';
@@ -39,10 +39,11 @@ interface Built extends EmailText {
 
 const NO_ADDRESS = 'This site has no public address yet (Settings, Site address), so the client could not open the gallery. You can send yourself a test.';
 
-async function contact() {
-  const { phone, instagram } = (await publishedContent()).contact;
-  return { phone, instagram };
+async function published() {
+  const { contact, ui } = await publishedContent();
+  return { contact: { phone: contact.phone, instagram: contact.instagram }, ui };
 }
+const contact = async () => (await published()).contact;
 
 const pictures = async (top: Promise<Buffer>, { title, tone }: EmailText): Promise<Picture[]> => [
   { cid: TOP, filename: 'calebs-gallery.jpg', content: await top, contentType: 'image/jpeg' },
@@ -76,7 +77,7 @@ async function delivery(album: Album, note: string, lang?: Lang, write = deliver
     note: note.replace(/\r\n/g, '\n').slice(0, NOTE_MAX),
     palette: album.palette,
   };
-  const art = deliveryTop({ name: album.name, palette: album.palette, header: cleanHeader(album.header), icon: cleanIcon(album.icon), photo: await coverOf(album) });
+  const art = deliveryTop({ name: album.name, palette: album.palette, icon: cleanIcon(album.icon), photo: await coverOf(album) });
   const blocked = !client
     ? 'This album has no access code.'
     : album.status === 'processing'
@@ -94,14 +95,15 @@ async function delivery(album: Album, note: string, lang?: Lang, write = deliver
 export async function pdfOf(q: Quote): Promise<Attachment> {
   const site = await siteUrl();
   const url = isLocalUrl(site) ? '' : `${site}${quotePath(q.token, q.lang)}`;
-  const content = await quotePdf(q, { url, contact: await contact(), art: { film: filmBand, sign: await signature() } });
+  const content = await quotePdf(q, { url, ...(await published()), sign: await signature() });
   return { filename: quotePdfName(q), content, contentType: 'application/pdf' };
 }
 
 async function quote(q: Quote): Promise<Built> {
   const blocked = q.status !== 'accepted' && isExpired(q.validUntil) ? 'This quote has expired. Move “Valid until” forward and save it first.' : '';
-  const mail = quoteEmail(q, await siteUrl(), await contact());
-  return { ...mail, to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q)), mail), files: [await pdfOf(q)], blocked };
+  const { contact, ui } = await published();
+  const mail = quoteEmail(q, await siteUrl(), contact, ui);
+  return { ...mail, to: q.client?.email.trim() ?? '', pictures: await pictures(quoteTop(quoteHead(q), mail.tone), mail), files: [await pdfOf(q)], blocked };
 }
 
 /* ---- examples, for the Email page: the latest real one, or an invented one ---- */
@@ -115,7 +117,7 @@ async function sample(what: SampleKind, lang: Lang): Promise<Built> {
     if (latest) return { ...(await delivery(latest, latest.deliveryNote, lang, write)), to: '' };
     const d: Delivery = { lang, name: 'Sofía & Andrés', eventDate: todaySV(), place: 'Suchitoto', photoCount: 312, code: 'SOFI22', link: null, until: addDays(todaySV(), 90), allowZip: true, note: '', palette: null };
     const mail = write(d, await siteUrl(), await contact());
-    return { ...mail, to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, header: 'orbit', icon: null, photo: null }), mail) };
+    return { ...mail, to: '', blocked: '', files: [], pictures: await pictures(deliveryTop({ name: d.name, palette: null, icon: null, photo: null }), mail) };
   }
   const [latest] = await listQuotes();
   const real = latest && (await getQuote(latest.id));

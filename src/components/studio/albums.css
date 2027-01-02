@@ -1,0 +1,550 @@
+/* Albums: the list, making one, and the page of one. */
+
+.al-grid {
+  display: grid;
+  /* when there are few (--n), as many columns as albums, if they don't get too wide */
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, max(300px, min(420px, (100% - (var(--n) - 1) * var(--between)) / var(--n)))), 1fr));
+  gap: var(--between);
+}
+.al-card {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  padding: 8px;
+  border-radius: var(--r-xl);
+  background: var(--md-surface-container-low);
+  transition: border-radius var(--spring-fast-spatial);
+}
+.al-card:active {
+  border-radius: var(--r-l);
+}
+.al-card h2 {
+  overflow-wrap: anywhere;
+}
+.al-card h2 a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+}
+.al-card:has(h2 a:focus-visible) {
+  outline: 3px solid var(--md-secondary);
+  outline-offset: 2px;
+}
+.al-card h2 a:focus-visible {
+  outline: none;
+}
+.al-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 3 / 2;
+  overflow: clip;
+  border-radius: var(--r-li);
+  background: var(--md-surface-container-highest);
+  color: var(--md-on-surface-variant);
+}
+.al-cover > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.al-cover > .sym {
+  width: 40px;
+  height: 40px;
+}
+.closed .al-cover > img {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.al-card > .s-state {
+  position: absolute;
+  left: 16px;
+  top: 16px;
+}
+.al-words {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px 8px 8px;
+}
+.al-foot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 8px;
+}
+.al-foot p > span {
+  display: block;
+}
+.al-words {
+  grid-template-rows: auto auto;
+  grid-auto-rows: 1fr;
+}
+.al-foot .s-code {
+  position: relative;
+  z-index: 2;
+}
+/* on a phone the cover sits beside the words, so several albums are seen at once */
+@media (max-width: 599.98px) {
+  .al-card {
+    grid-template: auto 1fr / 38% minmax(0, 1fr);
+  }
+  .al-card > .s-state {
+    position: static;
+    justify-self: start;
+    min-height: 28px;
+    margin: 4px 0 0 12px;
+  }
+  .al-cover {
+    grid-row: span 2;
+    aspect-ratio: auto;
+    min-height: 132px;
+  }
+  .al-words {
+    grid-column: 2;
+    padding: 8px 4px 4px 12px;
+  }
+  .al-foot {
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  /* the page of the album has them */
+  .al-foot p > span {
+    display: none;
+  }
+}
+
+/* ---- the page of an album --------------------------------------------------- */
+.al-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+/* what went wrong stays in sight, wherever on the page it was pressed */
+.al-err {
+  position: sticky;
+  z-index: 5;
+  top: calc(var(--appbar) + 8px);
+  align-items: center;
+  box-shadow: var(--e2);
+}
+.al-err .m-btn {
+  --ink: currentColor;
+}
+/* the way in comes first on phones, and sits beside from there up */
+.al-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--between);
+}
+@media (min-width: 700px) and (max-width: 1099.98px) {
+  /* each card in two halves: the code or the email, and what it lets in or reminds */
+  :is(.al-access, .al-send) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+  .al-access {
+    grid-template-rows: auto 1fr;
+  }
+  :is(.al-access, .al-send) > :is(header, .s-confirm) {
+    grid-column: 1 / -1;
+  }
+  :is(.al-access, .al-send) > .s-fields {
+    grid-area: 2 / 2 / span 3;
+  }
+}
+@media (min-width: 1100px) {
+  .al-cols {
+    grid-template: auto 1fr / minmax(0, 1fr) clamp(340px, 29vw, 440px);
+  }
+  /* taller than the window, it goes down with the page until its foot and stays there: nothing in it is hidden */
+  .al-side {
+    grid-area: 1 / 2 / span 2;
+    align-self: end;
+    align-content: start;
+    top: auto;
+    bottom: 16px;
+    min-height: calc(100dvh - var(--appbar) - 24px);
+    max-height: none;
+    overflow: visible;
+  }
+}
+@media (min-width: 2000px) {
+  /* what it is, the way in, and the email over the numbers, in one row as tall as the tallest; the photos across the page */
+  .al-cols {
+    grid-template: auto auto / minmax(0, 1fr) 896px;
+  }
+  .al-side {
+    position: static;
+    grid-area: 1 / 2;
+    align-self: stretch;
+    min-height: 0;
+    grid-template: auto 1fr / repeat(2, minmax(0, 1fr));
+  }
+  .al-side > .al-access {
+    grid-row: span 2;
+  }
+  .al-about {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+  }
+  .al-what {
+    flex: 1;
+    grid-template-rows: auto 1fr;
+  }
+  .al-what .al-facts > .s-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .al-what .al-face {
+    height: auto;
+    max-width: 50%;
+  }
+  .al-parts {
+    grid-column: 1 / -1;
+  }
+}
+
+/* the way in */
+.al-access .m-btn.tonal {
+  --bg: var(--cell);
+  --ink: currentColor;
+}
+.al-access .m-btn.text {
+  --ink: currentColor;
+}
+.al-access .s-acts {
+  gap: 4px;
+}
+.al-access .m-btn:not(.al-guest) {
+  --pad: 12px;
+}
+.al-code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 80px;
+  padding: 8px 20px;
+  border-radius: var(--r-li);
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  transition: border-radius var(--spring-fast-spatial);
+}
+.al-code:active {
+  border-radius: var(--r-m);
+}
+.al-code > span:first-child {
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 2.75rem);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.al-code.shut > span:first-child {
+  text-decoration: line-through;
+}
+.al-url {
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  user-select: all;
+}
+.al-in {
+  margin-block: 6px 2px;
+}
+@media (max-width: 1099.98px) {
+  /* two full rows */
+  .al-access > .s-acts > * {
+    flex: 1 1 40%;
+  }
+  .al-access > .s-acts > :first-child {
+    flex-basis: 100%;
+  }
+  .al-access .m-btn:not(.al-guest) {
+    --pad: 8px;
+  }
+  .al-in > .m-btn:not(.al-guest) {
+    --pad: 11px;
+  }
+  .al-in > .m-btn:not(.al-guest) > .sym {
+    display: none;
+  }
+}
+/* what it is and its buttons, in one row */
+.al-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.al-guest {
+  margin-inline-end: auto;
+  letter-spacing: 0.06em;
+}
+
+/* five figures in one row, or in two full ones */
+.al-figs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  border-radius: var(--r-xl);
+  overflow: clip;
+}
+.al-figs > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  flex: 1 1 7rem;
+  gap: 2px;
+  padding: 14px 16px 16px;
+  border-radius: var(--r-xs);
+  background: var(--md-surface-container);
+}
+.al-figs dt {
+  color: var(--md-on-surface-variant);
+}
+.al-figs dd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* what it is: its cover as the gallery opens it, and the rest in cells */
+.al-facts {
+  display: flex;
+  gap: 12px;
+}
+.al-facts > .s-fields {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1;
+  min-width: 0;
+}
+.al-face {
+  flex: none;
+  position: relative;
+  height: 212px;
+  aspect-ratio: clamp(0.66, var(--r), 1.6);
+  overflow: clip;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-highest);
+}
+.al-face .cut {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+.al-fact {
+  text-align: start;
+}
+.al-val {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+/* its colours and its icon, in small */
+.al-val > :is(span, img) {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--r-s);
+}
+.al-val > span {
+  width: 48px;
+}
+@media (max-width: 599.98px) {
+  .al-figs > div {
+    padding-inline: 12px;
+  }
+  .al-facts {
+    flex-direction: column;
+  }
+  .al-face {
+    width: 100%;
+    height: auto;
+    aspect-ratio: max(1.2, var(--r));
+  }
+  .al-facts > .s-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .al-acts > .m-btn {
+    flex: 1;
+  }
+  .al-acts > .m-btn > .sym {
+    display: none;
+  }
+}
+
+.al-seen .shot {
+  cursor: default;
+}
+.al-log {
+  display: grid;
+}
+.al-log > li {
+  display: grid;
+  grid-template-columns: 24px 9.5rem minmax(0, 11rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 2px 16px;
+  min-height: 48px;
+  padding-block: 10px;
+}
+.al-log > li + li {
+  border-top: 1px solid var(--md-outline-variant);
+}
+.al-log .sym {
+  color: var(--md-on-surface-variant);
+}
+.al-log b {
+  font-weight: 600;
+}
+.al-log span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 699.98px) {
+  .al-log > li {
+    grid-template-columns: 24px minmax(0, 1fr) auto;
+  }
+  .al-log b {
+    grid-area: 1 / 2;
+  }
+  .al-log time {
+    grid-area: 1 / 3;
+  }
+  .al-log span {
+    grid-area: 2 / 2 / auto / -1;
+  }
+}
+
+/* ---- its details: a part at a time, and the gallery in small always beside --- */
+@media (min-width: 600px) {
+  .s-dlg.parts {
+    width: min(1280px, calc(100vw - 48px));
+    height: min(58rem, calc(100dvh - 32px));
+  }
+}
+.s-dlg.parts > .s-dbody {
+  grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) 340px;
+  align-content: stretch;
+  gap: 16px 24px;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+.parts .s-tabs {
+  grid-column: 1 / -1;
+}
+.al-dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--md-tertiary);
+}
+[aria-pressed='true'] > .al-dot {
+  background: currentColor;
+}
+.al-part {
+  grid-area: 2 / 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 16px;
+  /* room for the ring of what is chosen */
+  margin: -4px;
+  padding: 4px 4px var(--in);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.al-part[hidden] {
+  display: none;
+}
+.al-look {
+  position: relative;
+  grid-area: 2 / 2;
+  padding-bottom: 8px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.al-dress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+  padding: 16px;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-highest);
+}
+.al-dress > div {
+  flex: 1 1 15rem;
+  min-width: 0;
+}
+.al-dress .s-acts {
+  margin: 12px -8px 0 0;
+}
+.al-dress p {
+  overflow-wrap: anywhere;
+}
+/* the cover as it opens on each screen, all as tall as each other */
+.al-cuts {
+  display: flex;
+  flex: 1 1 calc(150px * var(--sum) + 24px);
+  max-width: calc(200px * var(--sum) + 24px);
+  gap: 8px;
+  min-width: 0;
+  border-radius: var(--r-m);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+  font-weight: 600;
+}
+.al-cuts > span {
+  display: grid;
+  flex: var(--r) 1 0;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.al-cuts .cut {
+  border-radius: var(--r-m);
+}
+@media (min-width: 600px) and (max-width: 899.98px) {
+  .s-dlg.parts {
+    height: calc(100dvh - 32px);
+  }
+}
+@media (max-width: 899.98px) {
+  .s-dlg.parts > .s-dbody {
+    grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 16px;
+  }
+  .al-look {
+    grid-area: 2 / 1;
+    padding: 0;
+    overflow: hidden;
+  }
+  .al-part {
+    grid-area: 3 / 1;
+  }
+}
+@media (max-width: 599.98px) {
+  /* the icon and the name with its drawing: the rest of the screen is for choosing. The event needs all of it */
+  .al-look[data-part='event'] {
+    display: none;
+  }
+  .al-look .roll {
+    display: none;
+  }
+  .al-look .head {
+    border-radius: var(--r-li);
+  }
+}

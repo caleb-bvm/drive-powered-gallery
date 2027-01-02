@@ -90,13 +90,12 @@ function wayIn(d: Pick<Delivery, 'lang' | 'code' | 'link' | 'palette'>, siteUrl:
     plate(
       `<span style="font-size:15px;color:${tone.plateMute}">${t.code}</span><br><span style="display:inline-block;padding-top:6px;font-size:38px;line-height:1.15;font-weight:bold;letter-spacing:7px;margin-right:-7px;color:${tone.plateInk}">${esc(d.code)}</span>`,
       tone,
-      site,
       'center',
     ),
     door && para(esc(t.how(at)), { size: 14, color: tone.mute, gap: 30 }),
   ];
   const text = [...(url ? [`${t.open}: ${url}`] : []), `${t.code}: ${d.code}`];
-  return { tone, site, url, html, text };
+  return { tone, url, html, text };
 }
 
 export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): EmailText {
@@ -111,7 +110,7 @@ export function deliveryEmail(d: Delivery, siteUrl: string, contact: Contact): E
   const body = [
     heading(t.title, tone),
     para(esc(intro), { gap: 24 }),
-    slip(d.note, tone, way.site),
+    slip(d.note, tone),
     ...way.html,
     para(`<b>${t.does}</b>`, { gap: 8 }),
     `<ul style="margin:0 0 24px;padding:0 0 0 20px">${can.map((c) => `<li style="margin:0 0 6px;font:17px/1.5 ${SANS};color:${tone.ink}">${c}</li>`).join('')}</ul>`,

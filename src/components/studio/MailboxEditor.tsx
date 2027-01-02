@@ -1,19 +1,23 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { connectMail, disconnectMail, previewMail, testMail } from '@/app/studio/mail-actions';
 import type { SampleKind } from '@/lib/mail-types';
 import type { Lang } from '@/lib/pricing';
 import { MailPreview, type Preview } from './MailComposer';
-import { Card, Confirm, Fields, LANGS, Num, Seg, Text, Wrong } from './form';
-import { useToast } from './Toast';
+import { Card, Confirm, Fields, LANGS, Num, Seg, State, Text, Wrong } from './form';
+import { tried } from './tried';
+import { SymSend } from '@/components/m3/icons';
+import { THROUGH } from '@/components/m3/Page';
+import { useSnack } from '@/components/m3/Snack';
 
 type Status = { address: string; source: 'studio' | 'settings' | null; server: { host: string; port: number } | null; lost: boolean };
 
 export function MailboxEditor({ status, suggested, sendsLinks }: { status: Status; suggested: string; sendsLinks: boolean }) {
   const router = useRouter();
-  const [toast, Toast] = useToast();
+  const toast = useSnack();
   const [pending, start] = useTransition();
   const [open, setOpen] = useState(!status.source);
   const [address, setAddress] = useState(status.address || suggested);
@@ -27,7 +31,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
   const connect = () =>
     start(async () => {
       setError('');
-      const r = await connectMail(address, password, other ? { host, port } : null);
+      const r = await tried(connectMail(address, password, other ? { host, port } : null));
       if (!r.ok) return setError(r.error);
       setPassword('');
       setOpen(false);
@@ -37,7 +41,7 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
   const disconnect = () =>
     start(async () => {
       setError('');
-      const r = await disconnectMail();
+      const r = await tried(disconnectMail());
       if (!r.ok) return setError(r.error);
       setLeaving(false);
       setOpen(true);
@@ -46,19 +50,19 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
     });
 
   return (
-    <div className="mailpage">
-      <div className="cards">
-        <Card title="Your mailbox" aside={<span className={`lamp${status.source ? ' on' : ' half'}`}>{status.source ? 'Connected' : 'Not connected'}</span>}>
+    <div className="of-two">
+      <div className="s-stack">
+        <Card title="Your mailbox" aside={<State is={status.source ? 'on' : 'warn'}>{status.source ? 'Connected' : 'Not connected'}</State>}>
           {status.source && (
-            <p>
+            <p className="of-say">
               Emails leave from <b>{status.address}</b>, stay in your Sent folder, and clients reply to you there.
               {status.source === 'settings' && ' It comes from the file of the server; what you connect here takes its place.'}
             </p>
           )}
-          {status.lost && <p className="err">The password saved here can’t be read any more, because APP_SECRET changed. Write it again.</p>}
+          <Wrong>{status.lost && 'The password saved here can’t be read any more, because APP_SECRET changed. Write it again.'}</Wrong>
           {open ? (
             <form
-              className="stack"
+              className="of-form"
               onSubmit={(e) => {
                 e.preventDefault();
                 connect();
@@ -74,33 +78,33 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
                 ]}
               />
               <Fields>
-              {other && (
-                <>
-                  <Text id="mbhost" label="Outgoing server (SMTP)" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={120} value={host} onChange={setHost} eg="smtp.name.com" />
-                  <Num id="mbport" label="Port" min={1} max={65535} value={port} onChange={setPort} />
-                </>
-              )}
-              <Text size="full" id="mbaddr" label={other ? 'Email address' : 'Gmail address'} type="email" autoComplete="off" maxLength={160} value={address} onChange={setAddress} eg="name@gmail.com" />
-              <Text
-                id="mbpass"
-                size="full"
-                label={other ? 'Password' : 'App password'}
-                type="password"
-                autoComplete="new-password"
-                spellCheck={false}
-                maxLength={other ? 200 : 80}
-                hint={other ? 'Kept encrypted, never shown again.' : 'The 16 letters Google gives you. Kept encrypted, never shown again.'}
-                value={password}
-                onChange={setPassword}
-              />
+                {other && (
+                  <>
+                    <Text id="mbhost" label="Outgoing server" tag="SMTP" autoComplete="off" autoCapitalize="none" spellCheck={false} maxLength={120} value={host} onChange={setHost} eg="smtp.name.com" />
+                    <Num id="mbport" label="Port" min={1} max={65535} value={port} onChange={setPort} />
+                  </>
+                )}
+                <Text size="full" id="mbaddr" label={other ? 'Email address' : 'Gmail address'} type="email" autoComplete="off" maxLength={160} value={address} onChange={setAddress} eg="name@gmail.com" />
+                <Text
+                  id="mbpass"
+                  size="full"
+                  label={other ? 'Password' : 'App password'}
+                  type="password"
+                  autoComplete="new-password"
+                  spellCheck={false}
+                  maxLength={other ? 200 : 80}
+                  hint={other ? 'Kept encrypted, never shown again.' : 'The 16 letters Google gives you. Kept encrypted, never shown again.'}
+                  value={password}
+                  onChange={setPassword}
+                />
               </Fields>
               <Wrong>{error}</Wrong>
-              <div className="acts">
-                <button type="submit" className="pill solid" disabled={pending || !address.trim() || !password || (other && !host.trim())}>
+              <div className="s-acts">
+                <button type="submit" className="m-btn m-state" disabled={pending || !address.trim() || !password || (other && !host.trim())}>
                   {pending ? 'Checking…' : 'Connect'}
                 </button>
                 {status.source && (
-                  <button type="button" className="pill quiet" disabled={pending} onClick={() => (setOpen(false), setPassword(''), setError(''))}>
+                  <button type="button" className="m-btn text m-state" disabled={pending} onClick={() => (setOpen(false), setPassword(''), setError(''))}>
                     Cancel
                   </button>
                 )}
@@ -108,12 +112,12 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
             </form>
           ) : (
             <>
-              <div className="acts">
-                <button type="button" className="pill" onClick={() => setOpen(true)}>
+              <div className="s-acts">
+                <button type="button" className="m-btn tonal m-state" onClick={() => setOpen(true)}>
                   Change address or password
                 </button>
                 {status.source === 'studio' && (
-                  <button type="button" className="pill quiet" disabled={pending || leaving} onClick={() => setLeaving(true)}>
+                  <button type="button" className="m-btn text m-state" disabled={pending || leaving} onClick={() => setLeaving(true)}>
                     Disconnect
                   </button>
                 )}
@@ -130,34 +134,45 @@ export function MailboxEditor({ status, suggested, sendsLinks }: { status: Statu
 
         {open && !other && (
           <Card title="Get the app password">
-            <ol className="how">
+            <ol className="of-how">
               <li>
-                Turn on{' '}
-                <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener noreferrer">
-                  2-Step Verification
-                </a>{' '}
-                in your Google account, if it isn’t on yet.
+                <span>
+                  Turn on{' '}
+                  <a href="https://myaccount.google.com/signinoptions/twosv" target="_blank" rel="noopener noreferrer">
+                    2-Step Verification
+                  </a>{' '}
+                  in your Google account, if it isn’t on yet.
+                </span>
               </li>
               <li>
-                Open{' '}
-                <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">
-                  App passwords
-                </a>
-                , write a name such as Caleb’s Gallery and create it.
+                <span>
+                  Open{' '}
+                  <a href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">
+                    App passwords
+                  </a>
+                  , write a name such as Caleb’s Gallery and create it.
+                </span>
               </li>
-              <li>Copy the 16 letters and paste them here. Google shows them only once.</li>
+              <li>
+                <span>Copy the 16 letters and paste them here. Google shows them only once.</span>
+              </li>
             </ol>
-            <p className="small">Changing the password of your Google account cancels it. Then create another one and save it here.</p>
+            <p className="t-body-m muted">Changing the password of your Google account cancels it. Then create another one and save it here.</p>
           </Card>
         )}
         {!sendsLinks && (
-          <Card title="Before writing to clients">
-            <p>This site still has no public address (Settings, Site address). Until it does, galleries can’t be emailed to clients and quotes go without their link. Tests to yourself work.</p>
+          <Card title="Before writing to clients" tone="tertiary">
+            <p className="of-say">
+              This site still has no public address (
+              <Link href="/studio/settings" transitionTypes={THROUGH}>
+                Settings, Site address
+              </Link>
+              ). Until it does, galleries can’t be emailed to clients and quotes go without their link. Tests to yourself work.
+            </p>
           </Card>
         )}
       </div>
       <Templates connected={!!status.source} toast={toast} />
-      {Toast}
     </div>
   );
 }
@@ -188,7 +203,7 @@ function Templates({ connected, toast }: { connected: boolean; toast: (s: string
   const test = () =>
     start(async () => {
       setError('');
-      const r = await testMail({ kind: 'sample', what, lang });
+      const r = await tried(testMail({ kind: 'sample', what, lang }), 'No answer came back. Look in your mailbox before sending it again.');
       if (!r.ok) return setError(r.error);
       toast(`Test sent to ${r.to}`);
     });
@@ -198,12 +213,13 @@ function Templates({ connected, toast }: { connected: boolean; toast: (s: string
       title="What clients receive"
       hint={`Drawn with your latest ${what === 'quote' ? 'quote' : 'gallery'}, or an example if there is none.`}
       aside={
-        <button type="button" className="pill" disabled={!connected || pending || busy} onClick={test}>
+        <button type="button" className="m-btn tonal m-state" disabled={!connected || pending || busy} onClick={test}>
+          <SymSend />
           {pending ? 'Sending…' : 'Send me a test'}
         </button>
       }
     >
-      <div className="acts">
+      <div className="of-which">
         <Seg
           label="Email"
           value={what}

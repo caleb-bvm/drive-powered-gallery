@@ -3,6 +3,7 @@ import { isLocalUrl } from '@/lib/email/frame';
 import { env } from '@/lib/env';
 import { mailStatus } from '@/lib/mail';
 import { fileSettings, settings } from '@/lib/settings';
+import { Page } from '@/components/m3/Page';
 import { SettingsEditor } from '@/components/studio/SettingsEditor';
 
 export const metadata = { title: 'Settings' };
@@ -22,13 +23,13 @@ export default async function SettingsPage() {
   const [s, mail] = await Promise.all([settings(), mailStatus()]);
   const file = fileSettings();
   return (
-    <main className="gut">
-      <div className="head">
-        <div>
-          <h1>Settings</h1>
-          <p>What the site runs on. Each change is tried first, and counts as soon as it is saved.</p>
+    <Page className="s-page">
+      <header className="s-head">
+        <div className="grow">
+          <h1 className="t-headline-l em">Settings</h1>
+          <p className="t-body-l">What the site runs on. Each change is tried first, and counts as soon as it is saved.</p>
         </div>
-      </div>
+      </header>
       <SettingsEditor
         now={{
           method: me.method,
@@ -46,6 +47,6 @@ export default async function SettingsPage() {
           file: { address: !!file.from.address, google: !!(file.from.google && file.from.admins), drive: file.driveMode === 'google' && !!file.from.driveFolder && !!file.from.driveKey },
         }}
       />
-    </main>
+    </Page>
   );
 }

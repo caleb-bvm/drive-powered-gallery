@@ -34,26 +34,26 @@ export function TakeOut({ albumId, photos, tabs, favourites, toast, onClose }: {
   return (
     <Dialog
       title="Take photos out"
-      size="tall"
+      size="tall list"
       dirty={out.length > 0}
       onClose={onClose}
       foot={
         <>
           <Wrong>{error}</Wrong>
-          <span className="small" aria-live="polite">
+          <span className="t-body-m muted" aria-live="polite">
             {!left('*') ? 'Leave at least one' : hearts ? `${hearts} with the client’s heart` : `${left('*')} of ${photos.length} stay`}
           </span>
-          <button type="button" className="pill solid" disabled={!out.length || !left('*') || pending} onClick={save}>
+          <button type="button" className="m-btn m-state" disabled={!out.length || !left('*') || pending} onClick={save}>
             {out.length ? `Take out ${out.length}` : 'Take out'}
           </button>
         </>
       }
     >
-      <div className="ptools">
-        {tabs.length > 1 && <Seg label="Chapter" value={tab} onChange={setTab} options={[{ id: '*', name: 'All', n: left('*') }, ...tabs.map((t) => ({ ...t, n: left(t.id) }))]} />}
+      <div className="s-tools">
+        <p className="grow t-body-m muted">Uncheck the ones the client shouldn’t see. They stay in Drive, and you can put them back from Left out, without the client’s heart if they had one.</p>
         {sizeButton}
       </div>
-      <p className="small">Uncheck the ones the client shouldn’t see. They stay in Drive, and you can put them back from Left out, without the client’s heart if they had one.</p>
+      {tabs.length > 1 && <Seg label="Chapter" value={tab} onChange={setTab} options={[{ id: '*', name: 'All', n: left('*') }, ...tabs.map((t) => ({ ...t, n: left(t.id) }))]} />}
       <Sheet key={tab} keeping big={big} photos={of(tab).map((p) => ({ id: p.id, name: p.name, thumb: p.thumb, ratio: ratioOf(p) }))} chosen={photos.filter((p) => !gone.has(p.id)).map((p) => p.id)} onPick={(id) => setOut((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]))} />
     </Dialog>
   );

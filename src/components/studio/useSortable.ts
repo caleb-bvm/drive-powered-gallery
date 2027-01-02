@@ -70,7 +70,7 @@ export function useSortable({ onDrop, onTap, disabled }: { /** the one held was 
     if (!d?.active) return;
     // beside a photo, its words scroll by themselves
     const words = gridRef.current?.closest<HTMLElement>('.photowords');
-    const box = words && getComputedStyle(words).overflowY === 'auto' ? words : gridRef.current?.closest<HTMLElement>('.dbody');
+    const box = words && getComputedStyle(words).overflowY === 'auto' ? words : gridRef.current?.closest<HTMLElement>('.s-dbody');
     const r = box?.getBoundingClientRect();
     const [top, bottom] = r ? [r.top, r.bottom] : [0, window.innerHeight];
     const edge = 80;

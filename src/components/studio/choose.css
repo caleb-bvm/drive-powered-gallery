@@ -1,0 +1,996 @@
+/* Making an album and what is chosen for one: its folder, its category, its code, its colours and its header. */
+
+/* ---- the steps -------------------------------------------------------------- */
+.ch-steps {
+  display: flex;
+  gap: 2px;
+}
+.ch-steps > button {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 72px;
+  padding: 8px 16px;
+  border-radius: var(--r-s);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  text-align: start;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    color var(--spring-default-effects);
+}
+.ch-steps > :first-child {
+  border-start-start-radius: 36px;
+  border-end-start-radius: 36px;
+}
+.ch-steps > :last-child {
+  border-start-end-radius: 36px;
+  border-end-end-radius: 36px;
+}
+.ch-steps > [aria-current='step'] {
+  border-radius: 36px;
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+}
+.ch-steps i {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--md-outline);
+  font-size: 0.875rem;
+  font-style: normal;
+  font-weight: 700;
+}
+.ch-steps .ok i {
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: none;
+}
+.ch-steps [aria-current='step'] i {
+  background: var(--md-on-secondary);
+  color: var(--md-secondary);
+  box-shadow: none;
+}
+.ch-steps i .sym {
+  width: 20px;
+  height: 20px;
+}
+.ch-steps button > span {
+  min-width: 0;
+}
+.ch-steps :is(b, small) {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-steps b {
+  font-weight: 650;
+}
+.ch-steps small {
+  color: var(--md-on-surface-variant);
+  font-size: 0.8125rem;
+  line-height: 1.125rem;
+}
+.ch-steps [aria-current='step'] small {
+  color: inherit;
+}
+@media (max-width: 1099.98px) {
+  .ch-steps small {
+    display: none;
+  }
+  .ch-steps > button {
+    justify-content: center;
+    min-height: 56px;
+  }
+}
+@media (max-width: 599.98px) {
+  .ch-steps > button {
+    flex-direction: column;
+    gap: 2px;
+    min-height: 64px;
+    padding: 6px 2px;
+  }
+  .ch-steps b {
+    font-size: 0.75rem;
+    line-height: 1rem;
+    text-align: center;
+  }
+  .ch-steps i {
+    width: 28px;
+    height: 28px;
+  }
+}
+.ch-step {
+  animation: ch-in var(--spring-default-spatial) backwards;
+}
+@keyframes ch-in {
+  from {
+    opacity: 0;
+    translate: 32px 0;
+  }
+}
+
+/* ---- the step and the gallery beside it --------------------------------------- */
+@media (min-width: 1100px) {
+  .ch-make {
+    grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 560px);
+  }
+  /* it ends over the toolbar */
+  .ch-make .s-side {
+    max-height: calc(100dvh - var(--appbar) - 108px);
+  }
+}
+@media (max-width: 1099.98px) {
+  /* there is no room beside: it comes only while the look is chosen, on top and always in sight */
+  .ch-make:not([data-step='look']) .s-side {
+    display: none;
+  }
+  .ch-make .s-side {
+    position: sticky;
+    z-index: 4;
+    top: var(--appbar);
+    order: -1;
+    /* what goes by under it doesn't show around its corners */
+    padding-top: 4px;
+    border-radius: 0 0 var(--r-xl) var(--r-xl);
+    background: var(--md-surface);
+  }
+  /* what gets the focus stops between it and the toolbar */
+  .ch-make[data-step='look'] .ch-step :is(button, input) {
+    scroll-margin-block: 340px 104px;
+  }
+}
+
+/* the toolbar: back, what is missing, and on */
+.ch-foot {
+  width: min(960px, calc(100% - var(--rail) - 32px));
+  padding-inline: 12px;
+}
+.ch-foot > p {
+  flex: 1;
+  font-weight: 500;
+}
+.ch-foot > p.ready {
+  font-weight: 650;
+}
+.ch-foot p button {
+  position: relative;
+  font-weight: 700;
+  text-align: start;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ch-foot p button::before {
+  content: '';
+  position: absolute;
+  inset: -14px -2px;
+}
+.ch-foot .m-btn.tonal {
+  --bg: var(--md-surface);
+  --ink: var(--md-on-surface);
+}
+@media (max-width: 599.98px) {
+  .ch-foot {
+    gap: 8px;
+    padding: 8px;
+  }
+  .ch-foot .back {
+    --pad: 12px;
+    flex: none;
+  }
+  .ch-foot .back > span:not(.m-rip),
+  .ch-foot .ready {
+    display: none;
+  }
+  .ch-foot .s-acts:only-child,
+  .ch-foot .ready + .s-acts {
+    flex: 1;
+  }
+  .ch-foot .ready + .s-acts > :last-child {
+    flex: 1;
+  }
+  /* too close together to aim at: all of it leads to the first thing missing */
+  .ch-foot > p {
+    position: relative;
+    padding-block: 6px;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+  .ch-foot p button {
+    position: static;
+  }
+  .ch-foot p button::before {
+    content: none;
+  }
+  .ch-foot p > :first-child button::before {
+    content: '';
+    inset: 0;
+  }
+}
+
+/* ---- folders --------------------------------------------------------------------- */
+.ch-browser {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.ch-browser .s-find {
+  background: var(--md-surface-container-highest);
+}
+.ch-browser .s-find kbd {
+  background: var(--md-surface-container-low);
+}
+.ch-where {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  min-height: 56px;
+}
+.ch-where > .grow {
+  flex: 1 1 16rem;
+}
+.ch-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-height: 32px;
+}
+.ch-crumbs > * {
+  display: inline-flex;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.ch-crumbs .m-btn {
+  --pad: 8px;
+  white-space: normal;
+  text-align: start;
+}
+/* every line of them starts at the edge */
+.ch-crumbs > * > .m-btn {
+  margin-inline: -8px;
+}
+.ch-crumbs .sym {
+  width: 18px;
+  height: 18px;
+  margin-inline: 10px 6px;
+  color: var(--md-on-surface-variant);
+}
+.ch-use {
+  min-width: 0;
+  max-width: 100%;
+}
+.ch-use > span:not(.m-rip) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 599.98px) {
+  .ch-where > .m-btn {
+    flex: 1 1 100%;
+  }
+}
+.ch-folders {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 8px;
+}
+.ch-folders:empty {
+  display: none;
+}
+.ch-folders[aria-busy='true'] > .m-item {
+  opacity: 0.5;
+}
+.ch-folder {
+  --item: var(--md-surface-container-highest);
+  border-radius: var(--r-l);
+}
+.ch-folder > .sym:first-child {
+  color: var(--md-primary);
+}
+.ch-folder > .sym:last-child:not(:first-child) {
+  color: var(--md-on-surface-variant);
+}
+.ch-folder[aria-current] {
+  --item: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.ch-folder.ghost {
+  min-height: 64px;
+  background: var(--md-surface-container-highest);
+  animation: ch-wait 900ms ease-in-out infinite alternate;
+}
+.ch-folder.ghost:nth-child(odd) {
+  animation-delay: 220ms;
+}
+@keyframes ch-wait {
+  to {
+    opacity: 0.4;
+  }
+}
+/* the one in use */
+.ch-used {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  min-height: 72px;
+  padding: 12px 16px;
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+}
+.ch-used > .sym:first-child {
+  color: inherit;
+}
+.ch-used > .grow {
+  flex: 1 1 12rem;
+}
+.ch-used b {
+  display: block;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+.ch-used small {
+  font-size: 0.875rem;
+}
+.ch-used .m-btn {
+  --bg: var(--md-surface);
+  --ink: var(--md-on-surface);
+}
+.ch-none {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 24px;
+  border-radius: var(--r-l);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface-variant);
+  text-align: center;
+}
+.ch-none .sym {
+  width: 48px;
+  height: 48px;
+}
+.ch-none p {
+  max-width: 46ch;
+}
+/* the chapters stay over a long sheet */
+.ch-tools {
+  position: sticky;
+  z-index: 3;
+  top: var(--appbar);
+  padding-block: 8px;
+  background: var(--md-surface-container-low);
+}
+
+/* ---- the cover --------------------------------------------------------------------- */
+.ch-cover {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+}
+.ch-cover > :last-child {
+  display: grid;
+  flex: 1 1 14rem;
+  justify-items: start;
+  gap: 12px;
+}
+
+/* ---- the code ----------------------------------------------------------------------- */
+.s-f .ch-code:not([type='checkbox']) {
+  min-height: 2.5rem;
+  font-size: 1.75rem;
+  line-height: 2.5rem;
+  font-weight: 700;
+  font-variation-settings: 'ROND' 100;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.s-f .ch-code::placeholder {
+  font-size: 1rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.s-f .s-hint .m-btn.text {
+  --ink: currentColor;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* ---- categories ----------------------------------------------------------------------- */
+.ch-group {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.ch-cats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 6px;
+}
+.ch-cat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 56px;
+  padding: 8px 16px;
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-high);
+  font-weight: 600;
+  line-height: 1.25rem;
+  text-align: start;
+  overflow-wrap: anywhere;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects);
+}
+.ch-cat small {
+  display: block;
+  color: var(--md-on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.125rem;
+}
+.ch-cat:active {
+  border-radius: var(--r-s);
+}
+.ch-cat[aria-pressed='true'] {
+  border-radius: 28px;
+  background: var(--md-secondary);
+  color: var(--md-on-secondary);
+}
+.ch-cat[aria-pressed='true'] small {
+  color: inherit;
+}
+.ch-new {
+  white-space: normal;
+}
+@media (max-width: 599.98px) {
+  .ch-cats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ch-cat {
+    padding-inline: 12px;
+  }
+}
+
+/* ---- colours, animations and icons -------------------------------------------------------- */
+.ch-looks {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+/* one of many, drawn. The one chosen has the ring */
+.ch-pick {
+  border-radius: var(--r-l);
+  background: var(--md-surface-container-high);
+  color: var(--md-on-surface);
+  line-height: 1.25rem;
+  text-align: start;
+  transition:
+    border-radius var(--spring-fast-spatial),
+    background-color var(--spring-default-effects),
+    box-shadow var(--spring-default-effects);
+}
+.ch-pick b {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.ch-pick small {
+  display: block;
+  color: var(--md-on-surface-variant);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.ch-pick[aria-pressed='true'] {
+  border-radius: var(--r-li);
+  background: var(--md-secondary-container);
+  color: var(--md-on-secondary-container);
+  box-shadow: 0 0 0 3px var(--md-primary);
+}
+.ch-pick[aria-pressed='true'] small {
+  color: inherit;
+}
+.ch-pals {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 8px;
+}
+.ch-pal {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 8px 8px 10px;
+}
+.ch-pal b {
+  padding-inline: 4px;
+}
+/* his background widest, as in the gallery */
+.ch-swatch {
+  display: inline-flex;
+  flex: none;
+  width: 64px;
+  height: 28px;
+  overflow: clip;
+  border-radius: var(--r-s);
+  box-shadow: 0 0 0 1px var(--md-outline-variant);
+}
+.ch-swatch i {
+  flex: 1;
+}
+.ch-swatch i:first-child {
+  flex: 2;
+}
+.ch-pal .ch-swatch {
+  width: auto;
+  height: 48px;
+  border-radius: var(--r-m);
+}
+.ch-colour {
+  gap: 12px;
+}
+.ch-colour input[type='color'] {
+  appearance: none;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-m);
+  background: none;
+  cursor: pointer;
+}
+.ch-colour input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+.ch-colour input::-webkit-color-swatch {
+  border: 1px solid var(--md-outline);
+  border-radius: inherit;
+}
+.ch-colour input::-moz-color-swatch {
+  border: 1px solid var(--md-outline);
+  border-radius: inherit;
+}
+.ch-keep {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.s-f .ch-keep > input {
+  flex: 1 1 12rem;
+}
+
+.ch-scenes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(10rem, 25% - 8px), 1fr));
+  gap: 8px;
+}
+.ch-scene {
+  display: grid;
+  align-content: start;
+  padding: 6px 6px 10px;
+}
+.ch-scene > :is(b, small) {
+  padding-inline: 6px;
+}
+.ch-scene .stage {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  height: 112px;
+  margin-bottom: 8px;
+  overflow: clip;
+  border-radius: var(--r-m);
+  background: var(--black);
+  color: var(--ink);
+  isolation: isolate;
+}
+.ch-scene [data-name] {
+  font-size: 1.75rem;
+  line-height: 1.1;
+  font-weight: 750;
+  font-stretch: 112%;
+  font-variation-settings: 'ROND' 100;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.ch-scene:active .stage {
+  border-radius: var(--r-s);
+}
+/* what moves behind a name, over its whole header (components/site/stage) */
+:is(.ch-scene, .ch-prev) .scene {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* where the drawing can't be made, the name alone */
+:is(.ch-scene, .ch-prev) :is(.scene[hidden], [data-name] > *) {
+  display: none;
+}
+
+.ch-owns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.ch-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 8px;
+}
+.ch-gicon {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 22%;
+}
+.ch-icon .ch-gicon {
+  width: 56px;
+  height: 56px;
+}
+.ch-icon {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+}
+.ch-icons .ch-icon {
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 4px;
+  text-align: center;
+}
+@media (max-width: 599.98px) {
+  .ch-looks .m-seg > * {
+    padding-inline: 8px;
+  }
+  .ch-pals {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ch-pal {
+    padding: 6px 6px 8px;
+  }
+  .ch-pal b {
+    padding-inline: 2px;
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+  }
+  .ch-scenes {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ch-scene .stage {
+    height: 92px;
+  }
+  .ch-icon {
+    gap: 12px;
+    padding: 12px;
+  }
+  .ch-icons {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .ch-icons b {
+    font-size: 0.75rem;
+    line-height: 1rem;
+  }
+  .ch-icons .ch-gicon {
+    width: 48px;
+    height: 48px;
+  }
+}
+
+/* ---- the gallery in small -------------------------------------------------------------------
+   Its own roles are on .ch-prev, so the pieces of the site inside it wear them. */
+.ch-prev {
+  container-type: inline-size;
+  overflow: clip;
+  border-radius: var(--r-xl);
+  background: var(--md-surface-container);
+  color: var(--md-on-surface);
+  -webkit-user-select: none;
+  user-select: none;
+}
+.ch-prev > .in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0 8px 8px;
+}
+/* the choice of a colour washes over it */
+.ch-prev :is(.door, .head, .roll, .facts i, .m-btn, .m-chip) {
+  transition:
+    background-color var(--spring-slow-effects),
+    color var(--spring-slow-effects);
+}
+.ch-prev .tab {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding-inline: 12px;
+}
+.ch-prev .tab > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ch-prev .m-btn {
+  --h: 32px;
+  --pad: 12px;
+  font-size: 0.8125rem;
+}
+.ch-prev .m-btn .sym {
+  width: 18px;
+  height: 18px;
+}
+/* how it opens: the cover in its shape, with others around it (.k-reveal in access.css) */
+.ch-prev .door {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  padding: 12px 12px 12px 20px;
+  border-radius: var(--r-li);
+  background: var(--md-surface);
+}
+.ch-prev .door > div:first-child {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  min-width: 0;
+}
+.ch-prev .door b {
+  overflow-wrap: anywhere;
+}
+.ch-prev .pics {
+  position: relative;
+  flex: none;
+  width: clamp(120px, 36cqi, 190px);
+  aspect-ratio: 1;
+}
+.ch-prev .pics img {
+  position: absolute;
+  object-fit: cover;
+}
+.ch-prev .pics img:first-child {
+  inset: 8%;
+  width: 84%;
+  height: 84%;
+  clip-path: var(--shape-cookie9);
+}
+.ch-prev .pics img:nth-child(2) {
+  left: 0;
+  top: 0;
+  width: 34%;
+  height: 34%;
+  clip-path: var(--shape-clover4);
+}
+.ch-prev .pics img:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  width: 34%;
+  height: 34%;
+  clip-path: var(--shape-cookie4);
+}
+.ch-prev .head {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  align-content: end;
+  justify-items: start;
+  overflow: clip;
+  padding: 28px 20px 16px;
+  border-radius: var(--r-li) var(--r-li) 0 0;
+  background: var(--md-surface);
+}
+.ch-prev .head:is(.wears-crown, .wears-tiara) {
+  padding-top: 60px;
+}
+.ch-prev .head .scene {
+  opacity: 0.62;
+  mask-image: linear-gradient(#000 70%, transparent);
+}
+.ch-prev .t-hero {
+  max-width: 100%;
+  font-size: clamp(1.75rem, min(13cqi, 120cqi / var(--len)), 4rem);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.ch-prev .facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 16px;
+}
+.ch-prev .facts i {
+  padding: 6px 12px;
+  border-radius: 14px;
+  background: var(--md-surface-container-high);
+  font-style: normal;
+}
+.ch-prev .facts i:last-child:not(:first-child) {
+  background: color-mix(in oklab, var(--md-tertiary) 24%, var(--md-surface));
+}
+.ch-prev .does {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.ch-prev .roll {
+  padding: 4px 12px 12px;
+  border-radius: 0 0 var(--r-li) var(--r-li);
+  background: var(--md-surface);
+}
+.ch-prev .chips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  overflow: clip;
+  mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+}
+.ch-prev .m-chip {
+  --h: 32px;
+  padding-inline: 12px;
+  font-size: 0.8125rem;
+}
+.ch-prev .m-chip .sym {
+  color: var(--md-tertiary);
+}
+.ch-prev .shots {
+  --h: 6rem;
+  --g: 6px;
+}
+.ch-prev .shots::after {
+  content: none;
+}
+.ch-prev .cell > * {
+  display: block;
+  width: 100%;
+  aspect-ratio: var(--r);
+  border-radius: var(--r-m);
+  background: var(--md-surface-container-high);
+  object-fit: cover;
+}
+/* one row of photos where it goes on top or the window is low, so all of it is seen over the toolbar */
+@media (min-width: 600px) and (max-width: 1099.98px), (min-width: 1100px) and (max-height: 1100px) {
+  .ch-prev .cell:nth-child(n + 4) {
+    display: none;
+  }
+  .ch-prev .pics {
+    width: clamp(112px, 30cqi, 140px);
+  }
+}
+/* wide and low: the name at one side and the photos at the other */
+@container (min-width: 560px) {
+  .ch-prev > .in {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .ch-prev .tab {
+    grid-column: 1 / -1;
+  }
+  .ch-prev .door {
+    display: none;
+  }
+  .ch-prev .head {
+    border-radius: var(--r-li) 0 0 var(--r-li);
+  }
+  .ch-prev .roll {
+    padding-top: 12px;
+    border-radius: 0 var(--r-li) var(--r-li) 0;
+  }
+}
+@media (min-width: 600px) and (max-width: 1099.98px) {
+  .ch-prev .t-hero {
+    font-size: clamp(1.75rem, min(6cqi, 56cqi / var(--len)), 3rem);
+  }
+}
+/* on a phone only what changes: the icon, the name with its drawing and a strip of photos */
+@media (max-width: 599.98px) {
+  .ch-prev :is(.door, .does, .chips) {
+    display: none;
+  }
+  .ch-prev .tab {
+    min-height: 40px;
+  }
+  .ch-prev .head {
+    padding: 20px 16px 12px;
+  }
+  .ch-prev .head:is(.wears-crown, .wears-tiara) {
+    padding-top: 44px;
+  }
+  .ch-prev .t-hero {
+    font-size: clamp(1.5rem, min(10cqi, 110cqi / var(--len)), 2.5rem);
+  }
+  .ch-prev .facts {
+    margin-top: 10px;
+  }
+  .ch-prev .shots {
+    flex-wrap: nowrap;
+    --h: 3.5rem;
+  }
+}
+
+/* ---- publishing ------------------------------------------------------------------------------- */
+.ch-pub {
+  width: min(520px, calc(100vw - 48px));
+}
+.ch-pub .s-dbody {
+  gap: 20px;
+  padding: 32px 24px 24px;
+  text-align: center;
+}
+.ch-pub h2 {
+  overflow-wrap: anywhere;
+}
+.ch-pub .orb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 208px;
+  height: 208px;
+  margin-inline: auto;
+}
+.ch-pub .orb > * {
+  grid-area: 1 / 1;
+}
+.ch-pub .orb img {
+  width: 168px;
+  height: 168px;
+  object-fit: cover;
+  clip-path: var(--shape-circle);
+  transition:
+    clip-path var(--spring-slow-spatial),
+    scale var(--spring-slow-spatial);
+}
+.ch-pub .orb:is(.won, .bad) img {
+  clip-path: var(--shape-cookie9);
+  scale: 1.2;
+}
+.ch-pub .orb i {
+  display: grid;
+  place-items: center;
+  place-self: end;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--md-primary);
+  color: var(--md-on-primary);
+  box-shadow: 0 0 0 6px var(--md-surface-container-low);
+  animation: s-in var(--spring-default-spatial) both;
+}
+.ch-pub .orb.bad i {
+  background: var(--md-error);
+  color: var(--md-on-error);
+}
+.ch-pub .orb i .sym {
+  width: 36px;
+  height: 36px;
+}
+.ch-pub .s-acts {
+  justify-content: center;
+}
+.ch-pub .s-err {
+  text-align: start;
+}
+@media (max-width: 599.98px) {
+  .ch-pub .s-dbody {
+    align-content: center;
+  }
+  .ch-pub .s-acts > * {
+    --h: 48px;
+    flex: 1 1 40%;
+  }
+}

@@ -1,35 +1,46 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useRef, useState, useTransition } from 'react';
+import { useEffect, useId, useRef, useState, useTransition } from 'react';
 import { previewMail, sendToClient, testMail } from '@/app/studio/mail-actions';
-import { Area, Fields, Seg, Text, Wrong } from './form';
+import { SymComputer, SymSend, SymSmartphone } from '@/components/m3/icons';
+import { Load } from '@/components/m3/Load';
+import { Area, Dialog, Field, Fields, Seg, Text, Wrong } from './form';
+import { tried } from './tried';
 import { isEmail } from '@/lib/email/frame';
 import type { KnownClient, MailRef } from '@/lib/mail-types';
 
 export type Preview = Extract<Awaited<ReturnType<typeof previewMail>>, { ok: true }>;
 
-/** The message as it arrives, on a computer or on a phone. */
+const SCREENS = [
+  { id: 'computer', name: 'Computer', icon: <SymComputer /> },
+  { id: 'phone', name: 'Phone', icon: <SymSmartphone /> },
+] as const;
+
+/** The message as it arrives, on a computer or on a phone; both at once where there is room (.of-view in office.css). */
 export function MailPreview({ page, subject, busy }: { page: string; subject: string; busy: boolean }) {
-  const [phone, setPhone] = useState(false);
+  const [on, setOn] = useState<'computer' | 'phone'>('computer');
   return (
-    <div className="mailview">
-      <div className="row">
-        <span className="small">{busy ? 'Drawing the email…' : 'As it arrives'}</span>
-        <Seg
-          label="Screen"
-          value={phone ? 'phone' : 'computer'}
-          onChange={(v) => setPhone(v === 'phone')}
-          options={[
-            { id: 'computer', name: 'Computer' },
-            { id: 'phone', name: 'Phone' },
-          ]}
-        />
+    <div className="of-view">
+      <div className="bar">
+        <span className="t-body-m muted" aria-live="polite">
+          {busy ? 'Drawing the email…' : 'As it arrives'}
+        </span>
+        <Seg label="Screen" value={on} onChange={setOn} options={SCREENS} />
       </div>
-      <div className={`mailframe${phone ? ' phone' : ''}`}>{page ? <iframe title={subject} srcDoc={page} sandbox="" /> : <p className="loading">Drawing the email…</p>}</div>
+      <div className="screens" data-on={on}>
+        {SCREENS.map((s) => (
+          <div key={s.id} className={s.id}>
+            {page ? <iframe title={`${subject}. ${s.name}`} srcDoc={page} sandbox="" /> : busy && <Load />}
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
+
+/** It may have gone out all the same. */
+const LOST = 'No answer came back. Look in your Sent folder before sending it again.';
 
 type Target = { kind: 'delivery'; id: string; note: string } | { kind: 'reminder'; id: string } | { kind: 'quote'; id: string };
 
@@ -38,7 +49,7 @@ type Target = { kind: 'delivery'; id: string; note: string } | { kind: 'reminder
  * message beside them. Seeing it is the confirmation, so Send sends.
  */
 export function MailComposer({ target, to: initialTo, clients = [], onClose, onSent }: { target: Target; to: string; clients?: KnownClient[]; onClose: () => void; onSent: (to: string) => void }) {
-  const box = useRef<HTMLDialogElement>(null);
+  const form = useId();
   const [to, setTo] = useState(initialTo);
   const [note, setNote] = useState(target.kind === 'delivery' ? target.note : '');
   const [mail, setMail] = useState<Preview | null>(null);
@@ -49,10 +60,6 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
   const [pending, start] = useTransition();
   const ref: Target = target.kind === 'delivery' ? { ...target, note } : target;
 
-  useEffect(() => {
-    box.current?.showModal();
-  }, []);
-
   // the preview follows the note a moment after typing stops
   const first = useRef(true);
   useEffect(() => {
@@ -60,7 +67,7 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
     setDrawing(true);
     const t = setTimeout(
       async () => {
-        const r = await previewMail(ref);
+        const r = await tried(previewMail(ref), 'The email could not be drawn. Check the connection, close this and open it again.');
         if (!live) return;
         setDrawing(false);
         if (r.ok) setMail(r);
@@ -81,7 +88,7 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
       setError('');
       setSaid('');
       setDoing(what);
-      const r = what === 'send' ? await sendToClient(ref, to) : await testMail(ref);
+      const r = what === 'send' ? await tried(sendToClient(ref, to), LOST) : await tried(testMail(ref), LOST);
       setDoing(null);
       if (!r.ok) return setError(r.error);
       if (what === 'send') onSent(r.to);
@@ -92,18 +99,44 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
   const known = clients.filter((c) => isEmail(c.email));
 
   return (
-    <dialog ref={box} className="mailer" aria-label="Send by email" onCancel={(e) => (pending ? e.preventDefault() : undefined)} onClose={onClose}>
+    <Dialog
+      title={{ quote: 'Send the quote', delivery: 'Send the gallery', reminder: 'Send the reminder' }[target.kind]}
+      size="mail"
+      dirty={to !== initialTo || (target.kind === 'delivery' && note !== target.note)}
+      busy={pending}
+      onClose={onClose}
+      foot={
+        <>
+          <Wrong>{mail?.blocked}</Wrong>
+          <Wrong>{error}</Wrong>
+          <span className="t-body-m muted" role="status">
+            {said}
+          </span>
+          <div className="s-acts">
+            <button type="button" className="m-btn text m-state" disabled={!mail?.from || pending || drawing} onClick={() => act('test')}>
+              {doing === 'test' ? 'Sending…' : 'Send me a test'}
+            </button>
+            <button type="submit" form={form} className="m-btn m-state" disabled={!ready || pending || drawing}>
+              <SymSend />
+              {doing === 'send' ? 'Sending…' : 'Send'}
+            </button>
+          </div>
+        </>
+      }
+    >
       <form
-        className="mailform"
+        id={form}
+        className="of-write"
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          if (ready && !pending) act('send');
+          if (ready && !pending && !drawing) act('send');
         }}
       >
-        <h2>{{ quote: 'Send the quote', delivery: 'Send the gallery', reminder: 'Send the reminder' }[target.kind]}</h2>
         <Fields>
-        <Text size="full" id="mto" label="Client’s email" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={setTo} eg="ana@gmail.com" autoFocus={!initialTo} />
+          <Text size="full" id="mto" label="Client’s email" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={setTo} eg="ana@gmail.com" autoFocus={!initialTo} />
+          {target.kind === 'delivery' && <Area label="A note from you" tag="optional" eg="Gracias por dejarme acompañarles ese día." maxLength={1200} value={note} onChange={setNote} />}
+        </Fields>
         {known.length > 0 && (
           <datalist id="mknown">
             {[...new Map(known.map((c) => [c.email, c])).values()].map((c) => (
@@ -113,53 +146,36 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
             ))}
           </datalist>
         )}
-        {target.kind === 'delivery' && <Area label="A note from you" tag="optional" eg="Gracias por dejarme acompañarles ese día." maxLength={1200} value={note} onChange={setNote} />}
-        </Fields>
+        {mail && !mail.from && (
+          <Wrong>
+            Your mailbox isn’t connected yet. <Link href="/studio/email">Connect it</Link>, it takes two minutes.
+          </Wrong>
+        )}
         {mail && (
-          <dl className="mailhead">
-            <div>
-              <dt>Subject</dt>
-              <dd>{mail.subject}</dd>
-            </div>
+          <Fields>
+            <Field group label="Subject" size="full">
+              <b>{mail.subject}</b>
+            </Field>
             {mail.from && (
-              <div>
-                <dt>From</dt>
-                <dd>{mail.from}</dd>
-              </div>
+              <Field group label="From" size="full">
+                <span>{mail.from}</span>
+              </Field>
             )}
             {mail.files.map((f) => (
-              <div key={f.name}>
-                <dt>Attached</dt>
-                <dd>{target.kind === 'quote' ? <a href={`/api/studio/quotes/${target.id}/pdf`} target="_blank" rel="noopener">{f.name}</a> : f.name}, {f.kb} KB</dd>
-              </div>
+              <Field key={f.name} group label="Attached" tag={`${f.kb} KB`} size="full">
+                {target.kind === 'quote' ? (
+                  <a href={`/api/studio/quotes/${target.id}/pdf`} target="_blank" rel="noopener">
+                    {f.name}
+                  </a>
+                ) : (
+                  <span>{f.name}</span>
+                )}
+              </Field>
             ))}
-          </dl>
+          </Fields>
         )}
-        {mail && !mail.from && (
-          <p className="err">
-            Your mailbox isn’t connected yet. <Link href="/studio/email">Connect it</Link>, it takes two minutes.
-          </p>
-        )}
-        <Wrong>{mail?.blocked}</Wrong>
-        <Wrong>{error}</Wrong>
-        {said && (
-          <p className="small" role="status">
-            {said}
-          </p>
-        )}
-        <div className="acts">
-          <button type="submit" className="pill solid" disabled={!ready || pending || drawing}>
-            {doing === 'send' ? 'Sending…' : 'Send'}
-          </button>
-          <button type="button" className="pill" disabled={!mail?.from || pending || drawing} onClick={() => act('test')}>
-            {doing === 'test' ? 'Sending…' : 'Send me a test'}
-          </button>
-          <button type="button" className="pill quiet" disabled={pending} onClick={() => box.current?.close()}>
-            Cancel
-          </button>
-        </div>
       </form>
       <MailPreview page={mail?.page ?? ''} subject={mail?.subject ?? 'Email'} busy={drawing} />
-    </dialog>
+    </Dialog>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { LeftOut } from '@/lib/left-out';
+import { SymAddPhotoAlternate } from '@/components/m3/icons';
 import { Card } from './form';
 import { driveThumb } from './FolderBrowser';
 import { Sheet } from './photos';
@@ -17,7 +18,8 @@ export function LeftOutCard({ photos, pending, onAdd }: { photos: LeftOut[]; pen
       title="Left out"
       hint="In the Drive folder, but not in the album. Syncing doesn’t add them. Press the ones you want to put in."
       aside={
-        <button type="button" className="pill" disabled={!ids.length || pending} onClick={() => onAdd(ids)}>
+        <button type="button" className="m-btn tonal m-state" disabled={!ids.length || pending} onClick={() => onAdd(ids)}>
+          <SymAddPhotoAlternate />
           {ids.length ? `Add ${ids.length} to the album` : 'Add to the album'}
         </button>
       }
