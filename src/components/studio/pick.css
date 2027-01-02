@@ -107,6 +107,11 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+/* what goes under the search ends a little before it */
+.pk .pk-find + .pk-list {
+  margin-top: 8px;
+  padding-top: 0;
+}
 
 /* in columns when there is room, each group whole in its own */
 .pk-list > div {
