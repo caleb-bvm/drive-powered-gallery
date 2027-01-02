@@ -1,14 +1,15 @@
 'use client';
 
-import { useState, type CSSProperties } from 'react';
+import { useRef, useState, type CSSProperties } from 'react';
 import Link from 'next/link';
 import { albumState, fmt, stateLabel, type AlbumState } from '@/lib/studio-format';
 import { SymContentCopy, SymPhotoLibrary } from '@/components/m3/icons';
-import { FORWARD } from '@/components/m3/Page';
+import { FORWARD, Morph } from '@/components/m3/Page';
 import { useSnack } from '@/components/m3/Snack';
 import { WavyLine } from '@/components/m3/Wavy';
 import { Chips, Find, matches } from './Find';
 import { State } from './form';
+import { useFlow } from './motion';
 
 export interface AlbumCard {
   id: string;
@@ -49,6 +50,9 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
   const unlocks = open.reduce((s, a) => s + a.unlocks, 0);
   const list = albums.filter((a) => isIn(a, f) && matches(q, a.name, a.category, a.code, a.eventDate, fmt(a.eventDate)));
 
+  const grid = useRef<HTMLDivElement>(null);
+  useFlow(grid, list.map((a) => a.id).join());
+
   const copy = (text: string) =>
     navigator.clipboard.writeText(text).then(
       () => toast(`Code ${text} copied`),
@@ -73,13 +77,19 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
           <Chips label="Show" options={FILTERS.map(([id, name]) => ({ id, name, n: albums.filter((a) => isIn(a, id)).length }))} value={f} onChange={setF} />
         </div>
       )}
-      <div className="al-grid" style={{ '--n': albums.length } as CSSProperties}>
+      <div ref={grid} className="al-grid" style={{ '--n': albums.length } as CSSProperties}>
         {list.map((a) => {
           const s = st(a);
           return (
             <article key={a.id} className={`al-card m-state${s === 'closed' ? ' closed' : ''}`}>
               <div className="al-cover">
-                {a.cover ? <img src={a.cover} alt="" loading="lazy" style={{ objectPosition: a.coverAt }} /> : <SymPhotoLibrary />}
+                {a.cover ? (
+                  <Morph name={`album-${a.id}`}>
+                    <img src={a.cover} alt="" loading="lazy" style={{ objectPosition: a.coverAt }} />
+                  </Morph>
+                ) : (
+                  <SymPhotoLibrary />
+                )}
               </div>
               <State is={IS[s]}>{s === 'processing' ? `Processing ${a.processed}/${a.photoCount}` : stateLabel(a)}</State>
               <div className="al-words">
@@ -126,7 +136,7 @@ export function AlbumsGrid({ albums }: { albums: AlbumCard[] }) {
               Show all
             </button>
           ) : (
-            <Link className="m-btn m-state" href="/studio/new">
+            <Link className="m-btn m-state" href="/studio/new" transitionTypes={FORWARD}>
               New album
             </Link>
           )}

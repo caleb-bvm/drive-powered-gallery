@@ -14,6 +14,7 @@ import { SymAnimation, SymApps, SymCrop, SymEdit, SymEvent, SymImage, SymPalette
 import { CategoryPicker } from './CategoryPicker';
 import { CoverCuts, CoverDialog } from './CoverFrame';
 import { Card, Choice, Dialog, Fields, LANGS, Switch, Text, Wrong } from './form';
+import { Morph } from '@/components/m3/Page';
 import { GalleryIcon, headerName, iconName, LookPicker, type Look } from './LookPicker';
 import { PalettePreview, Swatch } from './PalettePicker';
 import { Cut, PhotoChooser } from './photos';
@@ -126,7 +127,9 @@ export function AlbumDetails({ album: a, photos, chapters, categories, used, pal
         <div className="al-facts">
           {cover && (
             <button type="button" className="al-face m-state" style={{ '--r': ratioOf(cover.img) } as React.CSSProperties} aria-label="Cover. Change it" onClick={() => open('event')}>
-              <Cut img={cover.img} />
+              <Morph name={`album-${a.id}`}>
+                <Cut img={cover.img} />
+              </Morph>
             </button>
           )}
           <div className="s-fields">

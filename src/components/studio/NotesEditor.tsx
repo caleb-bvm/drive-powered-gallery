@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { removeNote, storeNote } from '@/app/studio/sales-actions';
 import type { ValueNote } from '@/lib/sales-types';
@@ -8,6 +8,7 @@ import { SymAdd, SymDelete, SymEdit } from '@/components/m3/icons';
 import { useSnack } from '@/components/m3/Snack';
 import { useAsk } from './Ask';
 import { Both, Card, Dialog, Fields, Wrong } from './form';
+import { useFlow } from './motion';
 import { tried } from './tried';
 
 type Draft = { id?: string; titleEs: string; titleEn: string; textEs: string; textEn: string };
@@ -22,6 +23,8 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
   /** The note in the window: a new one has no id. */
   const [editing, setEditing] = useState<Draft | null>(null);
   const [error, setError] = useState('');
+  const box = useRef<HTMLUListElement>(null);
+  useFlow(box, list.map((n) => n.id).join());
   const was = editing && (list.find((n) => n.id === editing.id) ?? EMPTY);
   const changed = !!editing && !!was && (['titleEs', 'titleEn', 'textEs', 'textEn'] as const).some((k) => editing[k] !== was[k]);
   const edit = (d: Draft) => (setError(''), setEditing({ ...d }));
@@ -63,7 +66,7 @@ export function NotesEditor({ initial, usage }: { initial: ValueNote[]; usage: R
       >
         {!editing && <Wrong>{error}</Wrong>}
         {list.length ? (
-          <ul className="sa-notes">
+          <ul ref={box} className="sa-notes">
             {list.map((n) => (
               <li key={n.id}>
                 <div className="grow">

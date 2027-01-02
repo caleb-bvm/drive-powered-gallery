@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { createCategory, removeCategory, updateCategory } from '@/app/studio/actions';
 import { groupCategories, type Category } from '@/lib/categories';
 import { Find, matches } from './Find';
 import { Both, Card, Confirm, Dialog, Fields, Wrong } from './form';
+import { Fold, useFlow } from './motion';
 import { tried } from './tried';
 import { SymAdd, SymDelete, SymEdit } from '@/components/m3/icons';
 import { useSnack } from '@/components/m3/Snack';
@@ -26,6 +27,8 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
   const [q, setQ] = useState('');
   const groups = groupCategories(builtin.filter((c) => matches(q, c.es, c.en)));
 
+  const box = useRef<HTMLUListElement>(null);
+  useFlow(box, list.map((c) => c.id).join());
   const was = editing && (list.find((x) => x.id === editing.id) ?? { es: '', en: '' });
   const changed = !!editing && !!was && (was.es !== editing.es || was.en !== editing.en);
   const edit = (c: { id: string; es: string; en: string }) => (setConfirmDel(null), setError(''), setEditing({ id: c.id, es: c.es, en: c.en }));
@@ -75,7 +78,7 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
       >
         {!editing && <Wrong>{error}</Wrong>}
         {list.length > 0 && (
-          <ul className="of-cats">
+          <ul ref={box} className="of-cats">
             {list.map((c) => (
               <li key={c.id}>
                 <div className="m-item">
@@ -94,11 +97,11 @@ export function CategoriesEditor({ builtin, initial, usage }: { builtin: Categor
                     <Tip>{usage[c.id] ? 'In use by an album' : 'Remove'}</Tip>
                   </button>
                 </div>
-                {confirmDel === c.id && (
+                <Fold open={confirmDel === c.id}>
                   <Confirm bad yes="Remove it" pending={pending} onYes={() => del(c.id)} onNo={() => setConfirmDel(null)}>
                     <p>It leaves the list of categories.</p>
                   </Confirm>
-                )}
+                </Fold>
               </li>
             ))}
           </ul>

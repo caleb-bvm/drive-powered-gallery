@@ -28,6 +28,7 @@ import { PalettePreview } from './PalettePicker';
 import { MailComposer } from './MailComposer';
 import { Chips } from './Find';
 import { Card, Choice, Fields, LANGS, Switch, Text, Wrong } from './form';
+import { from } from './Tabs';
 import { PhotoChooser, Sheet, useBig } from './photos';
 import { useUnsavedGuard } from './SaveBar';
 
@@ -166,6 +167,7 @@ export function NewAlbumForm({ siteUrl, driveMode, categories, used, palettes, c
   const ready = !missing.length;
   const at = STEPS.findIndex((x) => x.id === step);
   const go = (to: Step) => {
+    from(top.current, STEPS.findIndex((x) => x.id === to) - at);
     setStep(to);
     toTop();
   };

@@ -1,7 +1,7 @@
 'use client';
 
 /* Photos in the Studio's forms: added, put in order, framed and chosen. They are seen whole and in rows that fill the width, like prints laid on a table. */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Focus, Img } from '@/lib/content-types';
 import { ratioOf } from '@/lib/photo-rows';
 import { focusPosition, isMediaSrc, mediaUrl } from '@/lib/site-images';
@@ -9,6 +9,7 @@ import { SymAddPhotoAlternate, SymCheck, SymChevronLeft, SymChevronRight, SymClo
 import { Load } from '@/components/m3/Load';
 import { Tip } from '@/components/m3/Tip';
 import { Dialog, Seg } from './form';
+import { useFlow } from './motion';
 import { useSortable, type Spot } from './useSortable';
 
 export const small = (img: Img, width = 640) => (isMediaSrc(img.src) ? mediaUrl(img.src, width) : img.src);
@@ -32,36 +33,6 @@ export function Cell({ ratio, className = '', children }: { ratio?: number; clas
       {children}
     </div>
   );
-}
-
-/** Each photo slides to its new place, and grows or shrinks to its new size, when the order changes. */
-function useSlide(box: React.RefObject<HTMLElement | null>, order: string) {
-  const was = useRef(new Map<string, [number, number, number]>());
-  const read = useCallback((each?: (cell: HTMLElement, id: string, at: [number, number, number]) => void) => {
-    const now = new Map<string, [number, number, number]>();
-    box.current?.querySelectorAll<HTMLElement>('[data-oid]').forEach((el) => {
-      const cell = el.parentElement!;
-      const at: [number, number, number] = [cell.offsetLeft, cell.offsetTop, cell.offsetWidth];
-      now.set(el.dataset.oid!, at);
-      each?.(cell, el.dataset.oid!, at);
-    });
-    was.current = now;
-  }, [box]);
-  useLayoutEffect(() => {
-    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    read((cell, id, at) => {
-      const from = was.current.get(id);
-      if (still || !from || !at[2] || from.every((n, i) => n === at[i])) return;
-      cell.animate([{ transformOrigin: '0 0', transform: `translate(${from[0] - at[0]}px, ${from[1] - at[1]}px) scale(${from[2] / at[2]})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 240, easing: 'cubic-bezier(.16,1,.3,1)' });
-    });
-  }, [read, order]);
-  // when the page changes width, or a photo arrives, they are somewhere else without having been moved
-  useEffect(() => {
-    if (!box.current) return;
-    const ro = new ResizeObserver(() => read());
-    ro.observe(box.current);
-    return () => ro.disconnect();
-  }, [box, read]);
 }
 
 /* ---- adding ---------------------------------------------------------------- */
@@ -145,7 +116,7 @@ export function ShotGrid({ shots, onMove, onOpen, onRemove, add, tool, label, di
     return gap > from ? gap - 1 : gap;
   };
   const { held, spot, gridRef, ghostRef, tile } = useSortable({ disabled, onTap: tap, onDrop: (id, spot) => go(id, landing(id, spot)) });
-  useSlide(gridRef, shots.map((s) => s.id).join('\n'));
+  useFlow(gridRef, shots.map((s) => s.id).join('\n'), { pick: ':scope > .cell', grow: true });
   const n = picked ? at(picked) : -1;
   const now = shots[n];
   const ghost = held ? shots[at(held.id)] : null;

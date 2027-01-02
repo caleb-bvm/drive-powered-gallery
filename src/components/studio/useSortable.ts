@@ -68,9 +68,10 @@ export function useSortable({ onDrop, onTap, disabled }: { /** the one held was 
   const autoScroll = () => {
     const d = drag.current;
     if (!d?.active) return;
-    // beside a photo, its words scroll by themselves
+    // beside a photo, its words scroll by themselves, and so does the form of the site on a computer
     const words = gridRef.current?.closest<HTMLElement>('.photowords');
-    const box = words && getComputedStyle(words).overflowY === 'auto' ? words : gridRef.current?.closest<HTMLElement>('.s-dbody');
+    const form = gridRef.current?.closest<HTMLElement>('.ed-form');
+    const box = words && getComputedStyle(words).overflowY === 'auto' ? words : form && getComputedStyle(form).overflowY === 'scroll' ? form : gridRef.current?.closest<HTMLElement>('.s-dbody');
     const r = box?.getBoundingClientRect();
     const [top, bottom] = r ? [r.top, r.bottom] : [0, window.innerHeight];
     const edge = 80;

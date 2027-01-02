@@ -8,6 +8,7 @@ import type { HeaderId } from '@/lib/gallery-look';
 import { galleryRoles } from '@/lib/m3-scheme';
 import { adjusted, cleanHex, PRESETS, samePalette, type NamedPalette, type Palette } from '@/lib/palette';
 import { Confirm, Field, Fields, Wrong } from './form';
+import { Fold } from './motion';
 import { Cell } from './photos';
 import { tried } from './tried';
 
@@ -178,13 +179,12 @@ export function PalettePicker({ value, onChange, saved, toast }: { value: Palett
             </Field>
           )}
         </Fields>
-        {own && sure ? (
+        <Fold open={!!own && sure}>
           <Confirm bad yes="Remove it" pending={pending} error={error} onYes={drop} onNo={() => setSure(false)}>
-            <p>Remove “{own.name}” from your palettes? Galleries that use it keep their colours.</p>
+            <p>Remove “{own?.name}” from your palettes? Galleries that use it keep their colours.</p>
           </Confirm>
-        ) : (
-          <Wrong>{error}</Wrong>
-        )}
+        </Fold>
+        {!(own && sure) && <Wrong>{error}</Wrong>}
         {notes.map((n) => (
           <p key={n} className="t-body-m muted">
             {n}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
+import { THROUGH } from '@/components/m3/Page';
 import { LEAVE, useAsk } from './Ask';
 
 const GUARD = 'mgUnsaved';
@@ -50,7 +51,7 @@ export function useUnsavedGuard(dirty: boolean, onSave?: () => void) {
       live.current.ask(LEAVE).then((yes) => {
         if (!yes) return;
         window.removeEventListener('beforeunload', onUnload);
-        live.current.router.push(to.pathname + to.search + to.hash);
+        live.current.router.push(to.pathname + to.search + to.hash, { transitionTypes: THROUGH });
       });
     };
 

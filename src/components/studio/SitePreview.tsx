@@ -77,6 +77,16 @@ export function SiteFrame({ path, at, device, version, sync, css = '' }: { /** c
   const [room, setRoom] = useState({ w: 0, h: 0 });
   const [sheets, setSheets] = useState<Sheet[]>([]);
   const [live, setLive] = useState(-1);
+  /** The shape moves only when it is the screen that changes, not the window. */
+  const [shape, setShape] = useState(false);
+  const was = useRef(device);
+  useLayoutEffect(() => {
+    if (was.current === device) return;
+    was.current = device;
+    setShape(true);
+    const t = setTimeout(() => setShape(false), 500);
+    return () => clearTimeout(t);
+  }, [device]);
   const seq = useRef(0);
   const seen = useRef<{ path: string; at?: string } | null>(null);
   const liveNow = useRef(-1);
@@ -93,15 +103,22 @@ export function SiteFrame({ path, at, device, version, sync, css = '' }: { /** c
     return () => ro.disconnect();
   }, []);
 
+  /** What the page in sight was asked for. */
+  const asked = useRef('');
   useEffect(() => {
     let on = true;
-    sync().then((ok) => {
+    // drawing a page takes the computer's time: another one waits for the tab, or the screen, to stop moving
+    const what = `${device} ${path}`;
+    const moves = asked.current !== '' && asked.current !== what;
+    const rest = new Promise((go) => setTimeout(go, moves ? 420 : 0));
+    Promise.all([sync(), rest]).then(([ok]) => {
       if (!on) return;
       setLost(!ok);
       if (!ok) return;
+      asked.current = what;
       const n = ++seq.current;
       // the one in sight stays until the new one is ready
-      setSheets((l) => [...l.filter((s) => s.n === liveNow.current), { n, path }]);
+      setSheets((l) => [...l.filter((s) => s.n <= liveNow.current), { n, path }]);
     });
     return () => {
       on = false;
@@ -148,8 +165,13 @@ export function SiteFrame({ path, at, device, version, sync, css = '' }: { /** c
       // a page that failed to load has nothing to prepare
     }
     setLive(n);
-    setSheets((l) => l.filter((s) => s.n >= n));
+    setSheets((l) => l.filter((s) => s.n >= n || s.n === live));
   };
+  // the one before goes when the new one covers it
+  useEffect(() => {
+    const t = setTimeout(() => setSheets((l) => (l.some((s) => s.n < live) ? l.filter((s) => s.n >= live) : l)), 300);
+    return () => clearTimeout(t);
+  }, [live]);
 
   // a computer as wide as there is room for, and as tall as it can be before the site takes it for
   // an upright tablet; a phone in the shape of one, or the whole screen when this is a phone
@@ -161,7 +183,7 @@ export function SiteFrame({ path, at, device, version, sync, css = '' }: { /** c
   const waiting = !lost && (live < 0 || sheets.some((s) => s.n > live));
   return (
     <div ref={box} className={`ed-frame ${device}`} aria-busy={waiting}>
-      <div className="ed-screen" style={{ width: w * scale, height: h * scale }}>
+      <div className={shape ? 'ed-screen set' : 'ed-screen'} style={{ width: w * scale, height: h * scale }}>
         {sheets.map((s) => (
           <iframe
             key={s.n}
@@ -169,8 +191,8 @@ export function SiteFrame({ path, at, device, version, sync, css = '' }: { /** c
             title="The site with your changes"
             src={s.path}
             tabIndex={s.n === live ? 0 : -1}
-            className={s.n === live ? 'on' : ''}
-            style={{ width: w, height: h, transform: `scale(${scale})` }}
+            className={s.n <= live ? 'on' : ''}
+            style={{ width: w, height: h, left: `calc(50% - ${(w * scale) / 2}px)`, transform: `scale(${scale})` }}
             onLoad={() => ready(s.n)}
           />
         ))}
@@ -235,6 +257,29 @@ const NoPage = () => (
 const changed = (n: number) => `${n} change${n === 1 ? '' : 's'}`;
 const Published = () => <State is="on">Everything is published</State>;
 
+/** What is not on the site yet, in a menu: each one leads to its part. */
+const Changes = ({ changes, onPick }: { changes: Change[]; onPick: (t: SiteTab) => void }) => (
+  <Menu
+    up
+    start
+    label={`${changed(changes.length)} not on the site yet`}
+    className="m-btn tonal m-state"
+    button={
+      <>
+        {changed(changes.length)}
+        <SymKeyboardArrowUp />
+      </>
+    }
+  >
+    {changes.map((x) => (
+      <button key={x.tab + x.text} type="button" role="menuitem" className="ed-change m-state" onClick={() => onPick(x.tab)}>
+        <small>{PAGE[x.tab].name}</small>
+        {x.text}
+      </button>
+    ))}
+  </Menu>
+);
+
 /** Beside the form: the page being edited, and what is not on the site yet. */
 export function SitePreview({ ui, tab, cov, onTab, onFull, drawn, sync, withPage, changes }: Omit<Shown, 'onCov'> & { /** the whole window for it */ onFull: () => void }) {
   const { frame, controls } = useView({ tab, cov, ui });
@@ -248,23 +293,8 @@ export function SitePreview({ ui, tab, cov, onTab, onFull, drawn, sync, withPage
         </button>
       </div>
       {tab === 'services' && !withPage.includes(cov) ? <NoPage /> : <SiteFrame {...frame} version={drawn} sync={sync} />}
-      {changes.length ? (
-        <div className="ed-todo">
-          <h2 className="t-title-s em">{changed(changes.length)} not on the site yet</h2>
-          <ul>
-            {changes.map((x) => (
-              <li key={x.tab + x.text}>
-                <button type="button" className="m-state" onClick={() => onTab(x.tab)}>
-                  <b>{PAGE[x.tab].name}</b>
-                  {x.text}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : (
-        <Published />
-      )}
+      {/* as tall with changes as without them, so the page over it keeps its size */}
+      <div className="ed-foot">{changes.length ? <Changes changes={changes} onPick={onTab} /> : <Published />}</div>
     </aside>
   );
 }
@@ -307,25 +337,7 @@ export function SiteReview({ ui, tab: first, cov, onCov, onTab, drawn, sync, wit
         <>
           <Wrong>{error}</Wrong>
           {changes.length ? (
-            <Menu
-              up
-              start
-              label={`${changed(changes.length)} not on the site yet`}
-              className="m-btn tonal m-state"
-              button={
-                <>
-                  {changed(changes.length)}
-                  <SymKeyboardArrowUp />
-                </>
-              }
-            >
-              {changes.map((x) => (
-                <button key={x.tab + x.text} type="button" role="menuitem" className="ed-change m-state" onClick={() => (onTab(x.tab), onClose())}>
-                  <small>{PAGE[x.tab].name}</small>
-                  {x.text}
-                </button>
-              ))}
-            </Menu>
+            <Changes changes={changes} onPick={(t) => (onTab(t), onClose())} />
           ) : (
             <Published />
           )}

@@ -33,7 +33,8 @@
   }
 }
 @media (min-width: 1200px) {
-  /* one row that stays, and under it the form and a preview as tall as the window */
+  /* one row that stays, and under it two sides of the same size, always: the form, which moves
+     inside its own, and the preview. Going from a part to another changes neither */
   .ed-page {
     --row: calc(var(--edge) + 56px + var(--between));
     gap: 0;
@@ -57,21 +58,62 @@
   }
   .ed-cols {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 52%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--between);
+    height: max(420px, 100dvh - var(--appbar) - var(--row) - 16px - var(--edge));
   }
-  .ed-cols > :first-child {
+  .ed-form {
+    --bar: 10px;
     display: flex;
     flex-direction: column;
     gap: var(--between);
+    min-height: 0;
+    /* its bar goes in the room between both */
+    margin-inline-end: calc(var(--between) * -1);
+    padding-inline-end: calc(var(--between) - var(--bar));
+    overflow: hidden scroll;
+    overscroll-behavior: contain;
+    /* the browser draws its own bar, and not this one, where its colours are given */
+    scrollbar-color: auto;
+  }
+  .ed-form > * {
+    flex: none;
+  }
+  .ed-form::-webkit-scrollbar {
+    width: var(--bar);
+  }
+  .ed-form::-webkit-scrollbar-thumb {
+    border: 2px solid var(--md-surface);
+    border-radius: 5px;
+    background: var(--md-outline-variant);
+  }
+  .ed-form::-webkit-scrollbar-thumb:hover {
+    background: var(--md-outline);
+  }
+  /* nothing to move */
+  .ed-form::-webkit-scrollbar-thumb:disabled {
+    background: none;
   }
   /* what saves goes at the foot of the form, so it never covers the preview */
   .ed-cols .s-save {
     position: sticky;
     inset: auto;
-    bottom: calc(16px + var(--edge));
-    margin: auto auto 0;
+    /* room for its shadow */
+    bottom: 8px;
+    margin: auto auto 8px;
     max-width: 100%;
+    transition:
+      scale var(--spring-default-spatial),
+      opacity var(--spring-default-effects);
+  }
+  /* while it waits it stays in its place: lower, the form could be moved past its end */
+  .ed-cols .s-save:not(.on) {
+    translate: none;
+    scale: 0.9;
+  }
+  /* the field in use is never under it */
+  html:has(.s-save.on) .ed-form {
+    scroll-padding-bottom: 96px;
   }
 }
 
@@ -81,15 +123,15 @@
   display: flex;
   flex-direction: column;
   gap: var(--pad);
-  position: sticky;
-  top: calc(var(--appbar) + var(--row));
-  height: calc(100dvh - var(--appbar) - var(--row) - 16px - var(--edge));
-  min-height: 420px;
+  min-height: 0;
   padding: var(--pad);
   container: pane / inline-size;
 }
-.ed-side > .s-state {
-  align-self: start;
+.ed-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  height: 40px;
 }
 .ed-views {
   display: flex;
@@ -136,6 +178,13 @@
   border-radius: var(--r-l);
   background: var(--md-surface-container-highest);
 }
+/* from a computer to a phone it takes the shape of the other */
+.ed-screen.set {
+  transition:
+    width var(--spring-default-spatial),
+    height var(--spring-default-spatial),
+    border-radius var(--spring-default-spatial);
+}
 .phone > .ed-screen {
   border-radius: var(--r-xl);
   box-shadow: 0 0 0 1px var(--md-outline-variant);
@@ -152,6 +201,8 @@
 .ed-screen iframe.on {
   opacity: 1;
   pointer-events: auto;
+  /* over the one before it, which stays until this one is whole */
+  transition: opacity 240ms linear;
 }
 .ed-load {
   position: absolute;
@@ -179,45 +230,6 @@
 .ed-lost p {
   max-width: 34ch;
 }
-/* what is not on the site yet: each one leads to its part */
-.ed-todo {
-  display: grid;
-  flex: none;
-  gap: 8px;
-}
-.ed-todo h2 {
-  padding-inline: 8px;
-}
-.ed-todo ul {
-  display: grid;
-  gap: 2px;
-  max-height: 148px;
-  border-radius: var(--r-l);
-  overflow-y: auto;
-  scrollbar-width: thin;
-}
-.ed-todo button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 48px;
-  padding: 8px 16px;
-  border-radius: var(--r-xs);
-  background: var(--md-surface-container-highest);
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  text-align: start;
-}
-.ed-todo button:focus-visible {
-  outline-offset: -3px;
-}
-.ed-todo b {
-  flex: 0 0 7rem;
-  font-weight: 600;
-  color: var(--md-on-surface-variant);
-}
-
 /* on the whole window the page takes all there is under its controls */
 .s-dbody:has(> .ed-views) {
   display: flex;
