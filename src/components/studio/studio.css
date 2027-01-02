@@ -309,7 +309,7 @@
 .s-line > span:first-child {
   color: var(--md-on-surface-variant);
 }
-.s-f :is(input:not([type='checkbox'], [type='color'], [type='radio']), textarea, select) {
+.s-f :is(input:not([type='checkbox'], [type='color'], [type='radio']), textarea) {
   flex: 1;
   width: 100%;
   min-width: 0;
@@ -444,60 +444,14 @@ button.s-f:focus-visible {
   color: var(--md-on-surface-variant);
 }
 .s-f:has(> .s-open) {
+  position: relative;
   cursor: pointer;
 }
-
-/* lists to choose from: the menu of the site where the browser can draw it, and the one of the phone on a phone */
-.s-f select {
-  cursor: pointer;
-  appearance: none;
-}
-.s-f select + .sym {
-  pointer-events: none;
-  color: var(--md-on-surface-variant);
-}
-.s-f option {
-  background: var(--md-surface-container-low);
-  color: var(--md-on-surface);
-}
-@supports (appearance: base-select) {
-  @media (pointer: fine) {
-    .s-f select,
-    .s-f select::picker(select) {
-      appearance: base-select;
-    }
-    .s-f select::picker-icon {
-      display: none;
-    }
-    .s-f select::picker(select) {
-      margin-block: 14px;
-      max-height: min(420px, 60dvh);
-      padding: 4px;
-      border: 0;
-      border-radius: var(--r-l);
-      background: var(--md-surface-container-low);
-      box-shadow: var(--e2);
-      scrollbar-width: thin;
-    }
-    .s-f select option {
-      min-height: 44px;
-      padding: 8px 12px;
-      border-radius: var(--r-s);
-      font-weight: 500;
-    }
-    .s-f select option:is(:hover, :focus-visible) {
-      background: var(--md-surface-container-highest);
-      outline: none;
-    }
-    .s-f select option:checked {
-      background: var(--md-tertiary-container);
-      color: var(--md-on-tertiary-container);
-    }
-    .s-f select option::checkmark {
-      order: 1;
-      margin-inline-start: auto;
-    }
-  }
+/* all of the cell opens it */
+.s-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
 }
 
 /* a text in Spanish and in English: two cells that share a row while there is room */

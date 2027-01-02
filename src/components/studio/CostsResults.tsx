@@ -9,7 +9,8 @@ import { SERVICE_GROUPS } from '@/lib/catalog-seed';
 import { addDays, exact, formatDate, formatHours, formatUsd, ON_CAMERA, partLabel, quoteTotals, shares, suggestedCents, sumHours, todaySV, workParts, workSteps, type CostSettings, type PartKey } from '@/lib/pricing';
 import type { Service } from '@/lib/sales-types';
 import { SymCheck, SymUndo } from '@/components/m3/icons';
-import { Card, Count, Fields, Pick, State } from './form';
+import { Card, Count, Fields, State } from './form';
+import { Pick } from './Pick';
 
 /** What one service gives with some numbers, and what it gave with the saved ones. */
 export interface Result {
@@ -138,22 +139,16 @@ export function Steps({ result, results, saved, live, onChoose, onTake }: { resu
   return (
     <Card id="sum" className="sa-sum-card" title="How the price comes out" hint="Every part of the work in hours, times your hour.">
       <Fields>
-        <Pick size="full" label="Service" value={s.id} onChange={onChoose}>
-          {SERVICE_GROUPS.map((g) => {
-            const list = results.filter((r) => r.service.group === g.id);
-            return (
-              list.length > 0 && (
-                <optgroup key={g.id} label={g.es}>
-                  {list.map((r) => (
-                    <option key={r.service.id} value={r.service.id}>
-                      {r.service.nameEs}
-                    </option>
-                  ))}
-                </optgroup>
-              )
-            );
-          })}
-        </Pick>
+        <Pick
+          size="full"
+          label="Service"
+          value={s.id}
+          onChange={onChoose}
+          groups={SERVICE_GROUPS.map((g) => ({
+            name: g.es,
+            options: results.filter((r) => r.service.group === g.id).map((r) => ({ id: r.service.id, name: r.service.nameEs, end: formatUsd(r.suggested) })),
+          })).filter((g) => g.options.length)}
+        />
       </Fields>
       <ol className="sa-steps">
         {workSteps(s.work, live).map((p) => {

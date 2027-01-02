@@ -14,6 +14,7 @@ import '@/components/m3/tokens.css';
 import '@/components/m3/components.css';
 import '@/components/m3/shell.css';
 import '@/components/studio/studio.css';
+import '@/components/studio/pick.css';
 import '@/components/studio/photos.css';
 import '@/components/studio/albums.css';
 import '@/components/studio/choose.css';

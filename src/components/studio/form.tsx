@@ -6,9 +6,9 @@
  * over what is typed. Cells grow until their row is full, so a form never
  * leaves a hole, on a computer or on a phone (see .s-fields in studio.css).
  */
-import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes, type CSSProperties } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState, type InputHTMLAttributes, type ReactNode, type TextareaHTMLAttributes, type CSSProperties } from 'react';
 import type { Bi } from '@/lib/content-types';
-import { SymAdd, SymCheck, SymClose, SymError, SymKeyboardArrowDown, SymRemove } from '@/components/m3/icons';
+import { SymAdd, SymCheck, SymClose, SymError, SymRemove } from '@/components/m3/icons';
 import { LEAVE, useAsk } from './Ask';
 import { useUnsavedGuard } from './SaveBar';
 
@@ -223,21 +223,6 @@ export function Area({ label, tag, hint, bad, size = 'full', id, value, onChange
   return (
     <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
       <textarea id={at} rows={2} value={value} placeholder={example(eg)} onChange={(e) => onChange(e.target.value)} aria-describedby={described(at, { label, hint, bad })} {...rest} />
-    </Field>
-  );
-}
-
-export function Pick({ label, tag, hint, bad, size, id, value, onChange, children, eg: _, ...rest }: Typed<SelectHTMLAttributes<HTMLSelectElement>>) {
-  const auto = useId();
-  const at = id ?? auto;
-  return (
-    <Field id={at} label={label} tag={tag} hint={hint} bad={bad} size={size}>
-      <div className="s-line">
-        <select id={at} value={value} onChange={(e) => onChange(e.target.value)} aria-describedby={described(at, { label, hint, bad })} {...rest}>
-          {children}
-        </select>
-        <SymKeyboardArrowDown />
-      </div>
     </Field>
   );
 }

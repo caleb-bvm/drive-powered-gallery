@@ -31,7 +31,8 @@ import { SymAdd, SymContentCopy, SymMail, SymOpenInNew, SymPercent, SymPictureAs
 import { useSnack } from '@/components/m3/Snack';
 import { DeleteRow } from './DeleteRow';
 import { plain } from './Find';
-import { Area, Card, Choice, Count, Fields, LANGS, Num, Pick, Seg, State, Text, Wrong } from './form';
+import { Area, Card, Choice, Count, Fields, LANGS, Num, Seg, State, Text, Wrong } from './form';
+import { Pick } from './Pick';
 import { HoursCard, Sums } from './HoursCard';
 import { isBad, money, QuoteLines, type Row } from './QuoteLines';
 import { SaveBar } from './SaveBar';
@@ -352,21 +353,22 @@ export function QuoteBuilder({
             <Text size="l" label="What it is, as the client reads it" maxLength={120} value={ev.title} onChange={(title) => setE({ title })} eg={L === 'en' ? 'Ana and Luis’s wedding' : 'Boda de Ana y Luis'} />
             <Text size="s" label="Date" type="date" value={ev.eventDate} onChange={(eventDate) => setE({ eventDate })} />
             <Text id="qplace" label="Place" maxLength={160} value={ev.place} onChange={(place) => setE({ place })} eg="Hacienda Los Mangos" />
-            <Pick label="Travel to" hint="Adds a line with its fixed fare." value={travelPlace} onChange={setTravel}>
-              <option value="">No travel line</option>
-              {BY_DEPARTMENT.map((d) => (
-                <optgroup key={d.name} label={d.name}>
-                  {d.places.map((m) => {
+            <Pick
+              label="Travel to"
+              hint="Adds a line with its fixed fare."
+              value={travelPlace}
+              onChange={setTravel}
+              groups={[
+                { options: [{ id: '', name: 'No travel line' }] },
+                ...BY_DEPARTMENT.map((d) => ({
+                  name: d.name,
+                  options: d.places.map((m) => {
                     const cents = fareOf(m.id, travel);
-                    return (
-                      <option key={m.id} value={m.id}>
-                        {m.name} · {cents ? formatUsd(cents) : 'free'}
-                      </option>
-                    );
-                  })}
-                </optgroup>
-              ))}
-            </Pick>
+                    return { id: m.id, name: m.name, end: cents ? formatUsd(cents) : 'Free' };
+                  }),
+                })),
+              ]}
+            />
           </Fields>
         </Card>
 

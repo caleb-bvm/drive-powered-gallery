@@ -6,6 +6,7 @@ import { previewMail, sendToClient, testMail } from '@/app/studio/mail-actions';
 import { SymComputer, SymSend, SymSmartphone } from '@/components/m3/icons';
 import { Load } from '@/components/m3/Load';
 import { Area, Dialog, Field, Fields, Seg, Text, Wrong } from './form';
+import { emailsOf, Suggest } from './Pick';
 import { tried } from './tried';
 import { isEmail } from '@/lib/email/frame';
 import type { KnownClient, MailRef } from '@/lib/mail-types';
@@ -96,7 +97,7 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
     });
 
   const ready = !!mail?.from && !mail.blocked && isEmail(to.trim());
-  const known = clients.filter((c) => isEmail(c.email));
+  const known = emailsOf(clients.filter((c) => isEmail(c.email)));
 
   return (
     <Dialog
@@ -134,18 +135,9 @@ export function MailComposer({ target, to: initialTo, clients = [], onClose, onS
         }}
       >
         <Fields>
-          <Text size="full" id="mto" label="Client’s email" type="email" autoComplete="off" maxLength={160} list={known.length ? 'mknown' : undefined} value={to} onChange={setTo} eg="ana@gmail.com" autoFocus={!initialTo} />
+          <Suggest known={known} size="full" id="mto" label="Client’s email" type="email" maxLength={160} value={to} onChange={setTo} eg="ana@gmail.com" autoFocus={!initialTo} />
           {target.kind === 'delivery' && <Area label="A note from you" tag="optional" eg="Gracias por dejarme acompañarles ese día." maxLength={1200} value={note} onChange={setNote} />}
         </Fields>
-        {known.length > 0 && (
-          <datalist id="mknown">
-            {[...new Map(known.map((c) => [c.email, c])).values()].map((c) => (
-              <option key={c.email} value={c.email}>
-                {c.name}
-              </option>
-            ))}
-          </datalist>
-        )}
         {mail && !mail.from && (
           <Wrong>
             Your mailbox isn’t connected yet. <Link href="/studio/email">Connect it</Link>, it takes two minutes.
